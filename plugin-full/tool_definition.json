@@ -76,6 +76,10 @@
             "type": "string",
             "description": "Print one requirement's dossier: intent, contract, dependencies both ways, code members with file:line, open questions and risk signals."
           },
+          "history": {
+            "type": "boolean",
+            "description": "With --show: add the requirement's contract revisions, read from git, newest first, each with the clauses and cases it added and removed."
+          },
           "show_all": {
             "type": "boolean",
             "description": "With --risk: expand every bucket instead of the top few."

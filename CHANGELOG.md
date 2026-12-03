@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## plugin `v8.32.0` — 2026-12-03
+
+**Release v8.32.0.**
+
+**`gate --show ID --history` shows how a requirement's contract changed, read from git and never stored (ADR-0098).**
+
+- A revision is a change of the contract hash along the first-parent history of the requirement's file; a reworded intent quote, the Context, the frontmatter or another block in the same file is not one. Revisions print newest first, each with the clauses and cases it removed and added, and the pull request title for a merge.
+- A shallow clone, a directory outside git or a file with no commit prints `History: unavailable (<reason>)`. An id that first appears in an existing file, or a file created beside deleted requirement files, prints `trail ends at <sha>` with what left in that commit, so a history that starts late never reads as complete. An uncommitted contract edit is reported.
+- `reqmap_show` takes `history`; `--json` carries it under `history`. The exit code is `--show`'s.
+- Nothing enters `_map.json`, the locks or the frontmatter, and `sync` and `gate --full` never load the module.
+- `ROADMAP.md`'s "Not now" line that `git log -L` was enough is gone; the release anchor, the viewer and following an old id are parked under Later.
+- Engine change: `MAP_ENGINE_VERSION` is `2026-12-03`.
+
 ## plugin `v8.31.0` — 2026-11-28
 
 **Release v8.31.0.**

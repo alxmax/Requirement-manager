@@ -23,6 +23,8 @@ Every bullet below is binding.
 - `show` prints dependencies in both directions (the `depends_on` ids and the reverse edges) and the code members grouped by role with their `file:line`. [[REQ-SHOW-918]]
 - `show` lists the open `## Verify intent` questions and the risk signals with their advice, reusing the same sources as `findings` and `next`. [[REQ-SHOW-919]]
 - `show` returns zero for a known id and a non-zero code with a clear message for an unknown one. [[REQ-SHOW-919]]
+- `show --history` adds the requirement's contract revisions, read from git and never stored, each with the clauses and cases it changed. [[REQ-REVISION-1157]]
+- `show --history` says where git cannot answer, instead of printing a shorter list that looks complete. [[REQ-REVISION-1158]]
 
 ## Cases
 CASE-1
@@ -258,3 +260,119 @@ CASE-4 — --json carries the dossier and the file
   Then   the first prints one JSON object with its contract, members, frontmatter and body,
          exit 0; the second prints an object with `error`, exit 1
 
+---
+id: REQ-REVISION-1157
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-SHOW-015]
+---
+
+# A revision is a contract change, read from git
+
+## Description
+> Today you edit a requirement, tomorrow someone asks what it used to say. The answer is
+> already in git; what is missing is a way to read it as the requirement's own history
+> rather than as the file's. Counting only contract changes keeps a reworded explanation
+> or a neighbour's edit from looking like a new version.
+
+Every bullet below is binding.
+- A revision is a change of the requirement's `binding_hash` along the first-parent
+  history of its file. An edit to the intent quote, the Context, the frontmatter or
+  another block in the same file is not one.
+- A contract that returns to an earlier wording is a new revision, not the old one again.
+- Each revision lists the units it removed and added against the revision before it. A
+  unit is one clause bullet, one bold group label or one case, its continuation lines
+  joined.
+- The file is followed across renames and moves.
+- Nothing is stored: no lock, map, sidecar or frontmatter field is written.
+
+## Cases
+CASE-1 — an edit outside the contract is not a revision
+  Given  a committed requirement, then a commit changing only its intent quote and one
+         changing another block in the same file
+  When   its history is read
+  Then   it has one revision
+
+CASE-2 — a contract that returns to an earlier wording counts again
+  Given  commits whose contracts read A, A, B, A
+  When   its history is read
+  Then   it has three revisions
+
+CASE-3 — a revision names the clause it changed
+  Given  a committed requirement whose one clause is then reworded
+  When   its history is read
+  Then   the second revision removes the old wording and adds the new one
+
+CASE-4 — a moved file keeps its earlier revisions
+  Given  a requirement with two contract revisions whose file is then moved to another
+         directory
+  When   its history is read
+  Then   it still has two revisions
+
+CASE-5 — reading the history writes nothing
+  Given  a repository with committed requirement, lock and map files
+  When   `gate --show ID --history` runs
+  Then   `git status --porcelain` prints the same before and after
+
+---
+id: REQ-REVISION-1158
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-SHOW-015]
+---
+
+# The history says where git cannot answer
+
+## Description
+> A history that silently starts late is worse than none: the reader takes the first
+> entry as the requirement's birth. A shallow CI clone, an id renamed inside a file and a
+> file born while its predecessors were deleted all look like a short, complete list
+> unless the tool says otherwise.
+
+Every bullet below is binding.
+- `gate --show ID --history` prints the dossier, then the revisions newest first, each
+  with its date, commit, subject (a merge's pull request title instead of its merge
+  line), status and removed/added units.
+- In a shallow clone, outside a git work tree, or for a file with no commit, it prints
+  `History: unavailable (<reason>)` and numbers no revision.
+- When the id first appears in a file that already existed, it prints
+  `trail ends at <sha>: <id> is not in this file before it`, with the ids gone from the
+  file in that commit.
+- When the file was created in a commit that deleted requirement files beside it, it
+  prints `trail ends at <sha>: the file was created here`, with those files, ones sharing
+  the requirement's trailing number first.
+- When the working tree's contract differs from the last revision, it says so.
+- `--json` carries the same history under `history`. The exit code is the one `--show`
+  returns: what git cannot answer never changes it.
+
+## Cases
+CASE-1 — a shallow clone is named, not numbered
+  Given  a depth-1 clone of a repository whose requirement has two revisions
+  When   `gate --show ID --history` runs
+  Then   it prints `History: unavailable (shallow clone)`, no `r1`, and exits 0
+
+CASE-2 — an id renamed inside its file ends the trail visibly
+  Given  a file whose block was committed as `REQ-X-001`, then renamed to `ARCH-X-001`
+  When   the history of `ARCH-X-001` is printed
+  Then   it shows `trail ends at` that commit and names `REQ-X-001`
+
+CASE-3 — a file born beside deleted ones names them
+  Given  a commit that deletes `requirements/REQ-Y-002.md` and creates
+         `requirements/ARCH-Y-002.md`, with contents git does not pair as a rename
+  When   the history of `ARCH-Y-002` is printed
+  Then   it shows `the file was created here` and names `REQ-Y-002`
+
+CASE-4 — an uncommitted contract edit is reported
+  Given  a committed requirement whose clause is then edited and not committed
+  When   `gate --show ID --history` runs
+  Then   it prints that the working tree differs from the last revision
+
+CASE-5 — the JSON form carries the history and keeps the exit code
+  Given  a committed requirement and an unknown id
+  When   `gate --show ID --history --json` runs on each
+  Then   the first prints an object whose `history.revisions` has one entry and exits 0;
+         the second prints an object with `error` and exits 1
