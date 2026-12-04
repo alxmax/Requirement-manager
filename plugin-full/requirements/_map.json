@@ -32049,23 +32049,32 @@
     },
     {
       "month": "2026-12",
-      "count": 2,
+      "count": 3,
       "first": "2026-12-03",
-      "last": "2026-12-04",
+      "last": "2026-12-05",
       "versions": [
         "v8.32.0",
-        "v8.33.0"
+        "v8.33.0",
+        "v8.33.1"
       ],
       "landmark": "v8.33.0",
       "headline": "Release v8.33.0",
       "entries": [
         {
+          "version": "v8.33.1",
+          "date": "2026-12-05",
+          "headline": "Release v8.33.1",
+          "body": "**Release v8.33.1.**\n\n**The directory edition no longer tells Claude or the user how to install a local MCP server.**\n\n- The plugin directory refused v8.32.0 because the directory edition's text gave the install commands for `requirement-manager-full`, which carries a local MCP server, and told the reader to run ordinary `init`, which writes `.mcp.json`. `SKILL.md`, `README.md` and the manifest now only name the other plugin, and `workflow.md`'s export note says what `init --minimal` creates.\n- Nothing in `plugin-full/` changes.",
+          "first_commit": "2026-12-05",
+          "last_commit": "2026-12-05"
+        },
+        {
           "version": "v8.33.0",
           "date": "2026-12-04",
           "headline": "Release v8.33.0",
           "body": "**Release v8.33.0.**\n\n**`sync --history` puts each requirement's contract revisions in `_map.html`, and the map shows them under the requirement (ADR-0099).**\n\n- The spec in the viewer gains a History section: newest revision first and open, the clauses and cases each one removed and added, the trail end with the files or ids that left, an uncommitted edit, or why git could not answer. A page built without the flag shows none.\n- The record is the one `gate --show ID --history --json` returns. `_map.json` never carries it, a plain `sync` does not read git for it, and the published map has none.\n- The whole corpus is read with one `git log` per requirement file and one `git cat-file --batch` for every blob: about half a minute for this repository's 85 files, against a minute with a `git show` per commit. `gate --show ID --history` reads its blobs the same way.\n- `ROADMAP.md`'s Later item for the viewer is gone.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-12-04.1`.",
-          "first_commit": "2026-12-04",
-          "last_commit": "2026-12-04"
+          "first_commit": "2026-12-05",
+          "last_commit": "2026-12-05"
         },
         {
           "version": "v8.32.0",

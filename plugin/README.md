@@ -17,17 +17,10 @@ Install this edition:
 /plugin install requirement-manager@requirement-manager
 ```
 
-For the engine edition, install `requirement-manager-full@requirement-manager` instead.
-
-This edition is the marketplace's `requirement-manager` entry. The full plugin (engine,
-MCP server, pre-commit hook, offline map viewer) lives in
-[`plugin-full/`](https://github.com/alxmax/requirement-manager/tree/main/plugin-full) and installs
-from the same marketplace as `requirement-manager-full`:
-
-```
-/plugin marketplace add alxmax/requirement-manager
-/plugin install requirement-manager-full@requirement-manager
-```
+This edition is the marketplace's `requirement-manager` entry. The engine, the
+pre-commit hook and the offline map viewer are in another plugin of this author,
+`requirement-manager-full`, whose source is
+[`plugin-full/`](https://github.com/alxmax/requirement-manager/tree/main/plugin-full).
 
 ## Keeping it in step
 

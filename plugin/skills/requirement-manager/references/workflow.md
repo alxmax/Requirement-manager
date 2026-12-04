@@ -358,8 +358,8 @@ The full workflow, its inputs and the plain `- run:` alternative: [references/ci
 
 ## Export choices
 
-`init --minimal` omits planning, release, MCP and site scaffolding while preserving
-existing optional files. Use ordinary `init` when that scaffolding is wanted.
+`init --minimal` creates only the requirements and their baseline, and leaves existing
+optional files as they are.
 Set `MAP_PROFILE` to `compact` for a Markdown overview and minified JSON;
 `full` restores all diagrams. `MAP_LOCALES: []` omits cached translations,
 `["ro"]` selects Romanian, and `["*"]` keeps all fresh caches. Source contracts
