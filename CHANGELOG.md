@@ -13,7 +13,7 @@
 - `reqmap_show` takes `history`; `--json` carries it under `history`. The exit code is `--show`'s.
 - Nothing enters `_map.json`, the locks or the frontmatter, and `sync` and `gate --full` never load the module.
 - `ROADMAP.md`'s "Not now" line that `git log -L` was enough is gone; the release anchor, the viewer and following an old id are parked under Later.
-- Engine change: `MAP_ENGINE_VERSION` is `2026-12-03`.
+- Engine change: `MAP_ENGINE_VERSION` is `2026-12-04`.
 
 ## plugin `v8.31.0` — 2026-11-28
 

@@ -103,6 +103,17 @@ class ARevisionIsAContractChange(unittest.TestCase):  # tested-by: REQ-REVISION-
         self.assertEqual(len(hist["revisions"]), 2)
         self.assertIsNone(hist["trail_end"])
 
+    @unittest.skipUnless(os.name == "nt", "8.3 short names are a Windows path form")
+    def test_a_short_windows_path_finds_the_same_history(self):
+        # A Windows runner's temp dir is RUNNER~1: git keeps the long name.
+        import ctypes
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`f` returns 1."))
+        path = _commit(d, REL, _block(RID, "`f` returns 2."))
+        buf = ctypes.create_unicode_buffer(1024)
+        ctypes.windll.kernel32.GetShortPathNameW(path, buf, 1024)
+        self.assertEqual(len(requirement_history(buf.value, RID)["revisions"]), 2)
+
     def test_reading_the_history_writes_nothing(self):
         # verifies: REQ-REVISION-1157#CASE-5
         d = _repo(self)

@@ -105,14 +105,20 @@ def requirement_history(path, rid, current_body=None):
     # implements: REQ-REVISION-1158
     """The contract revisions of `rid`, oldest first, each with the units
     it added and removed against the revision before it."""
-    folder = os.path.dirname(os.path.abspath(path))
+    # realpath: an 8.3 short name (RUNNER~1, REQ-X-~1.MD) is not the name
+    # git keeps, and `git log -- <short>` finds no commit.
+    path = os.path.realpath(path)
+    folder = os.path.dirname(path)
     top = (_git(["rev-parse", "--show-toplevel"], cwd=folder) or "").strip()
     if not top:
         return _unavailable("not a git work tree")
     shallow = (_git(["rev-parse", "--is-shallow-repository"], cwd=top) or "")
     if shallow.strip() == "true":
         return _unavailable("shallow clone")
-    rel = os.path.relpath(os.path.abspath(path), top).replace(os.sep, "/")
+    # git's own prefix, not os.path.relpath against --show-toplevel, which
+    # can name the same directory another way (a drive's case, a junction).
+    prefix = (_git(["rev-parse", "--show-prefix"], cwd=folder) or "").strip()
+    rel = prefix + os.path.basename(path)
     commits = _commits(top, rel)
     if not commits:
         return _unavailable("the file has no committed history")

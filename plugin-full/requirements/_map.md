@@ -1,6 +1,6 @@
 ---
-generated: 2026-12-03
-engine: 2026-12-03
+generated: 2026-12-04
+engine: 2026-12-04
 nodes: 384
 edges: 130
 design pass-rate: 100% (156/156 source files without a design candidate)
