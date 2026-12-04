@@ -109,6 +109,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0096](0096-mcp-json-uses-relative-paths.md) | `.mcp.json` uses relative paths, with no client variable | Accepted |
 | [0097](0097-design-thresholds-move-to-industry-defaults.md) | The design thresholds move: seven parameters, five levels, a file warned at 750 and told to split at 1000 | Accepted |
 | [0098](0098-a-requirement-history-is-read-from-git.md) | A requirement's history is read from git, counted in contract revisions, and never stored | Accepted |
+| [0099](0099-the-map-shows-the-history-when-asked.md) | The map shows a requirement's history when `sync --history` asks, in `_map.html` only | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

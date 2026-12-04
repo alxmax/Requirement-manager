@@ -104,7 +104,6 @@ Cadence: one release a week, not one per merge.
 ### Requirement history
 
 - [ ] `gate --show ID --history` names the plugin release that first shipped each contract revision, and prints `release unknown (no tags)` when none is fetched (ADR-0098) | req: REQ-REVISION-1158 | unpark: every CI checkout of this repository fetches tags, so the committed map and the history read the same releases
-- [ ] The viewer shows a requirement's contract revisions, read on demand rather than from `_map.json` (ADR-0098) | req: ARCH-SHOW-015 | unpark: the release anchor above ships, and a reader asks for the history outside a terminal
 - [ ] The history follows an old id into the file it was renamed from, by its stem and number (ADR-0098) | req: REQ-REVISION-1158 | unpark: a second request to see a requirement's history from before a rename
 
 ## Not now

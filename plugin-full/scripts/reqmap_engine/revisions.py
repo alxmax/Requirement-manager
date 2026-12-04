@@ -100,32 +100,96 @@ def _unavailable(reason):
             "commits": 0, "trail_end": None, "uncommitted": False}
 
 
-def requirement_history(path, rid, current_body=None):
-    # implements: ARCH-SHOW-015  # implements: REQ-REVISION-1157
-    # implements: REQ-REVISION-1158
-    """The contract revisions of `rid`, oldest first, each with the units
-    it added and removed against the revision before it."""
+def _blob_texts(top, specs):  # implements: REQ-REVISION-1159
+    """{"sha:path": text} for every spec, from one `git cat-file --batch`
+    process: a `git show` per commit cost ~50 ms each on Windows, a minute
+    for this corpus. A spec git cannot read, or a git that cannot run, is
+    left out, so its commit reads as a file without the id."""
+    if not specs:
+        return {}
+    out = _git(["cat-file", "--batch"], cwd=top, timeout=120,
+               stdin="\n".join(specs) + "\n")
+    if out is None:
+        return {}
+    texts, pos = {}, 0
+    for spec in specs:
+        end = out.find(b"\n", pos)
+        if end < 0:
+            break
+        head = out[pos:end].split()
+        pos = end + 1
+        if len(head) != 3:          # "<spec> missing"
+            continue
+        size = int(head[2])
+        texts[spec] = out[pos:pos + size].decode("utf-8", "replace")
+        pos += size + 1
+    return texts
+
+
+def _file_trail(path):  # implements: REQ-REVISION-1157
+    """(top, commits) for one requirement file, or (None, reason)."""
     # realpath: an 8.3 short name (RUNNER~1, REQ-X-~1.MD) is not the name
     # git keeps, and `git log -- <short>` finds no commit.
     path = os.path.realpath(path)
     folder = os.path.dirname(path)
     top = (_git(["rev-parse", "--show-toplevel"], cwd=folder) or "").strip()
     if not top:
-        return _unavailable("not a git work tree")
+        return None, "not a git work tree"
     shallow = (_git(["rev-parse", "--is-shallow-repository"], cwd=top) or "")
     if shallow.strip() == "true":
-        return _unavailable("shallow clone")
+        return None, "shallow clone"
     # git's own prefix, not os.path.relpath against --show-toplevel, which
     # can name the same directory another way (a drive's case, a junction).
     prefix = (_git(["rev-parse", "--show-prefix"], cwd=folder) or "").strip()
-    rel = prefix + os.path.basename(path)
-    commits = _commits(top, rel)
+    commits = _commits(top, prefix + os.path.basename(path))
     if not commits:
-        return _unavailable("the file has no committed history")
+        return None, "the file has no committed history"
+    return top, commits
+
+
+def requirement_history(path, rid, current_body=None):
+    # implements: ARCH-SHOW-015  # implements: REQ-REVISION-1157
+    # implements: REQ-REVISION-1158
+    """The contract revisions of `rid`, oldest first, each with the units
+    it added and removed against the revision before it."""
+    top, commits = _file_trail(path)
+    if top is None:
+        return _unavailable(commits)
+    texts = _blob_texts(top, [c[0] + ":" + c[3] for c in commits])
+    return _history_in(top, commits, texts, rid, current_body)
+
+
+def corpus_history(reqs):  # implements: REQ-REVISION-1159
+    """{id: history} for every requirement, one `git log` per file and one
+    blob reader for the whole corpus. What `sync --history` puts in
+    `_map.html`."""
+    by_path = {}
+    for rid, r in sorted(reqs.items()):
+        by_path.setdefault(r["path"], []).append(rid)
+    trails = {p: _file_trail(p) for p in by_path}
+    specs = {}
+    for top, commits in trails.values():
+        if top:
+            specs.setdefault(top, set()).update(
+                c[0] + ":" + c[3] for c in commits)
+    texts = {}
+    for top, wanted in specs.items():
+        texts.update(_blob_texts(top, sorted(wanted)))
+    out = {}
+    for p, rids in by_path.items():
+        top, commits = trails[p]
+        for rid in rids:
+            out[rid] = (_unavailable(commits) if top is None else _history_in(
+                top, commits, texts, rid, reqs[rid]["body"]))
+    return out
+
+
+def _history_in(top, commits, texts, rid, current_body):
+    # implements: REQ-REVISION-1157  # implements: REQ-REVISION-1158
     revs, found, first, gone = [], 0, None, []
     prev_ids = None
     for sha, date, subj, at in commits:
-        blocks = _blocks(_git(["show", "{}:{}".format(sha, at)], cwd=top))
+        blocks = _blocks(texts.get(sha + ":" + at))
         if rid not in blocks:
             prev_ids = set(blocks)
             continue

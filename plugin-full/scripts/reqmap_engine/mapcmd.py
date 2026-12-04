@@ -22,7 +22,7 @@ from .targets import load_targets
 from .viewer import render_html
 
 
-def cmd_map(ws, root=".", check=False, findings=None):
+def cmd_map(ws, root=".", check=False, findings=None, history=False):
     # implements: ARCH-MAP-007  # implements: REQ-FINDINGS-856
     # implements: REQ-MAP-870
     """Regenerate every derived view of the corpus — `_map.md`,
@@ -40,6 +40,9 @@ def cmd_map(ws, root=".", check=False, findings=None):
     if check:
         return _map_check(data, ws, root, findings)
 
+    if history:  # implements: REQ-REVISION-1159 - _map.html only, on request
+        from .revisions import corpus_history
+        data["revisions"] = corpus_history(reqs)
     md_out   = render_md(data, reqs_dir)
     json_out = render_json(data, reqs_dir)
     html_out = render_html(data, reqs_dir)

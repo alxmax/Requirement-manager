@@ -132,6 +132,8 @@ def _build_json_text(data, compact=None, stamped=False):
             payload["branch"] = data["branch"]
         if data.get("forge"):                   # implements: REQ-BUGS-1129
             payload["forge"] = data["forge"]
+        if data.get("revisions"):               # implements: REQ-REVISION-1159
+            payload["revisions"] = data["revisions"]
     compact =cfg.MAP_PROFILE == "compact" if compact is None else compact
     return _utf8_safe(json.dumps(
         payload, indent=None if compact else 2, ensure_ascii=False,

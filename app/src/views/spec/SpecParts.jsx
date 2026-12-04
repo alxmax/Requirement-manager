@@ -1,7 +1,9 @@
 // implements: ARCH-VIEWER-007
 // implements: REQ-BUGS-1131
 import { Fragment } from "react";
-import { BUGS, coverageDetail, exemptReason } from "../../lib/data.js";
+import {
+  BUGS, REVISIONS, coverageDetail, exemptReason,
+} from "../../lib/data.js";
 import { mdInline, reqLinkProps } from "../../lib/ui.jsx";
 
 export function parseTranslatedBlocks(text) {
@@ -145,6 +147,57 @@ export function BugsSection({ r, t }) {
           {b.where && <span style={{ color: "var(--fg-muted)" }}> · {b.where}</span>}
         </div>
       ))}
+    </div>
+  );
+}
+
+/* How the contract changed, newest first: what each revision removed and
+ * added, and where git's answer stops. Nothing renders when the page was
+ * built without `sync --history`.  implements: REQ-REVISION-1159 */
+export function HistorySection({ r, t }) {
+  const h = REVISIONS[r.id];
+  if (!h) return null;
+  const head = <div className="eyebrow">{t("History — contract revisions")}</div>;
+  if (!h.available) {
+    return (
+      <div className="sec">{head}
+        <div className="member">{t("unavailable")} ({h.reason})</div>
+      </div>
+    );
+  }
+  const revs = h.revisions || [];
+  const end = h.trail_end;
+  const gone = end ? end.gone_in_same_commit || [] : [];
+  return (
+    <div className="sec history-sec">{head}
+      <div className="member">
+        {revs.length} {t("revision(s) over")} {h.commits} {t("commit(s)")}
+      </div>
+      {h.uncommitted && (
+        <div className="member warn">
+          {t("working tree: the contract differs from")} r{revs.length}
+        </div>
+      )}
+      {revs.slice().reverse().map((v, i) => (
+        <details className="rev" key={v.rev} open={i === 0}>
+          <summary>
+            <b>r{v.rev}</b> {v.date} <code>{v.commit}</code> {v.subject}
+            {v.status && <span className="rev-status"> [{v.status}]</span>}
+          </summary>
+          {v.removed.map((u, k) => (
+            <div className="rev-del" key={"d" + k}>{"− " + u}</div>))}
+          {v.added.map((u, k) => (
+            <div className="rev-add" key={"a" + k}>{"+ " + u}</div>))}
+        </details>
+      ))}
+      {end && (
+        <div className="member">
+          {t("trail ends at")} <code>{end.commit}</code>:{" "}
+          {end.file_created ? t("the file was created here")
+            : t("this id is not in the file before it")}
+          {gone.length > 0 && <>; {t("deleted in the same commit")}: {gone.join(", ")}</>}
+        </div>
+      )}
     </div>
   );
 }

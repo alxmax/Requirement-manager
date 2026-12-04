@@ -221,6 +221,10 @@
             "type": "boolean",
             "description": "Also regenerate the aggregated open-questions file."
           },
+          "history": {
+            "type": "boolean",
+            "description": "Also put every requirement's contract revisions, read from git, in _map.html, where the viewer shows them under each requirement. Never in _map.json; a plain sync does not walk git for them."
+          },
           "attach": {
             "type": "string",
             "description": "HTML page to refresh the site's engine-owned regions in (scaffolds it if absent). Without it, `sync` refreshes docs/architecture.html when that exists."
