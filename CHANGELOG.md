@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## plugin `v8.33.1` — 2026-12-05
+
+**Release v8.33.1.**
+
+**The directory edition no longer tells Claude or the user how to install a local MCP server.**
+
+- The plugin directory refused v8.32.0 because the directory edition's text gave the install commands for `requirement-manager-full`, which carries a local MCP server, and told the reader to run ordinary `init`, which writes `.mcp.json`. `SKILL.md`, `README.md` and the manifest now only name the other plugin, and `workflow.md`'s export note says what `init --minimal` creates.
+- Nothing in `plugin-full/` changes.
+
 ## plugin `v8.33.0` — 2026-12-04
 
 **Release v8.33.0.**

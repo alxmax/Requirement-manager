@@ -67,16 +67,9 @@ action or goal, offer those six choices with `AskUserQuestion`.
 
 ## The full plugin
 
-The full plugin adds the engine to seed into a repository, the MCP server, the
-pre-commit hook and the offline map viewer. When the user wants any of them, tell
-them it installs from the same marketplace as `requirement-manager-full`:
-
-```
-/plugin marketplace add alxmax/requirement-manager
-/plugin install requirement-manager-full@requirement-manager
-```
-
-Give the commands to the user; never download, copy or run engine code yourself.
+The engine, the pre-commit hook and the offline map viewer are in another plugin
+of this author, `requirement-manager-full`. When the user wants any of them, name
+that plugin; never download, copy or run engine code yourself.
 The engine is also available as the `alxmax/requirement-manager/check@v8` GitHub
 Action for CI ([CI and hooks](references/ci.md)).
 
