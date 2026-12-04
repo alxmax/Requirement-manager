@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-11-28",
+  "engine_version": "2026-12-04",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -402,7 +402,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:361"
+          "loc": "plugin-full/scripts/reqmap.py:364"
         },
         {
           "role": "tested-by",
@@ -513,7 +513,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:361"
+          "loc": "plugin-full/scripts/reqmap.py:364"
         },
         {
           "role": "tested-by",
@@ -1555,7 +1555,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:230"
+          "loc": "plugin-full/scripts/reqmap.py:233"
         },
         {
           "role": "tested-by",
@@ -1579,7 +1579,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:82"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:83"
         }
       ],
       "test_exempt": null,
@@ -1635,7 +1635,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:133"
+          "loc": "plugin-full/scripts/reqmap.py:136"
         },
         {
           "role": "tested-by",
@@ -2304,7 +2304,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:136"
+          "loc": "plugin-full/scripts/reqmap.py:139"
         },
         {
           "role": "tested-by",
@@ -2363,7 +2363,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:233"
+          "loc": "plugin-full/scripts/reqmap.py:236"
         },
         {
           "role": "tested-by",
@@ -2399,7 +2399,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:87"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:88"
         }
       ],
       "test_exempt": null,
@@ -2497,7 +2497,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:188"
+          "loc": "plugin-full/scripts/reqmap.py:191"
         },
         {
           "role": "tested-by",
@@ -2521,7 +2521,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:87"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:88"
         }
       ],
       "test_exempt": null,
@@ -2873,7 +2873,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:236"
+          "loc": "plugin-full/scripts/reqmap.py:239"
         },
         {
           "role": "tested-by",
@@ -2945,7 +2945,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:96"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:97"
         }
       ],
       "test_exempt": null,
@@ -3057,7 +3057,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:247"
+          "loc": "plugin-full/scripts/reqmap.py:250"
         },
         {
           "role": "tested-by",
@@ -3430,7 +3430,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:101"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:102"
         }
       ],
       "test_exempt": null,
@@ -4849,11 +4849,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:266"
+          "loc": "plugin-full/scripts/reqmap.py:269"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:273"
+          "loc": "plugin-full/scripts/reqmap.py:276"
         },
         {
           "role": "tested-by",
@@ -5626,7 +5626,7 @@
       "title": "`ask` holds the questions, `gate` the verdict",
       "intent": "`gate` was two things under one name: the commit verdict every hook runs, and every question the engine can answer, sixteen flags in all. A reader choosing a flag had to know which of them run the verdict and which never do. ADR-0044 moves the questions to their own verb.",
       "contract": [
-        "The command registry gives `gate` exactly twelve flags: `--audit`, `--risk`, `--show`, `--all`, `--untagged`, `--badge`, `--strict`, `--json`, `--since`, `--no-lint`, `--no-map-check` and `--full`.",
+        "The command registry gives `gate` exactly thirteen flags: `--audit`, `--risk`, `--show`, `--history`, `--all`, `--untagged`, `--badge`, `--strict`, `--json`, `--since`, `--no-lint`, `--no-map-check` and `--full`.",
         "`ask` owns `--search`, `--dupes`, `--design`, `--review`, `--i18n`, `--top`, `--threshold` and `--json`. `ask --review` with no id plans the whole corpus.",
         "`ask --design` and `ask --i18n` are accepted through v8.x and do nothing but print one stderr line naming v8.2.0 and ADR-0047, exiting 0; so are `init --no-site` and `sync --attach`.",
         "Since v8.0.0, `gate` given one of `ask`'s flags exits 2 with one stderr line naming `ask`, and runs nothing.",
@@ -5636,7 +5636,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the registry splits the flags\n  Given  the command registry\n  When   the flags of `gate` and `ask` are read\n  Then   `gate` has twelve, none of them a moved flag, and `ask` has every moved flag\n\nCASE-2 — the old spelling is refused\n  Given  a corpus and each moved spelling\n  When   it runs as `gate …`\n  Then   it exits 2, stderr names `ask`, and no verdict is printed\n\nCASE-3 — `ask` refuses what it does not own\n  Given  a corpus\n  When   `ask` runs with no mode, or with `--strict`, `--risk`, `--since` or `--show`\n  Then   it exits 2 and no verdict is printed\n\nCASE-4 — the MCP tools ask `ask`\n  Given  the MCP tool table\n  When   each tool's verb and flags are read\n  Then   no tool pairs `gate` with a flag `ask` owns\n\nCASE-5 — every verb refuses a flag it does not own\n  Given  a corpus\n  When   `gate --wipe`, `sync --wipe`, `gate --plan`, `init --strict`, `clarify --risk` or\n         `sync --search` runs\n  Then   each exits 2, stderr names the verb that owns the flag, and nothing is written\n\n--------------------",
+      "accept": "CASE-1 — the registry splits the flags\n  Given  the command registry\n  When   the flags of `gate` and `ask` are read\n  Then   `gate` has thirteen, none of them a moved flag, and `ask` has every moved flag\n\nCASE-2 — the old spelling is refused\n  Given  a corpus and each moved spelling\n  When   it runs as `gate …`\n  Then   it exits 2, stderr names `ask`, and no verdict is printed\n\nCASE-3 — `ask` refuses what it does not own\n  Given  a corpus\n  When   `ask` runs with no mode, or with `--strict`, `--risk`, `--since` or `--show`\n  Then   it exits 2 and no verdict is printed\n\nCASE-4 — the MCP tools ask `ask`\n  Given  the MCP tool table\n  When   each tool's verb and flags are read\n  Then   no tool pairs `gate` with a flag `ask` owns\n\nCASE-5 — every verb refuses a flag it does not own\n  Given  a corpus\n  When   `gate --wipe`, `sync --wipe`, `gate --plan`, `init --strict`, `clarify --risk` or\n         `sync --search` runs\n  Then   each exits 2, stderr names the verb that owns the flag, and nothing is written\n\n--------------------",
       "input": "",
       "output": "",
       "desc": "",
@@ -5649,11 +5649,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:172"
+          "loc": "plugin-full/scripts/reqmap.py:175"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:182"
+          "loc": "plugin-full/scripts/reqmap.py:185"
         },
         {
           "role": "tested-by",
@@ -5665,11 +5665,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:117"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:118"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:131"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:132"
         }
       ],
       "test_exempt": null,
@@ -5853,7 +5853,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:341"
+          "loc": "plugin-full/scripts/reqmap.py:344"
         },
         {
           "role": "tested-by",
@@ -13716,15 +13716,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:153"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:157"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:358"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:362"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:406"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:410"
         },
         {
           "role": "implements",
@@ -13774,19 +13774,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:255"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:259"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:358"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:362"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:390"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:394"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:406"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:410"
         }
       ],
       "test_exempt": null,
@@ -13837,19 +13837,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:153"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:157"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:178"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:182"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:213"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:217"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:233"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:237"
         }
       ],
       "test_exempt": null,
@@ -13950,19 +13950,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:272"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:276"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:281"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:285"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:304"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:308"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:314"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:318"
         }
       ],
       "test_exempt": null,
@@ -15983,11 +15983,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:387"
+          "loc": "plugin-full/scripts/reqmap.py:390"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:408"
+          "loc": "plugin-full/scripts/reqmap.py:411"
         },
         {
           "role": "tested-by",
@@ -16042,7 +16042,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:408"
+          "loc": "plugin-full/scripts/reqmap.py:411"
         },
         {
           "role": "tested-by",
@@ -16395,7 +16395,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:277"
+          "loc": "plugin-full/scripts/reqmap.py:280"
         },
         {
           "role": "tested-by",
@@ -16958,7 +16958,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:321"
+          "loc": "plugin-full/scripts/reqmap.py:324"
         },
         {
           "role": "tested-by",
@@ -21528,7 +21528,9 @@
         "`show <ID>` prints one consolidated, read-only, human-readable view of a single requirement: a header, the full intent, and the contract bullets. [[REQ-SHOW-917]]",
         "`show` prints dependencies in both directions (the `depends_on` ids and the reverse edges) and the code members grouped by role with their `file:line`. [[REQ-SHOW-918]]",
         "`show` lists the open `## Verify intent` questions and the risk signals with their advice, reusing the same sources as `findings` and `next`. [[REQ-SHOW-919]]",
-        "`show` returns zero for a known id and a non-zero code with a clear message for an unknown one. [[REQ-SHOW-919]]"
+        "`show` returns zero for a known id and a non-zero code with a clear message for an unknown one. [[REQ-SHOW-919]]",
+        "`show --history` adds the requirement's contract revisions, read from git and never stored, each with the clauses and cases it changed. [[REQ-REVISION-1157]]",
+        "`show --history` says where git cannot answer, instead of printing a shorter list that looks complete. [[REQ-REVISION-1158]]"
       ],
       "verify": [],
       "notes": [
@@ -21554,7 +21556,9 @@
       "satisfied_by": [
         "REQ-SHOW-917",
         "REQ-SHOW-918",
-        "REQ-SHOW-919"
+        "REQ-SHOW-919",
+        "REQ-REVISION-1157",
+        "REQ-REVISION-1158"
       ],
       "members": [
         {
@@ -21564,6 +21568,14 @@
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_report.py:3975"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:64"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:104"
         },
         {
           "role": "implements",
@@ -21580,15 +21592,7 @@
       "risks": [],
       "clauses": 6,
       "covered": 6,
-      "clarify": [],
-      "i18n": {
-        "ro": {
-          "title": "Dosar pentru o singură cerință",
-          "intent": "Pentru a înțelege o cerință astăzi, deschizi fișierul ei, apoi cauți prin alte fișiere pentru a vedea ce depinde de ea și ce cod o duce la îndeplinire. Aceasta adună tot acest lucru pe un singur ecran: titlul și intenția, ce promite, de ce depinde și ce depinde de ea, unde trăiește în cod, orice întrebări deschise, și orice semnale de risc. Fără aceasta, a răspunde la \"ce face asta și unde este?\" înseamnă referențierea încrucișată a mai multor fișiere manual.",
-          "contract": "> Pentru a înțelege o cerință astăzi, deschizi fișierul ei, apoi cauți prin alte\n> fișiere pentru a vedea ce depinde de ea și ce cod o duce la îndeplinire. Aceasta\n> adună tot acest lucru pe un singur ecran: titlul și intenția, ce promite, de ce\n> depinde și ce depinde de ea, unde trăiește în cod, orice întrebări deschise, și\n> orice semnale de risc. Fără aceasta, a răspunde la \"ce face asta și unde este?\"\n> înseamnă referențierea încrucișată a mai multor fișiere manual.\n\nFiecare punct de mai jos este obligatoriu.\n- `show <ID>` afișează o vizualizare consolidată, doar-citire, lizibilă pentru oameni, a unei singure cerințe: un antet, intenția completă, și punctele de contract. [[REQ-SHOW-917]]\n- `show` afișează dependențele în ambele direcții (id-urile `depends_on` și muchiile inverse) și membrii de cod grupați pe rol cu `file:line`-ul lor. [[REQ-SHOW-918]]\n- `show` listează întrebările deschise `## Verify intent` și semnalele de risc cu sfatul lor, refolosind aceleași surse ca `findings` și `next`. [[REQ-SHOW-919]]\n- `show` returnează zero pentru un id cunoscut și un cod diferit de zero cu un mesaj clar pentru unul necunoscut. [[REQ-SHOW-919]]",
-          "acceptance": "CASE-1\n  Given  un id cunoscut\n  When   `show` rulează\n  Then   afișează id-ul, status-ul, și layer-ul pe linia de antet și returnează zero\n\nCASE-2\n  Given  o cerință cu un câmp `priority`\n  When   `show` rulează\n  Then   valoarea de prioritate apare pe linia de antet; în absența ei, antetul nu poartă\n         niciun segment gol de prioritate\n\nCASE-3\n  Given  un id necunoscut\n  When   `show` rulează\n  Then   afișează un mesaj \"no requirement with id\" și returnează un cod diferit de zero\n\nCASE-4\n  Given  o cerință de care depinde altă cerință\n  When   `show` rulează\n  Then   id-ul dependentului apare sub \"Depended on by\"\n\nCASE-5\n  Given  o cerință cu un membru etichetat\n  When   `show` rulează\n  Then   rolul membrului și `file:line` apar sub membri\n\nCASE-6\n  Given  o cerință cu un punct verify-intent deschis\n  When   `show` rulează\n  Then   acel punct apare iar un punct placeholder \"None\" nu"
-        }
-      }
+      "clarify": []
     },
     {
       "id": "REQ-SHOW-917",
@@ -21758,6 +21762,153 @@
       "clauses": 4,
       "covered": 4,
       "clarify": []
+    },
+    {
+      "id": "REQ-REVISION-1157",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "A revision is a contract change, read from git",
+      "intent": "Today you edit a requirement, tomorrow someone asks what it used to say. The answer is already in git; what is missing is a way to read it as the requirement's own history rather than as the file's. Counting only contract changes keeps a reworded explanation or a neighbour's edit from looking like a new version.",
+      "contract": [
+        "A revision is a change of the requirement's `binding_hash` along the first-parent history of its file. An edit to the intent quote, the Context, the frontmatter or another block in the same file is not one.",
+        "A contract that returns to an earlier wording is a new revision, not the old one again.",
+        "Each revision lists the units it removed and added against the revision before it. A unit is one clause bullet, one bold group label or one case, its continuation lines joined.",
+        "The file is followed across renames and moves.",
+        "Nothing is stored: no lock, map, sidecar or frontmatter field is written."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — an edit outside the contract is not a revision\n  Given  a committed requirement, then a commit changing only its intent quote and one\n         changing another block in the same file\n  When   its history is read\n  Then   it has one revision\n\nCASE-2 — a contract that returns to an earlier wording counts again\n  Given  commits whose contracts read A, A, B, A\n  When   its history is read\n  Then   it has three revisions\n\nCASE-3 — a revision names the clause it changed\n  Given  a committed requirement whose one clause is then reworded\n  When   its history is read\n  Then   the second revision removes the old wording and adds the new one\n\nCASE-4 — a moved file keeps its earlier revisions\n  Given  a requirement with two contract revisions whose file is then moved to another\n         directory\n  When   its history is read\n  Then   it still has two revisions\n\nCASE-5 — reading the history writes nothing\n  Given  a repository with committed requirement, lock and map files\n  When   `gate --show ID --history` runs\n  Then   `git status --porcelain` prints the same before and after",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-SHOW-015"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:64"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:34"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:53"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:104"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 5,
+      "covered": 5,
+      "clarify": [
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVISION-1158",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The history says where git cannot answer",
+      "intent": "A history that silently starts late is worse than none: the reader takes the first entry as the requirement's birth. A shallow CI clone, an id renamed inside a file and a file born while its predecessors were deleted all look like a short, complete list unless the tool says otherwise.",
+      "contract": [
+        "`gate --show ID --history` prints the dossier, then the revisions newest first, each with its date, commit, subject (a merge's pull request title instead of its merge line), status and removed/added units.",
+        "In a shallow clone, outside a git work tree, or for a file with no commit, it prints `History: unavailable (<reason>)` and numbers no revision.",
+        "When the id first appears in a file that already existed, it prints `trail ends at <sha>: <id> is not in this file before it`, with the ids gone from the file in that commit.",
+        "When the file was created in a commit that deleted requirement files beside it, it prints `trail ends at <sha>: the file was created here`, with those files, ones sharing the requirement's trailing number first.",
+        "When the working tree's contract differs from the last revision, it says so.",
+        "`--json` carries the same history under `history`. The exit code is the one `--show` returns: what git cannot answer never changes it."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — a shallow clone is named, not numbered\n  Given  a depth-1 clone of a repository whose requirement has two revisions\n  When   `gate --show ID --history` runs\n  Then   it prints `History: unavailable (shallow clone)`, no `r1`, and exits 0\n\nCASE-2 — an id renamed inside its file ends the trail visibly\n  Given  a file whose block was committed as `REQ-X-001`, then renamed to `ARCH-X-001`\n  When   the history of `ARCH-X-001` is printed\n  Then   it shows `trail ends at` that commit and names `REQ-X-001`\n\nCASE-3 — a file born beside deleted ones names them\n  Given  a commit that deletes `requirements/REQ-Y-002.md` and creates\n         `requirements/ARCH-Y-002.md`, with contents git does not pair as a rename\n  When   the history of `ARCH-Y-002` is printed\n  Then   it shows `the file was created here` and names `REQ-Y-002`\n\nCASE-4 — an uncommitted contract edit is reported\n  Given  a committed requirement whose clause is then edited and not committed\n  When   `gate --show ID --history` runs\n  Then   it prints that the working tree differs from the last revision\n\nCASE-5 — the JSON form carries the history and keeps the exit code\n  Given  a committed requirement and an unknown id\n  When   `gate --show ID --history --json` runs on each\n  Then   the first prints an object whose `history.revisions` has one entry and exits 0;\n         the second prints an object with `error` and exits 1",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-SHOW-015"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap.py:121"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:132"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:82"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:105"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:165"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:203"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 5,
+      "covered": 5,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 6 clauses and 5 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
     },
     {
       "id": "ARCH-SIMILAR-016",
@@ -29055,6 +29206,14 @@
       "ARCH-SHOW-015"
     ],
     [
+      "REQ-REVISION-1157",
+      "ARCH-SHOW-015"
+    ],
+    [
+      "REQ-REVISION-1158",
+      "ARCH-SHOW-015"
+    ],
+    [
       "ARCH-SIMILAR-016",
       "SYS-QUALITY-104"
     ],
@@ -29882,6 +30041,36 @@
       "unpark": "a second consumer is found with a hand-edited vendored viewer",
       "done": false,
       "category": "Viewer",
+      "context": "",
+      "section_date": null
+    },
+    {
+      "name": "`gate --show ID --history` names the plugin release that first shipped each contract revision, and prints `release unknown (no tags)` when none is fetched (ADR-0098)",
+      "horizon": "later",
+      "req": "REQ-REVISION-1158",
+      "unpark": "every CI checkout of this repository fetches tags, so the committed map and the history read the same releases",
+      "done": false,
+      "category": "Requirement history",
+      "context": "",
+      "section_date": null
+    },
+    {
+      "name": "The viewer shows a requirement's contract revisions, read on demand rather than from `_map.json` (ADR-0098)",
+      "horizon": "later",
+      "req": "ARCH-SHOW-015",
+      "unpark": "the release anchor above ships, and a reader asks for the history outside a terminal",
+      "done": false,
+      "category": "Requirement history",
+      "context": "",
+      "section_date": null
+    },
+    {
+      "name": "The history follows an old id into the file it was renamed from, by its stem and number (ADR-0098)",
+      "horizon": "later",
+      "req": "REQ-REVISION-1158",
+      "unpark": "a second request to see a requirement's history from before a rename",
+      "done": false,
+      "category": "Requirement history",
       "context": "",
       "section_date": null
     }
@@ -31651,7 +31840,7 @@
           "date": "2026-11-28",
           "headline": "Release v8.31.0",
           "body": "**Release v8.31.0.**\n\n**The design review's thresholds move to the looser end of common linters, and a file past 1000 lines is told to split (ADR-0097).**\n\n- `DESIGN_PARAMS_MAX` is 7 and `DESIGN_NESTING_MAX` is 5 (were 6 and 4).\n- `DESIGN_FILE_MAX_LINES` is 750 (was 500), and a new `DESIGN_FILE_SPLIT_LINES`, 1000, turns a longer file's `file-too-long` into one `file-must-split` naming that limit. Both stay advice and never enter the gate (REQ-DESIGN-953 CASE-5).\n- A `smoke/` directory is test code, like `tests/` and `e2e/`: the design review, `draft --plan` candidates and every other test-path reader skip it. A viewer's render checks under `app/scripts/smoke/` were reported as two overlong production files (REQ-CANDIDATES-827 CASE-2).\n- This repository's engine shape is checked by the suite: no file of `reqmap.py` or `reqmap_engine/` over the lines, and no line over the columns, that `CLAUDE.md` states (REQ-SELFGATE-990 CASE-6).\n- The candidates the review still named are fixed by naming a step: wide translation lines wrapped, `BugChart`'s legend and week targets as components, and `sync --fix --duplicate-of` checking against the ids it already read instead of reading them again. `ask --design` reads 0 candidates in this repository.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-28`.",
-          "first_commit": "2026-11-28",
+          "first_commit": "2026-11-27",
           "last_commit": "2026-11-28"
         },
         {
@@ -31767,6 +31956,27 @@
           "last_commit": "2026-11-15"
         }
       ]
+    },
+    {
+      "month": "2026-12",
+      "count": 1,
+      "first": "2026-12-03",
+      "last": "2026-12-03",
+      "versions": [
+        "v8.32.0"
+      ],
+      "landmark": "v8.32.0",
+      "headline": "Release v8.32.0",
+      "entries": [
+        {
+          "version": "v8.32.0",
+          "date": "2026-12-03",
+          "headline": "Release v8.32.0",
+          "body": "**Release v8.32.0.**\n\n**`gate --show ID --history` shows how a requirement's contract changed, read from git and never stored (ADR-0098).**\n\n- A revision is a change of the contract hash along the first-parent history of the requirement's file; a reworded intent quote, the Context, the frontmatter or another block in the same file is not one. Revisions print newest first, each with the clauses and cases it removed and added, and the pull request title for a merge.\n- A shallow clone, a directory outside git or a file with no commit prints `History: unavailable (<reason>)`. An id that first appears in an existing file, or a file created beside deleted requirement files, prints `trail ends at <sha>` with what left in that commit, so a history that starts late never reads as complete. An uncommitted contract edit is reported.\n- `reqmap_show` takes `history`; `--json` carries it under `history`. The exit code is `--show`'s.\n- Nothing enters `_map.json`, the locks or the frontmatter, and `sync` and `gate --full` never load the module.\n- `ROADMAP.md`'s \"Not now\" line that `git log -L` was enough is gone; the release anchor, the viewer and following an old id are parked under Later.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-12-04`.",
+          "first_commit": "2026-12-03",
+          "last_commit": "2026-12-03"
+        }
+      ]
     }
   ],
   "commands": [
@@ -31831,6 +32041,10 @@
         {
           "flag": "--show",
           "help": "Print one requirement's dossier: intent, contract, dependencies both ways, code members with file:line, open questions and risk signals."
+        },
+        {
+          "flag": "--history",
+          "help": "With --show: add the requirement's contract revisions, read from git, newest first, each with the clauses and cases it added and removed."
         },
         {
           "flag": "--all",
@@ -32076,8 +32290,8 @@
     }
   ],
   "design": {
-    "files": 155,
-    "clean_files": 155,
+    "files": 156,
+    "clean_files": 156,
     "score": 100,
     "candidates": {
       "encapsulation": 0,
@@ -32091,15 +32305,15 @@
   },
   "health": {
     "score": 99,
-    "total": 382,
-    "scored": 360,
+    "total": 384,
+    "scored": 362,
     "healthy": 358,
     "exempt": 5,
     "deprecated": 22,
     "confirmed": 358,
-    "implemented": 350,
-    "tested": 351,
-    "drafts": 2,
+    "implemented": 352,
+    "tested": 353,
+    "drafts": 4,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -32109,6 +32323,20 @@
     "reviewed_score": 100,
     "reviewed_total": 358,
     "unhealthy": [
+      {
+        "id": "REQ-REVISION-1157",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVISION-1158",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
       {
         "id": "REQ-VIEWER-1151",
         "status": "draft",
@@ -32272,10 +32500,10 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 206,
-      "tagged_files": 201,
-      "production_files": 170,
-      "drift_files": 108
+      "code_files": 208,
+      "tagged_files": 203,
+      "production_files": 171,
+      "drift_files": 109
     },
     "suggestions": {},
     "hygiene": {

@@ -120,6 +120,15 @@ COMMANDS = {
              "help": "Print one requirement's dossier: intent, contract, "
                      "dependencies both ways, code members with file:line, "
                      "open questions and risk signals."},
+            {"name": "history", "flag": "--history",
+             "consumer": [
+                 "plugin-full/skills/requirement-manager/references/mcp.md",
+                 "plugin-full/scripts/reqmap_engine/mcp.py",
+             ],
+             "type": "bool",
+             "help": "With --show: add the requirement's contract "
+                     "revisions, read from git, newest first, each with "
+                     "the clauses and cases it added and removed."},
             {"name": "show_all", "flag": "--all",
              "consumer": "plugin-full/scripts/reqmap_engine/mcp.py", "type": "bool",
              "help": "With --risk: expand every bucket instead of the top "

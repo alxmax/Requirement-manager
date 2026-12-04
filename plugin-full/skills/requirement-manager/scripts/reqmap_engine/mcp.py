@@ -76,7 +76,11 @@ MCP_TOOLS = (
                     "code members, open questions and risk signals, as "
                     "JSON with the requirement's frontmatter and body.",
      "params": [_param("id", "str", _ID, "--show", required=True,
-                       **_ID_ARGS)]},
+                       **_ID_ARGS),
+                _param("history", "bool",
+                       "Add the contract revisions read from git, each "
+                       "with the clauses it added and removed.",
+                       "--history")]},
     {"name": "reqmap_search", "argv": ["ask", *_JSON], "writes": False,
      "description": "Requirements ranked by relevance to a free-text "
                     "query, as JSON; an id in the query is matched first.",

@@ -118,6 +118,9 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         # the same walk; ws.levels() only re-walks when --cache forced the
         # scan_members-only path (cache is scan_members-only, see scan_all's
         # docstring).
+        if a.history:  # implements: REQ-REVISION-1158
+            from reqmap_engine.revisions import cmd_history
+            return cmd_history(ws, a.mode_show, ws.levels(), a.as_json)
         return cmd_show(ws, a.mode_show, ws.levels(), as_json=a.as_json)
     # The whole verdict, in the order every hook and CI already ran it: link
     # sync + drift + test-link, then requirement readability, then map
@@ -448,7 +451,7 @@ _LAZY_MODULES = ("retire", "retireapply", "review", "mcp", "audit", "design",
                  "plandrift", "planschema", "release",
                  "testgaps", "init", "levelshape", "watch", "todoparse",
                  "draftquestions", "auditrun", "customtrace", "bugs", "bugclose",
-                 "bugreqs", "sourcerows")
+                 "bugreqs", "sourcerows", "revisions")
 
 
 def __getattr__(name):

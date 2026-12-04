@@ -149,6 +149,10 @@
       "hash": "bdb585a68071",
       "reason": "plugin/ -> plugin-full/ move for the directory submission; the full edition's statements now name plugin-full/ and requirement-manager-full"
     },
+    "ARCH-SHOW-015": {
+      "hash": "d43624de40a5",
+      "reason": "ARCH-SHOW-015 gains the two --history obligations (REQ-REVISION-1157/1158, ADR-0098)"
+    },
     "ARCH-SIMILAR-016": {
       "hash": "906bc44a1966",
       "reason": "distinct_from; CHECK-831 fold"
@@ -294,8 +298,8 @@
       "reason": "clarify: over-scoped on lint's predicate, actor in subject position, sync tracks blocking rules only"
     },
     "REQ-CMDREGISTRY-1031": {
-      "hash": "6a3e2b9a405e",
-      "reason": "clarify: clause-without-case is a guess, number-without-unit retired, a need is not asked for a failure path (ADR-0075); 1031 counts twelve flags"
+      "hash": "3a3a8f14753a",
+      "reason": "REQ-CMDREGISTRY-1031: gate gains --history, a --show modifier (ADR-0098)"
     },
     "REQ-CMDREGISTRY-834": {
       "hash": "7e6c909fe620",

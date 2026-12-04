@@ -3251,10 +3251,10 @@ class AskVerbRegistry(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @un
 
     MOVED = {"--search", "--dupes", "--design", "--review", "--i18n", "--top", "--threshold"}
 
-    def test_gate_owns_twelve_flags_and_ask_the_questions(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-1
+    def test_gate_owns_thirteen_flags_and_ask_the_questions(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-1
         gate = {p["flag"] for p in R.COMMANDS["gate"]["params"]}
         ask = {p["flag"] for p in R.COMMANDS["ask"]["params"]}
-        self.assertEqual(12, len(R.COMMANDS["gate"]["params"]))
+        self.assertEqual(13, len(R.COMMANDS["gate"]["params"]))
         self.assertEqual(set(), gate & self.MOVED)
         self.assertLessEqual(self.MOVED, ask)
         self.assertIn("ask", dict(R.COMMAND_GROUPS)["read"])

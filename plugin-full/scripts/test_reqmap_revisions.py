@@ -1,0 +1,198 @@
+"""A requirement's contract revisions, read from git (ADR-0098): what counts as
+one, and what the history says where git cannot answer.
+
+Part of the `test_reqmap` suite — run it through the aggregator
+(`python scripts/test_reqmap.py`), or on its own with
+`python -m unittest test_reqmap_revisions`.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from reqmap_engine.revisions import requirement_history
+
+ENGINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reqmap.py")
+RID = "REQ-X-001"
+_ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com",
+            GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com")
+
+
+def _block(rid, clause, intent="Why it exists.", case="it holds"):
+    return ("---\nid: {}\nstatus: draft\nlayer: feature\nowner: t\n---\n\n"
+            "# Thing\n\n## Description\n> {}\n\nEvery bullet below is binding.\n"
+            "- {}\n\n## Cases\nCASE-1 — {}\n  Given  a\n  When   b\n  Then   c\n"
+            ).format(rid, intent, clause, case)
+
+
+def _git(d, *args):
+    return subprocess.run(["git", *args], cwd=d, env=_ENV, check=True,
+                          capture_output=True, text=True,
+                          encoding="utf-8").stdout
+
+
+def _repo(test):
+    d = tempfile.mkdtemp()
+    test.addCleanup(shutil.rmtree, d, True)
+    _git(d, "init", "-q", "-b", "main")
+    return d
+
+
+def _commit(d, rel, text, msg="edit"):
+    path = os.path.join(d, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    _git(d, "add", "-A")
+    _git(d, "commit", "-q", "-m", msg)
+    return path
+
+
+def _run(cwd, *args):
+    return subprocess.run([sys.executable, "-X", "utf8", ENGINE, *args],
+                          cwd=cwd, capture_output=True, text=True,
+                          encoding="utf-8", timeout=120)
+
+
+REL = "requirements/{}.md".format(RID)
+
+
+class ARevisionIsAContractChange(unittest.TestCase):  # tested-by: REQ-REVISION-1157 @integration  # tested-by: ARCH-SHOW-015 @integration
+
+    def test_an_edit_outside_the_contract_is_not_a_revision(self):
+        # verifies: REQ-REVISION-1157#CASE-1
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`f` returns 1."))
+        _commit(d, REL, _block(RID, "`f` returns 1.", intent="A better why."))
+        path = _commit(d, REL, _block(RID, "`f` returns 1.", intent="A better why.")
+                       + "\n" + _block("REQ-X-002", "`g` returns 2."))
+        hist = requirement_history(path, RID)
+        self.assertTrue(hist["available"])
+        self.assertEqual(len(hist["revisions"]), 1)
+        self.assertEqual(hist["commits"], 3)
+
+    def test_a_contract_that_returns_to_an_earlier_wording_counts_again(self):
+        # verifies: REQ-REVISION-1157#CASE-2
+        d = _repo(self)
+        for clause, intent in (("A.", "w"), ("A.", "w2"), ("B.", "w2"), ("A.", "w2")):
+            path = _commit(d, REL, _block(RID, clause, intent=intent))
+        self.assertEqual(len(requirement_history(path, RID)["revisions"]), 3)
+
+    def test_a_revision_names_the_clause_it_changed(self):
+        # verifies: REQ-REVISION-1157#CASE-3
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`f` returns 1."))
+        path = _commit(d, REL, _block(RID, "`f` returns 2."))
+        r2 = requirement_history(path, RID)["revisions"][1]
+        self.assertEqual(r2["removed"], ["`f` returns 1."])
+        self.assertEqual(r2["added"], ["`f` returns 2."])
+
+    def test_a_moved_file_keeps_its_earlier_revisions(self):
+        # verifies: REQ-REVISION-1157#CASE-4
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`f` returns 1."))
+        _commit(d, REL, _block(RID, "`f` returns 2."))
+        os.makedirs(os.path.join(d, "pkg"))
+        _git(d, "mv", "requirements", "pkg/requirements")
+        _git(d, "commit", "-q", "-m", "move")
+        hist = requirement_history(os.path.join(d, "pkg", REL), RID)
+        self.assertEqual(len(hist["revisions"]), 2)
+        self.assertIsNone(hist["trail_end"])
+
+    @unittest.skipUnless(os.name == "nt", "8.3 short names are a Windows path form")
+    def test_a_short_windows_path_finds_the_same_history(self):
+        # A Windows runner's temp dir is RUNNER~1: git keeps the long name.
+        import ctypes
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`f` returns 1."))
+        path = _commit(d, REL, _block(RID, "`f` returns 2."))
+        buf = ctypes.create_unicode_buffer(1024)
+        ctypes.windll.kernel32.GetShortPathNameW(path, buf, 1024)
+        self.assertEqual(len(requirement_history(buf.value, RID)["revisions"]), 2)
+
+    def test_reading_the_history_writes_nothing(self):
+        # verifies: REQ-REVISION-1157#CASE-5
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`f` returns 1."))
+        _commit(d, "a.py", "# implements: {}\nx = 1\n".format(RID))
+        _run(d, "sync")   # writes the lock and the map; its verdict is not this test's
+        self.assertTrue(os.path.exists(os.path.join(d, "requirements", "_reqlock.json")))
+        _git(d, "add", "-A")
+        _git(d, "commit", "-q", "-m", "baseline")
+        before = _git(d, "status", "--porcelain")
+        out = _run(d, "gate", "--show", RID, "--history")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(_git(d, "status", "--porcelain"), before)
+
+
+class TheHistorySaysWhereGitCannotAnswer(unittest.TestCase):  # tested-by: REQ-REVISION-1158 @integration
+
+    def test_a_shallow_clone_is_named_not_numbered(self):
+        # verifies: REQ-REVISION-1158#CASE-1
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`f` returns 1."))
+        _commit(d, REL, _block(RID, "`f` returns 2."))
+        c = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, c, True)
+        url = "file:///" + d.replace("\\", "/").lstrip("/")
+        _git(c, "clone", "-q", "--depth", "1", url, "s")
+        out = _run(os.path.join(c, "s"), "gate", "--show", RID, "--history")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("History: unavailable (shallow clone)", out.stdout)
+        self.assertNotIn(" r1 ", out.stdout)
+
+    def test_an_id_renamed_inside_its_file_ends_the_trail_visibly(self):
+        # verifies: REQ-REVISION-1158#CASE-2
+        d = _repo(self)
+        rel = "requirements/X.md"
+        _commit(d, rel, _block(RID, "`f` returns 1."))
+        sha = _git(d, "rev-parse", "--short", "HEAD").strip()
+        _commit(d, rel, _block("ARCH-X-001", "`f` returns 1."), "rename")
+        new = _git(d, "rev-parse", "--short", "HEAD").strip()
+        out = _run(d, "gate", "--show", "ARCH-X-001", "--history").stdout
+        self.assertIn("trail ends at {}: ARCH-X-001 is not in this file "
+                      "before it".format(new), out)
+        self.assertIn(RID, out.split("trail ends at")[1])
+        self.assertNotEqual(sha, new)
+
+    def test_a_file_born_beside_deleted_ones_names_them(self):
+        # verifies: REQ-REVISION-1158#CASE-3
+        d = _repo(self)
+        _commit(d, "requirements/REQ-Y-002.md", _block("REQ-Y-002", "old words."))
+        _commit(d, "requirements/REQ-Z-007.md", _block("REQ-Z-007", "z."))
+        os.remove(os.path.join(d, "requirements", "REQ-Y-002.md"))
+        os.remove(os.path.join(d, "requirements", "REQ-Z-007.md"))
+        text = _block("ARCH-Y-002", "Entirely different obligations " * 8,
+                      intent="Another reason entirely, " * 6)
+        _commit(d, "requirements/ARCH-Y-002.md", text, "fold")
+        out = _run(d, "gate", "--show", "ARCH-Y-002", "--history").stdout
+        self.assertIn("the file was created here; deleted in the same commit: "
+                      "REQ-Y-002, REQ-Z-007", out)
+
+    def test_an_uncommitted_contract_edit_is_reported(self):
+        # verifies: REQ-REVISION-1158#CASE-4
+        d = _repo(self)
+        path = _commit(d, REL, _block(RID, "`f` returns 1."))
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(_block(RID, "`f` returns 3."))
+        out = _run(d, "gate", "--show", RID, "--history").stdout
+        self.assertIn("working tree: the contract differs from r1 (uncommitted)", out)
+
+    def test_the_json_form_carries_the_history_and_keeps_the_exit_code(self):
+        # verifies: REQ-REVISION-1158#CASE-5
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`f` returns 1."))
+        out = _run(d, "gate", "--show", RID, "--history", "--json")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(len(json.loads(out.stdout)["history"]["revisions"]), 1)
+        bad = _run(d, "gate", "--show", "NOPE-000", "--history", "--json")
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("error", json.loads(bad.stdout))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

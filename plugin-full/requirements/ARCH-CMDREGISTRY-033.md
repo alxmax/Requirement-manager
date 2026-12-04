@@ -197,9 +197,9 @@ satisfies: [ARCH-CMDREGISTRY-033]
 > them run the verdict and which never do. ADR-0044 moves the questions to their own verb.
 
 Every bullet below is binding.
-- The command registry gives `gate` exactly twelve flags: `--audit`, `--risk`, `--show`, `--all`,
-  `--untagged`, `--badge`, `--strict`, `--json`, `--since`, `--no-lint`, `--no-map-check` and
-  `--full`.
+- The command registry gives `gate` exactly thirteen flags: `--audit`, `--risk`, `--show`,
+  `--history`, `--all`, `--untagged`, `--badge`, `--strict`, `--json`, `--since`, `--no-lint`,
+  `--no-map-check` and `--full`.
 - `ask` owns `--search`, `--dupes`, `--design`, `--review`, `--i18n`, `--top`, `--threshold` and
   `--json`. `ask --review` with no id plans the whole corpus.
 - `ask --design` and `ask --i18n` are accepted through v8.x and do nothing but print one stderr
@@ -214,7 +214,7 @@ Every bullet below is binding.
 CASE-1 — the registry splits the flags
   Given  the command registry
   When   the flags of `gate` and `ask` are read
-  Then   `gate` has twelve, none of them a moved flag, and `ask` has every moved flag
+  Then   `gate` has thirteen, none of them a moved flag, and `ask` has every moved flag
 
 CASE-2 — the old spelling is refused
   Given  a corpus and each moved spelling

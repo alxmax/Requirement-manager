@@ -15,6 +15,7 @@ works the same from the shell.
 | Is the repo in step? (exit 1 is a FAIL verdict, not a tool error) | `reqmap_gate` | `gate` |
 | What should I do next? | `reqmap_next` / `reqmap_health` | `gate --risk` / `--risk --json` |
 | What does this requirement say, and where is its code? | `reqmap_show(id)` | `gate --show ID --json` |
+| How did this requirement change, and what did it say before? | `reqmap_show(id, history=true)` | `gate --show ID --history --json` |
 | Which requirement covers X? | `reqmap_search(query)` | `ask --search Q --json` |
 | Everything that is wrong, at once | `reqmap_audit` | `gate --audit --json` |
 | Do two contracts overlap? | `reqmap_dupes` | `ask --dupes --json` |
