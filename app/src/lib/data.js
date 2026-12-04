@@ -73,6 +73,11 @@ export let BRANCH = null;
  * engine version. Nothing renders for a map with neither.
  * implements: REQ-MAPSTAMP-1124 */
 export let ENGINE_VERSION = null;
+/* Each requirement's contract revisions, read from git by `sync --history`
+ * and written into `_map.html` only, never `_map.json` (ADR-0099). Empty
+ * when the page was built without it: the spec then shows no history.
+ * implements: REQ-REVISION-1159 */
+export let REVISIONS = {};
 export let GENERATED_AT = null;
 
 function derive() {
@@ -108,6 +113,8 @@ export function adoptMapExport(data) {
       ? data.branch : null;
   }
   ENGINE_VERSION = data.engine_version || null;
+  REVISIONS = (data.revisions && typeof data.revisions === "object")
+    ? data.revisions : {};
   GENERATED_AT = data.generated_at || null;
   if ("commands" in data) {
     COMMANDS = Array.isArray(data.commands) ? data.commands : [];

@@ -12,7 +12,7 @@ import {
 import { openQuestions } from "../lib/tree.js";
 import { useI18n, translatedText } from "../lib/i18n.jsx";
 import {
-  TranslatedProse, CovStrip, SpecMeta, BugsSection,
+  TranslatedProse, CovStrip, SpecMeta, BugsSection, HistorySection,
 } from "./spec/SpecParts.jsx";
 
 function TranslatedBadge() {
@@ -190,6 +190,7 @@ export function SpecDoc({
         )}
         <RisksSection r={r} t={t} />
         <BugsSection r={r} t={t} />
+        <HistorySection r={r} t={t} />
         {after}
       </div>
     </div>

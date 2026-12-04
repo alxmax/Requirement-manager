@@ -267,7 +267,7 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
     # The map is written whatever the verdict: a first check of an existing
     # repository fails, and that is when its map is read. It carries the
     # gate's errors, and the exit code stays the gate's.  # implements: REQ-CHECK-1133
-    cmd_map(ws, code_root)
+    cmd_map(ws, code_root, history=getattr(a, "history", False))
     if rc == 0:
         after_passing_sync(a, ws)
     else:

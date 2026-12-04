@@ -308,6 +308,12 @@ COMMANDS = {
             {"name": "findings", "flag": "--findings",
              "consumer": "none recorded", "type": "bool",
              "help": "Also regenerate the aggregated open-questions file."},
+            {"name": "history", "flag": "--history",
+             "consumer": "docs/commands.md", "type": "bool",
+             "help": "Also put every requirement's contract revisions, read "
+                     "from git, in _map.html, where the viewer shows them "
+                     "under each requirement. Never in _map.json; a plain "
+                     "sync does not walk git for them."},
             {"name": "attach", "flag": "--attach",
              "consumer": [
                  "plugin-full/skills/requirement-manager/SKILL.md",

@@ -194,5 +194,60 @@ class TheHistorySaysWhereGitCannotAnswer(unittest.TestCase):  # tested-by: REQ-R
         self.assertIn("error", json.loads(bad.stdout))
 
 
+def _page_data(d):
+    """The data `_map.html` carries, parsed back out of the page."""
+    with open(os.path.join(d, "requirements", "_map.html"), encoding="utf-8") as fh:
+        page = fh.read()
+    start = page.index("window.__REQMAP_DATA__=") + len("window.__REQMAP_DATA__=")
+    blob = page[start:page.index(";</script>", start)]
+    return json.loads(blob.replace("<\\/", "</").replace("<\\!--", "<!--")
+                      .replace("-\\->", "-->"))
+
+
+class TheMapShowsTheHistoryWhenAsked(unittest.TestCase):  # tested-by: REQ-REVISION-1159 @integration
+
+    def _synced(self, *flags):
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`f` returns 1."))
+        _commit(d, REL, _block(RID, "`f` returns 2."))
+        _commit(d, "a.py", "# implements: {}\nx = 1\n".format(RID))
+        _run(d, "sync", *flags)
+        return d
+
+    @unittest.skipUnless(os.path.exists(os.path.join(
+        os.path.dirname(ENGINE), "_map_viewer.html")), "no vendored viewer")
+    def test_the_history_lands_in_the_page_not_the_committed_map(self):
+        # verifies: REQ-REVISION-1159#CASE-1
+        d = self._synced("--history")
+        revs = _page_data(d)["revisions"]
+        self.assertEqual(len(revs[RID]["revisions"]), 2)
+        with open(os.path.join(d, "requirements", "_map.json"), encoding="utf-8") as fh:
+            self.assertNotIn("revisions", json.load(fh))
+
+    @unittest.skipUnless(os.path.exists(os.path.join(
+        os.path.dirname(ENGINE), "_map_viewer.html")), "no vendored viewer")
+    def test_a_plain_sync_reads_no_history(self):
+        # verifies: REQ-REVISION-1159#CASE-2
+        self.assertNotIn("revisions", _page_data(self._synced()))
+
+    def test_the_corpus_history_equals_each_ids_own(self):
+        # verifies: REQ-REVISION-1159#CASE-3
+        from reqmap_engine.revisions import corpus_history
+        d = _repo(self)
+        two = lambda a, b: _block(RID, a) + "\n" + _block("REQ-X-002", b)
+        _commit(d, REL, two("A.", "B."))
+        _commit(d, REL, two("A2.", "B."))
+        path = _commit(d, REL, two("A2.", "B2."))
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        from reqmap_engine.revisions import _blocks
+        bodies = {rid: body for rid, (_m, body) in _blocks(text).items()}
+        reqs = {rid: {"path": path, "body": body} for rid, body in bodies.items()}
+        got = corpus_history(reqs)
+        for rid, body in bodies.items():
+            self.assertEqual(got[rid], requirement_history(path, rid, body))
+        self.assertEqual(len(got[RID]["revisions"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

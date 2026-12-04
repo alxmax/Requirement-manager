@@ -25,6 +25,7 @@ Every bullet below is binding.
 - `show` returns zero for a known id and a non-zero code with a clear message for an unknown one. [[REQ-SHOW-919]]
 - `show --history` adds the requirement's contract revisions, read from git and never stored, each with the clauses and cases it changed. [[REQ-REVISION-1157]]
 - `show --history` says where git cannot answer, instead of printing a shorter list that looks complete. [[REQ-REVISION-1158]]
+- `sync --history` puts every requirement's revisions in `_map.html` only, and the viewer shows them under the requirement. [[REQ-REVISION-1159]]
 
 ## Cases
 CASE-1
@@ -376,3 +377,59 @@ CASE-5 — the JSON form carries the history and keeps the exit code
   When   `gate --show ID --history --json` runs on each
   Then   the first prints an object whose `history.revisions` has one entry and exits 0;
          the second prints an object with `error` and exits 1
+
+---
+id: REQ-REVISION-1159
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-SHOW-015]
+---
+
+# The map shows the history when asked
+
+## Description
+> A reader who browses the map should not need a terminal to see how a requirement
+> changed. But a history in the committed map would make it stale on every commit that
+> touches a contract, and walking git for every id on every `sync` costs half a minute.
+> So it is asked for, and it lands only in the page that is never committed.
+
+Every bullet below is binding.
+- `sync --history` writes each requirement's history, the same record
+  `gate --show ID --history --json` carries, under `revisions` in `_map.html`.
+  `_map.json` never carries it, and a `sync` without the flag reads no history.
+- The whole corpus is read with one `git log` per requirement file and one
+  `git cat-file --batch` for every blob, and each id's history equals the one
+  `gate --show ID --history` prints.
+- The viewer shows a requirement's history in its spec, newest revision first and open,
+  each with the units it removed and added, the trail end with the files or ids that left,
+  an uncommitted edit, or why the history is unavailable.
+- A page built without `--history` shows no history section.
+
+## Cases
+CASE-1 — the history lands in the page, not the committed map
+  Given  a committed requirement in a git repository
+  When   `sync --history` runs
+  Then   `_map.html` carries `revisions` with that id and `_map.json` has no `revisions` key
+
+CASE-2 — a plain sync reads no history
+  Given  the same repository
+  When   `sync` runs without `--history`
+  Then   `_map.html` carries no `revisions`
+
+CASE-3 — the corpus history equals each id's own
+  Given  a file holding two requirements with different edits over three commits
+  When   the corpus history is read
+  Then   each id's record equals the one `requirement_history` returns for it
+
+CASE-4 — the viewer shows the revisions newest first
+  Given  a map whose requirement has two revisions, a trail end and an uncommitted edit
+  When   its spec renders
+  Then   r2 comes before r1 and is open, the removed and added units show, the trail end
+         names the file that left, and the uncommitted edit is said
+
+CASE-5 — a page without history shows none
+  Given  a map with no `revisions`
+  When   a spec renders
+  Then   it has no history section

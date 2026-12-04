@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-04",
+  "engine_version": "2026-12-04.1",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -1832,7 +1832,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:118"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:121"
         },
         {
           "role": "implements",
@@ -2260,7 +2260,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:121"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:124"
         },
         {
           "role": "implements",
@@ -3155,7 +3155,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:123"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:126"
         },
         {
           "role": "implements",
@@ -3252,7 +3252,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:124"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:127"
         },
         {
           "role": "implements",
@@ -7590,7 +7590,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:104"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:107"
         },
         {
           "role": "implements",
@@ -7725,7 +7725,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:104"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:107"
         }
       ],
       "test_exempt": null,
@@ -7901,7 +7901,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:147"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:150"
         }
       ],
       "test_exempt": null,
@@ -9607,11 +9607,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:58"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:61"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:242"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:245"
         },
         {
           "role": "implements",
@@ -9848,7 +9848,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:218"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:221"
         }
       ],
       "test_exempt": null,
@@ -9916,15 +9916,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:44"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:52"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:57"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:65"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:131"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:139"
         }
       ],
       "test_exempt": null,
@@ -9974,11 +9974,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:44"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:52"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:57"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:65"
         }
       ],
       "test_exempt": null,
@@ -10409,7 +10409,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:111"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:114"
         },
         {
           "role": "implements",
@@ -12316,7 +12316,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:63"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:71"
         },
         {
           "role": "implements",
@@ -12324,23 +12324,23 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:67"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:70"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:146"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:149"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:192"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:195"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:218"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:221"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:264"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:267"
         },
         {
           "role": "implements",
@@ -12360,7 +12360,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:142"
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:144"
         },
         {
           "role": "implements",
@@ -12473,7 +12473,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:67"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:70"
         },
         {
           "role": "implements",
@@ -12497,7 +12497,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:142"
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:144"
         }
       ],
       "test_exempt": null,
@@ -12583,23 +12583,23 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:63"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:71"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:146"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:149"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:192"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:195"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:219"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:222"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:264"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:267"
         },
         {
           "role": "implements",
@@ -12893,7 +12893,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:101"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:104"
         },
         {
           "role": "implements",
@@ -13026,7 +13026,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:129"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:132"
         },
         {
           "role": "implements",
@@ -18147,7 +18147,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:121"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:129"
         },
         {
           "role": "implements",
@@ -18919,7 +18919,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:96"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:99"
         },
         {
           "role": "implements",
@@ -19046,11 +19046,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:131"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:139"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:87"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:90"
         }
       ],
       "test_exempt": null,
@@ -21530,7 +21530,8 @@
         "`show` lists the open `## Verify intent` questions and the risk signals with their advice, reusing the same sources as `findings` and `next`. [[REQ-SHOW-919]]",
         "`show` returns zero for a known id and a non-zero code with a clear message for an unknown one. [[REQ-SHOW-919]]",
         "`show --history` adds the requirement's contract revisions, read from git and never stored, each with the clauses and cases it changed. [[REQ-REVISION-1157]]",
-        "`show --history` says where git cannot answer, instead of printing a shorter list that looks complete. [[REQ-REVISION-1158]]"
+        "`show --history` says where git cannot answer, instead of printing a shorter list that looks complete. [[REQ-REVISION-1158]]",
+        "`sync --history` puts every requirement's revisions in `_map.html` only, and the viewer shows them under the requirement. [[REQ-REVISION-1159]]"
       ],
       "verify": [],
       "notes": [
@@ -21558,7 +21559,8 @@
         "REQ-SHOW-918",
         "REQ-SHOW-919",
         "REQ-REVISION-1157",
-        "REQ-REVISION-1158"
+        "REQ-REVISION-1158",
+        "REQ-REVISION-1159"
       ],
       "members": [
         {
@@ -21575,7 +21577,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:104"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:151"
         },
         {
           "role": "implements",
@@ -21806,7 +21808,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:104"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:129"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:151"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:188"
         }
       ],
       "test_exempt": null,
@@ -21876,15 +21886,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:105"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:152"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:165"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:188"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:203"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:229"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:267"
         }
       ],
       "test_exempt": null,
@@ -21909,6 +21923,88 @@
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
+    },
+    {
+      "id": "REQ-REVISION-1159",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The map shows the history when asked",
+      "intent": "A reader who browses the map should not need a terminal to see how a requirement changed. But a history in the committed map would make it stale on every commit that touches a contract, and walking git for every id on every `sync` costs half a minute. So it is asked for, and it lands only in the page that is never committed.",
+      "contract": [
+        "`sync --history` writes each requirement's history, the same record `gate --show ID --history --json` carries, under `revisions` in `_map.html`. `_map.json` never carries it, and a `sync` without the flag reads no history.",
+        "The whole corpus is read with one `git log` per requirement file and one `git cat-file --batch` for every blob, and each id's history equals the one `gate --show ID --history` prints.",
+        "The viewer shows a requirement's history in its spec, newest revision first and open, each with the units it removed and added, the trail end with the files or ids that left, an uncommitted edit, or why the history is unavailable.",
+        "A page built without `--history` shows no history section."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — the history lands in the page, not the committed map\n  Given  a committed requirement in a git repository\n  When   `sync --history` runs\n  Then   `_map.html` carries `revisions` with that id and `_map.json` has no `revisions` key\n\nCASE-2 — a plain sync reads no history\n  Given  the same repository\n  When   `sync` runs without `--history`\n  Then   `_map.html` carries no `revisions`\n\nCASE-3 — the corpus history equals each id's own\n  Given  a file holding two requirements with different edits over three commits\n  When   the corpus history is read\n  Then   each id's record equals the one `requirement_history` returns for it\n\nCASE-4 — the viewer shows the revisions newest first\n  Given  a map whose requirement has two revisions, a trail end and an uncommitted edit\n  When   its spec renders\n  Then   r2 comes before r1 and is open, the removed and added units show, the trail end\n         names the file that left, and the uncommitted edit is said\n\nCASE-5 — a page without history shows none\n  Given  a map with no `revisions`\n  When   a spec renders\n  Then   it has no history section",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-SHOW-015"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/revisions.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/data.js:79"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/styles/app.css:591"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/views/spec/SpecParts.jsx:156"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:207"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:38"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:43"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:135"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:103"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:162"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 5,
+      "covered": 5,
+      "clarify": []
     },
     {
       "id": "ARCH-SIMILAR-016",
@@ -22500,11 +22596,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:88"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:96"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/git.py:107"
+          "loc": "plugin-full/scripts/reqmap_engine/git.py:115"
         },
         {
           "role": "implements",
@@ -22512,7 +22608,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:257"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:260"
         },
         {
           "role": "implements",
@@ -24993,7 +25089,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.de.js:421"
+          "loc": "app/src/lib/i18n.de.js:430"
         },
         {
           "role": "implements",
@@ -25005,7 +25101,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.ro.js:465"
+          "loc": "app/src/lib/i18n.ro.js:474"
         },
         {
           "role": "implements",
@@ -25110,7 +25206,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/data.js:87"
+          "loc": "app/src/lib/data.js:92"
         },
         {
           "role": "implements",
@@ -26541,7 +26637,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:49"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:52"
         },
         {
           "role": "implements",
@@ -29214,6 +29310,10 @@
       "ARCH-SHOW-015"
     ],
     [
+      "REQ-REVISION-1159",
+      "ARCH-SHOW-015"
+    ],
+    [
       "ARCH-SIMILAR-016",
       "SYS-QUALITY-104"
     ],
@@ -30049,16 +30149,6 @@
       "horizon": "later",
       "req": "REQ-REVISION-1158",
       "unpark": "every CI checkout of this repository fetches tags, so the committed map and the history read the same releases",
-      "done": false,
-      "category": "Requirement history",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "The viewer shows a requirement's contract revisions, read on demand rather than from `_map.json` (ADR-0098)",
-      "horizon": "later",
-      "req": "ARCH-SHOW-015",
-      "unpark": "the release anchor above ships, and a reader asks for the history outside a terminal",
       "done": false,
       "category": "Requirement history",
       "context": "",
@@ -31959,22 +32049,31 @@
     },
     {
       "month": "2026-12",
-      "count": 1,
+      "count": 2,
       "first": "2026-12-03",
-      "last": "2026-12-03",
+      "last": "2026-12-04",
       "versions": [
-        "v8.32.0"
+        "v8.32.0",
+        "v8.33.0"
       ],
-      "landmark": "v8.32.0",
-      "headline": "Release v8.32.0",
+      "landmark": "v8.33.0",
+      "headline": "Release v8.33.0",
       "entries": [
+        {
+          "version": "v8.33.0",
+          "date": "2026-12-04",
+          "headline": "Release v8.33.0",
+          "body": "**Release v8.33.0.**\n\n**`sync --history` puts each requirement's contract revisions in `_map.html`, and the map shows them under the requirement (ADR-0099).**\n\n- The spec in the viewer gains a History section: newest revision first and open, the clauses and cases each one removed and added, the trail end with the files or ids that left, an uncommitted edit, or why git could not answer. A page built without the flag shows none.\n- The record is the one `gate --show ID --history --json` returns. `_map.json` never carries it, a plain `sync` does not read git for it, and the published map has none.\n- The whole corpus is read with one `git log` per requirement file and one `git cat-file --batch` for every blob: about half a minute for this repository's 85 files, against a minute with a `git show` per commit. `gate --show ID --history` reads its blobs the same way.\n- `ROADMAP.md`'s Later item for the viewer is gone.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-12-04.1`.",
+          "first_commit": "2026-12-04",
+          "last_commit": "2026-12-04"
+        },
         {
           "version": "v8.32.0",
           "date": "2026-12-03",
           "headline": "Release v8.32.0",
           "body": "**Release v8.32.0.**\n\n**`gate --show ID --history` shows how a requirement's contract changed, read from git and never stored (ADR-0098).**\n\n- A revision is a change of the contract hash along the first-parent history of the requirement's file; a reworded intent quote, the Context, the frontmatter or another block in the same file is not one. Revisions print newest first, each with the clauses and cases it removed and added, and the pull request title for a merge.\n- A shallow clone, a directory outside git or a file with no commit prints `History: unavailable (<reason>)`. An id that first appears in an existing file, or a file created beside deleted requirement files, prints `trail ends at <sha>` with what left in that commit, so a history that starts late never reads as complete. An uncommitted contract edit is reported.\n- `reqmap_show` takes `history`; `--json` carries it under `history`. The exit code is `--show`'s.\n- Nothing enters `_map.json`, the locks or the frontmatter, and `sync` and `gate --full` never load the module.\n- `ROADMAP.md`'s \"Not now\" line that `git log -L` was enough is gone; the release anchor, the viewer and following an old id are parked under Later.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-12-04`.",
-          "first_commit": "2026-12-03",
-          "last_commit": "2026-12-03"
+          "first_commit": "2026-12-04",
+          "last_commit": "2026-12-04"
         }
       ]
     }
@@ -32167,6 +32266,10 @@
           "help": "Also regenerate the aggregated open-questions file."
         },
         {
+          "flag": "--history",
+          "help": "Also put every requirement's contract revisions, read from git, in _map.html, where the viewer shows them under each requirement. Never in _map.json; a plain sync does not walk git for them."
+        },
+        {
           "flag": "--attach",
           "help": "HTML page to refresh the site's engine-owned regions in (scaffolds it if absent). Without it, `sync` refreshes docs/architecture.html when that exists."
         },
@@ -32305,15 +32408,15 @@
   },
   "health": {
     "score": 99,
-    "total": 384,
-    "scored": 362,
+    "total": 385,
+    "scored": 363,
     "healthy": 358,
     "exempt": 5,
     "deprecated": 22,
     "confirmed": 358,
-    "implemented": 352,
-    "tested": 353,
-    "drafts": 4,
+    "implemented": 353,
+    "tested": 354,
+    "drafts": 5,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -32332,6 +32435,13 @@
       },
       {
         "id": "REQ-REVISION-1158",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVISION-1159",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -32500,8 +32610,8 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 208,
-      "tagged_files": 203,
+      "code_files": 209,
+      "tagged_files": 204,
       "production_files": 171,
       "drift_files": 109
     },

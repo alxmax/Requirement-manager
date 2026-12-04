@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## plugin `v8.33.0` — 2026-12-04
+
+**Release v8.33.0.**
+
+**`sync --history` puts each requirement's contract revisions in `_map.html`, and the map shows them under the requirement (ADR-0099).**
+
+- The spec in the viewer gains a History section: newest revision first and open, the clauses and cases each one removed and added, the trail end with the files or ids that left, an uncommitted edit, or why git could not answer. A page built without the flag shows none.
+- The record is the one `gate --show ID --history --json` returns. `_map.json` never carries it, a plain `sync` does not read git for it, and the published map has none.
+- The whole corpus is read with one `git log` per requirement file and one `git cat-file --batch` for every blob: about half a minute for this repository's 85 files, against a minute with a `git show` per commit. `gate --show ID --history` reads its blobs the same way.
+- `ROADMAP.md`'s Later item for the viewer is gone.
+- Engine change: `MAP_ENGINE_VERSION` is `2026-12-04.1`.
+
 ## plugin `v8.32.0` — 2026-12-03
 
 **Release v8.32.0.**
