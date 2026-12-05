@@ -47,3 +47,6 @@ docs/plan-source-audit.html
 # pip install . in a checkout writes a second copy of the engine
 build/
 *.egg-info/
+
+# Videos are release assets (v8.33.1), not repository files: the plugin directory refuses a file over 5 MiB
+docs/*.mp4
