@@ -41,7 +41,7 @@ def contract_units(body):  # implements: REQ-REVISION-1157
         if h.lower().startswith("## "):
             grab = bool(_NORMATIVE_HEADING_RE.match(h.lower()))
             continue
-        if not grab or not h or h.startswith(">") or re.match(r"^-{3,}$", h):
+        if not grab or not h or h.startswith(">"):
             continue
         if _UNIT_START_RE.match(line) or not units:
             units.append(h[2:] if h.startswith("- ") else h)

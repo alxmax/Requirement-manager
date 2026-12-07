@@ -834,6 +834,8 @@ Every bullet below is binding.
 - Under the week row the Plan draws one cell per day, labelled `day/month` with no leading
   zero, written across within the width of one day.
 - Today's label is drawn in the accent colour, and a Saturday or Sunday is fainter.
+- Today is the reader's local calendar day, for the ruler and for the toolbar's next due
+  milestone alike, whatever the UTC date is.
 
 ## Cases
 CASE-1 — each day under the weeks is labelled day/month
@@ -851,6 +853,12 @@ CASE-3 — the day row spans the chart
   Given  a plan whose chart covers several weeks
   When   the Plan renders
   Then   it draws one labelled day cell per day the chart covers
+
+CASE-4 — the next due milestone is read against the reader's local day
+  Given  a reader at 05:00 on 1 January in UTC+14, still 31 December in UTC, and milestones
+         due 31 December and 1 January
+  When   the toolbar picks the next milestone due
+  Then   it names the one due 1 January
 
 --------------------
 

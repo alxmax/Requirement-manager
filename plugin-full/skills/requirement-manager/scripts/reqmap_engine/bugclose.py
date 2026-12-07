@@ -203,8 +203,8 @@ def _next_ref(root, reqs_dir, files, name):
     # implements: REQ-BUGS-1156
     """The next `B<n>` of module file `name`: past every open row and every
     row the register holds for it, so a number is never given twice."""
-    from .bugs import _REF_RE
-    listed = [int(n) for n in _REF_RE.findall(dict(files).get(name, ""))]
+    from .bugs import ref_numbers
+    listed = ref_numbers(dict(files).get(name, ""))
     listed += [int(b["ref"][1:]) for b in load_bugs(root, reqs_dir)[0]
                if os.path.basename(b["file"]) == name
                and re.fullmatch(r"B\d+", b["ref"])]

@@ -11,6 +11,7 @@ import {
   ZOOM_MAX,
 } from "../lib/canvasZoom.jsx";
 import { PlanGantt } from "./roadmap/PlanGantt.jsx";
+import { isoLocal } from "../lib/timeline.js";
 
 const ZOOM_KEY = "reqmap.roadmap.zoom";
 
@@ -39,8 +40,11 @@ function formatDue(iso, locale) {
   } catch { return iso; }
 }
 
-function nextDue(targets) {
-  const today = new Date().toISOString().slice(0, 10);
+/* Today is the reader's local day, the one the chart's ruler marks: a UTC
+ * date disagrees with it for hours on either side of midnight.
+ * implements: REQ-PLANDAYS-1021 */
+export function nextDue(targets, now = new Date()) {
+  const today = isoLocal(now);
   const ms = targets?.milestones || {};
   return Object.entries(ms)
     .map(([name, meta]) => ({ ms: name, due: meta?.due }))

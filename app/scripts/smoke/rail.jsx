@@ -22,6 +22,7 @@ import {
   PlanGantt, noteText, matchItem, ShippedNote, VersionNote,
 } from "../../src/views/roadmap/PlanGantt.jsx";
 import { PickedNote } from "../../src/views/roadmap/PlanNotes.jsx";
+import { buildPlanBars } from "../../src/lib/planBars.js";
 import { stackBars, buildDayBands } from "../../src/lib/timeline.js";
 import { SpecDoc } from "../../src/views/SpecDoc.jsx";
 import { REQ_BY_ID } from "../../src/lib/data.js";
@@ -264,6 +265,18 @@ const barNoteChecks = [
       const title = "v1.2 bugs (70)";
       return matchItem({ title, roadmap: "v1.2 bugs" }, items)?.context === "linked"
         && matchItem({ title }, items)?.context === "titled";
+    })()],
+  // verifies: REQ-VIEWER-999#CASE-6
+  ["roadmap: a bar built from the plan keeps its roadmap key",
+    (() => {
+      const items = [
+        { name: "v1.2 bugs", context: "linked" },
+        { name: "v1.2 bugs (70)", context: "titled" },
+      ];
+      const [bar] = buildPlanBars({ bars: [{
+        title: "v1.2 bugs (70)", roadmap: "v1.2 bugs", start: "2026-01-05",
+      }] });
+      return matchItem(bar, items)?.context === "linked";
     })()],
   // tested-by: REQ-ROADMAP-998
   // verifies: REQ-ROADMAP-998#CASE-7

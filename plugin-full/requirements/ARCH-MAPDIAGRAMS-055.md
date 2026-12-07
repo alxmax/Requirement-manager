@@ -243,6 +243,9 @@ Every bullet below is binding.
   Per-capability hub edges are not drawn.
 - Req→Code colors an enforced-but-unlinked requirement red, and a baseline or draft
   not-yet-linked one muted grey.
+- Req→Code's red is the gate's own `unimplemented` verdict: an enforced requirement with no
+  `implements:` member is red even when it has `tested-by:` members, and a `need` or
+  `aggregate` is never red.
 - Req→Code collapses multiple members in one file to a min–max line range.
 - Req→Code omits `level: code` requirements: they are counted in the hierarchy diagram and drawn
   in the viewer, and drawing them here with their function-level members pushed the block past
@@ -273,6 +276,12 @@ CASE-5 — code-level nodes stay out of Req→Code
   Given  an architecture node and a code node, both with members
   When   the Req→Code block is rendered
   Then   the architecture node appears and the code node does not
+
+CASE-6 — Req→Code red agrees with the gate
+  Given  a confirmed `need`, a confirmed `aggregate`, and a confirmed feature whose only
+         member is a `tested-by:` tag
+  When   Req→Code renders
+  Then   only the feature is red, and its test member is still drawn
 
 --------------------
 

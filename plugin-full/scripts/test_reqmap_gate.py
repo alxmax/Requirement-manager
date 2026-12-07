@@ -784,6 +784,15 @@ class AcVerify(unittest.TestCase):  # tested-by: ARCH-ACVERIFY-019  # tested-by:
         self.assertEqual(out.count("automatable criteria"), 1)
         self.assertIn("missing AC-2, AC-3, AC-4, AC-5", out)
 
+    def test_a_repeated_label_is_one_criterion(self):  # verifies: REQ-ACVERIFY-821#CASE-3  # verifies: REQ-ACVERIFY-821#CASE-4
+        files = self._req("AC-1\n  Given a\n  Then b\nAC-2\n  Given c\n  Then d\n"
+                          "AC-2\n  Given e\n  Then f")
+        files["mod.py"] += v_tag("A-FOO-001", "AC-1") + "\n"
+        _, out = self._check(files)
+        self.assertIn("1/2 automatable criteria", out)
+        self.assertIn("missing AC-2", out)
+        self.assertNotIn("AC-2, AC-2", out)
+
     def test_manual_criteria_excluded_from_per_ac_warning(self):  # verifies: ARCH-ACVERIFY-019#CASE-5  # verifies: REQ-ACVERIFY-822#CASE-3
         # `verifiable by: inspection` can never carry a `verifies:` tag — counting it
         # produces a warning nobody can ever clear (feedback 10a).
@@ -2931,6 +2940,23 @@ class SinceScopesNotFacts(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # te
                 "SYS-B-002": [("implements", "b.py", 1)]}
         ctx = self._ctx({"SYS-B-002": full["SYS-B-002"]}, full)
         self.assertEqual([rid for rid, _ in R._need_not_validated_rule(ctx)], ["SYS-B-002"])
+
+    def test_drift_outside_the_diff_still_names_its_members(self):  # verifies: REQ-CHECK-829#CASE-2
+        # A diff that touches none of the drifted requirement's files narrows `members`
+        # to nothing; the warning must still name `impl.py:1`, not "no members tagged".
+        with tempfile.TemporaryDirectory() as d:
+            rdir = os.path.join(d, "requirements")
+            _write(os.path.join(rdir, "REQ-A-001.md"),
+                   _spec("REQ-A-001", ["`gate` writes the lock file."]))
+            _write(os.path.join(d, "impl.py"), "x = 1  " + tag("REQ-A-001"))
+            reqs, full = R.load_requirements(rdir), R.scan_members(d, rdir)
+            R.save_lock(rdir, {"REQ-A-001": "stale-hash-from-an-older-contract"})
+            ctx = R.GateContext(R.Workspace(reqs, {}, rdir, d),
+                                since="HEAD~1", full_members=full)
+            msgs = [m for _rid, m in R._drift_rule(ctx)]
+        self.assertEqual(len(msgs), 1)
+        self.assertIn("re-check 1 member(s): impl.py:1", msgs[0])
+        self.assertNotIn("no members tagged", msgs[0])
 
     def test_the_opt_in_is_read_from_the_whole_tree(self):
         full = {"SYS-A-001": [("validated-against", "a.md", 1)]}

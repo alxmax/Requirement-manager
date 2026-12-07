@@ -10,7 +10,7 @@ import { adaptNode, loadData } from "../../src/lib/loadData.js";
 import {
   ProblemsView, computeProblems,
 } from "../../src/views/ProblemsView.jsx";
-import { RoadmapView } from "../../src/views/RoadmapView.jsx";
+import { RoadmapView, nextDue } from "../../src/views/RoadmapView.jsx";
 import {
   PlanGantt, noteText, matchItem,
 } from "../../src/views/roadmap/PlanGantt.jsx";
@@ -418,6 +418,23 @@ test("gantt: the day row spans the chart",
     const cells = (html.match(/data-day="/g) || []).length;
     return cells >= 14
       && cells === new Set(html.match(/data-day="[^"]+"/g)).size;
+  })());
+
+// verifies: REQ-PLANDAYS-1021#CASE-4
+test("roadmap: the next due milestone is read against the reader's local day",
+  (() => {
+    // Restored by name: on some platforms deleting TZ keeps the last zone.
+    const was = process.env.TZ
+      || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    process.env.TZ = "Pacific/Kiritimati";  // UTC+14
+    try {
+      // 05:00 on 1 January 2026 there; still 31 December in UTC
+      const now = new Date(Date.UTC(2025, 11, 31, 15));
+      const due = nextDue({ milestones: {
+        before: { due: "2025-12-31" }, today: { due: "2026-01-01" },
+      } }, now);
+      return due?.ms === "today";
+    } finally { process.env.TZ = was; }
   })());
 
 // ---- selecting a shipped month or a version opens what is in it -----------

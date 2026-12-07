@@ -61,6 +61,19 @@ class Rendering(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # tested
         out = R._mermaid_req_to_code({"nodes": [self._node("AREA-FOO-001", status="confirmed")], "edges": []})
         self.assertIn("#fee", out)        # enforced + unlinked = a real gap -> red
 
+    def test_req_to_code_red_is_the_gates_unimplemented_verdict(self):  # verifies: REQ-MAPDIAGRAMS-877#CASE-6
+        # The gate exempts need/aggregate from "confirmed must have code" and does not
+        # count a tested-by member as an implementation: the diagram must agree.
+        need = self._node("SYS-NEED-001", status="confirmed", layer="need")
+        agg = self._node("ARCH-AGG-002", status="confirmed", layer="aggregate")
+        tested = self._node("ARCH-TST-003", status="confirmed",
+                            members=[{"role": "tested-by", "loc": "t.py:4"}])
+        out = R._mermaid_req_to_code({"nodes": [need, agg, tested], "edges": []})
+        self.assertNotIn("style SYS_NEED_001 fill:#fee", out)
+        self.assertNotIn("style ARCH_AGG_002 fill:#fee", out)
+        self.assertIn("style ARCH_TST_003 fill:#fee", out)
+        self.assertIn("t.py:4", out)      # its member is still drawn
+
     def test_system_map_boxes_multinode_area_and_collapses_singletons(self):  # verifies: REQ-MAPDIAGRAMS-876#CASE-2  # verifies: ARCH-MAPDIAGRAMS-055#CASE-2
         data = {"nodes": [self._node("BUS-PATHS-001", layer="bus"),
                           self._node("BUS-RULES-002", layer="bus"),
@@ -3067,6 +3080,29 @@ class PlanDrift(unittest.TestCase):  # tested-by: ARCH-PLANDRIFT-069  # tested-b
             items = [{"name": "fix pkg/gone.py", "context": "", "done": False}]
             got = R.plandrift.plan_drift(items, d, rd)
         self.assertEqual(["pkg/gone.py"], got["sure"][0]["paths"])
+
+    def test_a_file_the_scan_skips_is_not_gone(self):  # verifies: REQ-PLANDRIFT-1002#CASE-7
+        # The scan keeps code files only and honours .reqmapignore; neither makes a file
+        # that sits on disk "gone".
+        with tempfile.TemporaryDirectory() as d:
+            rd = self._repo(d, {"pkg/mod.py": tag("AREA-D-001") + "\ndef f():\n    return 1\n",
+                                "pkg/legacy.py": "x = 1\n",
+                                "pkg/settings.json": "{}\n",
+                                ".reqmapignore": "pkg/legacy.py\n"})
+            items = [{"name": "fix pkg/legacy.py and pkg/settings.json", "context": "",
+                      "done": False}]
+            got = R.plandrift.plan_drift(items, d, rd)
+        self.assertEqual([], got["sure"])
+
+    def test_a_shortened_path_to_a_file_the_scan_skips_resolves(self):  # verifies: REQ-PLANDRIFT-1002#CASE-7
+        with tempfile.TemporaryDirectory() as d:
+            rd = self._repo(d, {"pkg/conf/load.py": tag("AREA-D-001") + "\nx = 1\n",
+                                "pkg/conf/settings.json": "{}\n"})
+            if R.git._git(["init", "-q"], cwd=d) is None:
+                self.skipTest("git unavailable")
+            items = [{"name": "fix conf/settings.json", "context": "", "done": False}]
+            got = R.plandrift.plan_drift(items, d, rd)
+        self.assertEqual([], got["sure"])
 
     def test_a_version_is_not_a_date(self):  # verifies: REQ-PLANDRIFT-1002#CASE-5
         # `\b\d{4}-\d{2}-\d{2}\b` matches the date half of `2026-06-19.1`, because `.` is

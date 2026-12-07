@@ -20,7 +20,7 @@ _KEYS = ("id", "title", "prio", "date", "where", "why", "source")
 _PRIO_RE = re.compile(r"\bP([0-4])\b")
 _ISO_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _DOTTED_RE = re.compile(r"\b(\d{2})\.(\d{2})\.(\d{4})\b")
-_REF_RE = re.compile(r"^\|\s*B(\d+)\*?\s*\|", re.M)
+_REF_RE = re.compile(r"B(\d+)")
 _SPLIT_RE = re.compile(r"(?<!\\)\|")
 _SECTION_RE = re.compile(r"\bP([0-4])(?:\s*[-–—]\s*P([0-4]))?\b")
 SIMILAR_TITLE = 0.8
@@ -312,6 +312,21 @@ def _tables(lines, columns, skip):
     return tables
 
 
+def ref_numbers(text, columns=None):
+    # implements: REQ-BUGS-1119
+    """The n of every `B<n>` in the id column of `text`'s bug tables, found
+    as the reader finds it, skipped sections included: a number taken there
+    is still taken."""
+    lines, numbers = text.replace("\r\n", "\n").split("\n"), []
+    for at, end, index, _prios in _tables(lines, columns, None):
+        for line in lines[at + 2:end]:
+            cells = _cells(line)
+            ref = cells[index["id"]] if index["id"] < len(cells) else ""
+            m = _REF_RE.fullmatch(ref.rstrip("*").strip())
+            numbers += [int(m.group(1))] if m else []
+    return numbers
+
+
 def append_bug(text, bug, floor=0, fmt=None):
     # implements: REQ-BUGS-1119  # implements: REQ-BUGS-1126
     """(new text, ref): `bug` added with the next free `B<n>`, past `floor`, as
@@ -324,7 +339,7 @@ def append_bug(text, bug, floor=0, fmt=None):
     if not text.strip():
         text = "# Bugs — {}\n".format(bug["module"])
     ref = "B{}".format(1 + max(
-        [int(n) for n in _REF_RE.findall(text)] + [floor]))
+        ref_numbers(text, fmt.get("columns")) + [floor]))
     values = dict(bug, id=ref)
     lines = text.rstrip("\n").split("\n")
     skip = re.compile(fmt["skip"]) if fmt.get("skip") else None

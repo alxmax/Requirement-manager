@@ -50,6 +50,10 @@ _NORMATIVE_HEADING_RE = re.compile(
 # CommonMark fence opener/closer, shared by the tag scanner, the requirement-block
 # split and the section reader
 _FENCE_RE = re.compile(r'^(`{3,}|~{3,})')
+# A line of dashes: the `--------------------` that separates two requirements
+# in a module file rides along on the block BEFORE it. `_body_lines` drops it,
+# so no section reader sees it as text.
+_BLOCK_SEP_RE = re.compile(r"^-{3,}$")
 
 
 def _fence_transition(stripped, fence):
@@ -80,12 +84,16 @@ def _body_lines(body):
     the same way the tag scanner decides. The fence is checked BEFORE
     the heading test, so a `## ` written inside a fenced example is
     code, not a section boundary.
+
+    A line of dashes is structure, never text: the module-file separator
+    used to leak into Context notes, the last case and the map's
+    `accept` block, each reader filtering it (or not) on its own.
     """
     fence = None
     for line in body.splitlines():
         s = line.strip()
         fence, marker = _fence_transition(s, fence)
-        if fence or marker:
+        if fence or marker or _BLOCK_SEP_RE.match(s):
             continue
         yield s.startswith("## "), line
 
@@ -215,9 +223,6 @@ def _atomic_scenario_then_count(scen_lines):  # implements: REQ-ATOMICFORM-053
     return sum(1 for line in scen_lines if _ATOMIC_THEN_RE.match(line.strip()))
 
 
-_BLOCK_SEP_RE = re.compile(r"^-{3,}$")
-
-
 def binding_hash(body):
     # implements: ARCH-DRIFT-003  # implements: REQ-ATOMICFORM-053
     # implements: REQ-DRIFT-841
@@ -255,15 +260,10 @@ def binding_hash(body):
                 # inside a normative section when this was added, so no
                 # existing hash changes.
                 continue
-            if _BLOCK_SEP_RE.match(line.strip()):
-                # The `--------------------` that separates two
-                # requirements in a module file rides along on the block
-                # BEFORE it, so it landed inside that block's normative
-                # span. Adding a requirement to a module file then
-                # changed the PREVIOUS one's hash — a phantom edit that
-                # now costs its confirmation (REQ-PROMOTE-974). A
-                # separator is structure, never an obligation.
-                continue
+            # The module-file separator never reaches here: `_body_lines`
+            # drops it, so adding a requirement to a module file cannot
+            # change the PREVIOUS one's hash — a phantom edit that would
+            # cost its confirmation (REQ-PROMOTE-974).
             # rstrip (not strip): leading indent is structure — unnesting
             # a sub-clause is a real change and must drift.
             keep.append(line.rstrip())

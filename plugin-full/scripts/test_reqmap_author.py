@@ -880,6 +880,19 @@ class Lint(unittest.TestCase):  # tested-by: ARCH-LINT-014  # tested-by: ARCH-LI
             "REQ-X-001", self._req("confirmed", self._body(acceptance="- It returns an empty dict.\n")))
         self.assertFalse(any(f["check"] == "anonymous-subject" for f in fs))
 
+    def test_abbreviations_and_code_spans_end_no_sentence(self):  # verifies: REQ-LINTCHECKS-865#CASE-6
+        text = ("`init` writes one file, e.g. `_config.json`, i.e. the config, vs. a folder, "
+                "cf. `seed`, etc. on the first run. Run `a. B. c. D.` once.")
+        self.assertEqual(len(R._sentences(text)), 2)
+        fs = R.lint_requirement(
+            "REQ-X-001", self._req("confirmed", self._body(contract="- " + text + "\n")))
+        self.assertFalse(any(f["check"] == "statement-too-long" for f in fs))
+
+    def test_stacked_conditions_ignores_joins_inside_code_spans(self):  # verifies: REQ-LINTCHECKS-865#CASE-7
+        line = "- `init` reads `a and b or c and d` and stops.\n"
+        fs = R.lint_requirement("REQ-X-001", self._req("confirmed", self._body(contract=line)))
+        self.assertFalse(any(f["check"] == "stacked-conditions" for f in fs))
+
     def test_anonymous_subject_ignores_a_word_starting_with_it(self):
         # 'Items' / 'Iterating' must not be read as the pronoun
         fs = R.lint_requirement(
@@ -1511,6 +1524,37 @@ class Review(unittest.TestCase):  # tested-by: ARCH-REVIEW-022  # tested-by: REQ
             anchors = plan["requirements"][0]["anchors"]
             self.assertEqual(anchors["contract_clauses"], 2)
             self.assertTrue(anchors["more_contract_than_acceptance"])     # 2 contract > 1 AC
+
+    def _entry(self, text):
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "A-R-001.md"), text)
+            return json.loads(self._review(R.load_requirements(d)))["requirements"][0]
+
+    def test_acceptance_lists_every_case_the_count_counts(self):  # verifies: REQ-REVIEW-906#CASE-2
+        lean = _spec("A-R-001", ["`x` does x."],
+                     ("CASE-1 — x happens\n  Given a\n  When b\n  Then c",
+                      "CASE-2 — y fails\n  Given d\n  When e\n  Then f"))
+        atomic = ("---\nid: A-R-001\nstatus: draft\nlayer: feature\n---\n\n# T\n\n"
+                  "> `x` does x.\n\nScenario: x happens\n  Given a\n  When b\n  Then c\n")
+        for text, n in ((lean, 2), (self.BODY, 1), (atomic, 1)):
+            e = self._entry(text)
+            self.assertEqual(len(e["acceptance"]), n, e["acceptance"])
+            self.assertEqual(e["anchors"]["acceptance_count"], n)
+            self.assertFalse(any("— —" in a for a in e["acceptance"]), e["acceptance"])
+        self.assertTrue(self._entry(lean)["acceptance"][0].startswith("CASE-1 — x happens Given"))
+        self.assertIn("Scenario: x happens", self._entry(atomic)["acceptance"][0])
+
+    def test_verify_intent_carries_only_open_questions(self):  # verifies: REQ-REVIEW-906#CASE-7
+        text = (self.BODY + "\n## Verify intent\n- Is x enough?\n  *Answer (2026-10-01):* yes.\n"
+                "- **Retry?**\n  a) Yes.\n  b) No.\n")
+        self.assertEqual(self._entry(text)["verify_intent"], ["**Retry?**\na) Yes.\nb) No."])
+
+    def test_a_delegated_clause_is_not_uncovered(self):  # verifies: REQ-REVIEW-906#CASE-7
+        text = _spec("A-R-001", ["`x` does x. [[REQ-B-002]]", "`y` does y. [[REQ-B-003]]"])
+        anchors = self._entry(text)["anchors"]
+        self.assertEqual(anchors["contract_clauses"], 2)
+        self.assertEqual(anchors["acceptance_count"], 1)
+        self.assertFalse(anchors["more_contract_than_acceptance"])
 
     def test_review_is_byte_deterministic(self):  # verifies: REQ-REVIEW-906#CASE-1  # verifies: REQ-REVIEW-906#CASE-4  # verifies: ARCH-REVIEW-022#CASE-3
         with tempfile.TemporaryDirectory() as d:
@@ -2411,6 +2455,20 @@ class CasesLint014(unittest.TestCase):  # tested-by: REQ-LINT-863  # tested-by: 
         code, _ = self._lint(reqs, strict=False)
         self.assertEqual(code, 0)
 
+    def test_html_comments_and_the_block_separator_are_not_prose(self):  # verifies: REQ-LINT-864#CASE-7
+        contract = ("- `init` writes the lock. <!-- keep it appropriate -->\n"
+                    "<!-- guidance: a clause must stay short, and plain, and clear,\n"
+                    "     and testable, or it is various -->\n\n"
+                    "--------------------\n")
+        body = "# T\n\n{}\n{}\n{}\n- ok.\n".format(self.CONTRACT, contract, self.ACCEPT)
+        self.assertEqual(R._prose_lint(body, "contract"), ["`init` writes the lock."])
+        self.assertEqual([c for _n, c in R._contract_clauses(body)],
+                         ["`init` writes the lock."])
+        fs = R.lint_requirement("REQ-X-001", self._req("confirmed", body))
+        self.assertEqual([f["check"] for f in fs
+                          if f["check"] in ("vague-term", "redundant-modal",
+                                            "stacked-conditions")], [])
+
 
 class CasesInit012(unittest.TestCase):  # tested-by: REQ-INIT-860  # tested-by: REQ-INIT-861
     def _init(self, code_root, wipe=False):
@@ -2493,6 +2551,18 @@ class Clarify(unittest.TestCase):  # tested-by: ARCH-CLARIFY-062  # tested-by: R
                        cases=("CASE-1 — bad\n  Given an invalid lock\n  When it runs\n  Then it refuses",))
         self.assertIn("no-failure-case", _rules(happy))
         self.assertNotIn("no-failure-case", _rules(sad))
+
+    def test_an_atomic_scenario_is_read_as_the_case(self):  # verifies: REQ-CLARIFY-956#CASE-3
+        def rules(then):
+            text = ("---\nid: AREA-A-001\nstatus: confirmed\nlayer: feature\n---\n\n# T\n\n"
+                    "> `gate` writes the lock.\n\nScenario: one\n  Given a repo\n"
+                    "  When it runs\n  Then " + then + "\n")
+            with tempfile.TemporaryDirectory() as d:
+                _write(os.path.join(d, "AREA-A-001.md"), text)
+                reqs = R.load_requirements(d)
+                return _rules(R._clarify_questions("AREA-A-001", reqs["AREA-A-001"], reqs))
+        self.assertIn("no-failure-case", rules("it writes"))
+        self.assertNotIn("no-failure-case", rules("it refuses the invalid lock"))
 
     def test_hedge_is_a_whole_word_outside_code(self):  # verifies: REQ-CLARIFY-1102#CASE-1
         for clause in ("`map` takes the fastest path.",
@@ -3627,6 +3697,21 @@ class RetireKeepsTheLineBreak(unittest.TestCase):  # tested-by: ARCH-RETIRE-064 
     def test_crlf_source_keeps_its_line_endings(self):
         got = self._strip("def f():\r\n    x = 1  " + tag("AREA-X-001") + "\r\n    return x\r\n")
         self.assertEqual(got, "def f():\r\n    x = 1\r\n    return x\r\n")
+
+    def test_a_comma_list_loses_only_that_id(self):  # verifies: REQ-RETIRE-962#CASE-5
+        # the scanner reads `implements: A, B, C` as three members: retiring any one of
+        # them keeps the other two as tags, and retiring the only one left drops the tag
+        src = "x = 1  # " + "implements" + ": AREA-W-001, AREA-X-001,AREA-Y-002\n"
+        self.assertEqual(self._strip(src),
+                         "x = 1  # " + "implements" + ": AREA-W-001, AREA-Y-002\n")
+        self.assertEqual(self._strip(src, cap="AREA-W-001"),
+                         "x = 1  # " + "implements" + ": AREA-X-001,AREA-Y-002\n")
+        self.assertEqual(self._strip(src, cap="AREA-Y-002"),
+                         "x = 1  # " + "implements" + ": AREA-W-001, AREA-X-001\n")
+        self.assertEqual(self._strip("x = 1  # " + "tested-by" + ": AREA-X-001\n"),
+                         "x = 1\n")
+        # an id the list only starts with is another requirement's: untouched
+        self.assertEqual(self._strip(src, cap="AREA-X-00"), src)
 
 
 class DecomposeOnGroups(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # tested-by: REQ-DECOMPOSE-994

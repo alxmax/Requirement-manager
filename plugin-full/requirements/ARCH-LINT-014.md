@@ -178,6 +178,8 @@ Every bullet below is binding.
 - The "Notes & limitations" section is exempt: only deep readers reach it, and it may stay dense.
 - The prose checks skip lines that are not prose — headings, table rows, blockquotes, and any
   line inside a fenced code block.
+- The prose checks skip HTML comments, on one line or across several, and the line of dashes
+  that separates two requirements in a module file.
 - `gate` strips a bullet's leading marker before the checks read its text.
 - `gate` returns zero by default, whatever it found.
 - With `--strict`, `gate` returns non-zero when at least one finding has `error` severity.
@@ -215,4 +217,11 @@ CASE-6 — a missing section fails a strict run
   When   `cmd_lint` runs with `--strict`
   Then   it returns exit code 1 because of the error finding; a warning alone would leave
          the exit code at 0
+
+CASE-7 — an HTML comment and the block separator are not prose
+  Given  a Contract clause with a trailing comment holding a vague word, a two-line comment
+         holding a modal and four joins, and a line of dashes
+  When   `lint_requirement` runs on it
+  Then   the prose checks read only the clause text and report no vague-term,
+         redundant-modal or stacked-conditions finding
 

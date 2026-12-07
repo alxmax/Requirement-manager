@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## plugin `v8.33.2` — 2026-12-07
+
+**Release v8.33.2.**
+
+**Each concept is read by one function, so surfaces that showed the same fact no longer disagree.** Fixes 17 bugs from the register.
+
+- `ask --review` gives the AI reviewer each case's text. Before this, `acceptance` was empty for every requirement. `verify_intent` lists only open questions, and `more_contract_than_acceptance` leaves out a clause that hands its cases to a child requirement, the same rule `clarify` uses.
+- `clarify` reads a requirement's cases through the same reader the case count uses, so an atomic `Scenario:` that is the failure path no longer triggers `no-failure-case`. RM013 counts a repeated case label once.
+- The prose lint skips HTML comments, code spans and the line of dashes that separates two requirements in a module file. A sentence no longer ends at `e.g.`, `i.e.`, `etc.`, `vs.` or `cf.`. The dash line no longer leaks into Context notes or the map's `accept` block.
+- `retire --delete` removes only the retired id from a tag that names several ids. `sync --bug` reads the next bug id from the ID column wherever that column sits.
+- The Req→Code diagram colours red exactly what the gate calls unimplemented: a requirement with only `tested-by:` members is red, and a need or an aggregate never is. RM018 under `--since` no longer claims that a requirement with members has none. Plan drift checks a cited path against the repository's files, so a file outside the scan is no longer reported gone.
+- Viewer: the note on a Gantt bar opens that bar's ROADMAP item. The toolbar's next due milestone uses the reader's local day, the same day the chart uses.
+
 ## plugin `v8.33.1` — 2026-12-05
 
 **Release v8.33.1.**
