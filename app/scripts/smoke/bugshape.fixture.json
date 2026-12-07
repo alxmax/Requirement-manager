@@ -28,5 +28,15 @@
     "bug": {"module": "Café, API", "title": "Row", "prio": "P4", "why": "a|b"},
     "ref": "B1",
     "expected": "| ID | Bug | Priority | Date | Where | Why it matters | Source |\n|---|---|---|---|---|---|---|\n| B1 | Row | P4 |  |  | a\\|b |  |\n"
+  },
+  {
+    "module": "Core",
+    "files": [["Core.md", "# Bugs — Core\n\n| Bug | # | Priority |\n|---|---|---|\n| One | B1 | P1 |\n| Seven | B7* | P2 |\n\n## Fixed\n\n| Bug | # | Priority |\n|---|---|---|\n| Old | B9 | P2 |\n"]],
+    "chosen": "Core.md",
+    "floor": 0,
+    "format": {"columns": {"id": ["#"]}, "skip": "(?i)fixed"},
+    "bug": {"module": "Core", "title": "New", "prio": "P3"},
+    "ref": "B10",
+    "expected": "# Bugs — Core\n\n| Bug | # | Priority |\n|---|---|---|\n| One | B1 | P1 |\n| Seven | B7* | P2 |\n| New | B10 | P3 |\n\n## Fixed\n\n| Bug | # | Priority |\n|---|---|---|\n| Old | B9 | P2 |\n"
   }
 ]

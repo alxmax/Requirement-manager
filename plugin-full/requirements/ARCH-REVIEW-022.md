@@ -94,6 +94,10 @@ Every bullet below is binding.
   verify-intent) plus cheap STRUCTURAL anchors that are deterministic facts, not judgements
   (contract-clause count, acceptance count, intent word count, intent-terse, more-contract-than-
   acceptance), and a corpus `coverage_summary` (`total_requirements`, `requirements_in_plan`).
+- The plan reads that prose through the readers every other surface uses: `acceptance` lists
+  each case the acceptance count counts, `verify_intent` lists only the open questions, and
+  `more_contract_than_acceptance` leaves out a clause that hands its cases to another
+  requirement (`[[ID]]`), as `clarify` does.
 - The plan names exactly three AI categories — `untestable-contract`, `why-restates-title`,
   `acceptance-doesnt-cover-contract` — and a finding contract: every AI finding carries a
   concrete `suggested_rewrite`, only high-confidence findings are emitted, and severity is
@@ -147,4 +151,11 @@ CASE-6 — an unknown id fails closed instead of emitting an empty plan
   Given  `review <ID>` with an id that matches no requirement
   When   the command runs
   Then   it exits 1 and prints "no requirement with id", writing no JSON plan
+
+CASE-7 — the plan reads verify intent and delegated clauses as the other surfaces do
+  Given  a requirement with one answered and one open Verify question, and one whose
+         clauses each end in `[[REQ-B-002]]` with fewer cases than clauses
+  When   `review` runs on each
+  Then   `verify_intent` holds only the open question, and `more_contract_than_acceptance`
+         is false for the second
 

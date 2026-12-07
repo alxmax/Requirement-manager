@@ -142,8 +142,8 @@
       "reason": "ADR-0086: a copied engine is not scanned (REQ-SCAN-1136)"
     },
     "ARCH-SECTIONS-068": {
-      "hash": "1b379be4fc5e",
-      "reason": "readability: split stacked clauses, third cases, file-spread by directory"
+      "hash": "b2912a50192b",
+      "reason": null
     },
     "ARCH-SELFGATE-039": {
       "hash": "bdb585a68071",
@@ -450,8 +450,12 @@
       "reason": null
     },
     "REQ-LINT-864": {
-      "hash": "afcc4e90d981",
-      "reason": "decision-question lint amends ARCH-LINTCHECKS-025, ARCH-LINT-014, REQ-LINT-864 (v8.13.0)"
+      "hash": "a1afa864a920",
+      "reason": null
+    },
+    "REQ-LINTCHECKS-865": {
+      "hash": "dbc4dc8ad7b8",
+      "reason": null
     },
     "REQ-LINTCHECKS-866": {
       "hash": "0ecf01b2dc9e",
@@ -476,6 +480,10 @@
     "REQ-MAPDIAGRAMS-874": {
       "hash": "68d4a52da578",
       "reason": "Compact export contracts and cases"
+    },
+    "REQ-MAPDIAGRAMS-877": {
+      "hash": "d89eb956546a",
+      "reason": null
     },
     "REQ-MCPPROTOCOL-1027": {
       "hash": "18b42fb690c3",
@@ -530,8 +538,12 @@
       "reason": null
     },
     "REQ-PLANDAYS-1021": {
-      "hash": "bb4560f824aa",
-      "reason": "readability: split stacked clauses, third cases, file-spread by directory"
+      "hash": "a3c24dd82c4d",
+      "reason": null
+    },
+    "REQ-PLANDRIFT-1002": {
+      "hash": "2f4f48116ba6",
+      "reason": null
     },
     "REQ-PLANINPUT-1086": {
       "hash": "88e711a5aa8e",
@@ -581,6 +593,14 @@
       "hash": "4e7ab63a6818",
       "reason": "plugin/ -> plugin-full/ move for the directory submission; the full edition's statements now name plugin-full/ and requirement-manager-full"
     },
+    "REQ-RETIRE-962": {
+      "hash": "f718fb3af8ec",
+      "reason": null
+    },
+    "REQ-REVIEW-906": {
+      "hash": "846acf9fba2c",
+      "reason": null
+    },
     "REQ-REVIEWEDSCORE-109": {
       "hash": "223e32f8dba4",
       "reason": null
@@ -614,8 +634,8 @@
       "reason": "exemptions removed: cases moved to the children that own them, engine/viewer halves split, no code behaviour changed"
     },
     "REQ-SECTIONS-994": {
-      "hash": "fc7ad079f394",
-      "reason": "reword the fence bullets of REQ-SECTIONS-994 (v8.14.0)"
+      "hash": "3fa12e7e45ab",
+      "reason": null
     },
     "REQ-SELFGATE-1011": {
       "hash": "97bfdaf25dcc",

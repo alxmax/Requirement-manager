@@ -150,6 +150,9 @@ Every bullet below is binding.
   followed by a verb.
 - `anonymous-subject` reads the Contract only. Acceptance prose may say "it" in a Then clause
   and still read clearly.
+- A code span counts as one word: a period inside it ends no sentence, and a conjunction
+  inside it is no join.
+- A sentence does not end at the period of `e.g.`, `i.e.`, `etc.`, `vs.` or `cf.`.
 
 ## Cases
 CASE-1 — statement-too-long fires past the sentence ceiling
@@ -176,6 +179,17 @@ CASE-5 — anonymous-subject ignores Acceptance prose
   Given  an Acceptance Then clause reading "it exits non-zero"
   When   `gate` runs
   Then   it reports no `anonymous-subject` warning for that line
+
+CASE-6 — abbreviations and code spans end no sentence
+  Given  a Contract clause of two sentences using `e.g.`, `i.e.`, `vs.`, `cf.` and `etc.`,
+         and a code span holding four periods
+  When   `gate` runs
+  Then   the clause counts two sentences and reports no `statement-too-long` warning
+
+CASE-7 — a join inside a code span is not counted
+  Given  a Contract clause with three conjunctions inside a code span, one more outside it
+  When   `gate` runs
+  Then   it reports no `stacked-conditions` warning
 
 
 --------------------

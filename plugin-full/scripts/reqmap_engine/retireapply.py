@@ -4,7 +4,7 @@ import os, re, sys
 from .author import _set_frontmatter_status
 from .locks import load_lock, load_memberlock, save_lock, save_memberlock
 from .parse import load_requirements, split_requirement_blocks
-from .tags import _BACKTICK_RE, _ROLE_ALT, PROSE_EXTS, _visible_lines
+from .tags import _BACKTICK_RE, TAG_LIST_RE, PROSE_EXTS, _visible_lines
 
 
 def _apply_one_retirement(plan, ws, single, delete, as_json):
@@ -108,9 +108,11 @@ def _strip_member_tags(code_root, mem, cap_id, failed=None):
     # trailing a line of code is the shape SKILL.md documents, and
     # every fixture in the suite put its tag on a line of its own,
     # which is why nothing caught it.
+    # A role tag is read with the scanner's own grammar, TAG_LIST_RE: an
+    # id list, so `implements: A, B` loses only the id retired (`_cut`).
     tag_re = re.compile(
-        r"(?<![\w-])(?:" + _ROLE_ALT + r"|verifies)\s*:\s*"
-        + re.escape(cap_id) + r"(?![\w-])(?:#[A-Za-z]+-\d+)?[^\S\r\n]*")
+        r"(?:" + TAG_LIST_RE.pattern + r"|(?<![\w-])verifies\s*:\s*"
+        + re.escape(cap_id) + r"(?![\w-])(?:#[A-Za-z]+-\d+)?)[^\S\r\n]*")
     for rel in sorted(by_file):
         path = os.path.join(code_root or ".", rel.replace("/", os.sep))
         try:
@@ -127,13 +129,14 @@ def _strip_member_tags(code_root, mem, cap_id, failed=None):
         prose = os.path.splitext(path)[1].lower() in PROSE_EXTS
         out = []
         for i, line in enumerate(lines, 1):
-            starts = _tag_starts(tag_re, line, visible.get(i), prose)
+            starts = _tag_starts(tag_re, line, visible.get(i), prose, cap_id)
             if not starts:
                 out.append(line)
                 continue
             removed += len(starts)
             stripped = tag_re.sub(
-                lambda m: "" if m.start() in starts else m.group(), line)
+                lambda m: _cut(m, cap_id) if m.start() in starts
+                else m.group(), line)
             # a line that was nothing but this tag (in whatever comment
             # syntax) goes
             if re.fullmatch(r"[\s/*#<!>\-]*",
@@ -153,18 +156,38 @@ def _strip_member_tags(code_root, mem, cap_id, failed=None):
     return removed
 
 
-def _tag_starts(tag_re, line, seen, prose):  # implements: REQ-RETIRE-1130
-    """Offsets in `line` of the tags the scanner reads, as a set. `seen` is the
-    line as `_visible_lines` yields it (None: a fenced or indented example, no
-    tag at all); strings are blanked in place, so offsets line up. When they do
-    not, the line is taken whole, as before: a missed tag fails the next gate,
-    a cut literal fails silently."""
+def _cut(m, cap_id):  # implements: REQ-RETIRE-962
+    """What a `tag_re` match leaves once `cap_id` is gone, or None when the tag
+    does not name it. A role tag's id list loses that id and one comma; a tag
+    left with no id goes whole, with the space after it."""
+    if m.group(2) is None:
+        return ""
+    parts = re.split(r"(\s*,\s*)", m.group(2))
+    if cap_id not in parts[::2]:
+        return None
+    while cap_id in parts[::2] and len(parts) > 1:
+        i = parts.index(cap_id)
+        j = i if i + 1 < len(parts) else i - 1
+        del parts[j:j + 2]
+    if parts == [cap_id]:
+        return ""
+    text, at = m.group(), m.start()
+    return text[:m.start(2) - at] + "".join(parts) + text[m.end(2) - at:]
+
+
+def _tag_starts(tag_re, line, seen, prose, cap_id):  # implements: REQ-RETIRE-1130
+    """Offsets in `line` of the tags naming `cap_id` the scanner reads, as a
+    set. `seen` is the line as `_visible_lines` yields it (None: a fenced or
+    indented example, no tag at all); strings are blanked in place, so offsets
+    line up. When they do not, the line is taken whole, as before: a missed tag
+    fails the next gate, a cut literal fails silently."""
     if seen is None:
         return set()
     if prose:
         seen = _BACKTICK_RE.sub(lambda m: " " * len(m.group()), seen)
     raw = line.rstrip("\r\n")
-    all_starts = {m.start() for m in tag_re.finditer(raw)}
+    all_starts = {m.start() for m in tag_re.finditer(raw)
+                  if _cut(m, cap_id) is not None}
     if len(seen) != len(raw):
         return all_starts
     return {m.start() for m in tag_re.finditer(seen)} & all_starts

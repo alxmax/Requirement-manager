@@ -340,6 +340,16 @@ class AddABug(unittest.TestCase):  # tested-by: REQ-BUGS-1119 @integration
             "| B7 | Seven | P2 | | | | |\n",
             "| B7 | Seven | P2 | | | | |\n| B8 | New | P3 |  |  |  |  |\n"), out)
 
+    def test_the_next_id_is_read_from_the_id_column(self):
+        # verifies: REQ-BUGS-1119#CASE-2
+        # the id column found the way the reader finds it, wherever it stands
+        text = ("# Bugs — Core\n\n| Bug | ID | Priority |\n|---|---|---|\n"
+                "| One | B1 | P1 |\n| Seven | B7* | P2 |\n")
+        out, ref = B.append_bug(text, {"module": "Core", "title": "New",
+                                       "prio": "P3"})
+        self.assertEqual("B8", ref)
+        self.assertTrue(out.endswith("| Seven | B7* | P2 |\n| New | B8 | P3 |\n"))
+
     def test_a_value_cannot_break_the_row(self):
         # tested-by: REQ-BUGS-1119 @unit
         # verifies: REQ-BUGS-1119#CASE-3

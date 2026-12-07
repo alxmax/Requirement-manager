@@ -171,6 +171,8 @@ Every bullet below is binding.
 - `--delete` strips `implements:`, `tested-by:` and `verifies:` tokens for that id from the
   files that carry them; a comment line that held only that tag is removed, a line carrying
   other tags keeps them.
+- In a tag naming several ids, such as `implements: A, B`, only that id and one comma go;
+  the tag keeps the other ids, read with the scanner's own grammar.
 - No function body, class or file of source code is removed on the strength of a tag.
 - The files where the tag was exclusive are reported as code nothing points at any more.
 
@@ -194,6 +196,11 @@ CASE-4 — code is never removed on the strength of a tag
   Given  a file whose only tag was A's, carrying a function body
   When   A is deleted
   Then   the function body is still there and the file is named as now-unreferenced
+
+CASE-5 — a tag naming several ids keeps the others
+  Given  a line carrying `# implements: W, A, Y`
+  When   A is deleted, or W, or Y
+  Then   the line keeps the tag with the two other ids, and no id but the deleted one is lost
 
 
 ---

@@ -2,7 +2,6 @@
 
 | ID | Bug | Priority | Date | Where | Why it matters | Source |
 |---|---|---|---|---|---|---|
-| B1 | Module-file separator `--------------------` leaks into Context notes, the last case's text and the `accept` block (visible in committed _map.json) | P3* | 2026-12-06 | scripts/reqmap_engine/text.py:265 | In a module file, the `--------------------` line between two requirements stays at the end of the block before it. | bug hunt 2026-12-06 |
 | B2 | RM038 misses a Python/JS definition followed by a trailing comment, at EOF, or with a numeric underscore (silent pass) | P2* | 2026-12-06 | scripts/reqmap_engine/specvalues.py:57 | The `NAME = value` definition pattern must be followed by one of `[;,)\n}]`. | bug hunt 2026-12-06 |
 | B3 | _config.json dict values and fractional ints are accepted without a check: AUDIT_BANDS {"stop_after": "20"} later crashes with TypeError, LINT_AC_MIN 3.7 silently becomes 3 | P2* | 2026-12-06 | scripts/reqmap_engine/config.py:443 | In the dict branch of `_coerce`, only LINT_FANOUT_BANDS values are validated. | bug hunt 2026-12-06 |
 | B4 | _req_file prints a cwd-relative path for text/html requirement sources and crashes across Windows drives | P3* | 2026-12-06 | scripts/reqmap_engine/text.py:30 | For REQUIREMENT_SOURCES requirements (meta.source text/html), `_req_file` returns `os.path.relpath(p)` measured from the process cwd, not from the code root. | bug hunt 2026-12-06 |

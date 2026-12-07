@@ -85,6 +85,9 @@ Every bullet below is binding.
 - A cited path that names no file is reported only when something like it exists: its
   basename lives elsewhere, or its directory is occupied. A path with neither is ground the
   item exists in order to break.
+- Whether a cited path names a file is read from the repository's files — on disk, or tracked
+  or addable in git — never from the scanned code set: a file `.reqmapignore` or the scanned
+  extensions keep out of the scan still exists.
 - A cited identifier is looked for across the whole scanned code, never only in the files
   the item names, and prose files are not searched for it.
 - An item with no date of its own inherits the most recent date written in its section's
@@ -121,3 +124,10 @@ CASE-6 — an item with no date inherits its section's
   Given  a section whose prose carries `2026-09-05` and an item under it carrying no date
   When   effective dates are computed
   Then   that item's date is `2026-09-05`
+
+CASE-7 — a file the scan skips is not gone
+  Given  a repo holding `pkg/settings.json` (not a scanned extension) and `pkg/legacy.py`
+         (listed in `.reqmapignore`)
+  When   an open item citing both, or `conf/settings.json` for a `pkg/conf/settings.json`, is
+         checked
+  Then   neither path is reported as naming no file

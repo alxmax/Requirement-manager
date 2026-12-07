@@ -42,6 +42,12 @@ CASE-3 — presence and readability answer to the same fence
   Then   every section the presence check accepts is one the reader can open, and
          every section the reader opens is one the presence check accepts
 
+CASE-4 — the module-file separator is no section's text
+  Given  a module file of two requirements, the line of dashes between them following the
+         first one's Context notes or its last case
+  When   the first requirement's Context notes, raw cases and case texts are read
+  Then   none of them holds the dashes: each ends where the author's text ends
+
 
 --------------------
 
@@ -81,6 +87,8 @@ Every bullet below is binding.
   closing line that carries an info string, or a shorter run, stays inside the fence.
 - `_atomic_spans` reads through `_body_lines`, so a fenced line is neither the statement
   nor the scenario of an atomic body.
+- `_body_lines` drops a line of three or more dashes, the separator between two
+  requirements in a module file, so no reader sees it as a section's text.
 
 ## Cases
 CASE-1 — the fence is checked before the heading

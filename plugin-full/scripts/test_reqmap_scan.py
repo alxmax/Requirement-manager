@@ -1771,6 +1771,23 @@ class OneSectionReader(unittest.TestCase):  # tested-by: ARCH-SECTIONS-068  # te
         body = "## Description\n- first\n\n## Notes\nx\n\n## Description\n- second\n"
         self.assertEqual(R._bullets(body, "description"), ["first"])
 
+    def test_the_module_file_separator_is_no_section_text(self):  # verifies: ARCH-SECTIONS-068#CASE-4
+        cases = "## Cases\nCASE-1 — t\n  Given  a thing\n  Then   it holds\n"
+        context = "## Context\n**Notes**\n- one note\n"
+        second = "---\nid: REQ-B-002\nstatus: draft\n---\n\n# B\n"
+        for first in (context + "\n" + cases, cases + "\n" + context):
+            text = ("---\nid: REQ-A-001\nstatus: draft\n---\n\n# A\n\n" + first
+                    + "\n\n--------------------\n\n\n" + second)
+            blocks = R.split_requirement_blocks(text)
+            self.assertEqual(len(blocks), 2)
+            body = R.parse_frontmatter(blocks[0])[1]
+            self.assertIn("--------------------", body)
+            self.assertNotIn("---", "".join(line for _h, line in R._body_lines(body)))
+            self.assertEqual(R._context_group(body, "notes"), ["one note"])
+            self.assertTrue(R._section_raw(body, "cases").endswith("it holds"))
+            self.assertEqual([b["text"] for b in R._acc_blocks(body)],
+                             ["— t Given  a thing Then   it holds"])
+
 
 class UndecodableSources(unittest.TestCase):  # tested-by: ARCH-UNREADABLE-070 @unit  # tested-by: REQ-UNREADABLE-1004 @unit
     """A file the scan opens but cannot decode used to look read: `errors="ignore"` turned

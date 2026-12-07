@@ -88,16 +88,26 @@ function bugTables(lines, format) {
   return tables;
 }
 
+/** The n of every `B<n>` in the id column of the bug tables, skipped sections
+ * included: a number taken there is still taken. */
+function refNumbers(lines, format) {
+  return bugTables(lines, { ...format, skip: "" }).flatMap((t) => lines
+    .slice(t.at + 2, t.end).flatMap((line) => {
+      const ref = (cells(line)[t.index.id] || "").replace(/\*+$/, "").trim();
+      const m = ref.match(/^B(\d+)$/);
+      return m ? [+m[1]] : [];
+    }));
+}
+
 /** {text, ref}: `bug` added with the next free `B<n>`, past `floor`, as the
  * last row of the table under its priority's `##` section, else of the file's
  * first bug table, in that table's own columns. Pure. */
 export function appendBug(text, bug, floor = 0, format = DEFAULT_FORMAT) {
   let body = text.replace(/\r\n/g, "\n");
   if (!body.trim()) body = `# Bugs — ${bug.module}\n`;
-  const used = [...body.matchAll(/^\|\s*B(\d+)\*?\s*\|/gm)].map((m) => +m[1]);
-  const ref = `B${Math.max(floor, ...used) + 1}`;
-  const values = { ...bug, id: ref };
   const lines = body.replace(/\n+$/, "").split("\n");
+  const ref = `B${Math.max(floor, ...refNumbers(lines, format)) + 1}`;
+  const values = { ...bug, id: ref };
   const tables = bugTables(lines, format);
   const digit = (String(bug.prio || "").match(/\bP([0-4])\b/) || [])[1];
   const table = tables.find((t) => digit && t.prios.includes(digit)) || tables[0];

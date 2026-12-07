@@ -33,14 +33,14 @@ export function buildPlanBars(planning) {
 
   (planning?.bars || []).forEach((b, i) => {
     if (!b?.title || !b.start) return;
+    // The engine's keys pass through (`roadmap` names the item a note opens,
+    // PlanNotes.matchItem); only the derived ones are set here.
     push({
+      ...b,
       key: b.id || `bar-${i}`,
-      title: b.title,
       lane: b.lane || lane,
       milestone: b.milestone || null,
-      start: b.start,
       end: b.end || b.start,
-      progress: b.progress,
       reqId: b.req || b.reqId || null,
       kind: "planned",
     });
