@@ -2,10 +2,6 @@
 
 | ID | Bug | Priority | Date | Where | Why it matters | Source |
 |---|---|---|---|---|---|---|
-| B1 | ask --review sends an empty `acceptance` list for every requirement, so the AI reviewer never sees a case | P2* | 2026-12-06 | scripts/reqmap_engine/review.py:50 | `"acceptance": _from_any(_bullets, body, ACCEPTANCE_LABELS)` only reads `- ` bullets. | bug hunt 2026-12-06 |
-| B2 | clarify asks every atomic-form (Scenario:) requirement for a failure case, even when the Scenario is the failure path | P3* | 2026-12-06 | scripts/reqmap_engine/clarify.py:243 | `cases_low` comes from `_from_any(_section_raw, body, ACCEPTANCE_LABELS)`. | bug hunt 2026-12-06 |
-| B3 | ask --review `verify_intent` includes answered questions and flattens decision questions | P3* | 2026-12-06 | scripts/reqmap_engine/review.py:51 | `"verify_intent": _bullets(body, "verify")` bypasses `_verify_bullets`. | bug hunt 2026-12-06 |
-| B4 | ask --review flags `more_contract_than_acceptance` on clauses that hand their cases to a child requirement; clarify deliberately does not | P3* | 2026-12-06 | scripts/reqmap_engine/review.py:59 | `len(contract) > ac_n` counts every clause, including clauses ending in `[[REQ-...]]`. | bug hunt 2026-12-06 |
 | B5 | lint option-defers-decision emits identical findings, one per deferring option, without naming the option | P3* | 2026-12-06 | scripts/reqmap_engine/lintquestions.py:72 | `found += [("option-defers-decision", ...) for o in options if pat.search(o)]` adds one finding per matching option, but the detail is built from the question only. | bug hunt 2026-12-06 |
 | B6 | `clarify <unknown> --json` prints plain text, not JSON | P3* | 2026-12-06 | scripts/reqmap_engine/clarify.py:301 | The unknown-id branch prints a prose line before it checks `as_json`. | bug hunt 2026-12-06 |
 | B7 | no-failure-case is silenced by happy-path negations such as "no errors" and "no conflicts" | P3* | 2026-12-06 | scripts/reqmap_engine/clarify.py:270 | `any(w.lower() in cases_low for w in cfg.CLARIFY_FAILURE_WORDS)` substring-matches the whole Cases section. | bug hunt 2026-12-06 |

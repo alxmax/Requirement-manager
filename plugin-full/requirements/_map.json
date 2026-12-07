@@ -32383,36 +32383,6 @@
   },
   "bugs": [
     {
-      "id": "authoring:B1",
-      "ref": "B1",
-      "module": "authoring",
-      "title": "retire --delete corrupts comma-list tags: strips the wrong member, or leaves a dangling tag",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/retireapply.py:111",
-      "why": "The scanner reads `# implements: A-1, B-2` as two members (tags.TAG_LIST_RE / _findall_tags, used by _scan_file_tags), for every role.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/authoring.md",
-      "line": 5,
-      "reqs": []
-    },
-    {
-      "id": "authoring:B2",
-      "ref": "B2",
-      "module": "authoring",
-      "title": "append_bug numbers every new bug B1 when the ID column is not the first column",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/bugs.py:23",
-      "why": "`_REF_RE = ^\\/\\s*B(\\d+)\\*?\\s*\\/` only finds refs in the first cell of a row.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/authoring.md",
-      "line": 6,
-      "reqs": []
-    },
-    {
       "id": "authoring:B3",
       "ref": "B3",
       "module": "authoring",
@@ -32424,7 +32394,7 @@
       "why": "plan_edges counts a family's size only among requirements that do NOT yet declare `satisfies:`.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/authoring.md",
-      "line": 7,
+      "line": 5,
       "reqs": []
     },
     {
@@ -32458,36 +32428,6 @@
       "reqs": []
     },
     {
-      "id": "gate:B3",
-      "ref": "B3",
-      "module": "gate",
-      "title": "RM018 under --since says 'no members tagged — add an implements: tag' for a requirement that has members",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/rulesrepo.py:75",
-      "why": "`_drift_rule` builds its member locations from `ctx.members`.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/gate.md",
-      "line": 7,
-      "reqs": []
-    },
-    {
-      "id": "gate:B4",
-      "ref": "B4",
-      "module": "gate",
-      "title": "RM013 double-counts a repeated case label and lists it twice as missing",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/rules.py:215",
-      "why": "`_automatable_acs` does not de-duplicate labels, but `_labeled_acs` does.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/gate.md",
-      "line": 8,
-      "reqs": []
-    },
-    {
       "id": "gate:B5",
       "ref": "B5",
       "module": "gate",
@@ -32499,7 +32439,7 @@
       "why": "Run from plugin-full, the narrow scan drops reqmap_engine/, so --show lists only tested-by members; CLAUDE.md says read-only questions work either way.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/gate.md",
-      "line": 9,
+      "line": 7,
       "reqs": []
     },
     {
@@ -32701,45 +32641,6 @@
       ]
     },
     {
-      "id": "lint:B1",
-      "ref": "B1",
-      "module": "lint",
-      "title": "Prose lint reads HTML comments inside ## Description as normative text (vague-term / redundant-modal / stacked-conditions misfire)",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/lintprose.py:55",
-      "why": "_prose_lint skips lines starting with '/', '>' and '#' but not '<!--' comments.",
-      "source": "bug hunt 2026-12-06; ARCH-LINT-014 REQ-LINT-864 REQ-LINTCHECKS-868 REQ-LINTCHECKS-869",
-      "file": "plugin-full/requirements/bugs/lint.md",
-      "line": 5,
-      "reqs": [
-        "ARCH-LINT-014",
-        "REQ-LINT-864",
-        "REQ-LINTCHECKS-868",
-        "REQ-LINTCHECKS-869"
-      ]
-    },
-    {
-      "id": "lint:B2",
-      "ref": "B2",
-      "module": "lint",
-      "title": "_sentences splits on abbreviations and on periods inside code spans, so question-too-long and statement-too-long fire on short text",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/lintprose.py:70",
-      "why": "_sentences splits on any '.', '!' or '?' followed by whitespace, including 'e.g.",
-      "source": "bug hunt 2026-12-06; ARCH-LINTCHECKS-025 REQ-LINTCHECKS-865 REQ-LINTCHECKS-1089",
-      "file": "plugin-full/requirements/bugs/lint.md",
-      "line": 6,
-      "reqs": [
-        "ARCH-LINTCHECKS-025",
-        "REQ-LINTCHECKS-1089",
-        "REQ-LINTCHECKS-865"
-      ]
-    },
-    {
       "id": "lint:B3",
       "ref": "B3",
       "module": "lint",
@@ -32751,7 +32652,7 @@
       "why": "draft_questions takes line numbers from ast and tokenize, which count only \\n, \\r\\n and \\r.",
       "source": "bug hunt 2026-12-06; ARCH-EXTRACT-008 REQ-EXTRACT-1099",
       "file": "plugin-full/requirements/bugs/lint.md",
-      "line": 7,
+      "line": 5,
       "reqs": [
         "ARCH-EXTRACT-008",
         "REQ-EXTRACT-1099"
@@ -32769,7 +32670,7 @@
       "why": "_bullets treats an atomic body's `>` statement as the one Contract clause, and clarify asks vague-term on it.",
       "source": "bug hunt 2026-12-06; ARCH-CLARIFY-062 REQ-CLARIFY-956 REQ-CLARIFY-1102 REQ-LINT-863 ARCH-LINTCHECKS-025 REQ-ATOMICFORM-053",
       "file": "plugin-full/requirements/bugs/lint.md",
-      "line": 8,
+      "line": 6,
       "reqs": [
         "ARCH-CLARIFY-062",
         "ARCH-LINTCHECKS-025",
@@ -32777,43 +32678,6 @@
         "REQ-CLARIFY-1102",
         "REQ-CLARIFY-956",
         "REQ-LINT-863"
-      ]
-    },
-    {
-      "id": "lint:B5",
-      "ref": "B5",
-      "module": "lint",
-      "title": "stacked-conditions counts 'and'/'or' inside backticked code",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/lintprose.py:145",
-      "why": "The join count runs on `ln.lower()` without removing code spans.",
-      "source": "bug hunt 2026-12-06; ARCH-LINTCHECKS-025 REQ-LINT-863 REQ-LINTCHECKS-865",
-      "file": "plugin-full/requirements/bugs/lint.md",
-      "line": 9,
-      "reqs": [
-        "ARCH-LINTCHECKS-025",
-        "REQ-LINT-863",
-        "REQ-LINTCHECKS-865"
-      ]
-    },
-    {
-      "id": "map:B1",
-      "ref": "B1",
-      "module": "map",
-      "title": "Requirement-to-Code diagram paints exempt need/aggregate requirements red as a gap, and misses tested-by-only gaps",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/mapmd.py:181",
-      "why": "_mermaid_req_to_code decides red vs grey from `not n[\"members\"]` and `status in ENFORCED`.",
-      "source": "bug hunt 2026-12-06; REQ-MAPDIAGRAMS-877 ARCH-MAPDIAGRAMS-055",
-      "file": "plugin-full/requirements/bugs/map.md",
-      "line": 5,
-      "reqs": [
-        "ARCH-MAPDIAGRAMS-055",
-        "REQ-MAPDIAGRAMS-877"
       ]
     },
     {
@@ -32828,7 +32692,7 @@
       "why": "_parse_roadmap_from_text keeps a `## ` heading as a horizon only when its lowercased text equals one of now/next/later/not now.",
       "source": "bug hunt 2026-12-06; REQ-ROADMAP-998 ARCH-ROADMAP-038",
       "file": "plugin-full/requirements/bugs/map.md",
-      "line": 6,
+      "line": 5,
       "reqs": [
         "ARCH-ROADMAP-038",
         "REQ-ROADMAP-998"
@@ -32846,7 +32710,7 @@
       "why": "The comment above the line says \"The header is derived from content only ...",
       "source": "bug hunt 2026-12-06; REQ-MAPDIAGRAMS-874 ARCH-MAPDIAGRAMS-055 REQ-MAP-871",
       "file": "plugin-full/requirements/bugs/map.md",
-      "line": 7,
+      "line": 6,
       "reqs": [
         "ARCH-MAPDIAGRAMS-055",
         "REQ-MAP-871",
@@ -32865,7 +32729,7 @@
       "why": "Mermaid decodes `#<word>;` and `#<digits>;` inside node labels as entity codes.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/map.md",
-      "line": 8,
+      "line": 7,
       "reqs": []
     },
     {
@@ -32944,21 +32808,6 @@
       "reqs": []
     },
     {
-      "id": "parse:B1",
-      "ref": "B1",
-      "module": "parse",
-      "title": "Module-file separator `--------------------` leaks into Context notes, the last case's text and the `accept` block (visible in committed _map.json)",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/text.py:265",
-      "why": "In a module file, the `--------------------` line between two requirements stays at the end of the block before it.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 5,
-      "reqs": []
-    },
-    {
       "id": "parse:B2",
       "ref": "B2",
       "module": "parse",
@@ -32970,7 +32819,7 @@
       "why": "The `NAME = value` definition pattern must be followed by one of `[;,)\\n}]`.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 6,
+      "line": 5,
       "reqs": []
     },
     {
@@ -32985,7 +32834,7 @@
       "why": "In the dict branch of `_coerce`, only LINT_FANOUT_BANDS values are validated.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 7,
+      "line": 6,
       "reqs": []
     },
     {
@@ -33000,7 +32849,7 @@
       "why": "For REQUIREMENT_SOURCES requirements (meta.source text/html), `_req_file` returns `os.path.relpath(p)` measured from the process cwd, not from the code root.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 8,
+      "line": 7,
       "reqs": []
     },
     {
@@ -33015,7 +32864,7 @@
       "why": "split_requirement_blocks strips a whitespace-only preamble only when it finds a `---`+`id:` block.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 9,
+      "line": 8,
       "reqs": []
     },
     {
@@ -33030,7 +32879,7 @@
       "why": "`_parse_meta_lines` splits the inline list on every comma before `_scalar_value` removes the quotes.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 10,
+      "line": 9,
       "reqs": []
     },
     {
@@ -33049,21 +32898,6 @@
       "reqs": []
     },
     {
-      "id": "planning:B2",
-      "ref": "B2",
-      "module": "planning",
-      "title": "Plan drift reports a file as \"gone\" when it exists but is excluded by .reqmapignore (false positive on this repo's own plan)",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/plandrift.py:245",
-      "why": "`_index_repo` builds the set of known paths from `_walk_code`, which applies `.reqmapignore`.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 6,
-      "reqs": []
-    },
-    {
       "id": "planning:B3",
       "ref": "B3",
       "module": "planning",
@@ -33075,7 +32909,7 @@
       "why": "`_released_work` takes the first milestone key whose semver3 equals the target (`next(...)`).",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 7,
+      "line": 6,
       "reqs": []
     },
     {
@@ -33090,22 +32924,7 @@
       "why": "`_raw_plan_problems` iterates `raw.get(\"bars\") or []` without checking its type.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 8,
-      "reqs": []
-    },
-    {
-      "id": "planning:B5",
-      "ref": "B5",
-      "module": "planning",
-      "title": "plan_drift reports files that exist as 'gone': its path index only holds scanned code files, not the repository's files",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/plandrift.py:169",
-      "why": "`_index_repo` builds `known` from `_walk_code`, which applies CODE_EXTS and `.reqmapignore`.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 9,
+      "line": 7,
       "reqs": []
     },
     {
@@ -33120,7 +32939,7 @@
       "why": "`_released_work` and `apply_release` (line 228) iterate `raw.get(\"bars\", [])`.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 10,
+      "line": 8,
       "reqs": []
     },
     {
@@ -33135,7 +32954,7 @@
       "why": "`_raw_plan_problems` iterates `raw.get(\"lanes\") or []` and `enumerate(raw.get(\"bars\") or [])` with no type check.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 11,
+      "line": 9,
       "reqs": []
     },
     {
@@ -33150,7 +32969,7 @@
       "why": "`_PATH_RE` allows a leading `.` segment, so `./scripts/reqmap.py` and `../src/app.py` are captured with the prefix.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 12,
+      "line": 10,
       "reqs": []
     },
     {
@@ -33165,67 +32984,7 @@
       "why": "`_read` opens with universal newlines, which turns CRLF into LF, and apply_release writes with newline='' and no conversion back.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 13,
-      "reqs": []
-    },
-    {
-      "id": "questions:B1",
-      "ref": "B1",
-      "module": "questions",
-      "title": "ask --review sends an empty `acceptance` list for every requirement, so the AI reviewer never sees a case",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/review.py:50",
-      "why": "`\"acceptance\": _from_any(_bullets, body, ACCEPTANCE_LABELS)` only reads `- ` bullets.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 5,
-      "reqs": []
-    },
-    {
-      "id": "questions:B2",
-      "ref": "B2",
-      "module": "questions",
-      "title": "clarify asks every atomic-form (Scenario:) requirement for a failure case, even when the Scenario is the failure path",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/clarify.py:243",
-      "why": "`cases_low` comes from `_from_any(_section_raw, body, ACCEPTANCE_LABELS)`.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 6,
-      "reqs": []
-    },
-    {
-      "id": "questions:B3",
-      "ref": "B3",
-      "module": "questions",
-      "title": "ask --review `verify_intent` includes answered questions and flattens decision questions",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/review.py:51",
-      "why": "`\"verify_intent\": _bullets(body, \"verify\")` bypasses `_verify_bullets`.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 7,
-      "reqs": []
-    },
-    {
-      "id": "questions:B4",
-      "ref": "B4",
-      "module": "questions",
-      "title": "ask --review flags `more_contract_than_acceptance` on clauses that hand their cases to a child requirement; clarify deliberately does not",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/review.py:59",
-      "why": "`len(contract) > ac_n` counts every clause, including clauses ending in `[[REQ-...]]`.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 8,
+      "line": 11,
       "reqs": []
     },
     {
@@ -33240,7 +32999,7 @@
       "why": "`found += [(\"option-defers-decision\", ...) for o in options if pat.search(o)]` adds one finding per matching option, but the detail is built from the question only.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 9,
+      "line": 5,
       "reqs": []
     },
     {
@@ -33255,7 +33014,7 @@
       "why": "The unknown-id branch prints a prose line before it checks `as_json`.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 10,
+      "line": 6,
       "reqs": []
     },
     {
@@ -33270,7 +33029,7 @@
       "why": "`any(w.lower() in cases_low for w in cfg.CLARIFY_FAILURE_WORDS)` substring-matches the whole Cases section.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 11,
+      "line": 7,
       "reqs": []
     },
     {
@@ -33285,7 +33044,7 @@
       "why": "`CLARIFY_HEDGES` and `lintprose.LINT_VAGUE_TERMS` are two separate hand-kept lists.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 12,
+      "line": 8,
       "reqs": []
     },
     {
@@ -33300,7 +33059,7 @@
       "why": "no-cases only counts CASE labels.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 13,
+      "line": 9,
       "reqs": []
     },
     {
@@ -33315,7 +33074,7 @@
       "why": "Every hedge gets the same text: 'What is the measurable threshold behind \"X\"?' and '-> Replace it with a number and a unit…'.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 14,
+      "line": 10,
       "reqs": []
     },
     {
@@ -33330,7 +33089,7 @@
       "why": "With --json, an unknown id prints 'no requirement with id NOPE-000 (expected requirements/NOPE-000.md)' as plain text, so an agent or the MCP clarify tool that parses stdout gets invalid JSON.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/questions.md",
-      "line": 15,
+      "line": 11,
       "reqs": []
     },
     {
@@ -33452,21 +33211,6 @@
       ]
     },
     {
-      "id": "viewer:B1",
-      "ref": "B1",
-      "module": "viewer",
-      "title": "Gantt bar note opens the wrong ROADMAP item because buildPlanBars drops the bar's `roadmap` key",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "app/src/lib/planBars.js:36",
-      "why": "matchItem (PlanNotes.jsx:32) follows the engine rule plandrift.bar_items: it matches the ROADMAP item named like `bar.roadmap`, or the title if there is none, and falls back to `req:`.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/viewer.md",
-      "line": 5,
-      "reqs": []
-    },
-    {
       "id": "viewer:B2",
       "ref": "B2",
       "module": "viewer",
@@ -33478,7 +33222,7 @@
       "why": "The release lane's height is the MAX of the bar rows and the pill rows (`Math.max(stackBars(...)*ROW_H+PAD*2, flagRows*PILL_ROW+PAD*2)`), not their sum.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/viewer.md",
-      "line": 6,
+      "line": 5,
       "reqs": []
     },
     {
@@ -33493,22 +33237,7 @@
       "why": "chartW is widened for shipped release labels (shipExtent) but not for the beside-labels of plan bars (footprint/labelW).",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/viewer.md",
-      "line": 7,
-      "reqs": []
-    },
-    {
-      "id": "viewer:B4",
-      "ref": "B4",
-      "module": "viewer",
-      "title": "Toolbar 'next … due' uses the UTC date while the chart's today uses local time",
-      "prio": "P3",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "app/src/views/RoadmapView.jsx:43",
-      "why": "nextDue computes today with `new Date().toISOString().slice(0,10)` (UTC).",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/viewer.md",
-      "line": 8,
+      "line": 6,
       "reqs": []
     },
     {
@@ -33523,7 +33252,7 @@
       "why": "BarNote shows this string through say(t, …), but neither i18n.ro.js nor i18n.de.js has the key.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/viewer.md",
-      "line": 9,
+      "line": 7,
       "reqs": []
     },
     {
@@ -33538,8 +33267,180 @@
       "why": "targets.load_targets keeps `lanes` as written without removing duplicates, and planschema._raw_plan_problems does not report them.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/viewer.md",
-      "line": 10,
+      "line": 8,
       "reqs": []
+    }
+  ],
+  "bugs_fixed": [
+    {
+      "id": "questions:B1",
+      "title": "ask --review sends an empty `acceptance` list for every requirement, so the AI reviewer never sees a case",
+      "module": "questions",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "questions:B2",
+      "title": "clarify asks every atomic-form (Scenario:) requirement for a failure case, even when the Scenario is the failure path",
+      "module": "questions",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "questions:B3",
+      "title": "ask --review `verify_intent` includes answered questions and flattens decision questions",
+      "module": "questions",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "questions:B4",
+      "title": "ask --review flags `more_contract_than_acceptance` on clauses that hand their cases to a child requirement; clarify deliberately does not",
+      "module": "questions",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "gate:B4",
+      "title": "RM013 double-counts a repeated case label and lists it twice as missing",
+      "module": "gate",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "lint:B1",
+      "title": "Prose lint reads HTML comments inside ## Description as normative text (vague-term / redundant-modal / stacked-conditions misfire)",
+      "module": "lint",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "lint:B2",
+      "title": "_sentences splits on abbreviations and on periods inside code spans, so question-too-long and statement-too-long fire on short text",
+      "module": "lint",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "lint:B5",
+      "title": "stacked-conditions counts 'and'/'or' inside backticked code",
+      "module": "lint",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "parse:B1",
+      "title": "Module-file separator `--------------------` leaks into Context notes, the last case's text and the `accept` block (visible in committed _map.json)",
+      "module": "parse",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "authoring:B1",
+      "title": "retire --delete corrupts comma-list tags: strips the wrong member, or leaves a dangling tag",
+      "module": "authoring",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "authoring:B2",
+      "title": "append_bug numbers every new bug B1 when the ID column is not the first column",
+      "module": "authoring",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "map:B1",
+      "title": "Requirement-to-Code diagram paints exempt need/aggregate requirements red as a gap, and misses tested-by-only gaps",
+      "module": "map",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "gate:B3",
+      "title": "RM018 under --since says 'no members tagged — add an implements: tag' for a requirement that has members",
+      "module": "gate",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "planning:B2",
+      "title": "Plan drift reports a file as \"gone\" when it exists but is excluded by .reqmapignore (false positive on this repo's own plan)",
+      "module": "planning",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "planning:B5",
+      "title": "plan_drift reports files that exist as 'gone': its path index only holds scanned code files, not the repository's files",
+      "module": "planning",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "viewer:B1",
+      "title": "Gantt bar note opens the wrong ROADMAP item because buildPlanBars drops the bar's `roadmap` key",
+      "module": "viewer",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
+    },
+    {
+      "id": "viewer:B4",
+      "title": "Toolbar 'next … due' uses the UTC date while the chart's today uses local time",
+      "module": "viewer",
+      "prio": "P3",
+      "date": "2026-12-06",
+      "fixed": "2026-12-07",
+      "version": "8.33.2",
+      "commit": "d2f2cb9"
     }
   ]
 }
