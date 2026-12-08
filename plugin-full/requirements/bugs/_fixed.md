@@ -35,3 +35,6 @@
 | scan:B2 | The 'auto' TRACE_TAGS role depends on where the repo is cloned: absolute path passed to _is_test_path | scan | P2 | 2026-12-06 | 2026-12-08 | 8.33.5 | 9df170e |  |
 | scan:B1 | bracedefs drops every operator==/!=/<=/>=/+= definition and any template with a default argument | scan | P2 | 2026-12-06 | 2026-12-08 | 8.33.5 | 9df170e |  |
 | parse:B2 | RM038 misses a Python/JS definition followed by a trailing comment, at EOF, or with a numeric underscore (silent pass) | parse | P2 | 2026-12-06 | 2026-12-08 | 8.33.5 | 9df170e |  |
+| authoring:B3 | clarify --levels --apply sends a new requirement to ARCH-NEEDS-A-NAME-001 even when its family's ARCH-<FAMILY>-001 already exists | authoring | P2 | 2026-12-06 | 2026-12-08 | 8.33.6 | 7ca8f01 |  |
+| init-design:B3 | clarify --decompose --apply on contract groups is not idempotent: each re-run writes a duplicate set of children | init-design | P2 | 2026-12-06 | 2026-12-08 | 8.33.6 | 7ca8f01 |  |
+| gate:B2 | sync still reports RM018 DRIFT on a requirement it just demoted and re-baselined, so with DRIFT_SEVERITY=error it fails | gate | P2 | 2026-12-06 | 2026-12-08 | 8.33.6 | 7ca8f01 |  |

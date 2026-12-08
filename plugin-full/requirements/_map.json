@@ -32435,30 +32435,15 @@
   },
   "bugs": [
     {
-      "id": "authoring:B3",
-      "ref": "B3",
-      "module": "authoring",
-      "title": "clarify --levels --apply sends a new requirement to ARCH-NEEDS-A-NAME-001 even when its family's ARCH-<FAMILY>-001 already exists",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/pyramid.py:152",
-      "why": "plan_edges counts a family's size only among requirements that do NOT yet declare `satisfies:`.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/authoring.md",
-      "line": 5,
-      "reqs": []
-    },
-    {
-      "id": "gate:B2",
-      "ref": "B2",
+      "id": "gate:B1",
+      "ref": "B1",
       "module": "gate",
-      "title": "sync still reports RM018 DRIFT on a requirement it just demoted and re-baselined, so with DRIFT_SEVERITY=error it fails",
+      "title": "A malformed _findings_triage.json crashes sync and the bare gate with a traceback",
       "prio": "P2",
       "estimated": true,
       "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/gate.py:433",
-      "why": "The rules run against the old lock.",
+      "where": "scripts/reqmap_engine/findings.py:141",
+      "why": "The code assumes `_findings_triage.json` (an LLM-written sidecar) is shaped right, but only checks that the JSON parses.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/gate.md",
       "line": 5,
@@ -32476,6 +32461,36 @@
       "why": "Run from plugin-full, the narrow scan drops reqmap_engine/, so --show lists only tested-by members; CLAUDE.md says read-only questions work either way.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/gate.md",
+      "line": 6,
+      "reqs": []
+    },
+    {
+      "id": "git:B1",
+      "ref": "B1",
+      "module": "git",
+      "title": "History crashes (ValueError) when a requirement file path contains a space and the file was ever deleted",
+      "prio": "P2",
+      "estimated": true,
+      "date": "2026-12-06",
+      "where": "scripts/reqmap_engine/revisions.py:121",
+      "why": "_blob_texts tells a missing object apart by `len(head) != 3`, where head is the `git cat-file --batch` reply split on whitespace.",
+      "source": "bug hunt 2026-12-06",
+      "file": "plugin-full/requirements/bugs/git.md",
+      "line": 5,
+      "reqs": []
+    },
+    {
+      "id": "git:B2",
+      "ref": "B2",
+      "module": "git",
+      "title": "CHANGELOG.md that is not UTF-8 crashes `sync` and `gate --risk`",
+      "prio": "P2",
+      "estimated": true,
+      "date": "2026-12-06",
+      "where": "scripts/reqmap_engine/history.py:161",
+      "why": "read_history opens CHANGELOG.md as UTF-8 and catches only OSError.",
+      "source": "bug hunt 2026-12-06",
+      "file": "plugin-full/requirements/bugs/git.md",
       "line": 6,
       "reqs": []
     },
@@ -32510,24 +32525,6 @@
       "reqs": []
     },
     {
-      "id": "init-design:B3",
-      "ref": "B3",
-      "module": "init-design",
-      "title": "clarify --decompose --apply on contract groups is not idempotent: each re-run writes a duplicate set of children",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/groups.py:125",
-      "why": "The group path writes a `<!-- decomposed-from: PARENT#group:SLUG -->` marker into every child but never reads it back.",
-      "source": "bug hunt 2026-12-06; REQ-DECOMPOSE-994 ARCH-DECOMPOSE-050",
-      "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 5,
-      "reqs": [
-        "ARCH-DECOMPOSE-050",
-        "REQ-DECOMPOSE-994"
-      ]
-    },
-    {
       "id": "init-design:B4",
       "ref": "B4",
       "module": "init-design",
@@ -32539,7 +32536,7 @@
       "why": "`_design_mask` treats every `'` as the start of a char literal and masks up to the next `'` or the end of the line.",
       "source": "bug hunt 2026-12-06; REQ-DESIGN-955 ARCH-DESIGN-061",
       "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 6,
+      "line": 7,
       "reqs": [
         "ARCH-DESIGN-061",
         "REQ-DESIGN-955"
@@ -32557,7 +32554,7 @@
       "why": "`_brace_classes` builds the method body key from `masked.rfind(f['name'], start, f['end'])`, which is the LAST occurrence of the method name inside the method.",
       "source": "bug hunt 2026-12-06; REQ-DESIGN-955 ARCH-DESIGN-061",
       "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 7,
+      "line": 8,
       "reqs": [
         "ARCH-DESIGN-061",
         "REQ-DESIGN-955"
@@ -32575,7 +32572,7 @@
       "why": "`c_signals` reports the first non-blank line after an unconditional `return;`/`break;` as 'dead' unless it matches `_NOT_DEAD_RE` (`}`, `case`, `default`, `else`, label).",
       "source": "bug hunt 2026-12-06; REQ-EXTRACT-1142 ARCH-EXTRACT-008",
       "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 8,
+      "line": 9,
       "reqs": [
         "ARCH-EXTRACT-008",
         "REQ-EXTRACT-1142"
@@ -33234,164 +33231,34 @@
       "commit": "d2f2cb9"
     },
     {
-      "id": "init-design:B2",
-      "title": "init's source tagging silently deletes non-UTF-8 bytes (cp1252/latin-1) from the file it rewrites",
+      "id": "authoring:B3",
+      "title": "clarify --levels --apply sends a new requirement to ARCH-NEEDS-A-NAME-001 even when its family's ARCH-<FAMILY>-001 already exists",
+      "module": "authoring",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-08",
+      "version": "8.33.6",
+      "commit": "7ca8f01"
+    },
+    {
+      "id": "init-design:B3",
+      "title": "clarify --decompose --apply on contract groups is not idempotent: each re-run writes a duplicate set of children",
       "module": "init-design",
-      "prio": "P1",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
-    },
-    {
-      "id": "init-design:B1",
-      "title": "init's source tagging puts the tag line in front of a UTF-8 BOM, so Python files no longer parse",
-      "module": "init-design",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
+      "version": "8.33.6",
+      "commit": "7ca8f01"
     },
     {
-      "id": "git:B2",
-      "title": "CHANGELOG.md that is not UTF-8 crashes `sync` and `gate --risk`",
-      "module": "git",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
-    },
-    {
-      "id": "git:B5",
-      "title": "A UTF-8 BOM on CHANGELOG.md drops the newest release, which skews the version baseline and alignment warnings",
-      "module": "git",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
-    },
-    {
-      "id": "scan:B3",
-      "title": "_scan_untagged lists a UTF-16 source as untagged even though scan_all reads its tags",
-      "module": "scan",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
-    },
-    {
-      "id": "mcp-audit:B1",
-      "title": "A malformed _audit.json crashes bare `gate` with a traceback instead of reporting INPUT:audit",
-      "module": "mcp-audit",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "mcp-audit:B2",
-      "title": "AUDIT_MIN_POSITIVES=0 (config or plan) crashes gate, gate --audit and sync with None < float",
-      "module": "mcp-audit",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "gate:B1",
-      "title": "A malformed _findings_triage.json crashes sync and the bare gate with a traceback",
+      "id": "gate:B2",
+      "title": "sync still reports RM018 DRIFT on a requirement it just demoted and re-baselined, so with DRIFT_SEVERITY=error it fails",
       "module": "gate",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "parse:B3",
-      "title": "_config.json dict values and fractional ints are accepted without a check: AUDIT_BANDS {\"stop_after\": \"20\"} later crashes with TypeError, LINT_AC_MIN 3.7 silently becomes 3",
-      "module": "parse",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "planning:B1",
-      "title": "An impossible calendar date (e.g. 2026-04-31) passes every check and silently erases the whole release cadence",
-      "module": "planning",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "planning:B4",
-      "title": "RM037 misreads a wrong-typed bars/milestones container: a single bar object gets a misleading 'dropped - needs a title' message per key, and a milestones list is silent",
-      "module": "planning",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "git:B1",
-      "title": "History crashes (ValueError) when a requirement file path contains a space and the file was ever deleted",
-      "module": "git",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.5",
-      "commit": "9df170e"
-    },
-    {
-      "id": "git:B3",
-      "title": "`init --watch` silently drops every changed or untracked file with a non-ASCII name",
-      "module": "git",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.5",
-      "commit": "9df170e"
-    },
-    {
-      "id": "scan:B2",
-      "title": "The 'auto' TRACE_TAGS role depends on where the repo is cloned: absolute path passed to _is_test_path",
-      "module": "scan",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.5",
-      "commit": "9df170e"
-    },
-    {
-      "id": "scan:B1",
-      "title": "bracedefs drops every operator==/!=/<=/>=/+= definition and any template with a default argument",
-      "module": "scan",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.5",
-      "commit": "9df170e"
-    },
-    {
-      "id": "parse:B2",
-      "title": "RM038 misses a Python/JS definition followed by a trailing comment, at EOF, or with a numeric underscore (silent pass)",
-      "module": "parse",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.5",
-      "commit": "9df170e"
+      "version": "8.33.6",
+      "commit": "7ca8f01"
     }
   ]
 }
