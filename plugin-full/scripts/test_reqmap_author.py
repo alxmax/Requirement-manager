@@ -1305,6 +1305,18 @@ class LevelRetrofit(unittest.TestCase):  # tested-by: ARCH-LEVELRETROFIT-066  # 
         self.assertNotIn("ARCH-DRAFT-001", reread)
         self.assertIn("`depends_on` is never read", out)
 
+    def test_a_new_member_joins_its_familys_existing_capability(self):  # verifies: REQ-LEVELRETROFIT-987#CASE-5
+        sat = "satisfies: [ARCH-JS-001]\n"
+        files = {"JS-%s-00%d.md" % (c, i): self._req("JS-%s-00%d" % (c, i), extra=sat)
+                 for i, c in enumerate("ABC", 1)}
+        files["JS-D-004.md"] = self._req("JS-D-004")
+        files["ARCH-JS-001.md"] = self._req("ARCH-JS-001", layer="aggregate")
+        _d, ws = self._repo(files)
+        self._run(ws, apply_it=True)
+        reread = R.load_requirements(ws.reqs_dir)
+        self.assertEqual(reread["JS-D-004"]["meta"]["satisfies"], ["ARCH-JS-001"])
+        self.assertNotIn(R.ARCH_SHARED_ID, reread)
+
     def test_a_second_apply_writes_nothing_new(self):  # verifies: REQ-LEVELRETROFIT-987#CASE-2
         _d, ws = self._repo({"JS-A-001.md": self._req("JS-A-001")})
         self._run(ws, apply_it=True)
@@ -3052,6 +3064,13 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             # the baseline advanced in the same run, so a second sync is quiet
             self.assertNotIn("demoted:", self._sync(d))
 
+    def test_the_run_that_demoted_does_not_report_the_drift(self):  # verifies: REQ-PROMOTE-974#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            rq = self._seed(d)
+            self._sync(d)
+            self._edit(rq)
+            self.assertNotIn("RM018", self._sync(d))
+
     def test_a_new_requirement_is_not_drift(self):  # verifies: REQ-PROMOTE-974#CASE-2
         with tempfile.TemporaryDirectory() as d:
             rq = self._seed(d)
@@ -3793,6 +3812,13 @@ CASE-3
                        "- The function reads stdin and returns the parsed value.",
                        "- On empty stdin it exits 2 naming `name`."):
             self.assertIn(needle, child)
+
+    def test_a_rerun_writes_no_second_set_of_children(self):  # verifies: REQ-DECOMPOSE-994#CASE-1
+        self._run(apply_it=True)
+        first = self._files()
+        rc, _ = self._run(apply_it=True)
+        self.assertEqual(rc, 0)
+        self.assertEqual(self._files(), first)
 
     def test_a_case_moves_only_when_it_names_exactly_one_subject(self):  # verifies: REQ-DECOMPOSE-994#CASE-2
         rc, out = self._run(apply_it=True)
