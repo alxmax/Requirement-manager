@@ -19,3 +19,8 @@
 | planning:B5 | plan_drift reports files that exist as 'gone': its path index only holds scanned code files, not the repository's files | planning | P3 | 2026-12-06 | 2026-12-07 | 8.33.2 | d2f2cb9 |  |
 | viewer:B1 | Gantt bar note opens the wrong ROADMAP item because buildPlanBars drops the bar's `roadmap` key | viewer | P2 | 2026-12-06 | 2026-12-07 | 8.33.2 | d2f2cb9 |  |
 | viewer:B4 | Toolbar 'next … due' uses the UTC date while the chart's today uses local time | viewer | P3 | 2026-12-06 | 2026-12-07 | 8.33.2 | d2f2cb9 |  |
+| init-design:B2 | init's source tagging silently deletes non-UTF-8 bytes (cp1252/latin-1) from the file it rewrites | init-design | P1 | 2026-12-06 | 2026-12-08 | 8.33.3 | 2d4bfac |  |
+| init-design:B1 | init's source tagging puts the tag line in front of a UTF-8 BOM, so Python files no longer parse | init-design | P2 | 2026-12-06 | 2026-12-08 | 8.33.3 | 2d4bfac |  |
+| git:B2 | CHANGELOG.md that is not UTF-8 crashes `sync` and `gate --risk` | git | P2 | 2026-12-06 | 2026-12-08 | 8.33.3 | 2d4bfac |  |
+| git:B5 | A UTF-8 BOM on CHANGELOG.md drops the newest release, which skews the version baseline and alignment warnings | git | P2 | 2026-12-06 | 2026-12-08 | 8.33.3 | 2d4bfac |  |
+| scan:B3 | _scan_untagged lists a UTF-16 source as untagged even though scan_all reads its tags | scan | P2 | 2026-12-06 | 2026-12-08 | 8.33.3 | 2d4bfac |  |

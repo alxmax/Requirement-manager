@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## plugin `v8.33.3` — 2026-12-08
+
+**Release v8.33.3.**
+
+**Source and changelog files that are not plain UTF-8 are read, and rewritten, without losing bytes.** Fixes 5 bugs from the register.
+
+- `init` no longer deletes non-UTF-8 bytes (cp1252, latin-1) from a source file it tags, and a UTF-8 BOM stays the first bytes of the file: the tag line goes after it. A UTF-16 file is left untagged instead of being rewritten as UTF-8. `read_source_text(path, exact=True)` is the one reader for a caller that writes the file back.
+- `read_history` reads CHANGELOG.md as `utf-8-sig`, so a BOM no longer hides the newest release, and an undecodable byte no longer crashes `sync` or `gate --risk`.
+- The untagged-source list reads files through `read_source_lines`, so a UTF-16 source with tags is no longer listed as untagged.
+
 ## plugin `v8.33.2` — 2026-12-07
 
 **Release v8.33.2.**

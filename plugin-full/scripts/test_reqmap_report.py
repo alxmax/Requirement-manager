@@ -2795,6 +2795,17 @@ class ShippedHistory(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by
         self.assertEqual("2026-06-20", got[0]["date"])
         self.assertEqual("A patch", got[0]["headline"])
 
+    def test_a_bom_or_non_utf8_changelog_is_still_read(self):  # verifies: REQ-HISTORY-1003#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "CHANGELOG.md")
+            body = "## plugin `v2.1.1` \u2014 2026-06-20\n\n**A patch**\n"
+            with open(p, "wb") as f:
+                f.write(b"\xef\xbb\xbf" + body.encode("utf-8"))
+            self.assertEqual(["v2.1.1"], [e["version"] for e in R.history.read_history(d)])
+            with open(p, "wb") as f:
+                f.write(body.encode("utf-8") + b"caf\xe9\n")
+            self.assertEqual(["v2.1.1"], [e["version"] for e in R.history.read_history(d)])
+
     def test_an_undated_heading_is_skipped(self):  # verifies: REQ-HISTORY-1003#CASE-2
         # This repo carries `## plugin `v3.5.0` — superseded, never released`. A version
         # that never shipped has no place on a timeline of what shipped — and its body
