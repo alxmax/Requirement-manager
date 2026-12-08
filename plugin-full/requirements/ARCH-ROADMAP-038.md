@@ -576,6 +576,11 @@ CASE-6 — a `roadmap:` link to no item is named
   When   `gate --json` runs
   Then   one RM037 finding names the second bar and its link, and `roadmap` is not an ignored key
 
+CASE-7 — an impossible date or a wrong-typed container is named
+  Given  a bar starting 2026-04-31 and `milestones` holding a list
+  When   `gate` runs
+  Then   RM037 names the dropped bar and the ignored container, and nothing raises
+
 ## Context
 **Notes**
 - `distinct_from: REQ-PLANSTALE-1013` - `REQ-PLANSTALE-1013` reports a milestone already shipped, a fact about the plan's content that stays out of the gate; this checks that the plan's input was read at all.
@@ -585,11 +590,6 @@ CASE-6 — a `roadmap:` link to no item is named
   first draft also reported milestone names that are not versions; one repository plans
   named phases on purpose and would have carried five warnings a commit, so that check was
   dropped.
-
-CASE-7 — an impossible date or a wrong-typed container is named
-  Given  a bar starting 2026-04-31 and `milestones` holding a list
-  When   `gate` runs
-  Then   RM037 names the dropped bar and the ignored container, and nothing raises
 
 
 ---
