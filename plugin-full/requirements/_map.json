@@ -32470,33 +32470,18 @@
       "reqs": []
     },
     {
-      "id": "git:B1",
-      "ref": "B1",
+      "id": "git:B2",
+      "ref": "B2",
       "module": "git",
-      "title": "History crashes (ValueError) when a requirement file path contains a space and the file was ever deleted",
+      "title": "CHANGELOG.md that is not UTF-8 crashes `sync` and `gate --risk`",
       "prio": "P2",
       "estimated": true,
       "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/revisions.py:121",
-      "why": "_blob_texts tells a missing object apart by `len(head) != 3`, where head is the `git cat-file --batch` reply split on whitespace.",
+      "where": "scripts/reqmap_engine/history.py:161",
+      "why": "read_history opens CHANGELOG.md as UTF-8 and catches only OSError.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/git.md",
       "line": 5,
-      "reqs": []
-    },
-    {
-      "id": "git:B3",
-      "ref": "B3",
-      "module": "git",
-      "title": "`init --watch` silently drops every changed or untracked file with a non-ASCII name",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/watch.py:139",
-      "why": "_paths_since reads `git diff --name-only` and `git ls-files --others` with git's default core.quotePath=true.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/git.md",
-      "line": 6,
       "reqs": []
     },
     {
@@ -32509,6 +32494,21 @@
       "date": "2026-12-06",
       "where": "scripts/reqmap_engine/revisions.py:57",
       "why": "_commits takes the path at each commit from `git log --name-only` without core.quotePath=false.",
+      "source": "bug hunt 2026-12-06",
+      "file": "plugin-full/requirements/bugs/git.md",
+      "line": 6,
+      "reqs": []
+    },
+    {
+      "id": "git:B5",
+      "ref": "B5",
+      "module": "git",
+      "title": "A UTF-8 BOM on CHANGELOG.md drops the newest release, which skews the version baseline and alignment warnings",
+      "prio": "P2",
+      "estimated": true,
+      "date": "2026-12-06",
+      "where": "scripts/reqmap_engine/history.py:159",
+      "why": "read_history opens with encoding='utf-8', which keeps U+FEFF at the start of the text.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/git.md",
       "line": 7,
@@ -32739,15 +32739,15 @@
       "reqs": []
     },
     {
-      "id": "parse:B2",
-      "ref": "B2",
+      "id": "parse:B3",
+      "ref": "B3",
       "module": "parse",
-      "title": "RM038 misses a Python/JS definition followed by a trailing comment, at EOF, or with a numeric underscore (silent pass)",
+      "title": "_config.json dict values and fractional ints are accepted without a check: AUDIT_BANDS {\"stop_after\": \"20\"} later crashes with TypeError, LINT_AC_MIN 3.7 silently becomes 3",
       "prio": "P2",
       "estimated": true,
       "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/specvalues.py:57",
-      "why": "The `NAME = value` definition pattern must be followed by one of `[;,)\\n}]`.",
+      "where": "scripts/reqmap_engine/config.py:443",
+      "why": "In the dict branch of `_coerce`, only LINT_FANOUT_BANDS values are validated.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
       "line": 5,
@@ -32796,6 +32796,21 @@
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
       "line": 8,
+      "reqs": []
+    },
+    {
+      "id": "planning:B1",
+      "ref": "B1",
+      "module": "planning",
+      "title": "An impossible calendar date (e.g. 2026-04-31) passes every check and silently erases the whole release cadence",
+      "prio": "P2",
+      "estimated": true,
+      "date": "2026-12-06",
+      "where": "scripts/reqmap_engine/targets.py:12",
+      "why": "`_DATE_RE = ^\\d{4}-\\d{2}-\\d{2}$` checks only the shape of a date, never whether the day exists.",
+      "source": "bug hunt 2026-12-06",
+      "file": "plugin-full/requirements/bugs/planning.md",
+      "line": 5,
       "reqs": []
     },
     {
@@ -32979,40 +32994,26 @@
       "reqs": []
     },
     {
-      "id": "scan:B1",
-      "ref": "B1",
+      "id": "scan:B3",
+      "ref": "B3",
       "module": "scan",
-      "title": "bracedefs drops every operator==/!=/<=/>=/+= definition and any template with a default argument",
+      "title": "_scan_untagged lists a UTF-16 source as untagged even though scan_all reads its tags",
       "prio": "P2",
       "estimated": true,
       "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/bracedefs.py:70",
-      "why": "_function_name rejects a header containing a top-level '='.",
-      "source": "bug hunt 2026-12-06; REQ-MEMBERDRIFT-1140 ARCH-MEMBERDRIFT-027",
+      "where": "scripts/reqmap_engine/orphans.py:204",
+      "why": "scan_all reads files through read_source_lines, which decodes a UTF-16 BOM (ARCH-UNREADABLE-070).",
+      "source": "bug hunt 2026-12-06; REQ-NEXTUNTAGGED-1050 REQ-UNTAGGEDSET-1007 REQ-COVERAGE-836 ARCH-NEXT-013 ARCH-COVERAGE-029 ARCH-UNREADABLE-070 REQ-UNREADABLE-1004",
       "file": "plugin-full/requirements/bugs/scan.md",
       "line": 5,
       "reqs": [
-        "ARCH-MEMBERDRIFT-027",
-        "REQ-MEMBERDRIFT-1140"
-      ]
-    },
-    {
-      "id": "scan:B2",
-      "ref": "B2",
-      "module": "scan",
-      "title": "The 'auto' TRACE_TAGS role depends on where the repo is cloned: absolute path passed to _is_test_path",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/customtrace.py:118",
-      "why": "custom_tags calls _is_test_path(fp, fp) with fp as built by _walk_files.",
-      "source": "bug hunt 2026-12-06; REQ-CUSTOMTRACE-1110 ARCH-CUSTOMTRACE-077 REQ-CANDIDATES-827",
-      "file": "plugin-full/requirements/bugs/scan.md",
-      "line": 6,
-      "reqs": [
-        "ARCH-CUSTOMTRACE-077",
-        "REQ-CANDIDATES-827",
-        "REQ-CUSTOMTRACE-1110"
+        "ARCH-COVERAGE-029",
+        "ARCH-NEXT-013",
+        "ARCH-UNREADABLE-070",
+        "REQ-COVERAGE-836",
+        "REQ-NEXTUNTAGGED-1050",
+        "REQ-UNREADABLE-1004",
+        "REQ-UNTAGGEDSET-1007"
       ]
     },
     {
@@ -33027,7 +33028,7 @@
       "why": "_py_def_spans opens with encoding='utf-8', not 'utf-8-sig', and passes the str to ast.parse, which rejects a leading U+FEFF ('invalid non-printable character U+FEFF').",
       "source": "bug hunt 2026-12-06; REQ-MEMBERDRIFT-982 REQ-MEMBERDRIFT-1134 REQ-TESTGAPS-1146 ARCH-UNREADABLE-070 REQ-UNREADABLE-1004",
       "file": "plugin-full/requirements/bugs/scan.md",
-      "line": 7,
+      "line": 6,
       "reqs": [
         "ARCH-UNREADABLE-070",
         "REQ-MEMBERDRIFT-1134",
@@ -33048,7 +33049,7 @@
       "why": "_walk_files, _prune_dirs and orphans.tagged_unscanned_files match ignore patterns with fnmatch.fnmatch, which applies os.path.normcase.",
       "source": "bug hunt 2026-12-06; REQ-SCAN-909 ARCH-SCAN-002 REQ-UNSCANNEDTAG-939",
       "file": "plugin-full/requirements/bugs/scan.md",
-      "line": 8,
+      "line": 7,
       "reqs": [
         "ARCH-SCAN-002",
         "REQ-SCAN-909",
@@ -33067,7 +33068,7 @@
       "why": "_matching passes os.path.join(base, pattern) to glob.glob without escaping base.",
       "source": "bug hunt 2026-12-06; REQ-CUSTOMTRACE-1113 ARCH-CUSTOMTRACE-077",
       "file": "plugin-full/requirements/bugs/scan.md",
-      "line": 9,
+      "line": 8,
       "reqs": [
         "ARCH-CUSTOMTRACE-077",
         "REQ-CUSTOMTRACE-1113"
@@ -33306,114 +33307,54 @@
       "commit": "d2f2cb9"
     },
     {
-      "id": "init-design:B2",
-      "title": "init's source tagging silently deletes non-UTF-8 bytes (cp1252/latin-1) from the file it rewrites",
-      "module": "init-design",
-      "prio": "P1",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
-    },
-    {
-      "id": "init-design:B1",
-      "title": "init's source tagging puts the tag line in front of a UTF-8 BOM, so Python files no longer parse",
-      "module": "init-design",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
-    },
-    {
-      "id": "git:B2",
-      "title": "CHANGELOG.md that is not UTF-8 crashes `sync` and `gate --risk`",
+      "id": "git:B1",
+      "title": "History crashes (ValueError) when a requirement file path contains a space and the file was ever deleted",
       "module": "git",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
+      "version": "8.33.5",
+      "commit": "9df170e"
     },
     {
-      "id": "git:B5",
-      "title": "A UTF-8 BOM on CHANGELOG.md drops the newest release, which skews the version baseline and alignment warnings",
+      "id": "git:B3",
+      "title": "`init --watch` silently drops every changed or untracked file with a non-ASCII name",
       "module": "git",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
+      "version": "8.33.5",
+      "commit": "9df170e"
     },
     {
-      "id": "scan:B3",
-      "title": "_scan_untagged lists a UTF-16 source as untagged even though scan_all reads its tags",
+      "id": "scan:B2",
+      "title": "The 'auto' TRACE_TAGS role depends on where the repo is cloned: absolute path passed to _is_test_path",
       "module": "scan",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
+      "version": "8.33.5",
+      "commit": "9df170e"
     },
     {
-      "id": "mcp-audit:B1",
-      "title": "A malformed _audit.json crashes bare `gate` with a traceback instead of reporting INPUT:audit",
-      "module": "mcp-audit",
+      "id": "scan:B1",
+      "title": "bracedefs drops every operator==/!=/<=/>=/+= definition and any template with a default argument",
+      "module": "scan",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
+      "version": "8.33.5",
+      "commit": "9df170e"
     },
     {
-      "id": "mcp-audit:B2",
-      "title": "AUDIT_MIN_POSITIVES=0 (config or plan) crashes gate, gate --audit and sync with None < float",
-      "module": "mcp-audit",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "gate:B1",
-      "title": "A malformed _findings_triage.json crashes sync and the bare gate with a traceback",
-      "module": "gate",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "parse:B3",
-      "title": "_config.json dict values and fractional ints are accepted without a check: AUDIT_BANDS {\"stop_after\": \"20\"} later crashes with TypeError, LINT_AC_MIN 3.7 silently becomes 3",
+      "id": "parse:B2",
+      "title": "RM038 misses a Python/JS definition followed by a trailing comment, at EOF, or with a numeric underscore (silent pass)",
       "module": "parse",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "planning:B1",
-      "title": "An impossible calendar date (e.g. 2026-04-31) passes every check and silently erases the whole release cadence",
-      "module": "planning",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
-    },
-    {
-      "id": "planning:B4",
-      "title": "RM037 misreads a wrong-typed bars/milestones container: a single bar object gets a misleading 'dropped - needs a title' message per key, and a milestones list is silent",
-      "module": "planning",
-      "prio": "P2",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.4",
-      "commit": "2293f0d"
+      "version": "8.33.5",
+      "commit": "9df170e"
     }
   ]
 }
