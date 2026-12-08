@@ -24,3 +24,9 @@
 | git:B2 | CHANGELOG.md that is not UTF-8 crashes `sync` and `gate --risk` | git | P2 | 2026-12-06 | 2026-12-08 | 8.33.3 | 2d4bfac |  |
 | git:B5 | A UTF-8 BOM on CHANGELOG.md drops the newest release, which skews the version baseline and alignment warnings | git | P2 | 2026-12-06 | 2026-12-08 | 8.33.3 | 2d4bfac |  |
 | scan:B3 | _scan_untagged lists a UTF-16 source as untagged even though scan_all reads its tags | scan | P2 | 2026-12-06 | 2026-12-08 | 8.33.3 | 2d4bfac |  |
+| mcp-audit:B1 | A malformed _audit.json crashes bare `gate` with a traceback instead of reporting INPUT:audit | mcp-audit | P2 | 2026-12-06 | 2026-12-08 | 8.33.4 | 2293f0d |  |
+| mcp-audit:B2 | AUDIT_MIN_POSITIVES=0 (config or plan) crashes gate, gate --audit and sync with None < float | mcp-audit | P2 | 2026-12-06 | 2026-12-08 | 8.33.4 | 2293f0d |  |
+| gate:B1 | A malformed _findings_triage.json crashes sync and the bare gate with a traceback | gate | P2 | 2026-12-06 | 2026-12-08 | 8.33.4 | 2293f0d |  |
+| parse:B3 | _config.json dict values and fractional ints are accepted without a check: AUDIT_BANDS {"stop_after": "20"} later crashes with TypeError, LINT_AC_MIN 3.7 silently becomes 3 | parse | P2 | 2026-12-06 | 2026-12-08 | 8.33.4 | 2293f0d |  |
+| planning:B1 | An impossible calendar date (e.g. 2026-04-31) passes every check and silently erases the whole release cadence | planning | P2 | 2026-12-06 | 2026-12-08 | 8.33.4 | 2293f0d |  |
+| planning:B4 | RM037 misreads a wrong-typed bars/milestones container: a single bar object gets a misleading 'dropped - needs a title' message per key, and a milestones list is silent | planning | P2 | 2026-12-06 | 2026-12-08 | 8.33.4 | 2293f0d |  |

@@ -123,6 +123,7 @@ Every bullet below is binding.
 - A person who finds a bug behind an `ok` decides `M`.
 - An entry with a missing field, an unknown label or counter, an id outside the plan, or a second decision for one finding is reported as an `INPUT:audit` warning naming the entry; `--strict` makes it an error.
 - The engine never writes findings or decisions, and never rewrites `_audit.json` after the plan.
+- A container of the wrong type (a plan `ranked` that is not a list of ids, `bands` that is not an object of numbers, a non-numeric `min_positives`, `findings` or `decisions` that is not a list) is one `INPUT:audit` warning naming it, never a traceback.
 
 ## Cases
 CASE-1 — a valid record is read
@@ -147,6 +148,11 @@ CASE-4 — one finding, one counter
 
 --------------------
 
+CASE-5 — a wrong-typed container is named, not a crash
+  Given  `_audit.json` whose plan `ranked` is a number, or whose `bands` is a string
+  When   `gate` and `gate --audit` run
+  Then   one `INPUT:audit` warning names the container and neither command raises
+
 
 ---
 id: REQ-AUDITRUN-1107
@@ -170,6 +176,7 @@ Every bullet below is binding.
 - A finding whose runs disagree on the label counts in `U`, whatever was decided.
 - The section names the band the result falls in, from the plan's bands; a rate with fewer than `AUDIT_MIN_POSITIVES` positives (default 5) is printed and marked not judged.
 - `reqmap_audit` returns the same section, because it returns `gate --audit --json`.
+- A rate over zero cases is never judged, whatever `AUDIT_MIN_POSITIVES` is, so a minimum of 0 cannot reach the band with no interval.
 
 ## Cases
 CASE-1 — a rate carries its interval
@@ -198,6 +205,11 @@ CASE-5 — the exit code is the gate's
   Then   it exits 0
 
 --------------------
+
+CASE-6 — a minimum of zero still judges nothing over no cases
+  Given  a plan with `min_positives` 0 and no findings
+  When   `gate --audit` runs
+  Then   every rate reads 0/0, the band is `not judged yet` and nothing raises
 
 
 ---

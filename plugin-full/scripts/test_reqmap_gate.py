@@ -3430,6 +3430,24 @@ class PlanInput(unittest.TestCase):  # tested-by: REQ-PLANINPUT-1086
         self.assertNotIn("Phase one", text)
         self.assertNotIn("items", text)
 
+    def test_an_impossible_date_or_wrong_container_is_named(self):
+        # verifies: REQ-PLANINPUT-1086#CASE-7
+        self.assertIsNone(R._parse_bar({"title": "T", "start": "2026-04-31"}))
+        self.assertEqual("2026-04-30", R._parse_bar(
+            {"title": "T", "start": "2026-04-30", "end": "2026-02-30"})["end"])
+        for plan in ({"bars": {"title": "T", "start": "2026-09-20"}},
+                     {"milestones": [{"due": "2026-09-20"}]},
+                     {"bars": 5, "lanes": 3},
+                     {"bars": [{"title": "T", "start": "2026-04-31"}]}):
+            with tempfile.TemporaryDirectory() as d:
+                self._repo(d, plan)
+                rc, found = self._rm037(d)
+            text = "\n".join(str(f) for f in found)
+            self.assertEqual(0, rc, text)
+            self.assertEqual(len(plan), len(found), text)
+            self.assertNotIn("needs a title", text if "bars" in plan and
+                             not isinstance(plan["bars"], list) else "")
+
     def test_a_boolean_progress_is_not_one_percent(self):
         # `bool` is an `int`, so `progress: true` used to render as 1%.
         dropped = R._parse_bar({"title": "T", "start": "2026-09-20", "progress": True})

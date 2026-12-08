@@ -340,6 +340,13 @@ def _band_ok(band):  # implements: REQ-CONFIG-949
             and (band[0] is None or (count(band[0]) and band[0] <= band[1])))
 
 
+def _num_ok(x):  # implements: REQ-CONFIG-949
+    """A finite number that is not a bool: the only thing a numeric tunable or
+    an AUDIT_BANDS value can be."""
+    return (isinstance(x, (int, float)) and not isinstance(x, bool)
+            and x == x and abs(x) != float("inf"))
+
+
 def apply_config(cfg, out=None, problems=None):
     # implements: ARCH-CONFIG-060  # implements: REQ-CONFIG-949
     """Apply `cfg` to the module constants. Returns the names applied. A
@@ -440,11 +447,20 @@ def _coerce(key, default, value, reject):
                        "high a whole number, low one or null, low <= "
                        "high)".format(key, k))
                 continue
+            if key == "AUDIT_BANDS" and not _num_ok(v):
+                reject("config: ignoring {}[{!r}] (expected a number)".format(
+                    key, k))
+                continue
             merged[k] = tuple(v) if isinstance(v, list) else v
         return merged
     if (isinstance(default, bool) or not isinstance(default, (int, float))
             or isinstance(value, bool) or not isinstance(value, (int, float))):
         reject("config: ignoring {} (expected {})".format(
             key, type(default).__name__))
+        return _SKIP
+    if not _num_ok(value) or (isinstance(default, int) and value != int(value)):
+        reject("config: ignoring {} (expected {})".format(
+            key, "a whole number" if isinstance(default, int)
+            else "a finite number"))
         return _SKIP
     return type(default)(value)

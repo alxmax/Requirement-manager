@@ -184,6 +184,32 @@ class AuditRecord(unittest.TestCase):  # tested-by: REQ-AUDITRUN-1106 @unit
         self.assertIn("a second time", rep["problems"][0])
 
 
+class AuditShape(unittest.TestCase):  # tested-by: REQ-AUDITRUN-1106 @unit
+    def test_a_wrong_typed_container_is_named_not_a_crash(self):
+        # verifies: REQ-AUDITRUN-1106#CASE-5
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        for plan, extra, word in (
+                ({"ranked": 5}, {}, "plan.ranked"),
+                ({"ranked": [["x"]]}, {}, "plan.ranked"),
+                ({"ranked": ["A"], "bands": "x"}, {}, "plan.bands"),
+                ({"ranked": ["A"], "min_positives": "5"}, {}, "min_positives"),
+                ({"ranked": ["A"]}, {"findings": 5}, "findings")):
+            _write(os.path.join(d, "_audit.json"),
+                   json.dumps(dict({"schema": 1, "plan": plan}, **extra)))
+            lines = R.auditrun.input_problems(d)
+            self.assertEqual(1, len(lines), plan)
+            self.assertIn(word, lines[0])
+            self.assertEqual({"problems": lines}, R.auditrun.session_report(d))
+
+    def test_an_unhashable_id_is_a_problem_not_a_crash(self):
+        # verifies: REQ-AUDITRUN-1106#CASE-5
+        doc = _doc(ranked=["A"], findings=[_f(["A"], 1, "bug"), _f("A", 1, "bug")],
+                   decisions=[_d(["A"], "B")])
+        _f_ok, _dec, problems = R.auditrun.validate(doc)
+        self.assertEqual(2, len(problems))
+
+
 class AuditReport(unittest.TestCase):  # tested-by: REQ-AUDITRUN-1107 @unit
     def test_a_rate_carries_its_interval(self):
         # verifies: REQ-AUDITRUN-1107#CASE-1
@@ -214,6 +240,15 @@ class AuditReport(unittest.TestCase):  # tested-by: REQ-AUDITRUN-1107 @unit
         self.assertFalse(rep["rates"]["precision"]["judged"])
         self.assertEqual("not judged yet", rep["band"])
         self.assertIn("not judged", "\n".join(R.auditrun.report_lines(rep)))
+
+    def test_a_minimum_of_zero_judges_nothing_over_no_cases(self):
+        # verifies: REQ-AUDITRUN-1107#CASE-6
+        doc = _doc(ranked=["AUD-Z-001"])
+        doc["plan"]["min_positives"] = 0
+        rep = R.auditrun.report(doc)
+        self.assertEqual("not judged yet", rep["band"])
+        self.assertFalse(rep["rates"]["precision"]["judged"])
+        R.auditrun.report_lines(rep)
 
     def test_runs_that_disagree_are_unresolved(self):
         # verifies: REQ-AUDITRUN-1107#CASE-4

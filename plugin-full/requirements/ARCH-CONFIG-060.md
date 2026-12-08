@@ -72,6 +72,7 @@ Every bullet below is binding.
 - `main` collects the diagnostics of `load_config` and `apply_config` in one `problems` list before scanning, and prints each on stderr.
 - The bare `gate` reports each diagnostic as an `INPUT:config` warning in text and JSON; `--strict` makes it an error.
 - No other command changes its exit code because of a diagnostic.
+- A whole-number constant refuses a fractional or non-finite value, and an `AUDIT_BANDS` entry that is not a number is skipped by name; each is reported as `config: ignoring ...`.
 
 ## Cases
 CASE-1 — a numeric threshold applies
@@ -106,3 +107,8 @@ CASE-5 — the verdict carries a bad entry
   Given  `{"MAP_PROFIL": 1}`
   When   `gate`, `gate --strict` and `ask --search x` run, in text and JSON
   Then   `gate` and `ask` exit 0, `gate --strict` exits 1, and both gate formats list `INPUT:config`
+
+CASE-7 — a fractional integer or a text band is reported and skipped
+  Given  `LINT_AC_MIN` 3.7 and `AUDIT_BANDS` `{"stop_after": "20"}`
+  When   `apply_config` runs
+  Then   both are reported as `config: ignoring ...`, and the defaults stay in force

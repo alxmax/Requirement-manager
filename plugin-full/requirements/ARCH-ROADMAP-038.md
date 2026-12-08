@@ -543,6 +543,7 @@ Every bullet below is binding.
   naming where it appears, and never a gate finding.
 - The findings come from the reader's own parsing functions, so the gate and the chart
   cannot disagree about what was lost.
+- A date that does not exist on the calendar (such as 2026-04-31) is read as malformed, and a `lanes`, `bars` or `milestones` container of the wrong type is one line naming it, ignored whole.
 
 ## Cases
 CASE-1 — every dropped or misread value is named
@@ -575,6 +576,11 @@ CASE-6 — a `roadmap:` link to no item is named
   When   `gate --json` runs
   Then   one RM037 finding names the second bar and its link, and `roadmap` is not an ignored key
 
+CASE-7 — an impossible date or a wrong-typed container is named
+  Given  a bar starting 2026-04-31 and `milestones` holding a list
+  When   `gate` runs
+  Then   RM037 names the dropped bar and the ignored container, and nothing raises
+
 ## Context
 **Notes**
 - `distinct_from: REQ-PLANSTALE-1013` - `REQ-PLANSTALE-1013` reports a milestone already shipped, a fact about the plan's content that stays out of the gate; this checks that the plan's input was read at all.
@@ -584,6 +590,7 @@ CASE-6 — a `roadmap:` link to no item is named
   first draft also reported milestone names that are not versions; one repository plans
   named phases on purpose and would have carried five warnings a commit, so that check was
   dropped.
+
 
 ---
 id: REQ-UNPLANNED-1024
