@@ -12,7 +12,7 @@
     },
     "ARCH-CHECK-006": {
       "plugin-full/hooks/pre-commit": "3f8d3f6e1d16604c471085c414e2e49c6f5f9092bd58a571d42d80b5a85673d4",
-      "plugin-full/scripts/reqmap_engine/__init__.py": "56f76bba8ec6fd926c229a34fbbd616cc649b631942ecab1ef6eaf4d449ec619",
+      "plugin-full/scripts/reqmap_engine/__init__.py": "3f88d593441748e168bcb4178eadd51706d27ebe8a5ca329846a2066ac879e59",
       "plugin-full/scripts/reqmap_engine/gate.py#GateMode": "869959219fa60aaf121e26917cbd7ca59dd300d1c3b487337ea333755da00aae",
       "plugin-full/scripts/reqmap_engine/locks.py#_ver_key": "1745e23093550073e8bdbd40a822ad8b9214051794bb0a5ad8b4204644fba3a3",
       "plugin-full/scripts/reqmap_engine/locks.py#warn_if_stale": "1045ccd7c5f4e3c632331332afd0babde7e72d27b803844b12a0e902419a2a44",
@@ -27,7 +27,7 @@
       "plugin-full/scripts/reqmap_engine/registry.py#_generate_schema": "58e96e772070d7da8e392e4040a633ca1fb5a78238c8b4dfd2f622a70e0f582f"
     },
     "ARCH-CUSTOMTRACE-077": {
-      "plugin-full/scripts/reqmap_engine/customtrace.py": "b9752ca371c8b16f9dd34f185a1af5548b97f810be4228df89b7b18e8cb26c67"
+      "plugin-full/scripts/reqmap_engine/customtrace.py": "06fa1e770a783fa9e7deea138c4544a49080462bc72a100ae4c26904cfc55d21"
     },
     "ARCH-DESIGN-061": {
       "plugin-full/scripts/reqmap_engine/design.py#finding_record": "41944b091275a8a90129f9b7f4c0a3ac94acb000d26a84cacb3c0329a63f1266"
@@ -315,7 +315,7 @@
       "plugin-full/scripts/reqmap_engine/config.py#_num_ok": "775bba99b1333862d6887f9c50036ff0d0685cac54acf8cea6329ec6b1ce7308"
     },
     "REQ-CUSTOMTRACE-1110": {
-      "plugin-full/scripts/reqmap_engine/customtrace.py#custom_tags": "011621888cd617b9d00acb97535840c29357fd198998a6a9e9807a1e825a85b5",
+      "plugin-full/scripts/reqmap_engine/customtrace.py#custom_tags": "93d0c84e25e118db534cfe55677e93ee2e357818bde18cf7358bb32429ba5805",
       "plugin-full/scripts/reqmap_engine/customtrace.py#has_custom_tag": "ffc58e2c63388cbf42d6ac708789423a7d03f29dbb2f8ff861d06d9ad195dbc3",
       "plugin-full/scripts/reqmap_engine/customtrace.py#validate_tags": "1e917aaf38343f9f333e1a736d00758ce6bc98b88ba83d0325d5fd68a7869941",
       "plugin-full/scripts/reqmap_engine/orphans.py#_custom_tag": "7c45d15d51bf40b6f0e832840d0028cc701685ad886b259fc29bda0ffdee27bf"
@@ -582,7 +582,7 @@
       "plugin-full/scripts/reqmap_engine/revisions.py#print_history": "3b1e589bdde69dd7a2aada89a742b33f98d5f9ec8184fb0d509019d8144af350"
     },
     "REQ-REVISION-1159": {
-      "plugin-full/scripts/reqmap_engine/revisions.py#_blob_texts": "6a5a03ae85b7b69ba22a9badfaf26be26fdfac6839da7a404b7945d7d46930c8",
+      "plugin-full/scripts/reqmap_engine/revisions.py#_blob_texts": "d9c592a76fddbd10a6c1925406c53b290b4c018c4704173b82c6a25ef65a401d",
       "plugin-full/scripts/reqmap_engine/revisions.py#corpus_history": "a84c1ed9932b1936a0b41721ea1bc7c36e7bb33cfe1344ad5f665d9f60515880"
     },
     "REQ-ROADMAP-907": {
@@ -619,7 +619,7 @@
       "plugin-full/scripts/reqmap_engine/similar.py#_test_suite_pairs": "d126a0b2084b3d99d483cd4110d3c08bc3803485662749d304f0cdab69828cbd"
     },
     "REQ-SURFACE-1095": {
-      "pyproject.toml": "b048fc642d1e3dfbab4b1df467e7411c8aaadb32755b7ae03d8e01767e68cc2f"
+      "pyproject.toml": "5d1b78c6a38e86c427c8f0604f59b1bc273ab8d188ebec7e96b7fe282c8bd5a5"
     },
     "REQ-TESTGAPS-1088": {
       "plugin-full/scripts/reqmap_engine/testgaps.py#case_gaps": "5dc6f710dde83112c1b7ea4f7eaaa3ea4a820ca9a9d396a77c5367b8880ac963",

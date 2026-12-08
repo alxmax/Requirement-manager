@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-08.2",
+  "engine_version": "2026-12-08.3",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -344,7 +344,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_adopt.py:180"
+          "loc": "plugin-full/scripts/test_reqmap_adopt.py:187"
         },
         {
           "role": "implements",
@@ -508,7 +508,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_adopt.py:179"
+          "loc": "plugin-full/scripts/test_reqmap_adopt.py:186"
         },
         {
           "role": "implements",
@@ -578,7 +578,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_adopt.py:214"
+          "loc": "plugin-full/scripts/test_reqmap_adopt.py:221"
         },
         {
           "role": "implements",
@@ -626,7 +626,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_adopt.py:248"
+          "loc": "plugin-full/scripts/test_reqmap_adopt.py:255"
         },
         {
           "role": "implements",
@@ -3561,11 +3561,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:372"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:374"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:388"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:390"
         }
       ],
       "test_exempt": null,
@@ -3737,7 +3737,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:372"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:374"
         }
       ],
       "test_exempt": null,
@@ -3783,7 +3783,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:388"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:390"
         }
       ],
       "test_exempt": null,
@@ -3951,7 +3951,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:359"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:361"
         }
       ],
       "test_exempt": null,
@@ -4862,11 +4862,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_verify.py:127"
+          "loc": "plugin-full/scripts/test_reqmap_verify.py:136"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_verify.py:167"
+          "loc": "plugin-full/scripts/test_reqmap_verify.py:176"
         },
         {
           "role": "implements",
@@ -6338,7 +6338,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:330"
+          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:339"
         },
         {
           "role": "implements",
@@ -6416,7 +6416,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:302"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:304"
         }
       ],
       "test_exempt": null,
@@ -6466,7 +6466,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:114"
+          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:123"
         },
         {
           "role": "implements",
@@ -6474,7 +6474,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:378"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:380"
         }
       ],
       "test_exempt": null,
@@ -6522,7 +6522,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:133"
+          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:142"
         },
         {
           "role": "implements",
@@ -6613,7 +6613,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:187"
+          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:196"
         },
         {
           "role": "implements",
@@ -6679,7 +6679,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:247"
+          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:256"
         },
         {
           "role": "implements",
@@ -8846,11 +8846,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:432"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:434"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:447"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:449"
         }
       ],
       "test_exempt": null,
@@ -9175,11 +9175,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:432"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:434"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:447"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:449"
         }
       ],
       "test_exempt": null,
@@ -12933,7 +12933,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:182"
+          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:188"
         },
         {
           "role": "implements",
@@ -14232,11 +14232,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:153"
+          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:158"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:174"
+          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:179"
         },
         {
           "role": "implements",
@@ -15242,7 +15242,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:301"
+          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:307"
         },
         {
           "role": "implements",
@@ -16575,7 +16575,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:314"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:316"
         }
       ],
       "test_exempt": null,
@@ -16633,7 +16633,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:314"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:316"
         }
       ],
       "test_exempt": null,
@@ -19523,7 +19523,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:164"
+          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:170"
         },
         {
           "role": "implements",
@@ -21794,7 +21794,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_revisions.py:207"
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:197"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:217"
         },
         {
           "role": "implements",
@@ -31807,7 +31811,7 @@
     },
     {
       "month": "2026-12",
-      "count": 6,
+      "count": 5,
       "first": "2026-12-03",
       "last": "2026-12-08",
       "versions": [
@@ -31815,25 +31819,16 @@
         "v8.33.0",
         "v8.33.1",
         "v8.33.2",
-        "v8.33.3",
-        "v8.33.4"
+        "v8.33.5"
       ],
       "landmark": "v8.33.0",
       "headline": "Release v8.33.0",
       "entries": [
         {
-          "version": "v8.33.4",
+          "version": "v8.33.5",
           "date": "2026-12-08",
-          "headline": "Release v8.33.4",
-          "body": "**Release v8.33.4.**\n\n**A hand-edited file with a wrong type or value is now a warning that names it, never a traceback.** Fixes 6 bugs from the register.\n\n- `_audit.json`: one shape check reads the whole file before the report indexes it. A `plan.ranked` that is not a list of ids, `bands` that is not an object of numbers, a non-numeric `min_positives`, or `findings` that is not a list is one `INPUT:audit` line. An unhashable id in a finding or decision is a named entry. `AUDIT_MIN_POSITIVES=0` no longer reaches the band with no interval: a rate over no cases is never judged.\n- `_findings_triage.json`: one reader accepts a triage document only when it is an object with an `items` list, drops entries that are not objects, and reads a text field that is not text as absent. `sync` and the bare `gate` fall back to the raw view instead of raising.\n- `_config.json`: a whole-number constant refuses `3.7` and non-finite values; an `AUDIT_BANDS` entry that is not a number is skipped by name.\n- `_planning.json`: a date that is not on the calendar (`2026-04-31`) is read as malformed, so it no longer erases the release cadence. RM037 names a `lanes`, `bars` or `milestones` container of the wrong type once, instead of a misleading line per key or silence.",
-          "first_commit": "2026-12-08",
-          "last_commit": "2026-12-08"
-        },
-        {
-          "version": "v8.33.3",
-          "date": "2026-12-08",
-          "headline": "Release v8.33.3",
-          "body": "**Release v8.33.3.**\n\n**Source and changelog files that are not plain UTF-8 are read, and rewritten, without losing bytes.** Fixes 5 bugs from the register.\n\n- `init` no longer deletes non-UTF-8 bytes (cp1252, latin-1) from a source file it tags, and a UTF-8 BOM stays the first bytes of the file: the tag line goes after it. A UTF-16 file is left untagged instead of being rewritten as UTF-8. `read_source_text(path, exact=True)` is the one reader for a caller that writes the file back.\n- `read_history` reads CHANGELOG.md as `utf-8-sig`, so a BOM no longer hides the newest release, and an undecodable byte no longer crashes `sync` or `gate --risk`.\n- The untagged-source list reads files through `read_source_lines`, so a UTF-16 source with tags is no longer listed as untagged.",
+          "headline": "Release v8.33.5",
+          "body": "**Release v8.33.5.**\n\n**Paths with spaces or non-ASCII names, the `auto` trace role and three parsers read what they were meant to.** Fixes 5 bugs from the register.\n\n- `gate --show ID --history` no longer crashes with a `ValueError` when a requirement file path contains a space and the file was ever deleted (`git:B1`).\n- Every git call runs with `core.quotePath=false`, so `init --watch` sees changed and untracked files with non-ASCII names (`git:B3`).\n- The `auto` `TRACE_TAGS` role judges \"test file\" by the repo-relative path, so a repo cloned under a `tests/` folder no longer reads every file as a test (`scan:B2`).\n- The C/C++ definition reader keeps `operator==`, `!=`, `<=`, `>=`, `+=` and templates with a default argument (`scan:B1`).\n- RM038 reads a definition followed by a trailing comment, at the end of the file, or with a numeric underscore such as `1_000` (`parse:B2`).",
           "first_commit": "2026-12-08",
           "last_commit": "2026-12-08"
         },

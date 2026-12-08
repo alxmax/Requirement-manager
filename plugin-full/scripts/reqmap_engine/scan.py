@@ -313,7 +313,7 @@ def scan_all(code_root, reqs_dir=None, cache=False):
                 continue          # unreadable file is skipped, never fatal
             ac, lv = {}, {}
             _extract_coverage(fp, rel, lines, ac, lv)
-            ent = {"tags": _scan_file_tags(fp, lines) or [],
+            ent = {"tags": _scan_file_tags(fp, lines, rel) or [],
                    "ac": [[cap, a, ln] for cap, d in ac.items()
                           for a, locs in d.items() for (_r, ln) in locs],
                    "lv": [[cap, l, ln] for cap, d in lv.items()

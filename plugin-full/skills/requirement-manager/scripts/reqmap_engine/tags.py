@@ -271,12 +271,14 @@ def _visible_lines(fp, lines):
             yield i, raw.rstrip("\n\r")
 
 
-def _scan_file_tags(fp, lines=None):
+def _scan_file_tags(fp, lines=None, rel=None):
     # implements: ARCH-SCAN-002  # implements: REQ-SCAN-908
     """Membership tags in one file as [[role, cap, line], ...], or None on read
     error.
     
-    `lines` lets a caller that has already read the file hand the content over,
+    `rel` is the repo-relative path, what the `auto` role judges "test file"
+    by: an absolute `fp` would make a clone under a `tests/` folder read as
+    all tests. `lines` lets a caller that has already read the file hand the content over,
     so the single-walk scanner (`scan_all`) reads each file once for all three
     extractors instead of three times. `fp` is still required: the masking rules
     key off its extension. Reading it here when `lines` is None keeps every
@@ -301,7 +303,7 @@ def _scan_file_tags(fp, lines=None):
         found = _findall_tags(s)
         if cfg.TRACE_TAGS:  # implements: REQ-CUSTOMTRACE-1110
             from .customtrace import custom_tags
-            found += custom_tags(fp, s)
+            found += custom_tags(fp, s, rel)
         for role, cap in found:
             key = (role, cap)
             if key not in seen:

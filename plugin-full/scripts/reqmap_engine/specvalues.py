@@ -21,7 +21,7 @@ from .model import gate_rule
 from .sections import CONTRACT_LABELS, _from_any
 from .text import _bullets
 
-_NUM = r"-?(?:0[xX][0-9a-fA-F]+|\d+(?:,\d{3})*(?:\.\d+)?)"
+_NUM = r"-?(?:0[xX][0-9a-fA-F]+|\d+(?:_\d+)*(?:,\d{3})*(?:\.\d+)?)"
 _CLAIM_RE = re.compile(
     r"`([A-Za-z_]\w{2,})`\s*(?:\(\s*|(?:=|:|is|equals|is set to|set to)\s+)"
     r"(" + _NUM + r")(?!\w|[.,]\d)")
@@ -31,7 +31,7 @@ _MAX_FILE = 512 * 1024
 def _value(tok):
     """The number a literal stands for, or None. Thousands commas and C type
     suffixes are dropped; hex is read as hex."""
-    t = tok.replace(",", "").strip()
+    t = tok.replace(",", "").replace("_", "").strip()
     t = t.rstrip("uUlL") if "x" in t.lower() else t.rstrip("uUlLfF")
     try:
         return float(int(t, 16)) if "x" in t.lower() else float(t)
@@ -55,7 +55,7 @@ def _def_patterns(name):
     num = r"(" + _NUM + r")[uUlLfF]*"
     return (re.compile(r"^\s*#\s*define\s+" + n + r"\s+\(?\s*" + num, re.M),
             re.compile(r"(?<![\w.>])" + n + r"\s*(?::[^=\n;]+)?=(?!=)\s*\(?\s*"
-                       + num + r"\s*\)?\s*[;,)\n}]"),
+                       + num + r"\s*\)?(?=[ \t]*(?:[;,)\n}#]|//|/\*|$))"),
             re.compile(r"(?<![\w.>])" + n + r"\s*\{\s*" + num + r"\s*\}"))
 
 

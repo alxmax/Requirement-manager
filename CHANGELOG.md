@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## plugin `v8.33.5` — 2026-12-08
+
+**Release v8.33.5.**
+
+**Paths with spaces or non-ASCII names, the `auto` trace role and three parsers read what they were meant to.** Fixes 5 bugs from the register.
+
+- `gate --show ID --history` no longer crashes with a `ValueError` when a requirement file path contains a space and the file was ever deleted (`git:B1`).
+- Every git call runs with `core.quotePath=false`, so `init --watch` sees changed and untracked files with non-ASCII names (`git:B3`).
+- The `auto` `TRACE_TAGS` role judges "test file" by the repo-relative path, so a repo cloned under a `tests/` folder no longer reads every file as a test (`scan:B2`).
+- The C/C++ definition reader keeps `operator==`, `!=`, `<=`, `>=`, `+=` and templates with a default argument (`scan:B1`).
+- RM038 reads a definition followed by a trailing comment, at the end of the file, or with a numeric underscore such as `1_000` (`parse:B2`).
+
 ## plugin `v8.33.4` — 2026-12-08
 
 **Release v8.33.4.**

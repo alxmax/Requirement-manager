@@ -91,6 +91,15 @@ class CustomTags(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1110 @unit
             self.assertEqual("implements", R.tags._scan_file_tags(code)[0][0])
             self.assertEqual("tested-by", R.tags._scan_file_tags(test)[0][0])
 
+    def test_auto_does_not_depend_on_where_the_repo_is_cloned(self):
+        # verifies: REQ-CUSTOMTRACE-1110#CASE-2
+        d = _tmp(self)
+        fp = os.path.join(d, "tests", "clone", "src", "a.cpp")
+        _write(fp, "/// \\trace{AB_CD12}\n")
+        with _patched(TRACE_TAGS=[{"pattern": FORM, "role": "auto"}]):
+            self.assertEqual("implements", R.tags._scan_file_tags(
+                fp, rel="src/a.cpp")[0][0])
+
     def test_a_configured_tag_to_no_requirement_is_dangling(self):
         # verifies: REQ-CUSTOMTRACE-1110#CASE-3
         out = _run(_repo(self), "gate").stdout

@@ -155,6 +155,12 @@ class SpecValueAgainstCode(unittest.TestCase):  # tested-by: REQ-RULES-1143 @int
             extra={"other.h": "#define MAX_RETRIES 9\n#define gate 4\n"})
         self.assertNotIn("RM038", full)
 
+    def test_a_definition_with_a_comment_underscore_or_eof_is_read(self):  # verifies: REQ-RULES-1143#CASE-2
+        for code in ("MAX_RETRIES = 5  # retries\n", "MAX_RETRIES = 5",
+                     "MAX_RETRIES = 5 // x\n", "MAX_RETRIES = 0_5\n"):
+            full, _bare = self._gate(_repo(self), "- `MAX_RETRIES` is 3.\n", code)
+            self.assertIn("RM038 CFG-001", full, code)
+
     def test_the_bare_gate_does_not_run_it(self):  # verifies: REQ-RULES-1143#CASE-4
         _full, bare = self._gate(_repo(self), "- `MAX_RETRIES` is 3.\n",
                                  "#define MAX_RETRIES 5\n")

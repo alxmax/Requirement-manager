@@ -58,6 +58,13 @@ class Watch(unittest.TestCase):  # tested-by: REQ-WATCH-1092 @unit
         _commit(path, "initial snapshot of the tree")
         return path
 
+    def test_a_non_ascii_file_name_is_seen(self):
+        # verifies: REQ-WATCH-1092#CASE-1
+        path = self._repo()
+        with open(os.path.join(path, "café.py"), "w", encoding="utf-8") as fh:
+            fh.write("x = 1\n")
+        self.assertIn("café.py", R.watch._paths_since(path, "HEAD"))
+
     def test_an_untagged_file_is_a_draft_suggestion(self):
         # verifies: REQ-WATCH-1092#CASE-1
         # verifies: REQ-WATCH-1092#CASE-6
