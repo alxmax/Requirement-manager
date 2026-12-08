@@ -157,7 +157,9 @@ Every bullet below is binding.
 - After demoting, the lock and the member lock advance in the same run. The next run is
   clean, so the demotion happens once, not on every sync.
 - `--accept-drift` skips the demotion entirely: the status stays and the baseline
-  advances, and the run reports no RM018 for a contract it has just accepted.
+  advances, and the run reports no RM018 for a contract it has just accepted. The same holds
+  for a contract the run demoted: it was re-baselined in that run, so it is not reported as
+  drift either.
 - **An unchanged file is not an edit.** A drifted requirement whose file is identical to its
   copy in the commit that last wrote the lock keeps its status when the map committed beside
   that lock names another engine than the one running: its hash moved because a newer
@@ -174,8 +176,8 @@ Every bullet below is binding.
 CASE-1 — an edited confirmed contract is demoted, and the lock advances
   Given  a `confirmed` requirement, synced once, whose contract is then edited
   When   `sync` runs without `--accept-drift`
-  Then   the file reads `status: draft`, the output names it, and a second `sync` reports
-         no drift
+  Then   the file reads `status: draft`, the output names it, the same run reports no
+         RM018 for it, and a second `sync` reports no drift
 
 CASE-2 — a new requirement is not demoted
   Given  a `confirmed` requirement that has never been in the lock

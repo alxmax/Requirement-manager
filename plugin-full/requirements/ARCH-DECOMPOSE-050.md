@@ -313,6 +313,8 @@ Every bullet below is binding.
 - No `implements:` tag is written. Each child lists the members it is expected to claim,
   found by searching the parent's `implements:` files for the group's subject at a
   definition.
+- A group already scaffolded is skipped: its `decomposed-from: <parent>#group:<SLUG>` marker
+  is read back, so a re-run writes no second set of children.
 - A parent with more than `LINT_AC_MAX` groups is refused with the group list and the
   instruction to merge labels first.
 - Without `--apply` the run prints the whole plan and writes nothing. With it, only the
@@ -329,7 +331,8 @@ CASE-1 — the author's group labels are the seams
   Given  a requirement whose Description has three bold labels, each followed by bullets
   When   `clarify <ID> --decompose --apply` runs
   Then   three child files exist, each carrying its group's bullets verbatim, `level: code`,
-         `level_source: auto`, `status: draft` and `satisfies: [<ID>]`
+         `level_source: auto`, `status: draft` and `satisfies: [<ID>]`; running it again
+         writes no further child
 
 CASE-2 — a case is copied only when it names exactly one subject
   Given  a parent case naming one group's subject, one naming two, and one naming none

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## plugin `v8.33.6` — 2026-12-08
+
+**Release v8.33.6.**
+
+**The authoring commands are idempotent, and `sync` stops reporting the drift it just resolved.** Fixes 3 bugs from the register.
+
+- `clarify --levels --apply` counts a family's size over every code requirement, including those that already declare `satisfies:`, and sends a new requirement to an existing `ARCH-<FAMILY>-001` instead of `ARCH-NEEDS-A-NAME-001`.
+- `clarify --decompose --apply` on contract groups skips a group whose `decomposed-from: <parent>#group:<SLUG>` marker is already on disk, so a re-run no longer writes a second set of children.
+- `sync` no longer reports RM018 on a requirement it just demoted and re-baselined, so it passes with `DRIFT_SEVERITY: "error"`.
+
 ## plugin `v8.33.5` — 2026-12-08
 
 **Release v8.33.5.**

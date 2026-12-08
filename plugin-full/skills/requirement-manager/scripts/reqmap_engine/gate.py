@@ -266,6 +266,9 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason):
         kept = _demote_drifted_confirmed(reqs, confirmed_drift, full_members)
         new_lock.update({rid: lock[rid] for rid in kept if rid in lock})
         ctx.demoted.extend(rid for rid in confirmed_drift if rid not in kept)
+        # a demoted contract is a draft re-baselined by this run: not drift
+        ctx.accepted_drift.update(
+            rid for rid in confirmed_drift if rid not in kept)
     save_lock(reqs_dir, new_lock)
     save_memberlock(reqs_dir, full_member_hashes
                      if full_member_hashes is not None

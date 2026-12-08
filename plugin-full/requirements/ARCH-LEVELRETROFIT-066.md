@@ -193,6 +193,10 @@ Every bullet below is binding.
   members (smaller prefixes share `ARCH-NEEDS-A-NAME-001`), `SYS-NEEDS-A-NAME-001` at the
   apex, `satisfies:` from every non-draft code requirement to its family and from every
   placeholder or unlinked architecture requirement to the apex. `depends_on` is never read.
+- A family counts every non-draft code requirement carrying its id prefix, those that already
+  declare `satisfies:` included, and an existing `ARCH-<FAMILY>-001` takes a new member of
+  that family whatever its size: a new requirement never goes to the shared placeholder
+  while its family's capability exists.
 - When a requirement carries contract groups, the run names it and the command that
   builds its code rung (`clarify --decompose --apply`), so the last gap is one command away.
 - A placeholder the plan would give more children than its level's `LINT_FANOUT_BANDS`
@@ -223,3 +227,8 @@ CASE-4 — a placeholder past its fan-out band is named
   Given  31 `JS-*` requirements that declare no `level:`, and separately 30
   When   `clarify --levels` runs on each
   Then   the first names `ARCH-JS-001` with 31 children over the architecture ceiling of 30; the second prints no note
+
+CASE-5 — a new requirement joins its family's existing capability
+  Given  three `JS-*` requirements already satisfying an existing `ARCH-JS-001`, and a new `JS-*` one that declares no `satisfies:`
+  When   `clarify --levels --apply` runs
+  Then   the new one points at `ARCH-JS-001`, and `ARCH-NEEDS-A-NAME-001` is not written

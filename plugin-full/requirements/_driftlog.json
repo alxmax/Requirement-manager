@@ -334,8 +334,8 @@
       "reason": "the two split findings named a remedy that no-ops on them; message and behaviour now agree"
     },
     "REQ-DECOMPOSE-994": {
-      "hash": "3ae7bb5d2b90",
-      "reason": "clarify --decompose copies into its children and never edits the parent; a bold label with a note after it is a group label (REQ-DECOMPOSE-994 CASE-2/6/7 rewritten)"
+      "hash": "83caf0e515e2",
+      "reason": null
     },
     "REQ-DESIGN-950": {
       "hash": "f7bb29d43df9",
@@ -446,8 +446,8 @@
       "reason": "ADR-0038 v3: code by default, ARCH-<FAMILY> + SYS apex, RM032 unchanged"
     },
     "REQ-LEVELRETROFIT-987": {
-      "hash": "f8344744692d",
-      "reason": "ADR-0064: the level axis is a tree; plan bars too short for their titles"
+      "hash": "0377ed762e0d",
+      "reason": null
     },
     "REQ-LINT-863": {
       "hash": "4cfac3d2d364",
@@ -570,8 +570,8 @@
       "reason": "readability: named the subject of three REQ-PROMOTE-894 clauses; no behaviour change"
     },
     "REQ-PROMOTE-974": {
-      "hash": "8d7b3383f38c",
-      "reason": "contract clauses added for the bug chart, the demotion summary and the --module answer"
+      "hash": "7128ca603c32",
+      "reason": null
     },
     "REQ-PROSE-900": {
       "hash": "880304bce879",
