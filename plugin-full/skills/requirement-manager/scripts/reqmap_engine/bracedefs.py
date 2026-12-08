@@ -62,12 +62,17 @@ def _top_level_text(header):
     return "".join(out)
 
 
+_TEMPLATE_HEAD_RE = re.compile(r"\btemplate\s*<(?:[^<>]|<[^<>]*>)*>")
+
+
 def _function_name(header):
     """`(name, params)` when the header reads as a function definition:
     an identifier (qualified, a destructor or an operator) right before the
     first top-level `(`, not a control keyword, and no `=` outside the
     parentheses. None otherwise."""
-    if "=" in _top_level_text(header).replace("operator=", ""):
+    top = _TEMPLATE_HEAD_RE.sub("", _top_level_text(header))
+    top = re.sub(r"operator\s*(?:[-+*/%^&|!<>=]=?|<<=?|>>=?)", "operator", top)
+    if "=" in top:
         return None
     depth = 0
     for i, ch in enumerate(header):

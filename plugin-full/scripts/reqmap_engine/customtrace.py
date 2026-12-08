@@ -106,7 +106,7 @@ def _forms():
     return _FORMS[key]
 
 
-def custom_tags(fp, text):
+def custom_tags(fp, text, rel=None):
     # implements: REQ-CUSTOMTRACE-1110
     """(role, id) for every configured tag on `text`, a line of `fp`. `auto`
     is tested-by in a test file and implements anywhere else."""
@@ -115,7 +115,7 @@ def custom_tags(fp, text):
         for m in rx.finditer(text):
             if role == "auto":
                 from .tags import _is_test_path
-                role_here = ("tested-by" if _is_test_path(fp, fp)
+                role_here = ("tested-by" if _is_test_path(rel or fp, fp)
                              else "implements")
             else:
                 role_here = role

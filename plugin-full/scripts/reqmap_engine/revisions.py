@@ -116,11 +116,11 @@ def _blob_texts(top, specs):  # implements: REQ-REVISION-1159
         end = out.find(b"\n", pos)
         if end < 0:
             break
-        head = out[pos:end].split()
+        line = out[pos:end]
         pos = end + 1
-        if len(head) != 3:          # "<spec> missing"
+        if line.endswith(b" missing"):   # "<spec> missing"; a spec may hold spaces
             continue
-        size = int(head[2])
+        size = int(line.split()[-1])
         texts[spec] = out[pos:pos + size].decode("utf-8", "replace")
         pos += size + 1
     return texts

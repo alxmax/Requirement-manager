@@ -14,7 +14,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from reqmap_engine.revisions import requirement_history
+from reqmap_engine.revisions import _blob_texts, requirement_history
 
 ENGINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reqmap.py")
 RID = "REQ-X-001"
@@ -192,6 +192,16 @@ class TheHistorySaysWhereGitCannotAnswer(unittest.TestCase):  # tested-by: REQ-R
         bad = _run(d, "gate", "--show", "NOPE-000", "--history", "--json")
         self.assertEqual(bad.returncode, 1)
         self.assertIn("error", json.loads(bad.stdout))
+
+
+class BlobTextsWithSpaces(unittest.TestCase):  # tested-by: REQ-REVISION-1159 @unit
+    def test_a_missing_object_whose_path_has_a_space_is_skipped(self):
+        # verifies: REQ-REVISION-1159#CASE-3
+        d = _repo(self)
+        _commit(d, "a b.md", "hello\n")
+        got = _blob_texts(
+            d, ["HEAD:a b.md", "HEAD:gone x.md", "HEAD:a b.md"])
+        self.assertEqual({"HEAD:a b.md": "hello\n"}, got)
 
 
 def _page_data(d):

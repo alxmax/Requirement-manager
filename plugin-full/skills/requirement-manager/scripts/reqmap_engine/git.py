@@ -38,7 +38,7 @@ def _git(args, cwd=None, timeout=10, stdin=None):
     # implements: REQ-REVISION-1159
     binary = stdin is not None
     try:
-        r = subprocess.run(["git"] + list(args), cwd=cwd or None,
+        r = subprocess.run(["git", "-c", "core.quotePath=false"] + list(args), cwd=cwd or None,
                            input=stdin.encode("utf-8") if binary else None,
                            capture_output=True, text=not binary,
                            encoding=None if binary else "utf-8",

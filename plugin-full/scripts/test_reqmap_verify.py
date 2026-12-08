@@ -91,6 +91,15 @@ class CppDefinitions(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-1140 @uni
         self.assertEqual(["m.cpp#Widget"], list(h["C-X-003"]))
         self.assertEqual(["m.cpp#Foo::Foo"], list(h["C-X-004"]))
 
+    def test_operators_and_default_template_arguments_are_definitions(self):  # verifies: REQ-MEMBERDRIFT-1140#CASE-1
+        src = ("@T@C-X-005\nbool operator==(const A& a, const A& b) { return 1; }\n"
+               "@T@C-X-006\ntemplate <typename T = int>\nT twice(T v) { return v; }\n"
+               ).replace("@T@", CTAG)
+        h = self._hashes(_repo(self), src)
+        self.assertEqual(["m.cpp#operator=="],
+                         list(h["C-X-005"]))
+        self.assertEqual(["m.cpp#twice"], list(h["C-X-006"]))
+
     def test_overloads_and_braces_in_text_keep_their_own_span(self):  # verifies: REQ-MEMBERDRIFT-1140#CASE-2
         h = self._hashes(_repo(self), self.SRC)
         self.assertEqual(["m.cpp#add(int a, int b)"], list(h["C-X-001"]))

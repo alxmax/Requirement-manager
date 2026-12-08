@@ -30,3 +30,8 @@
 | parse:B3 | _config.json dict values and fractional ints are accepted without a check: AUDIT_BANDS {"stop_after": "20"} later crashes with TypeError, LINT_AC_MIN 3.7 silently becomes 3 | parse | P2 | 2026-12-06 | 2026-12-08 | 8.33.4 | 2293f0d |  |
 | planning:B1 | An impossible calendar date (e.g. 2026-04-31) passes every check and silently erases the whole release cadence | planning | P2 | 2026-12-06 | 2026-12-08 | 8.33.4 | 2293f0d |  |
 | planning:B4 | RM037 misreads a wrong-typed bars/milestones container: a single bar object gets a misleading 'dropped - needs a title' message per key, and a milestones list is silent | planning | P2 | 2026-12-06 | 2026-12-08 | 8.33.4 | 2293f0d |  |
+| git:B1 | History crashes (ValueError) when a requirement file path contains a space and the file was ever deleted | git | P2 | 2026-12-06 | 2026-12-08 | 8.33.5 | 9df170e |  |
+| git:B3 | `init --watch` silently drops every changed or untracked file with a non-ASCII name | git | P2 | 2026-12-06 | 2026-12-08 | 8.33.5 | 9df170e |  |
+| scan:B2 | The 'auto' TRACE_TAGS role depends on where the repo is cloned: absolute path passed to _is_test_path | scan | P2 | 2026-12-06 | 2026-12-08 | 8.33.5 | 9df170e |  |
+| scan:B1 | bracedefs drops every operator==/!=/<=/>=/+= definition and any template with a default argument | scan | P2 | 2026-12-06 | 2026-12-08 | 8.33.5 | 9df170e |  |
+| parse:B2 | RM038 misses a Python/JS definition followed by a trailing comment, at EOF, or with a numeric underscore (silent pass) | parse | P2 | 2026-12-06 | 2026-12-08 | 8.33.5 | 9df170e |  |
