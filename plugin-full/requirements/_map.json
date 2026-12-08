@@ -32467,21 +32467,6 @@
       "reqs": []
     },
     {
-      "id": "git:B2",
-      "ref": "B2",
-      "module": "git",
-      "title": "CHANGELOG.md that is not UTF-8 crashes `sync` and `gate --risk`",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/history.py:161",
-      "why": "read_history opens CHANGELOG.md as UTF-8 and catches only OSError.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/git.md",
-      "line": 6,
-      "reqs": []
-    },
-    {
       "id": "git:B3",
       "ref": "B3",
       "module": "git",
@@ -32493,7 +32478,7 @@
       "why": "_paths_since reads `git diff --name-only` and `git ls-files --others` with git's default core.quotePath=true.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/git.md",
-      "line": 7,
+      "line": 6,
       "reqs": []
     },
     {
@@ -32508,22 +32493,7 @@
       "why": "_commits takes the path at each commit from `git log --name-only` without core.quotePath=false.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/git.md",
-      "line": 8,
-      "reqs": []
-    },
-    {
-      "id": "git:B5",
-      "ref": "B5",
-      "module": "git",
-      "title": "A UTF-8 BOM on CHANGELOG.md drops the newest release, which skews the version baseline and alignment warnings",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/history.py:159",
-      "why": "read_history opens with encoding='utf-8', which keeps U+FEFF at the start of the text.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/git.md",
-      "line": 9,
+      "line": 7,
       "reqs": []
     },
     {
@@ -32538,44 +32508,8 @@
       "why": "untracked_locks passes os.path.abspath(p) to `git ls-files --error-unmatch`.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/git.md",
-      "line": 10,
+      "line": 8,
       "reqs": []
-    },
-    {
-      "id": "init-design:B1",
-      "ref": "B1",
-      "module": "init-design",
-      "title": "init's source tagging puts the tag line in front of a UTF-8 BOM, so Python files no longer parse",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/tags.py:454",
-      "why": "`tag_insert_index` says a BOM 'rides on line 0, so inserting after it — never before'.",
-      "source": "bug hunt 2026-12-06; REQ-INITTAG-1008 ARCH-EXTRACT-008",
-      "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 5,
-      "reqs": [
-        "ARCH-EXTRACT-008",
-        "REQ-INITTAG-1008"
-      ]
-    },
-    {
-      "id": "init-design:B2",
-      "ref": "B2",
-      "module": "init-design",
-      "title": "init's source tagging silently deletes non-UTF-8 bytes (cp1252/latin-1) from the file it rewrites",
-      "prio": "P1",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/draft.py:255",
-      "why": "`_tag_the_source` reads with `read_source_text`, which decodes with `data.decode('utf-8', 'ignore')` and returns problem=None for any file without NULs.",
-      "source": "bug hunt 2026-12-06; REQ-INITTAG-1008 REQ-UNREADABLE-1004",
-      "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 6,
-      "reqs": [
-        "REQ-INITTAG-1008",
-        "REQ-UNREADABLE-1004"
-      ]
     },
     {
       "id": "init-design:B3",
@@ -32589,7 +32523,7 @@
       "why": "The group path writes a `<!-- decomposed-from: PARENT#group:SLUG -->` marker into every child but never reads it back.",
       "source": "bug hunt 2026-12-06; REQ-DECOMPOSE-994 ARCH-DECOMPOSE-050",
       "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 7,
+      "line": 5,
       "reqs": [
         "ARCH-DECOMPOSE-050",
         "REQ-DECOMPOSE-994"
@@ -32607,7 +32541,7 @@
       "why": "`_design_mask` treats every `'` as the start of a char literal and masks up to the next `'` or the end of the line.",
       "source": "bug hunt 2026-12-06; REQ-DESIGN-955 ARCH-DESIGN-061",
       "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 8,
+      "line": 6,
       "reqs": [
         "ARCH-DESIGN-061",
         "REQ-DESIGN-955"
@@ -32625,7 +32559,7 @@
       "why": "`_brace_classes` builds the method body key from `masked.rfind(f['name'], start, f['end'])`, which is the LAST occurrence of the method name inside the method.",
       "source": "bug hunt 2026-12-06; REQ-DESIGN-955 ARCH-DESIGN-061",
       "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 9,
+      "line": 7,
       "reqs": [
         "ARCH-DESIGN-061",
         "REQ-DESIGN-955"
@@ -32643,7 +32577,7 @@
       "why": "`c_signals` reports the first non-blank line after an unconditional `return;`/`break;` as 'dead' unless it matches `_NOT_DEAD_RE` (`}`, `case`, `default`, `else`, label).",
       "source": "bug hunt 2026-12-06; REQ-EXTRACT-1142 ARCH-EXTRACT-008",
       "file": "plugin-full/requirements/bugs/init-design.md",
-      "line": 10,
+      "line": 8,
       "reqs": [
         "ARCH-EXTRACT-008",
         "REQ-EXTRACT-1142"
@@ -33139,29 +33073,6 @@
       ]
     },
     {
-      "id": "scan:B3",
-      "ref": "B3",
-      "module": "scan",
-      "title": "_scan_untagged lists a UTF-16 source as untagged even though scan_all reads its tags",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/orphans.py:204",
-      "why": "scan_all reads files through read_source_lines, which decodes a UTF-16 BOM (ARCH-UNREADABLE-070).",
-      "source": "bug hunt 2026-12-06; REQ-NEXTUNTAGGED-1050 REQ-UNTAGGEDSET-1007 REQ-COVERAGE-836 ARCH-NEXT-013 ARCH-COVERAGE-029 ARCH-UNREADABLE-070 REQ-UNREADABLE-1004",
-      "file": "plugin-full/requirements/bugs/scan.md",
-      "line": 7,
-      "reqs": [
-        "ARCH-COVERAGE-029",
-        "ARCH-NEXT-013",
-        "ARCH-UNREADABLE-070",
-        "REQ-COVERAGE-836",
-        "REQ-NEXTUNTAGGED-1050",
-        "REQ-UNREADABLE-1004",
-        "REQ-UNTAGGEDSET-1007"
-      ]
-    },
-    {
       "id": "scan:B4",
       "ref": "B4",
       "module": "scan",
@@ -33173,7 +33084,7 @@
       "why": "_py_def_spans opens with encoding='utf-8', not 'utf-8-sig', and passes the str to ast.parse, which rejects a leading U+FEFF ('invalid non-printable character U+FEFF').",
       "source": "bug hunt 2026-12-06; REQ-MEMBERDRIFT-982 REQ-MEMBERDRIFT-1134 REQ-TESTGAPS-1146 ARCH-UNREADABLE-070 REQ-UNREADABLE-1004",
       "file": "plugin-full/requirements/bugs/scan.md",
-      "line": 8,
+      "line": 7,
       "reqs": [
         "ARCH-UNREADABLE-070",
         "REQ-MEMBERDRIFT-1134",
@@ -33194,7 +33105,7 @@
       "why": "_walk_files, _prune_dirs and orphans.tagged_unscanned_files match ignore patterns with fnmatch.fnmatch, which applies os.path.normcase.",
       "source": "bug hunt 2026-12-06; REQ-SCAN-909 ARCH-SCAN-002 REQ-UNSCANNEDTAG-939",
       "file": "plugin-full/requirements/bugs/scan.md",
-      "line": 9,
+      "line": 8,
       "reqs": [
         "ARCH-SCAN-002",
         "REQ-SCAN-909",
@@ -33213,7 +33124,7 @@
       "why": "_matching passes os.path.join(base, pattern) to glob.glob without escaping base.",
       "source": "bug hunt 2026-12-06; REQ-CUSTOMTRACE-1113 ARCH-CUSTOMTRACE-077",
       "file": "plugin-full/requirements/bugs/scan.md",
-      "line": 10,
+      "line": 9,
       "reqs": [
         "ARCH-CUSTOMTRACE-077",
         "REQ-CUSTOMTRACE-1113"
@@ -33450,6 +33361,56 @@
       "fixed": "2026-12-07",
       "version": "8.33.2",
       "commit": "d2f2cb9"
+    },
+    {
+      "id": "init-design:B2",
+      "title": "init's source tagging silently deletes non-UTF-8 bytes (cp1252/latin-1) from the file it rewrites",
+      "module": "init-design",
+      "prio": "P1",
+      "date": "2026-12-06",
+      "fixed": "2026-12-08",
+      "version": "8.33.3",
+      "commit": "2d4bfac"
+    },
+    {
+      "id": "init-design:B1",
+      "title": "init's source tagging puts the tag line in front of a UTF-8 BOM, so Python files no longer parse",
+      "module": "init-design",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-08",
+      "version": "8.33.3",
+      "commit": "2d4bfac"
+    },
+    {
+      "id": "git:B2",
+      "title": "CHANGELOG.md that is not UTF-8 crashes `sync` and `gate --risk`",
+      "module": "git",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-08",
+      "version": "8.33.3",
+      "commit": "2d4bfac"
+    },
+    {
+      "id": "git:B5",
+      "title": "A UTF-8 BOM on CHANGELOG.md drops the newest release, which skews the version baseline and alignment warnings",
+      "module": "git",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-08",
+      "version": "8.33.3",
+      "commit": "2d4bfac"
+    },
+    {
+      "id": "scan:B3",
+      "title": "_scan_untagged lists a UTF-16 source as untagged even though scan_all reads its tags",
+      "module": "scan",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-08",
+      "version": "8.33.3",
+      "commit": "2d4bfac"
     }
   ]
 }
