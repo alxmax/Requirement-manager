@@ -12,7 +12,7 @@
     },
     "ARCH-CHECK-006": {
       "plugin-full/hooks/pre-commit": "3f8d3f6e1d16604c471085c414e2e49c6f5f9092bd58a571d42d80b5a85673d4",
-      "plugin-full/scripts/reqmap_engine/__init__.py": "1856cb90800b3306212083ace39be29eabde1e4c4fbdbbf3cf765c4cfbcfcd55",
+      "plugin-full/scripts/reqmap_engine/__init__.py": "6364056cbb796047da0462f3723eada35bdabc128dbb930595f2e9d885c1ea18",
       "plugin-full/scripts/reqmap_engine/gate.py#GateMode": "869959219fa60aaf121e26917cbd7ca59dd300d1c3b487337ea333755da00aae",
       "plugin-full/scripts/reqmap_engine/locks.py#_ver_key": "1745e23093550073e8bdbd40a822ad8b9214051794bb0a5ad8b4204644fba3a3",
       "plugin-full/scripts/reqmap_engine/locks.py#warn_if_stale": "1045ccd7c5f4e3c632331332afd0babde7e72d27b803844b12a0e902419a2a44",
@@ -411,7 +411,7 @@
       "plugin-full/scripts/reqmap_engine/history.py#_weight": "2ed9fa808879c1510587817097a4a7d4f554bc02a1b86b4487a977ee8fb4dad0",
       "plugin-full/scripts/reqmap_engine/history.py#by_month": "513b327df71b3ea58647071b785360fec6e9f56cdc7465855813e22ffcd358a4",
       "plugin-full/scripts/reqmap_engine/history.py#parse_changelog": "bde810987960b6f1e9e563b634234bcc089837d3e2f972c90142656c7c074614",
-      "plugin-full/scripts/reqmap_engine/history.py#read_history": "456dd376503a07b2631924086a48d906369a0d79b168a9f6586dd32d1e03cff5",
+      "plugin-full/scripts/reqmap_engine/history.py#read_history": "6607f858b104ef4574b934bc6d6eccb6a057fa48ac02bd16d3c559e53960a488",
       "plugin-full/scripts/reqmap_engine/history.py#release_spans": "8915fa5696051a66a865fbdaf43b1be170bc309f5032c81b93b5032f3a71bd5b"
     },
     "REQ-INITTAG-1008": {
@@ -614,7 +614,7 @@
       "plugin-full/scripts/reqmap_engine/similar.py#_test_suite_pairs": "d126a0b2084b3d99d483cd4110d3c08bc3803485662749d304f0cdab69828cbd"
     },
     "REQ-SURFACE-1095": {
-      "pyproject.toml": "e60918702247635812713e7c67b8a4e71beeec69dcc4cb865a948db187b2c242"
+      "pyproject.toml": "1f947f33a52dddd4c640dd39ba64ec10d49b5f87b6445019ea38032709579965"
     },
     "REQ-TESTGAPS-1088": {
       "plugin-full/scripts/reqmap_engine/testgaps.py#case_gaps": "5dc6f710dde83112c1b7ea4f7eaaa3ea4a820ca9a9d396a77c5367b8880ac963",

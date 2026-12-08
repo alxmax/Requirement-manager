@@ -252,9 +252,12 @@ def _tag_the_source(fp, rel, cap, is_test):
     line = tag_comment_for(rel, "tested-by" if is_test else "implements", cap)
     if line is None:
         return False
-    text, problem = read_source_text(fp)
+    text, problem = read_source_text(fp, exact=True)
     if text is None or problem:
         return False
+    bom = text.startswith("\ufeff")
+    if bom:
+        text = text[1:]                  # the BOM stays the file's first bytes
     if TAG_RE.search(text):
         return False                     # already linked: never a second tag
     # `read_source_lines` normalises line endings (that is what a tag's
@@ -270,6 +273,8 @@ def _tag_the_source(fp, rel, cap, is_test):
     try:
         with open(fp, "w", encoding="utf-8", errors="surrogateescape",
                   newline="") as f:
+            if bom:
+                f.write("\ufeff")
             f.writelines(lines)
     except OSError:
         return False

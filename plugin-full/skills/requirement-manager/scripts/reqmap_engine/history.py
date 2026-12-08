@@ -156,8 +156,11 @@ def read_history(root):  # implements: REQ-HISTORY-1003
             if not os.path.isfile(path):
                 continue
             try:
-                with open(path, encoding="utf-8") as f:
-                    return parse_changelog(f.read())
+                with open(path, "rb") as f:
+                    raw = f.read()
+                # utf-8-sig drops a BOM (it hid the first heading); `replace`
+                # keeps a cp1252 byte in a headline from crashing the run.
+                return parse_changelog(raw.decode("utf-8-sig", "replace"))
             except OSError:
                 return []
     return []

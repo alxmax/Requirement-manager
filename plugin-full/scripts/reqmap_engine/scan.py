@@ -187,7 +187,7 @@ _UTF16_BOMS = (b"\xff\xfe", b"\xfe\xff")
 _NUL_DENSITY_REFUSE = 0.10
 
 
-def read_source_text(path):
+def read_source_text(path, exact=False):
     # implements: ARCH-UNREADABLE-070  # implements: REQ-UNREADABLE-1004
     """`(text, problem)`: the text the scan should read for one source
     file, and a short reason when it is not readable as text at all.
@@ -198,12 +198,24 @@ def read_source_text(path):
     decoding is worse than none — so it yields `("", reason)` and RM033
     names it, rather than a caller reading a broken tag or a doubled line
     count out of it. `(None, None)` is the unreadable file every call
-    site already skipped."""
+    site already skipped.
+
+    `exact=True` is for a caller that will WRITE the file back: bytes that are
+    not UTF-8 come back as surrogate escapes (round-tripped by
+    `errors="surrogateescape"`) instead of being dropped, and a UTF-16 file is
+    refused, because the writer emits UTF-8."""
     try:
         with open(path, "rb") as f:
             data = f.read()
     except OSError:
         return None, None
+    if exact:
+        if data[:2] in _UTF16_BOMS:
+            return "", "UTF-16 is not rewritten"
+        text = data.decode("utf-8", "surrogateescape")
+        if text and text.count("\x00") >= _NUL_DENSITY_REFUSE * len(text):
+            return "", "not UTF-8 (UTF-16 without BOM?)"
+        return text, None
     if data[:2] in _UTF16_BOMS:
         try:
             return data.decode("utf-16"), None

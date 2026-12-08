@@ -1810,6 +1810,11 @@ class UndecodableSources(unittest.TestCase):  # tested-by: ARCH-UNREADABLE-070 @
             self.assertIn("plain.py", files)
             self.assertNotIn("nobom.py", files)  # nothing to key the encoding on: not guessed
 
+    def test_a_utf16_source_is_not_listed_untagged(self):  # verifies: REQ-UNREADABLE-1004#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            self._tree(d)
+            self.assertNotIn("bom.py", R.orphans._scan_untagged(d, None))
+
     def test_utf16_line_count_is_not_doubled(self):  # verifies: REQ-UNREADABLE-1004#CASE-2
         with tempfile.TemporaryDirectory() as d:
             self._tree(d)

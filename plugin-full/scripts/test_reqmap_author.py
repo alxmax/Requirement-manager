@@ -4091,6 +4091,31 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         self.assertEqual(body.count("\r\n"), 3)          # tag + both originals
         self.assertNotIn("\n", body.replace("\r\n", ""))  # not one line flattened to LF
 
+    def _raw_repo(self, name, data):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        reqs = os.path.join(d, "requirements")
+        os.makedirs(reqs)
+        with open(os.path.join(d, name), "wb") as f:
+            f.write(data)
+        ws = R.Workspace(R.load_requirements(reqs), R.scan_members(d, reqs), reqs, d)
+        with redirect_stdout(io.StringIO()):
+            R.cmd_extract(ws)
+        with open(os.path.join(d, name), "rb") as f:
+            return f.read()
+
+    def test_non_utf8_bytes_survive_the_tag_insertion(self):  # verifies: REQ-INITTAG-1008#CASE-5
+        body = b"# caf\xe9 latin-1\nx = 1\n"
+        out = self._raw_repo("core/m.py".replace("/", "_"), body)
+        self.assertIn(b"caf\xe9 latin-1", out)          # was silently deleted
+        self.assertTrue(out.endswith(body))
+
+    def test_a_utf8_bom_stays_the_first_bytes(self):  # verifies: REQ-INITTAG-1008#CASE-3
+        out = self._raw_repo("m.py", b"\xef\xbb\xbfx = 1\n")
+        self.assertTrue(out.startswith(b"\xef\xbb\xbf# implements: "))
+        self.assertTrue(out.endswith(b"x = 1\n"))
+        self.assertEqual(out.count(b"\xef\xbb\xbf"), 1)
+
     def test_an_already_tagged_source_is_left_alone(self):  # verifies: REQ-INITTAG-1008#CASE-7
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
