@@ -595,8 +595,8 @@ graph LR
   ARCH_CUSTOMTRACE_077["A repository describes its own trace convention<br><small>ARCH-CUSTOMTRACE-077</small>"]
   f_plugin_full_scripts_test_reqmap_customtrace_py_339["plugin-full/scripts/test_reqmap_customtrace.py:339"]
   ARCH_CUSTOMTRACE_077 -->|tested-by| f_plugin_full_scripts_test_reqmap_customtrace_py_339
-  f_plugin_full_scripts_reqmap_engine_config_py_167_400["plugin-full/scripts/reqmap_engine/config.py:167-400"]
-  ARCH_CUSTOMTRACE_077 -->|implements| f_plugin_full_scripts_reqmap_engine_config_py_167_400
+  f_plugin_full_scripts_reqmap_engine_config_py_167_407["plugin-full/scripts/reqmap_engine/config.py:167-407"]
+  ARCH_CUSTOMTRACE_077 -->|implements| f_plugin_full_scripts_reqmap_engine_config_py_167_407
   f_plugin_full_scripts_reqmap_engine_customtrace_py_9["plugin-full/scripts/reqmap_engine/customtrace.py:9"]
   ARCH_CUSTOMTRACE_077 -->|implements| f_plugin_full_scripts_reqmap_engine_customtrace_py_9
   f_plugin_full_scripts_reqmap_engine_sourcerows_py_4["plugin-full/scripts/reqmap_engine/sourcerows.py:4"]
@@ -859,8 +859,8 @@ graph LR
   ARCH_PROSE_024["Prose capability classification & drafting<br><small>ARCH-PROSE-024</small>"]
   f_plugin_full_scripts_test_reqmap_scan_py_398_1365["plugin-full/scripts/test_reqmap_scan.py:398-1365"]
   ARCH_PROSE_024 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_398_1365
-  f_plugin_full_scripts_reqmap_engine_draft_py_16_280["plugin-full/scripts/reqmap_engine/draft.py:16-280"]
-  ARCH_PROSE_024 -->|implements| f_plugin_full_scripts_reqmap_engine_draft_py_16_280
+  f_plugin_full_scripts_reqmap_engine_draft_py_16_285["plugin-full/scripts/reqmap_engine/draft.py:16-285"]
+  ARCH_PROSE_024 -->|implements| f_plugin_full_scripts_reqmap_engine_draft_py_16_285
   f_plugin_full_scripts_reqmap_engine_tags_py_316["plugin-full/scripts/reqmap_engine/tags.py:316"]
   ARCH_PROSE_024 -->|implements| f_plugin_full_scripts_reqmap_engine_tags_py_316
   ARCH_PYFLOOR_040["Declared Python support floor<br><small>ARCH-PYFLOOR-040</small>"]
