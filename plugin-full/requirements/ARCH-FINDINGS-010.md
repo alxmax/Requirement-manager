@@ -249,6 +249,7 @@ Every bullet below is binding.
   differs from the count of triaged items in the sidecar.
 - A sidecar item carrying `"status": "resolved"` is left out of the classified view and of
   every count in it, the staleness comparison included (ADR-0058).
+- A sidecar that is not a triage document (not an object, or `items` not a list) is read as absent, and an item field that is not text reads as absent; neither stops `sync` or the bare `gate`.
 
 ## Cases
 CASE-1 — findings renders a classified view when a sidecar exists
@@ -282,6 +283,11 @@ CASE-5 — a resolved sidecar item leaves the classified view
 
 
 --------------------
+
+CASE-6 — a malformed sidecar never crashes
+  Given  `_findings_triage.json` holding a list, or an item whose `severity` is a number
+  When   `sync` renders `_findings.md`
+  Then   the raw view or the classified view is written and nothing raises
 
 
 ---

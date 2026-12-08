@@ -283,6 +283,20 @@ class Findings(unittest.TestCase):  # tested-by: ARCH-FINDINGS-010  # tested-by:
         self.assertIn("1 confirmed bug(s)", out)
         self.assertNotIn("WARN", md)       # one open raw item, one open triaged item
 
+    def test_a_malformed_triage_sidecar_never_crashes(self):  # verifies: REQ-FINDINGS-855#CASE-6
+        bad = ([1], "x", {"items": "x"},
+               {"items": [3, {"classification": ["a"], "severity": 3,
+                              "req_id": 7, "finding": "f", "status": []}],
+                "generated_at": 5})
+        for doc in bad:
+            with tempfile.TemporaryDirectory() as d:
+                _write(os.path.join(d, "requirements", "AREA-X-001.md"),
+                       _req_with_verify("AREA-X-001", ["magic 1.05, bug?"]))
+                _write(os.path.join(d, "requirements", R.FINDINGS_SIDECAR),
+                       json.dumps(doc))
+                md, _out = self._run(d)
+            self.assertIn("# Open findings", md, doc)
+
     def test_raw_flag_ignores_sidecar(self):  # verifies: REQ-FINDINGS-854#CASE-4  # verifies: ARCH-FINDINGS-010#CASE-3
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "requirements", "AREA-X-001.md"),
@@ -3360,6 +3374,21 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
         self.assertEqual(R.LINT_FANOUT_BANDS["architecture"], (None, 30))
         self.assertEqual(R.CODE_EXTS[-2:], (".foo", ".bar"))
         self.assertTrue(R._is_code_file("x.foo"))
+
+    def test_config_reports_a_fractional_int_and_a_text_band(self):  # verifies: REQ-CONFIG-949#CASE-7
+        self._restore("LINT_AC_MIN", "AUDIT_BANDS", "AUDIT_MIN_POSITIVES")
+        before = (R.LINT_AC_MIN, dict(R.AUDIT_BANDS))
+        err, problems = io.StringIO(), []
+        R.apply_config({"LINT_AC_MIN": 3.7, "AUDIT_MIN_POSITIVES": float("inf"),
+                        "AUDIT_BANDS": {"stop_after": "20", "findings_per_10": 2}},
+                       out=err, problems=problems)
+        self.assertEqual(before[0], R.LINT_AC_MIN)
+        self.assertEqual(5, R.AUDIT_MIN_POSITIVES)
+        self.assertEqual(20, R.AUDIT_BANDS["stop_after"])
+        self.assertEqual(2, R.AUDIT_BANDS["findings_per_10"])
+        self.assertEqual(3, len(problems), problems)
+        R.apply_config({"LINT_AC_MIN": 4.0}, out=io.StringIO(), problems=[])
+        self.assertEqual(4, R.LINT_AC_MIN)
 
     def test_config_reports_a_fanout_band_that_is_not_one(self):  # verifies: REQ-CONFIG-949#CASE-6
         self._restore("LINT_FANOUT_BANDS", "LINT_AC_MAX")

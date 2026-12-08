@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## plugin `v8.33.4` — 2026-12-08
+
+**Release v8.33.4.**
+
+**A hand-edited file with a wrong type or value is now a warning that names it, never a traceback.** Fixes 6 bugs from the register.
+
+- `_audit.json`: one shape check reads the whole file before the report indexes it. A `plan.ranked` that is not a list of ids, `bands` that is not an object of numbers, a non-numeric `min_positives`, or `findings` that is not a list is one `INPUT:audit` line. An unhashable id in a finding or decision is a named entry. `AUDIT_MIN_POSITIVES=0` no longer reaches the band with no interval: a rate over no cases is never judged.
+- `_findings_triage.json`: one reader accepts a triage document only when it is an object with an `items` list, drops entries that are not objects, and reads a text field that is not text as absent. `sync` and the bare `gate` fall back to the raw view instead of raising.
+- `_config.json`: a whole-number constant refuses `3.7` and non-finite values; an `AUDIT_BANDS` entry that is not a number is skipped by name.
+- `_planning.json`: a date that is not on the calendar (`2026-04-31`) is read as malformed, so it no longer erases the release cadence. RM037 names a `lanes`, `bars` or `milestones` container of the wrong type once, instead of a misleading line per key or silence.
+
 ## plugin `v8.33.3` — 2026-12-08
 
 **Release v8.33.3.**

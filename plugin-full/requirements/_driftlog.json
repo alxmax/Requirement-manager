@@ -198,8 +198,12 @@
       "reason": "ARCH-AUDITRUN-076 confirmed by its owner on 2026-10-19; text aligned with the implementation (eligibility, settled ok findings, review shape)"
     },
     "REQ-AUDITRUN-1106": {
-      "hash": "85f3619f6b62",
-      "reason": "Readability: stacked clauses split, one case added to ARCH-AUDITRUN-076; no change in behaviour"
+      "hash": "4700f309aca0",
+      "reason": null
+    },
+    "REQ-AUDITRUN-1107": {
+      "hash": "0a775682a4d2",
+      "reason": null
     },
     "REQ-AUDITRUN-1108": {
       "hash": "ee2c1db6d73f",
@@ -306,8 +310,8 @@
       "reason": "Shared assistant workflow and discoverable adapters"
     },
     "REQ-CONFIG-949": {
-      "hash": "441a90cd9477",
-      "reason": "Lint rewording of confirmed clauses (no behaviour change); cases merged or renumbered on newly confirmed requirements"
+      "hash": "311de321ed6a",
+      "reason": null
     },
     "REQ-CUSTOMTRACE-1110": {
       "hash": "b0e094b66c4f",
@@ -394,7 +398,7 @@
       "reason": "a nested answer bullet closes the question, and only a real calendar day counts"
     },
     "REQ-FINDINGS-855": {
-      "hash": "426f987d59c4",
+      "hash": "024b63cdaccc",
       "reason": null
     },
     "REQ-GITRUN-993": {
@@ -546,7 +550,7 @@
       "reason": null
     },
     "REQ-PLANINPUT-1086": {
-      "hash": "88e711a5aa8e",
+      "hash": "88ddbe199183",
       "reason": null
     },
     "REQ-PLANSTACK-1012": {
