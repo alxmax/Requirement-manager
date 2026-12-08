@@ -32436,21 +32436,6 @@
       "reqs": []
     },
     {
-      "id": "gate:B1",
-      "ref": "B1",
-      "module": "gate",
-      "title": "A malformed _findings_triage.json crashes sync and the bare gate with a traceback",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/findings.py:141",
-      "why": "The code assumes `_findings_triage.json` (an LLM-written sidecar) is shaped right, but only checks that the JSON parses.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/gate.md",
-      "line": 5,
-      "reqs": []
-    },
-    {
       "id": "gate:B2",
       "ref": "B2",
       "module": "gate",
@@ -32462,7 +32447,7 @@
       "why": "The rules run against the old lock.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/gate.md",
-      "line": 6,
+      "line": 5,
       "reqs": []
     },
     {
@@ -32477,7 +32462,7 @@
       "why": "Run from plugin-full, the narrow scan drops reqmap_engine/, so --show lists only tested-by members; CLAUDE.md says read-only questions work either way.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/gate.md",
-      "line": 7,
+      "line": 6,
       "reqs": []
     },
     {
@@ -32705,36 +32690,6 @@
       "reqs": []
     },
     {
-      "id": "mcp-audit:B1",
-      "ref": "B1",
-      "module": "mcp-audit",
-      "title": "A malformed _audit.json crashes bare `gate` with a traceback instead of reporting INPUT:audit",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/auditrun.py:152",
-      "why": "`input_problems` → `validate` is meant to turn every bad entry into an `INPUT:audit` line, because a person edits the file by hand (ADR-0076).",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/mcp-audit.md",
-      "line": 5,
-      "reqs": []
-    },
-    {
-      "id": "mcp-audit:B2",
-      "ref": "B2",
-      "module": "mcp-audit",
-      "title": "AUDIT_MIN_POSITIVES=0 (config or plan) crashes gate, gate --audit and sync with None < float",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/auditrun.py:237",
-      "why": "`_rate` sets `judged = n >= min_positives` and `lo = None` when n == 0.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/mcp-audit.md",
-      "line": 6,
-      "reqs": []
-    },
-    {
       "id": "mcp-audit:B3",
       "ref": "B3",
       "module": "mcp-audit",
@@ -32746,7 +32701,7 @@
       "why": "Tools check their id parameter with `_ID_ARGS` (`[A-Za-z0-9][A-Za-z0-9_-]*`) so a value can never be read as an option.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/mcp-audit.md",
-      "line": 7,
+      "line": 5,
       "reqs": []
     },
     {
@@ -32761,7 +32716,7 @@
       "why": "`serve` catches only json.JSONDecodeError around json.loads.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/mcp-audit.md",
-      "line": 8,
+      "line": 6,
       "reqs": []
     },
     {
@@ -32776,7 +32731,7 @@
       "why": "reqmap_dupes runs `ask --dupes --json` and offers `top` ('Print only this many pairs.').",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/mcp-audit.md",
-      "line": 9,
+      "line": 7,
       "reqs": []
     },
     {
@@ -32795,21 +32750,6 @@
       "reqs": []
     },
     {
-      "id": "parse:B3",
-      "ref": "B3",
-      "module": "parse",
-      "title": "_config.json dict values and fractional ints are accepted without a check: AUDIT_BANDS {\"stop_after\": \"20\"} later crashes with TypeError, LINT_AC_MIN 3.7 silently becomes 3",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/config.py:443",
-      "why": "In the dict branch of `_coerce`, only LINT_FANOUT_BANDS values are validated.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 6,
-      "reqs": []
-    },
-    {
       "id": "parse:B4",
       "ref": "B4",
       "module": "parse",
@@ -32821,7 +32761,7 @@
       "why": "For REQUIREMENT_SOURCES requirements (meta.source text/html), `_req_file` returns `os.path.relpath(p)` measured from the process cwd, not from the code root.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 7,
+      "line": 6,
       "reqs": []
     },
     {
@@ -32836,7 +32776,7 @@
       "why": "split_requirement_blocks strips a whitespace-only preamble only when it finds a `---`+`id:` block.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 8,
+      "line": 7,
       "reqs": []
     },
     {
@@ -32851,22 +32791,7 @@
       "why": "`_parse_meta_lines` splits the inline list on every comma before `_scalar_value` removes the quotes.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/parse.md",
-      "line": 9,
-      "reqs": []
-    },
-    {
-      "id": "planning:B1",
-      "ref": "B1",
-      "module": "planning",
-      "title": "An impossible calendar date (e.g. 2026-04-31) passes every check and silently erases the whole release cadence",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/targets.py:12",
-      "why": "`_DATE_RE = ^\\d{4}-\\d{2}-\\d{2}$` checks only the shape of a date, never whether the day exists.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 5,
+      "line": 8,
       "reqs": []
     },
     {
@@ -32881,22 +32806,7 @@
       "why": "`_released_work` takes the first milestone key whose semver3 equals the target (`next(...)`).",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 6,
-      "reqs": []
-    },
-    {
-      "id": "planning:B4",
-      "ref": "B4",
-      "module": "planning",
-      "title": "RM037 misreads a wrong-typed bars/milestones container: a single bar object gets a misleading 'dropped - needs a title' message per key, and a milestones list is silent",
-      "prio": "P2",
-      "estimated": true,
-      "date": "2026-12-06",
-      "where": "scripts/reqmap_engine/planschema.py:92",
-      "why": "`_raw_plan_problems` iterates `raw.get(\"bars\") or []` without checking its type.",
-      "source": "bug hunt 2026-12-06",
-      "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 7,
+      "line": 5,
       "reqs": []
     },
     {
@@ -32911,7 +32821,7 @@
       "why": "`_released_work` and `apply_release` (line 228) iterate `raw.get(\"bars\", [])`.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 8,
+      "line": 6,
       "reqs": []
     },
     {
@@ -32926,7 +32836,7 @@
       "why": "`_raw_plan_problems` iterates `raw.get(\"lanes\") or []` and `enumerate(raw.get(\"bars\") or [])` with no type check.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 9,
+      "line": 7,
       "reqs": []
     },
     {
@@ -32941,7 +32851,7 @@
       "why": "`_PATH_RE` allows a leading `.` segment, so `./scripts/reqmap.py` and `../src/app.py` are captured with the prefix.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 10,
+      "line": 8,
       "reqs": []
     },
     {
@@ -32956,7 +32866,7 @@
       "why": "`_read` opens with universal newlines, which turns CRLF into LF, and apply_release writes with newline='' and no conversion back.",
       "source": "bug hunt 2026-12-06",
       "file": "plugin-full/requirements/bugs/planning.md",
-      "line": 11,
+      "line": 9,
       "reqs": []
     },
     {
@@ -33392,54 +33302,64 @@
       "commit": "d2f2cb9"
     },
     {
-      "id": "init-design:B2",
-      "title": "init's source tagging silently deletes non-UTF-8 bytes (cp1252/latin-1) from the file it rewrites",
-      "module": "init-design",
-      "prio": "P1",
-      "date": "2026-12-06",
-      "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
-    },
-    {
-      "id": "init-design:B1",
-      "title": "init's source tagging puts the tag line in front of a UTF-8 BOM, so Python files no longer parse",
-      "module": "init-design",
+      "id": "mcp-audit:B1",
+      "title": "A malformed _audit.json crashes bare `gate` with a traceback instead of reporting INPUT:audit",
+      "module": "mcp-audit",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
+      "version": "8.33.4",
+      "commit": "2293f0d"
     },
     {
-      "id": "git:B2",
-      "title": "CHANGELOG.md that is not UTF-8 crashes `sync` and `gate --risk`",
-      "module": "git",
+      "id": "mcp-audit:B2",
+      "title": "AUDIT_MIN_POSITIVES=0 (config or plan) crashes gate, gate --audit and sync with None < float",
+      "module": "mcp-audit",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
+      "version": "8.33.4",
+      "commit": "2293f0d"
     },
     {
-      "id": "git:B5",
-      "title": "A UTF-8 BOM on CHANGELOG.md drops the newest release, which skews the version baseline and alignment warnings",
-      "module": "git",
+      "id": "gate:B1",
+      "title": "A malformed _findings_triage.json crashes sync and the bare gate with a traceback",
+      "module": "gate",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
+      "version": "8.33.4",
+      "commit": "2293f0d"
     },
     {
-      "id": "scan:B3",
-      "title": "_scan_untagged lists a UTF-16 source as untagged even though scan_all reads its tags",
-      "module": "scan",
+      "id": "parse:B3",
+      "title": "_config.json dict values and fractional ints are accepted without a check: AUDIT_BANDS {\"stop_after\": \"20\"} later crashes with TypeError, LINT_AC_MIN 3.7 silently becomes 3",
+      "module": "parse",
       "prio": "P2",
       "date": "2026-12-06",
       "fixed": "2026-12-08",
-      "version": "8.33.3",
-      "commit": "2d4bfac"
+      "version": "8.33.4",
+      "commit": "2293f0d"
+    },
+    {
+      "id": "planning:B1",
+      "title": "An impossible calendar date (e.g. 2026-04-31) passes every check and silently erases the whole release cadence",
+      "module": "planning",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-08",
+      "version": "8.33.4",
+      "commit": "2293f0d"
+    },
+    {
+      "id": "planning:B4",
+      "title": "RM037 misreads a wrong-typed bars/milestones container: a single bar object gets a misleading 'dropped - needs a title' message per key, and a milestones list is silent",
+      "module": "planning",
+      "prio": "P2",
+      "date": "2026-12-06",
+      "fixed": "2026-12-08",
+      "version": "8.33.4",
+      "commit": "2293f0d"
     }
   ]
 }
