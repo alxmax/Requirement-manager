@@ -255,6 +255,24 @@ class SyncScript(unittest.TestCase):  # tested-by: REQ-SELFGATE-1072 @unit
             self.assertIn(line, loop)
 
 
+    def test_newer_engine_is_skipped(self):  # verifies: REQ-SELFGATE-1072#CASE-5
+        text = _read(SYNC)
+        cmp = text.split("newer_than_source() {", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("sort -V", cmp)
+        cache = text.split("# ── 2. push to plugin cache", 1)[1]
+        self.assertLess(cache.index('newer_than_source "$OLD"'),
+                        cache.index('elif [[ -d "$CACHE" ]]; then'))
+        self.assertLess(cache.index('elif [[ -d "$CACHE" ]]; then'),
+                        cache.index('cp "$SRC" "$CACHE/scripts/reqmap.py"'))
+        loop = self._loop()
+        skip = re.search(r'if \[\[ \$FORCE == 0 \]\] && newer_than_source "\$OLD"; then\n'
+                         r'(.*?)\n\s*fi', loop, flags=re.S)
+        self.assertIsNotNone(skip)
+        self.assertRegex(skip.group(1), r"WARN: .*\$OLD.*\$VERSION")
+        self.assertRegex(skip.group(1), r"\n\s*continue$")
+        self.assertLess(skip.end(), loop.index('cp "$SRC"'))
+
+
 class ArtifactsJob(unittest.TestCase):
     # tested-by: ARCH-REPRO-041 @integration  # tested-by: REQ-REPRO-905 @unit
     def test_stale_viewer(self):

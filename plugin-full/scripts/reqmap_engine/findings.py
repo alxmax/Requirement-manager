@@ -181,7 +181,7 @@ def cmd_findings(reqs, reqs_dir, raw=False):
         reqs, reqs_dir, raw)
     os.makedirs(reqs_dir, exist_ok=True)
     out = os.path.join(reqs_dir, "_findings.md")
-    with open(out, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(md)
     # gate the suffix on the renderer actually used — a malformed sidecar
     # that is truthy but whose `items` is not a list falls back to raw, so

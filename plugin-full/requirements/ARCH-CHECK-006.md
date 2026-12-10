@@ -78,12 +78,13 @@ CASE-6
   for one condition per severity; the remaining conditions are cases of the children.
 - Errors stop CI (exit 1); warnings do not. Intent sync (promote `baseline → confirmed`)
   is not automatable and surfaces at human review.
-- When `CLAUDE_PLUGIN_ROOT` is set and the vendored engine is older than the installed
+- When `CLAUDE_PLUGIN_ROOT` is set and the vendored engine's version differs from the installed
   full edition's copy (`requirement-manager-full`; the directory edition ships no engine,
-  so with it nothing is compared), `gate` prints an advisory staleness notice (`warn_if_stale`); the
-  variable is unset in CI, so the notice is silent and exit-neutral there. The CI half of
-  that signal cannot live here — a stale engine does not contain the check that reports it
-  stale — so it ships with the published action instead ([[ARCH-STALEENGINE-043]]).
+  so with it nothing is compared), `gate` prints an advisory notice (`warn_if_stale`): re-seed
+  when the vendored engine is the older one, update the plugin and do not re-seed from it when
+  the plugin is; the variable is unset in CI, so the notice is silent and exit-neutral there.
+  The CI half of that signal cannot live here — a stale engine does not contain the check
+  that reports it stale — so it ships with the published action instead ([[ARCH-STALEENGINE-043]]).
 - The dev-CI version-coherence script `scripts/check_versions.py` (repo root, never seeded
   into consumer repos) enforces plugin manifest alignment as the first step in this repo's
   own CI pipeline (`check_versions.py → gate → map --check → test_reqmap.py`). It is

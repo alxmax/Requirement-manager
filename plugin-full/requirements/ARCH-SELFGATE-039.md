@@ -21,7 +21,7 @@ Every bullet below is binding.
 - The CI workflow runs the one verdict after the version checks on every push or pull request, then re-points the published Action's major alias on each push to `main`. [[REQ-SELFGATE-916]]
 - The dev git hooks run the same checks in the same order before a commit is created, and refuse a direct push to `main`. [[REQ-SELFGATE-1070]]
 - The published Action runs a consumer's vendored engine through the same `gate` this repo runs on itself. [[REQ-SELFGATE-1071]]
-- The cache-sync script refreshes the engine in the full edition's local plugin cache and in every consumer repo that already vendors one. [[REQ-SELFGATE-1072]]
+- The cache-sync script refreshes the engine in the full edition's local plugin cache and in every consumer repo that already vendors one, and never replaces a newer engine with an older one. [[REQ-SELFGATE-1072]]
 - The directory edition in `plugin/` holds only files the plugin directory accepts from an organization that is not Verified. [[REQ-SELFGATE-1130]]
 - The Action's `check@vN` alias is named identically in every file that documents it and equals the full edition's major; `scripts/check_versions.py` refuses a tree where either is untrue.
 - The repo's own documentation is checked against the code it describes, because a drift detector whose own front page has drifted is an argument against itself. [[REQ-SELFGATE-990]]
@@ -243,6 +243,9 @@ Every bullet below is binding.
   there, wherever it is located, and skips a repo that has none rather than seeding one.
 - `sync_reqmap.sh` refreshes a consumer's viewer template only where that repo already has
   one.
+- A cache or consumer whose engine is newer than this checkout's (`MAP_ENGINE_VERSION`: the
+  date, then the `.N` suffix as a number) is skipped with a warning and left untouched;
+  `--force` copies anyway.
 
 ## Cases
 CASE-1 — the full edition's plugin cache gets the whole engine
@@ -269,6 +272,11 @@ CASE-4 — an engine vendored off the documented path is found and refreshed in 
   Then   the known layouts are tried first and a bounded search after them, and
          `reqmap.py` and the `reqmap_engine/` package without `__pycache__` are copied
          into the directory where it was found
+
+CASE-5 — a newer engine is skipped, not downgraded
+  Given  a plugin cache or a consumer repo whose engine is newer than this checkout's
+  When   the script reaches it without `--force`
+  Then   it warns, names both versions and copies nothing into it
 
 
 ---

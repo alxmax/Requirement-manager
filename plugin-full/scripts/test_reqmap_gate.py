@@ -542,7 +542,7 @@ class Staleness(unittest.TestCase):  # tested-by: ARCH-CHECK-006
                       'MAP_ENGINE_VERSION = "2099-12-31"\n')
             self.assertEqual(R._engine_version_at(p), "2099-12-31")
 
-    def test_warn_if_stale_fires_only_when_plugin_newer(self):  # bug: warn-if-stale-untested
+    def test_warn_if_stale_names_the_older_side(self):  # bug: warn-if-stale-untested
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "scripts", "reqmap.py"),
                    'MAP_ENGINE_VERSION = "2099-12-31"\n')
@@ -558,6 +558,20 @@ class Staleness(unittest.TestCase):  # tested-by: ARCH-CHECK-006
                 with redirect_stdout(buf2):
                     R.warn_if_stale()
                 self.assertEqual(buf2.getvalue(), "")
+                os.environ["CLAUDE_PLUGIN_ROOT"] = d          # plugin older -> no re-seed
+                _write(os.path.join(d, "scripts", "reqmap.py"),
+                       'MAP_ENGINE_VERSION = "2000-01-01"\n')
+                buf3 = io.StringIO()
+                with redirect_stdout(buf3):
+                    R.warn_if_stale()
+                self.assertIn("installed plugin is older", buf3.getvalue())
+                self.assertNotIn("re-seed:", buf3.getvalue())
+                _write(os.path.join(d, "scripts", "reqmap.py"),   # equal -> silent
+                       f'MAP_ENGINE_VERSION = "{R.MAP_ENGINE_VERSION}"\n')
+                buf4 = io.StringIO()
+                with redirect_stdout(buf4):
+                    R.warn_if_stale()
+                self.assertEqual(buf4.getvalue(), "")
             finally:
                 if old is not None:
                     os.environ["CLAUDE_PLUGIN_ROOT"] = old

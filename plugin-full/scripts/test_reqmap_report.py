@@ -1055,6 +1055,21 @@ class MapFreshness(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: 
             self.assertIn("no committed map to check", out)
             self.assertNotIn("is fresh", out)
 
+    def test_derived_files_are_written_with_lf(self):  # bug: derived-files-platform-newline
+        # Text mode without newline= wrote CRLF on Windows, so the committed bytes of every
+        # derived file depended on the machine (and on core.autocrlf) that last ran sync.
+        with tempfile.TemporaryDirectory() as d:
+            self._seed(d)
+            self._map(d)
+            rd = os.path.join(d, "requirements")
+            R.save_lock(rd, {"AREA-A-001": "h"})
+            R.save_memberlock(rd, {"AREA-A-001": {"a.py": "h"}})
+            for name in ("_map.json", "_map.md", "_reqlock.json", "_memberlock.json"):
+                with open(os.path.join(rd, name), "rb") as f:
+                    data = f.read()
+                self.assertIn(b"\n", data, name)
+                self.assertNotIn(b"\r", data, name)
+
     def test_fresh_map_passes_check(self):
         with tempfile.TemporaryDirectory() as d:
             self._seed(d)
@@ -2819,6 +2834,20 @@ class ShippedHistory(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by
             with open(p, "wb") as f:
                 f.write(body.encode("utf-8") + b"caf\xe9\n")
             self.assertEqual(["v2.1.1"], [e["version"] for e in R.history.read_history(d)])
+
+    def test_crlf_and_lf_changelogs_read_the_same(self):  # verifies: REQ-HISTORY-1003#CASE-1
+        lf = "\n".join(self.LOG.splitlines()) + "\n"
+        got = []
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "CHANGELOG.md")
+            for nl in ("\n", "\r\n", "\r"):
+                with open(p, "wb") as f:
+                    f.write(lf.replace("\n", nl).encode("utf-8"))
+                got.append(R.history.read_history(d))
+        self.assertTrue(got[0])
+        self.assertEqual(got[0], got[1])
+        self.assertEqual(got[0], got[2])
+        self.assertNotIn("\r", repr(got[1]))
 
     def test_an_undated_heading_is_skipped(self):  # verifies: REQ-HISTORY-1003#CASE-2
         # This repo carries `## plugin `v3.5.0` — superseded, never released`. A version

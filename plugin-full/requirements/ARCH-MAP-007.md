@@ -474,6 +474,8 @@ Every bullet below is binding.
 - `CHANGELOG.md` is read for `## plugin \`vX.Y.Z\` — YYYY-MM-DD` headings, newest first, each
   carrying its version, its date and a one-line headline; a repo with no such file yields
   nothing and no chart band.
+- Line endings are read as `\n` whatever the checkout wrote, so a CRLF and an LF checkout
+  of one commit give the same `_map.json`.
 - A heading carrying no date is skipped rather than dated by guesswork, because a version
   that never shipped has no place on a timeline of what shipped.
 - The headline is the entry's opening bold sentence; a bold run that ends in a colon is a
@@ -494,10 +496,11 @@ Every bullet below is binding.
   equals — never simply its first or last release.
 
 ## Cases
-CASE-1 — dated headings are read, newest first
+CASE-1 — dated headings are read, newest first, whatever the line endings
   Given  a `CHANGELOG.md` with two dated `## plugin` headings
-  When   the history is parsed
-  Then   both are returned with their version, date and headline, newest first
+  When   the history is parsed, and read from LF, CRLF and bare-CR copies of it
+  Then   both are returned with their version, date and headline, newest first,
+         and the three copies give equal entries with no `\r` in them
 
 CASE-2 — an undated heading is skipped
   Given  a heading reading `## plugin \`v3.5.0\` — superseded, never released`

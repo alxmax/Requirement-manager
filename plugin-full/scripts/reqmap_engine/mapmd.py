@@ -348,7 +348,7 @@ def render_md(data, reqs_dir):
     JavaScript."""
     out = os.path.join(reqs_dir, "_map.md")
     os.makedirs(reqs_dir, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(_utf8_safe(_build_md_text(data)))
     return out
 
