@@ -1,5 +1,5 @@
 ---
-generated: 2026-12-10
+generated: 2026-12-11
 engine: 2026-12-10
 nodes: 385
 edges: 130
@@ -887,8 +887,8 @@ graph LR
   ARCH_REPRO_041["Committed build artifacts stay re-derivable<br><small>ARCH-REPRO-041</small>"]
   f__github_workflows_ci_yml_4[".github/workflows/ci.yml:4"]
   ARCH_REPRO_041 -->|implements| f__github_workflows_ci_yml_4
-  f_scripts_test_pipeline_wiring_py_277["scripts/test_pipeline_wiring.py:277"]
-  ARCH_REPRO_041 -->|tested-by| f_scripts_test_pipeline_wiring_py_277
+  f_scripts_test_pipeline_wiring_py_289["scripts/test_pipeline_wiring.py:289"]
+  ARCH_REPRO_041 -->|tested-by| f_scripts_test_pipeline_wiring_py_289
   ARCH_RETIRE_064["Taking a requirement out of service<br><small>ARCH-RETIRE-064</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_2125_3666["plugin-full/scripts/test_reqmap_author.py:2125-3666"]
   ARCH_RETIRE_064 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_2125_3666

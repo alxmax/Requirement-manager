@@ -17729,7 +17729,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:277"
+          "loc": "scripts/test_pipeline_wiring.py:289"
         }
       ],
       "test_exempt": null,
@@ -17787,7 +17787,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:277"
+          "loc": "scripts/test_pipeline_wiring.py:289"
         }
       ],
       "test_exempt": null,
@@ -21124,12 +21124,13 @@
         "That cache directory is `requirement-manager-full/<version>`, the version read from `plugin-full/.claude-plugin/plugin.json`.",
         "For each consumer repo passed as an argument it refreshes an engine already vendored there, wherever it is located, and skips a repo that has none rather than seeding one.",
         "`sync_reqmap.sh` refreshes a consumer's viewer template only where that repo already has one.",
-        "A cache or consumer whose engine is newer than this checkout's (`MAP_ENGINE_VERSION`: the date, then the `.N` suffix as a number) is skipped with a warning and left untouched; `--force` copies anyway."
+        "A cache or consumer whose engine is newer than this checkout's (`MAP_ENGINE_VERSION`: the date, then the `.N` suffix as a number) is skipped with a warning and left untouched; `--force` copies anyway.",
+        "After the copy it runs `sync` without `--accept-drift`, and only in a consumer whose gate, read with its previous engine, reports no RM018; otherwise it names the drifted ids and leaves the sync to that repo."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the full edition's plugin cache gets the whole engine\n  Given  `sync_reqmap.sh`\n  When   its cache step is read\n  Then   the cache directory is `requirement-manager-full` at the version in\n         `plugin-full/.claude-plugin/plugin.json`, and `reqmap.py`, the\n         `reqmap_engine/` package without `__pycache__` and the viewer template are copied\n         into it\n\nCASE-2 — a consumer with no engine is skipped, not seeded\n  Given  a consumer-repo argument where no vendored `reqmap.py` is found\n  When   the consumer loop reaches it\n  Then   the script warns and moves to the next repo before anything is copied\n\nCASE-3 — a viewer template is refreshed only where one exists\n  Given  a consumer repo whose vendored engine has no `_map_viewer.html` beside it\n  When   the script refreshes that repo\n  Then   no viewer template is copied into it\n\nCASE-4 — an engine vendored off the documented path is found and refreshed in place\n  Given  a consumer repo whose `reqmap.py` is not at `scripts/reqmap.py`\n  When   the consumer loop locates it\n  Then   the known layouts are tried first and a bounded search after them, and\n         `reqmap.py` and the `reqmap_engine/` package without `__pycache__` are copied\n         into the directory where it was found\n\nCASE-5 — a newer engine is skipped, not downgraded\n  Given  a plugin cache or a consumer repo whose engine is newer than this checkout's\n  When   the script reaches it without `--force`\n  Then   it warns, names both versions and copies nothing into it",
+      "accept": "CASE-1 — the full edition's plugin cache gets the whole engine\n  Given  `sync_reqmap.sh`\n  When   its cache step is read\n  Then   the cache directory is `requirement-manager-full` at the version in\n         `plugin-full/.claude-plugin/plugin.json`, and `reqmap.py`, the\n         `reqmap_engine/` package without `__pycache__` and the viewer template are copied\n         into it\n\nCASE-2 — a consumer with no engine is skipped, not seeded\n  Given  a consumer-repo argument where no vendored `reqmap.py` is found\n  When   the consumer loop reaches it\n  Then   the script warns and moves to the next repo before anything is copied\n\nCASE-3 — a viewer template is refreshed only where one exists\n  Given  a consumer repo whose vendored engine has no `_map_viewer.html` beside it\n  When   the script refreshes that repo\n  Then   no viewer template is copied into it\n\nCASE-4 — an engine vendored off the documented path is found and refreshed in place\n  Given  a consumer repo whose `reqmap.py` is not at `scripts/reqmap.py`\n  When   the consumer loop locates it\n  Then   the known layouts are tried first and a bounded search after them, and\n         `reqmap.py` and the `reqmap_engine/` package without `__pycache__` are copied\n         into the directory where it was found\n\nCASE-5 — a newer engine is skipped, not downgraded\n  Given  a plugin cache or a consumer repo whose engine is newer than this checkout's\n  When   the script reaches it without `--force`\n  Then   it warns, names both versions and copies nothing into it\n\nCASE-6 — unreviewed drift is never accepted for a consumer\n  Given  a consumer whose confirmed contract was edited since its lock\n  When   the script refreshes its engine\n  Then   the drift is read before the copy, `sync` is not run there, and the warning\n         names the drifted id; no `sync --accept-drift` appears in the script",
       "input": "",
       "output": "",
       "desc": "",
@@ -21153,8 +21154,8 @@
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 5,
-      "covered": 5,
+      "clauses": 6,
+      "covered": 6,
       "clarify": []
     },
     {
@@ -31837,8 +31838,8 @@
           "date": "2026-12-10",
           "headline": "Release v8.33.7",
           "body": "**Release v8.33.7.**\n\n**A CRLF checkout of `CHANGELOG.md` no longer makes the map stale, and the engine is never re-seeded from an older plugin.**\n\n- The release history read into `_map.json` translates line endings, so an LF and a CRLF checkout of one commit give the same map; before, `gate` failed with \"map is stale\" on whichever checkout had not run `sync`.\n- `update-engine` compares `MAP_ENGINE_VERSION` in the plugin and in the repo first and copies only when the plugin's is newer; an older plugin stops it instead of downgrading the vendored engine.\n- `gate`'s staleness notice also names the opposite case: an installed plugin older than the vendored engine says to update the plugin, not to re-seed from it.\n- `sync` writes `_map.json`, `_map.md`, `_findings.md` and the lock files with LF on every platform, so their bytes no longer depend on the machine or on `core.autocrlf`.\n- `update-engine` and the re-seed steps in `setup.md` spell the compare out: the date, then the `.N` suffix as a number; a copy seeded before v7 keeps the version in `reqmap.py`; equal versions still refresh the viewer; the old `reqmap_engine/` is deleted before the copy so it cannot nest.\n- `sync_reqmap.sh` skips a plugin cache or consumer repo whose engine is newer than the checkout it runs from, and names both versions; `--force` copies anyway.\n\nA consumer repo keeps the CRLF-dependent stale map until it re-seeds to engine `2026-12-10` or later.",
-          "first_commit": "2026-12-10",
-          "last_commit": "2026-12-10"
+          "first_commit": "2026-12-11",
+          "last_commit": "2026-12-11"
         },
         {
           "version": "v8.33.6",
