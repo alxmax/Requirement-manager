@@ -31838,8 +31838,8 @@
           "date": "2026-12-10",
           "headline": "Release v8.33.7",
           "body": "**Release v8.33.7.**\n\n**A CRLF checkout of `CHANGELOG.md` no longer makes the map stale, and the engine is never re-seeded from an older plugin.**\n\n- The release history read into `_map.json` translates line endings, so an LF and a CRLF checkout of one commit give the same map; before, `gate` failed with \"map is stale\" on whichever checkout had not run `sync`.\n- `update-engine` compares `MAP_ENGINE_VERSION` in the plugin and in the repo first and copies only when the plugin's is newer; an older plugin stops it instead of downgrading the vendored engine.\n- `gate`'s staleness notice also names the opposite case: an installed plugin older than the vendored engine says to update the plugin, not to re-seed from it.\n- `sync` writes `_map.json`, `_map.md`, `_findings.md` and the lock files with LF on every platform, so their bytes no longer depend on the machine or on `core.autocrlf`.\n- `update-engine` and the re-seed steps in `setup.md` spell the compare out: the date, then the `.N` suffix as a number; a copy seeded before v7 keeps the version in `reqmap.py`; equal versions still refresh the viewer; the old `reqmap_engine/` is deleted before the copy so it cannot nest.\n- `sync_reqmap.sh` skips a plugin cache or consumer repo whose engine is newer than the checkout it runs from, and names both versions; `--force` copies anyway.\n\nA consumer repo keeps the CRLF-dependent stale map until it re-seeds to engine `2026-12-10` or later.",
-          "first_commit": "2026-12-10",
-          "last_commit": "2026-12-10"
+          "first_commit": "2026-12-11",
+          "last_commit": "2026-12-11"
         },
         {
           "version": "v8.33.6",
