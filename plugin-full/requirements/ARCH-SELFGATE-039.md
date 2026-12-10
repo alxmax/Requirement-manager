@@ -246,6 +246,9 @@ Every bullet below is binding.
 - A cache or consumer whose engine is newer than this checkout's (`MAP_ENGINE_VERSION`: the
   date, then the `.N` suffix as a number) is skipped with a warning and left untouched;
   `--force` copies anyway.
+- After the copy it runs `sync` without `--accept-drift`, and only in a consumer whose gate,
+  read with its previous engine, reports no RM018; otherwise it names the drifted ids and leaves
+  the sync to that repo.
 
 ## Cases
 CASE-1 — the full edition's plugin cache gets the whole engine
@@ -277,6 +280,12 @@ CASE-5 — a newer engine is skipped, not downgraded
   Given  a plugin cache or a consumer repo whose engine is newer than this checkout's
   When   the script reaches it without `--force`
   Then   it warns, names both versions and copies nothing into it
+
+CASE-6 — unreviewed drift is never accepted for a consumer
+  Given  a consumer whose confirmed contract was edited since its lock
+  When   the script refreshes its engine
+  Then   the drift is read before the copy, `sync` is not run there, and the warning
+         names the drifted id; no `sync --accept-drift` appears in the script
 
 
 ---

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `sync_reqmap.sh` no longer runs `sync --accept-drift` in consumer repos. It reads each repo's drift before copying the engine; a repo with an edited, unreviewed confirmed contract gets the engine but no sync, and a warning naming the drifted ids.
+
 ## plugin `v8.33.7` — 2026-12-10
 
 **Release v8.33.7.**

@@ -272,6 +272,18 @@ class SyncScript(unittest.TestCase):  # tested-by: REQ-SELFGATE-1072 @unit
         self.assertRegex(skip.group(1), r"\n\s*continue$")
         self.assertLess(skip.end(), loop.index('cp "$SRC"'))
 
+    def test_drift_is_never_accepted(self):  # verifies: REQ-SELFGATE-1072#CASE-6
+        loop = self._loop()
+        self.assertNotIn('"$REL" sync --accept-drift', loop)   # run, not mentioned
+        read = loop.index('gate --json')
+        self.assertLess(read, loop.index('cp "$SRC"'))
+        self.assertIn('f.get("rule") == "RM018"', loop)
+        skip = re.search(r'if \[\[ -n "\$DRIFTED" \]\]; then\n(.*?)\n  fi', loop, flags=re.S)
+        self.assertIsNotNone(skip)
+        self.assertIn("$DRIFTED", skip.group(1))
+        self.assertRegex(skip.group(1), r"\n\s*continue$")
+        self.assertLess(skip.end(), loop.index('"$REL" sync'))
+
 
 class ArtifactsJob(unittest.TestCase):
     # tested-by: ARCH-REPRO-041 @integration  # tested-by: REQ-REPRO-905 @unit

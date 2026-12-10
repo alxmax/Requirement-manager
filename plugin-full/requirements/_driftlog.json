@@ -650,8 +650,8 @@
       "reason": "Action code input"
     },
     "REQ-SELFGATE-1072": {
-      "hash": "d4911b2a2079",
-      "reason": "REQ-SELFGATE-1072: newer engine is skipped, CASE-5; ARCH-SELFGATE-039 obligation"
+      "hash": "dfbe293f20ea",
+      "reason": "REQ-SELFGATE-1072: sync_reqmap.sh never accepts a consumer's drift, CASE-6"
     },
     "REQ-SELFGATE-1130": {
       "hash": "0af7dc5ef741",

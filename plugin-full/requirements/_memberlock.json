@@ -604,7 +604,7 @@
       ".githooks/pre-push": "9e60b94d18741cc33ca28832a3efcac42e01521be4b926b79bd1c15ea37562c4"
     },
     "REQ-SELFGATE-1072": {
-      "sync_reqmap.sh": "086c7166c8739646a73dd63581884b4a6b221908205c720643338dd09cefe970"
+      "sync_reqmap.sh": "942d9c223e71e3a1cce10ef0ebfe5cb3e8a685ae27fe6d8ec6062a356042b817"
     },
     "REQ-SELFGATE-1130": {
       "scripts/check_directory_edition.py#check": "e06c5955ebe84ba847799c94a8a906a54b4665c8f95089a38091ff829077ebea",

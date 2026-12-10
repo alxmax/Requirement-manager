@@ -19,7 +19,11 @@
 # never-seeded repo rather than a wrong guess, so the sync silently did nothing.
 # Only an EXISTING copy is refreshed — this never seeds a repo that has no engine.
 #
-# The post-sync `sync --accept-drift` runs with the environment it inherits. A repo
+# The post-copy `sync` never accepts drift: a confirmed contract whose text was
+# edited and not yet reviewed is that repo's call, so the script copies the engine,
+# skips the sync and names the drifted ids (see the loop below).
+#
+# The post-copy `sync` runs with the environment it inherits. A repo
 # that needs extra scannable extensions must pass them, or the rescan drops those
 # members from the lock and map:
 #   REQMAP_EXTRA_CODE_EXTS=.mq4,.mqh ./sync_reqmap.sh /path/to/that/repo
@@ -143,6 +147,21 @@ for REPO in "$@"; do
     echo "  WARN: $REPO has engine $OLD, newer than $VERSION — skipping (--force copies)"
     continue
   fi
+  PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
+  # Read the drift BEFORE the copy, with the engine that wrote this repo's lock: there
+  # RM018 means a confirmed contract's text changed. After the copy a new engine's
+  # hash change would raise RM018 on unchanged text too, which plain `sync` already
+  # re-baselines on its own. This used to run `sync --accept-drift`, which turned
+  # any unreviewed edit into the new confirmed contract with no reason recorded.
+  # "?" = the gate could not be read; treated as drift, so nothing is accepted blind.
+  DRIFTED=$( { (cd "$REPO" && "$PY" -X utf8 "$REL" gate --json 2>/dev/null) || true; } \
+    | "$PY" -c 'import json, sys
+try:
+    found = json.load(sys.stdin)["findings"]
+except Exception:
+    print("?"); sys.exit(0)
+print(" ".join(sorted({f["rid"] for f in found
+                       if f.get("rule") == "RM018" and f.get("rid")})))')
   cp "$SRC" "$REPO/$REL"
   rm -rf "$REPO/$ENGINE_DIR/reqmap_engine" && cp -r "$PKG_SRC" "$REPO/$ENGINE_DIR/reqmap_engine"
   rm -rf "$REPO/$ENGINE_DIR/reqmap_engine/__pycache__"
@@ -151,12 +170,18 @@ for REPO in "$@"; do
   if [[ -f "$VIEWER_SRC" && -f "$REPO/$ENGINE_DIR/_map_viewer.html" ]]; then
     cp "$VIEWER_SRC" "$REPO/$ENGINE_DIR/_map_viewer.html"
   fi
-  echo "  → $REPO synced ($REL, ${OLD:-unknown} → $VERSION)"
+  echo "  → $REPO engine copied ($REL, ${OLD:-unknown} → $VERSION)"
+  if [[ -n "$DRIFTED" ]]; then
+    if [[ "$DRIFTED" == "?" ]]; then WHY="its gate could not be read"
+    else WHY="unreviewed drift on: $DRIFTED"; fi
+    echo "  WARN: $REPO — engine copied, sync NOT run ($WHY);"
+    echo "        review, then run sync there (--accept-drift \"reason\" for an edit that stands)"
+    continue
+  fi
   # A failing consumer sync must not abort the loop: the engine is already copied,
   # so stopping here would leave THIS repo with a new engine and an old lock and
   # skip every repo after it. Warn and move on, as the header promises.
-  PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
-  (cd "$REPO" && "$PY" -X utf8 "$REL" sync --accept-drift 2>&1 | sed 's/^/     /') \
+  (cd "$REPO" && "$PY" -X utf8 "$REL" sync 2>&1 | sed 's/^/     /') \
     || echo "  WARN: sync failed in $REPO — engine copied, lock/map NOT refreshed"
 done
 
