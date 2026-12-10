@@ -47,7 +47,13 @@ python scripts/reqmap.py sync && git add requirements/
 
 From then on every command below runs against the repo's own `scripts/reqmap.py`.
 Commit the script, the package and `.reqmapignore` so the gate works in CI without
-the plugin present. When the plugin ships a newer engine, re-seed with:
+the plugin present. When the plugin ships a newer engine, re-seed. First compare
+`MAP_ENGINE_VERSION` in `${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine/__init__.py` and in
+`scripts/reqmap_engine/__init__.py` (a copy seeded before v7 keeps it in `scripts/reqmap.py`):
+the date first, then the `.N` suffix as a number, no suffix counting as 0. Copy the engine only
+when the plugin's is newer. When they are equal, refresh only the viewer and run `sync`. When the
+plugin's is older, copy nothing and update the plugin first: copying would downgrade the engine.
+The copy itself:
 
 ```bash
 cp "${REQMAP_PLUGIN_ROOT}/scripts/reqmap.py" scripts/reqmap.py

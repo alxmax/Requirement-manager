@@ -160,7 +160,11 @@ def read_history(root):  # implements: REQ-HISTORY-1003
                     raw = f.read()
                 # utf-8-sig drops a BOM (it hid the first heading); `replace`
                 # keeps a cp1252 byte in a headline from crashing the run.
-                return parse_changelog(raw.decode("utf-8-sig", "replace"))
+                # Newlines are translated: the bodies land in _map.json, so a
+                # CRLF checkout must give the same map as an LF one.
+                text = raw.decode("utf-8-sig", "replace")
+                return parse_changelog(
+                    text.replace("\r\n", "\n").replace("\r", "\n"))
             except OSError:
                 return []
     return []

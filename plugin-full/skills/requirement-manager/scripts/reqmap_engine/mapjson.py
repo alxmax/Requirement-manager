@@ -146,6 +146,6 @@ def render_json(data, reqs_dir):
     front-end read."""
     out = os.path.join(reqs_dir, "_map.json")
     os.makedirs(reqs_dir, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(_build_json_text(data))
     return out

@@ -41,7 +41,7 @@ def save_lock(reqs_dir, lock):
     # implements: ARCH-DRIFT-003  # implements: REQ-DRIFT-842
     """Write the drift baseline, creating the directory if needed."""
     os.makedirs(reqs_dir, exist_ok=True)
-    with open(lock_path(reqs_dir), "w", encoding="utf-8") as f:
+    with open(lock_path(reqs_dir), "w", encoding="utf-8", newline="\n") as f:
         json.dump(lock, f, indent=2, sort_keys=True)
 
 
@@ -146,7 +146,7 @@ def save_memberlock(reqs_dir, member_hashes):
     reads."""
     os.makedirs(reqs_dir, exist_ok=True)
     payload = {"_schema": MEMBERLOCK_SCHEMA, "members": member_hashes}
-    with open(_memberlock_path(reqs_dir), "w", encoding="utf-8") as f:
+    with open(_memberlock_path(reqs_dir), "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, indent=2, sort_keys=True)
 
 
@@ -204,7 +204,7 @@ def save_driftlog(reqs_dir, accepted):  # implements: REQ-DRIFT-988
     new may be added to it."""
     os.makedirs(reqs_dir, exist_ok=True)
     payload = {"_schema": DRIFTLOG_SCHEMA, "accepted": accepted}
-    with open(_driftlog_path(reqs_dir), "w", encoding="utf-8") as f:
+    with open(_driftlog_path(reqs_dir), "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, indent=2, sort_keys=True)
 
 
@@ -269,7 +269,7 @@ def save_clarifylock(reqs_dir, snapshot):  # implements: REQ-CLARIFY-975
     """Write the `clarify` answer snapshot, versioned by `_schema`."""
     os.makedirs(reqs_dir, exist_ok=True)
     payload = {"_schema": CLARIFYLOCK_SCHEMA, "questions": snapshot}
-    with open(_clarifylock_path(reqs_dir), "w", encoding="utf-8") as f:
+    with open(_clarifylock_path(reqs_dir), "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, indent=2, sort_keys=True)
 
 
@@ -425,10 +425,11 @@ def _ver_key(v):  # implements: ARCH-CHECK-006
 
 
 def warn_if_stale():  # implements: ARCH-CHECK-006
-    """Print a non-fatal notice when this vendored copy is older than
-    the installed plugin's. Silent in CI: only runs when
-    CLAUDE_PLUGIN_ROOT is set. Never raises, never affects the exit
-    code."""
+    """Print a non-fatal notice when this vendored copy and the installed
+    plugin's differ: re-seed when the plugin is newer, update the plugin
+    (and do not re-seed from it) when it is older. Silent in CI: only
+    runs when CLAUDE_PLUGIN_ROOT is set. Never raises, never affects
+    the exit code."""
     try:
         root = os.environ.get("CLAUDE_PLUGIN_ROOT")
         if not root:
@@ -441,5 +442,9 @@ def warn_if_stale():  # implements: ARCH-CHECK-006
                   f"{plugin_ver}) - re-seed: cp -r "
                   f"\"$CLAUDE_PLUGIN_ROOT/scripts/reqmap.py\" "
                   f"\"$CLAUDE_PLUGIN_ROOT/scripts/reqmap_engine\" scripts/")
+        elif plugin_ver and _ver_key(plugin_ver) < _ver_key(MAP_ENGINE_VERSION):
+            print(f"WARN  installed plugin is older than the vendored engine "
+                  f"(plugin {plugin_ver} < {MAP_ENGINE_VERSION}) - update the "
+                  f"plugin; re-seeding from it would downgrade scripts/")
     except Exception:
         return

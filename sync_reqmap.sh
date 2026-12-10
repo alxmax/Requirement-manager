@@ -7,6 +7,11 @@
 #   ./sync_reqmap.sh                   # sync cache only
 #   ./sync_reqmap.sh /path/to/repo     # sync cache + one consumer repo
 #   ./sync_reqmap.sh repo1 repo2 ...   # sync cache + multiple consumer repos
+#   ./sync_reqmap.sh --force repo      # copy even onto a newer engine
+#
+# A target whose engine is already NEWER than this checkout's is skipped with a WARN:
+# a run from a stale branch would otherwise downgrade the cache or a consumer that
+# took a later release. --force copies anyway.
 #
 # The vendored engine is LOCATED, not assumed: `scripts/reqmap.py` is the documented
 # path, but a repo may keep it elsewhere (e.g. `requirements/reqmap.py`). A hard-coded
@@ -38,6 +43,28 @@ find_engine() {
   # moving to the next repo. "Not found" is reported by the empty stdout.
   return 0
 }
+
+# Echo the MAP_ENGINE_VERSION of the engine in directory $1, or nothing. The
+# package holds it since v7; a copy seeded before that keeps it in reqmap.py.
+engine_version() {
+  local dir="$1" f v
+  for f in "$dir/reqmap_engine/__init__.py" "$dir/reqmap.py"; do
+    [[ -f "$f" ]] || continue
+    v=$(grep -m1 '^MAP_ENGINE_VERSION' "$f" | sed 's/.*"\([^"]*\)".*/\1/' || true)
+    if [[ -n "$v" ]]; then printf '%s\n' "$v"; return 0; fi
+  done
+  return 0
+}
+
+# True when version $1 is newer than this checkout's $VERSION. `sort -V` orders
+# the date, then the .N suffix as a number (.10 after .9; no suffix first).
+newer_than_source() {
+  [[ -n "$1" && "$1" != "$VERSION" &&
+     "$(printf '%s\n%s\n' "$VERSION" "$1" | sort -V | tail -1)" == "$1" ]]
+}
+
+FORCE=0
+for ARG in "$@"; do [[ "$ARG" == --force ]] && FORCE=1; done
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SRC="$SCRIPT_DIR/plugin-full/scripts/reqmap.py"
@@ -75,7 +102,14 @@ VERSION=$(grep -m1 '^MAP_ENGINE_VERSION' "$PKG_SRC/__init__.py" | sed 's/.*"\([^
 echo "syncing reqmap.py  version=$VERSION"
 
 # ── 2. push to plugin cache ─────────────────────────────────────────────────
-if [[ -d "$CACHE" ]]; then
+CACHE_SKIP=""
+if [[ -d "$CACHE" && $FORCE == 0 ]]; then
+  OLD=$(engine_version "$CACHE/scripts")
+  if newer_than_source "$OLD"; then CACHE_SKIP="$OLD"; fi
+fi
+if [[ -n "$CACHE_SKIP" ]]; then
+  echo "  WARN: plugin cache has engine $CACHE_SKIP, newer than $VERSION — skipping (--force copies)"
+elif [[ -d "$CACHE" ]]; then
   cp "$SRC" "$CACHE/scripts/reqmap.py"
   rm -rf "$CACHE/scripts/reqmap_engine" && cp -r "$PKG_SRC" "$CACHE/scripts/reqmap_engine"
   rm -rf "$CACHE/scripts/reqmap_engine/__pycache__"
@@ -95,6 +129,7 @@ fi
 
 # ── 3. push to consumer repos (optional args) ────────────────────────────────
 for REPO in "$@"; do
+  [[ "$REPO" == --force ]] && continue
   if [[ ! -d "$REPO" ]]; then
     echo "  WARN: repo not found: $REPO — skipping"; continue
   fi
@@ -103,6 +138,11 @@ for REPO in "$@"; do
     echo "  WARN: no vendored reqmap.py under $REPO — skipping (run init first)"; continue
   fi
   ENGINE_DIR=$(dirname "$REL")
+  OLD=$(engine_version "$REPO/$ENGINE_DIR")
+  if [[ $FORCE == 0 ]] && newer_than_source "$OLD"; then
+    echo "  WARN: $REPO has engine $OLD, newer than $VERSION — skipping (--force copies)"
+    continue
+  fi
   cp "$SRC" "$REPO/$REL"
   rm -rf "$REPO/$ENGINE_DIR/reqmap_engine" && cp -r "$PKG_SRC" "$REPO/$ENGINE_DIR/reqmap_engine"
   rm -rf "$REPO/$ENGINE_DIR/reqmap_engine/__pycache__"
@@ -111,7 +151,7 @@ for REPO in "$@"; do
   if [[ -f "$VIEWER_SRC" && -f "$REPO/$ENGINE_DIR/_map_viewer.html" ]]; then
     cp "$VIEWER_SRC" "$REPO/$ENGINE_DIR/_map_viewer.html"
   fi
-  echo "  → $REPO synced ($REL)"
+  echo "  → $REPO synced ($REL, ${OLD:-unknown} → $VERSION)"
   # A failing consumer sync must not abort the loop: the engine is already copied,
   # so stopping here would leave THIS repo with a new engine and an old lock and
   # skip every repo after it. Warn and move on, as the header promises.

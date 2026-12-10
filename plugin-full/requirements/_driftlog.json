@@ -146,8 +146,8 @@
       "reason": null
     },
     "ARCH-SELFGATE-039": {
-      "hash": "bdb585a68071",
-      "reason": "plugin/ -> plugin-full/ move for the directory submission; the full edition's statements now name plugin-full/ and requirement-manager-full"
+      "hash": "00da6c8b64e2",
+      "reason": "REQ-SELFGATE-1072: newer engine is skipped, CASE-5; ARCH-SELFGATE-039 obligation"
     },
     "ARCH-SHOW-015": {
       "hash": "d43624de40a5",
@@ -418,8 +418,8 @@
       "reason": "REQ-HEALTH-968: the score names its exemptions (CASE-4)"
     },
     "REQ-HISTORY-1003": {
-      "hash": "90733682f8b0",
-      "reason": "cases added after reading clause-without-case questions; REQ-SELFGATE-1011 clause aligned with the bare-invocation check"
+      "hash": "0655b15bb4fe",
+      "reason": "REQ-HISTORY-1003: line endings folded into CASE-1"
     },
     "REQ-HISTORY-1081": {
       "hash": "68ff32fee279",
@@ -650,8 +650,8 @@
       "reason": "Action code input"
     },
     "REQ-SELFGATE-1072": {
-      "hash": "0bbab67f2979",
-      "reason": "cases added after reading clause-without-case questions; REQ-SELFGATE-1011 clause aligned with the bare-invocation check"
+      "hash": "d4911b2a2079",
+      "reason": "REQ-SELFGATE-1072: newer engine is skipped, CASE-5; ARCH-SELFGATE-039 obligation"
     },
     "REQ-SELFGATE-1130": {
       "hash": "0af7dc5ef741",
