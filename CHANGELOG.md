@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## plugin `v8.34.0` — 2026-12-14
+
+**Release v8.34.0.**
+
+**`ask --mutation` names the small changes to a requirement's code that its traced tests miss, and `sync_reqmap.sh` no longer accepts a consumer's drift.**
+
 - `ask --mutation ID [--max N] [--json]` reports how many small changes to one requirement's def-level Python code its traced unittest tests notice, and names each change they miss as `file:line:operator` ([ADR-0100](docs/adr/0100-requirement-linked-mutation-testing-is-a-report-on-ask.md)). It runs those tests in a temporary copy of the git-tracked files, never in the working tree, refuses to score when the baseline, null-mutant or canary guard fails, and always exits 0. The module is lazy: `sync` and `gate` never load it. Engine `2026-12-14.1`.
 - `sync_reqmap.sh` no longer runs `sync --accept-drift` in consumer repos. It reads each repo's drift before copying the engine; a repo with an edited, unreviewed confirmed contract gets the engine but no sync, and a warning naming the drifted ids.
 
