@@ -45,6 +45,13 @@ Cadence: one release a week, not one per merge.
 - [ ] `init`'s "wire the gate" line names the engine path the repository runs. Done when: it prints the same relative or bare path as the assistant block below it, instead of a fixed `python scripts/reqmap.py gate` | req: ARCH-INIT-012
 - [ ] The German viewer text is read by a native reader. Done when: each correction lands in `app/src/lib/i18n.de.js`, and the smoke check that every language translates the same strings still passes | req: REQ-VIEWER-943
 
+### Command surface (Senate review 2026-12-14, verdict MODIFY 9-0)
+
+- [ ] `init --wipe --dry-run` as an additive flag, in its own minor before any other surface change. Done when: without `--apply` a fixture keeps its requirement files, `# implements:` tags and `git status` byte-identical with rc 0 and a "would delete N" line; `--apply` refuses a dirty `requirements/` unless `--force` and reports every failed removal; an ADR extends ADR-0021 | req: ARCH-INIT-012
+- [ ] To decide: a `bug` verb, or a "bug register (does NOT sync)" help group in `sync --help`, `ask --help` and the generated command table. Done when: the maintainer picks one. The verb ships only with an ADR superseding ADR-0080 and ADR-0082, REQ-SURFACE-1095 moved to seven verbs and re-confirmed, mode flags on the flat parser, forwarding aliases byte-identical through all of 8.x, `check_retired_verbs.py` taught the 16 moves, the viewer and `references/bugs.md` ported, and the CORE delta within headroom | req: REQ-SURFACE-1095
+- [ ] To decide: `init --watch` and `init --propose` move to `ask`. Done when: a new ADR restates ADR-0044's principle for a writing verb, the move lands in the same minor as the bug decision behind forwarding aliases, and ADR-0067's pre-workspace dispatch is kept | req: REQ-SURFACE-1095
+- [ ] A dated v9.0.0 removal batch. Done when: `ROADMAP.md` and `_planning.json` carry its date before work starts, and one commit removes the aliases, refuses `ask --i18n` (ADR-0047) with its three queued siblings, deletes `sync --strict` and flips `init --wipe` to dry-run by default; `gate --badge` goes only with zero hits in the consumer repos searched | req: ARCH-CMDREGISTRY-033
+
 ### Planning and releasing
 
 - [ ] `sync --release --apply` ticks the `ROADMAP.md` items whose requirement id matches a bar on the cut milestone | req: ARCH-RELEASE-072
