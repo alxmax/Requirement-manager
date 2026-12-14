@@ -15552,7 +15552,7 @@
       "id": "REQ-NEXT-1163",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The next commands to run, with why",
       "intent": "A person who uses only `sync` and `gate` does not find `gate --risk`, and its buckets name requirements, not commands. The Next block turns what the gate and the buckets already know into the command to type, so the answer to \"what now\" is one line to copy.",
@@ -15610,12 +15610,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": [
@@ -32757,16 +32752,16 @@
     }
   },
   "health": {
-    "score": 98,
+    "score": 99,
     "total": 390,
     "scored": 368,
-    "healthy": 362,
+    "healthy": 363,
     "exempt": 5,
     "deprecated": 22,
-    "confirmed": 362,
+    "confirmed": 363,
     "implemented": 358,
     "tested": 359,
-    "drafts": 6,
+    "drafts": 5,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -32774,15 +32769,8 @@
     "gate_errors": 0,
     "gate_link_sync_clean": true,
     "reviewed_score": 100,
-    "reviewed_total": 362,
+    "reviewed_total": 363,
     "unhealthy": [
-      {
-        "id": "REQ-NEXT-1163",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
       {
         "id": "REQ-REVISION-1157",
         "status": "draft",

@@ -1,9 +1,9 @@
 # ADR-0102 — A call with no verb says what to run next, and help shows the everyday flags first
 
-- **Status:** Proposed. Keeps [ADR-0037](0037-the-command-surface-is-already-five-the-cut-is-one-mode-per-release.md)
+- **Status:** Accepted. Keeps [ADR-0037](0037-the-command-surface-is-already-five-the-cut-is-one-mode-per-release.md)
   (no verb is added or removed) and [ADR-0044](0044-questions-leave-the-verdict-verb.md);
   changes the bare-call clause of `REQ-CMDREGISTRY-1085`, which said the call never scans.
-- **Decided:** 2026-12-14, proposed for the maintainer's review in a pull request.
+- **Decided:** 2026-12-14, accepted by the maintainer.
 - **Evidence:** the maintainer, the tool's main human user, reports using only `sync` and
   `gate` since adopting it. The CLI has 6 verbs and 70 flags (init 11, clarify 4, sync 28,
   gate 13, ask 13, mcp 1). `gate --risk` already ranks what to do next, but it names
