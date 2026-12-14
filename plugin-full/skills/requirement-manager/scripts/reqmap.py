@@ -110,7 +110,8 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         if a.untagged:
             return cmd_coverage(ws, False)
         cmd_health(ws, False, False, headline_only=True)
-        return cmd_next(ws, a.show_all)
+        from reqmap_engine.nextsteps import workspace_flags
+        return cmd_next(ws, a.show_all, flags=workspace_flags(sys.argv[1:]))
     if a.mode_show is not None:
         if not a.mode_show:
             print("usage: reqmap gate --show <ID>"); return 2
@@ -172,6 +173,20 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         "" if a.no_map_check else ", map freshness",
         "" if not quiet else " (advice: `gate --full`)"))
     return rc
+def _no_verb(argv):  # implements: REQ-NEXT-1163
+    """True when every argument is a workspace flag or its value: the call
+    that prints the Next block. Any other word still reaches the parser, so
+    a retired verb is refused by name."""
+    it = iter(argv)
+    for tok in it:
+        if tok in ("--root", "--reqs", "--code"):
+            next(it, None)
+        elif tok != "--cache" and tok.partition("=")[0] not in (
+                "--root", "--reqs", "--code"):
+            return False
+    return True
+
+
 def _removed_flag(flag):  # implements: REQ-CMDREGISTRY-1031
     """One stderr line for a flag v8.2.0 removed with its capability (ADR-0047),
     and exit 0: through v8.x the flag is accepted and ignored, as ADR-0037's
@@ -343,7 +358,7 @@ def main():
     # caller has to remember `-X utf8`. Guarded: reconfigure() is Python 3.7+
     # and may be absent on exotic streams.
     _force_utf8()
-    if not sys.argv[1:] or {"-h", "--help"} & set(sys.argv[1:]):
+    if _no_verb(sys.argv[1:]) or {"-h", "--help"} & set(sys.argv[1:]):
         from reqmap_engine.usage import intercept
         return intercept(sys.argv[1:])
     ap = _build_parser()
@@ -463,7 +478,7 @@ _LAZY_MODULES = ("retire", "retireapply", "review", "mcp", "audit", "design",
                  "plandrift", "planschema", "release",
                  "testgaps", "init", "levelshape", "watch", "todoparse",
                  "draftquestions", "auditrun", "customtrace", "bugs", "bugclose",
-                 "bugreqs", "sourcerows", "revisions", "mutation")
+                 "bugreqs", "sourcerows", "revisions", "mutation", "nextsteps")
 
 
 def __getattr__(name):

@@ -34,8 +34,8 @@
       "reason": null
     },
     "ARCH-CMDREGISTRY-033": {
-      "hash": "57bd0292396f",
-      "reason": "ARCH-CMDREGISTRY-033 gains the obligation linking REQ-CMDREGISTRY-1162 (v9.0.0 notices on 8.x)"
+      "hash": "9ba0da7b3484",
+      "reason": "REQ-CMDREGISTRY-1085 and ARCH-NEXT-013: two-tier help and the Next block (bare call still exits 2)"
     },
     "ARCH-CONFIG-060": {
       "hash": "2815463426d3",
@@ -110,8 +110,8 @@
       "reason": "ADR-0045: new deprecated; REQ-NEW-1032 added, init case names the file to write"
     },
     "ARCH-NEXT-013": {
-      "hash": "a011c552d88d",
-      "reason": "ARCH-NEXT-013 gains the REQ-TESTGAPS-1147 obligation"
+      "hash": "46119154a3ab",
+      "reason": "REQ-CMDREGISTRY-1085 and ARCH-NEXT-013: two-tier help and the Next block (bare call still exits 2)"
     },
     "ARCH-PARSE-001": {
       "hash": "3eca960dd4f3",
@@ -304,6 +304,10 @@
     "REQ-CMDREGISTRY-1031": {
       "hash": "3a3a8f14753a",
       "reason": "REQ-CMDREGISTRY-1031: gate gains --history, a --show modifier (ADR-0098)"
+    },
+    "REQ-CMDREGISTRY-1085": {
+      "hash": "a4fbd8f31b6b",
+      "reason": "REQ-CMDREGISTRY-1085 and ARCH-NEXT-013: two-tier help and the Next block (bare call still exits 2)"
     },
     "REQ-CMDREGISTRY-834": {
       "hash": "7e6c909fe620",

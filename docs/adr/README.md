@@ -112,6 +112,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0099](0099-the-map-shows-the-history-when-asked.md) | The map shows a requirement's history when `sync --history` asks, in `_map.html` only | Accepted |
 | [0100](0100-requirement-linked-mutation-testing-is-a-report-on-ask.md) | Requirement-linked mutation testing is a report on `ask` | Accepted |
 | [0101](0101-a-wipe-is-previewed-before-it-runs.md) | A wipe can be previewed, and a wipe that fails stops before drafting | Proposed |
+| [0102](0102-a-call-with-no-verb-says-what-to-run-next.md) | A call with no verb says what to run next, and help shows the everyday flags first | Proposed |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is
