@@ -188,6 +188,14 @@ def _dispatch_ask(a, ws):  # implements: REQ-CMDREGISTRY-1031
     reqs, members, reqs_dir = ws.reqs, ws.members, ws.reqs_dir
     if a.mode_i18n:
         return _removed_flag("ask --i18n")
+    if a.mode_mutation is not None:  # implements: REQ-MUTATION-1160
+        if a.mode_bugs or a.mode_design or a.mode_dupes or \
+                a.mode_search is not None or a.mode_review is not None:
+            print("usage: reqmap ask --mutation ID [--max N] [--json] "
+                  "(exactly one mode per call)")
+            return 2
+        from reqmap_engine.mutation import cmd_mutation  # loaded on use only
+        return cmd_mutation(ws, a.mode_mutation, a.mutation_max, a.as_json)
     if a.mode_bugs:  # implements: REQ-BUGS-1120
         from reqmap_engine.bugs import cmd_bugs
         return cmd_bugs(ws.code_root, reqs_dir, a.module, a.prio, a.as_json)
@@ -213,7 +221,7 @@ def _dispatch_ask(a, ws):  # implements: REQ-CMDREGISTRY-1031
                            else cfg.SIMILAR_THRESHOLD,
                            members, top=a.top, as_json=a.as_json)
     print("usage: reqmap ask --search QUERY | --dupes | --design | "
-          "--review [ID] | --bugs")
+          "--review [ID] | --bugs | --mutation ID")
     return 2
 def _sync_write_mode(a, ws):
     """The exit code of a `sync` write mode (`--retire`, `--release`,
@@ -451,7 +459,7 @@ _LAZY_MODULES = ("retire", "retireapply", "review", "mcp", "audit", "design",
                  "plandrift", "planschema", "release",
                  "testgaps", "init", "levelshape", "watch", "todoparse",
                  "draftquestions", "auditrun", "customtrace", "bugs", "bugclose",
-                 "bugreqs", "sourcerows", "revisions")
+                 "bugreqs", "sourcerows", "revisions", "mutation")
 
 
 def __getattr__(name):

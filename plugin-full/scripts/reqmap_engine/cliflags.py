@@ -75,6 +75,10 @@ def _add_todo_and_mode_flags(ap):
                     default=None, const="")
     ap.add_argument("--dupes", dest="mode_dupes", action="store_true")
     ap.add_argument("--design", dest="mode_design", action="store_true")
+    # implements: REQ-MUTATION-1160
+    ap.add_argument("--mutation", dest="mode_mutation", metavar="ID",
+                    default=None)
+    ap.add_argument("--max", dest="mutation_max", type=int, default=None)
     ap.add_argument("--retire", dest="mode_retire", metavar="ID", nargs="*",
                     default=None)
     ap.add_argument("--release", dest="mode_release", metavar="VERSION",

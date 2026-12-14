@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-10",
+  "engine_version": "2026-12-14",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -33,6 +33,7 @@
         "ARCH-SCAN-002"
       ],
       "used_by": [
+        "ARCH-MUTATION-080",
         "ARCH-SUGGESTVERIFIES-047"
       ],
       "satisfies": [
@@ -393,7 +394,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:364"
+          "loc": "plugin-full/scripts/reqmap.py:372"
         },
         {
           "role": "tested-by",
@@ -504,7 +505,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:364"
+          "loc": "plugin-full/scripts/reqmap.py:372"
         },
         {
           "role": "tested-by",
@@ -1528,7 +1529,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:233"
+          "loc": "plugin-full/scripts/reqmap.py:241"
         },
         {
           "role": "tested-by",
@@ -1552,7 +1553,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:83"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:87"
         }
       ],
       "test_exempt": null,
@@ -2344,7 +2345,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:236"
+          "loc": "plugin-full/scripts/reqmap.py:244"
         },
         {
           "role": "tested-by",
@@ -2384,7 +2385,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:88"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:92"
         }
       ],
       "test_exempt": null,
@@ -2482,7 +2483,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:191"
+          "loc": "plugin-full/scripts/reqmap.py:199"
         },
         {
           "role": "tested-by",
@@ -2506,7 +2507,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:88"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:92"
         }
       ],
       "test_exempt": null,
@@ -2858,7 +2859,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:239"
+          "loc": "plugin-full/scripts/reqmap.py:247"
         },
         {
           "role": "tested-by",
@@ -2930,7 +2931,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:97"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:101"
         }
       ],
       "test_exempt": null,
@@ -3042,7 +3043,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:250"
+          "loc": "plugin-full/scripts/reqmap.py:258"
         },
         {
           "role": "tested-by",
@@ -3406,7 +3407,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:102"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:106"
         }
       ],
       "test_exempt": null,
@@ -4810,11 +4811,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:269"
+          "loc": "plugin-full/scripts/reqmap.py:277"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:276"
+          "loc": "plugin-full/scripts/reqmap.py:284"
         },
         {
           "role": "tested-by",
@@ -5649,11 +5650,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:118"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:122"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:132"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:136"
         }
       ],
       "test_exempt": null,
@@ -5836,7 +5837,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:344"
+          "loc": "plugin-full/scripts/reqmap.py:352"
         },
         {
           "role": "tested-by",
@@ -13903,7 +13904,9 @@
         "ARCH-SCAN-002",
         "ARCH-CHECK-006"
       ],
-      "used_by": [],
+      "used_by": [
+        "ARCH-MUTATION-080"
+      ],
       "satisfies": [
         "SYS-DRIFT-109"
       ],
@@ -14253,6 +14256,129 @@
       "clauses": 5,
       "covered": 5,
       "clarify": []
+    },
+    {
+      "id": "ARCH-MUTATION-080",
+      "layer": "feature",
+      "level": "architecture",
+      "status": "draft",
+      "area": "ARCH",
+      "title": "Requirement-linked mutation testing",
+      "intent": "A traced test proves a case on paper. Whether it would notice the code being wrong is a different question, and the trace cannot answer it: ADR-0039 answered it once by hand, with a mutation matrix, and found four of four mutants surviving behind a green gate. This asks the same question of one requirement on demand, and only reports.",
+      "contract": [
+        "`ask --mutation ID` changes the requirement's own def-level Python code one small piece at a time in a temporary copy of the repository, runs the requirement's traced tests against each change, and reports which changes the tests did not notice, after three guards show the run can be trusted. [[REQ-MUTATION-1160]]"
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — a requirement's weak test is named by its survivors\n  Given  a requirement whose traced test only asserts that the result is not None\n  When   `ask --mutation` runs for it\n  Then   at least one survivor is listed as `file:line:operator` and the exit code is 0\n\nCASE-2 — the working tree is not touched\n  Given  any repository\n  When   `ask --mutation` runs\n  Then   every tracked file is byte-identical afterwards and no `__pycache__` was created",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [
+        "ARCH-ACVERIFY-019",
+        "ARCH-MEMBERDRIFT-027"
+      ],
+      "used_by": [],
+      "satisfies": [
+        "SYS-REPORT-105"
+      ],
+      "satisfied_by": [
+        "REQ-MUTATION-1160"
+      ],
+      "members": [],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clarify": []
+    },
+    {
+      "id": "REQ-MUTATION-1160",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "`ask --mutation` scores one requirement's traced tests against small changes to its code",
+      "intent": "A `verifies:` tag closes a case whatever the test under it checks; ADR-0092 names the tests whose shape shows they cannot fail, but a test can assert something real and still miss the code being wrong. Changing the code and watching the test is the direct measurement. It runs tests, so it is a question asked on demand, never part of `sync` or `gate`, and it writes only to a temporary copy.",
+      "contract": [
+        "The members mutated are the requirement's `implements:` members that the member-drift spans key to a top-level Python definition. A file-level tag and a member in a file that is not Python are listed as not mutated (skipped), with the reason, and never changed.",
+        "The traced tests are the test methods a `verifies:` tag of the requirement sits in or directly above, and every `test*` method of a class whose `tested-by:` tag names the requirement, each run as the unittest id `module.Class.method` from the test file's own directory. A test that is not a method of a class with a base, such as a pytest-style function, is listed as not runnable and never counted as a survivor.",
+        "The git-tracked files are copied once into a temporary directory, every mutant is written there, the original bytes are restored after each run, and the directory is removed at the end. The working tree is never written.",
+        "Before any mutant is scored, the traced tests must pass on the unchanged copy, pass with each mutated module only rewritten by `ast.unparse`, and fail when that module raises on import. When any guard fails, the report says which, no mutant is run, and the exit code is 0.",
+        "At most five operators are applied, in file, line, column and operator order: a comparison flipped, `and`/`or` swapped, `+`/`-` swapped, a numeric constant moved by one, and `return X` made `return None`. `--max N` (default 60) caps how many mutants run.",
+        "A mutant whose tests fail is killed; one whose tests pass survived; one that runs past three times the baseline plus five seconds is a timeout and one that does not compile is a compile error, and neither is ever counted as killed. The score is killed divided by killed plus survived.",
+        "The report gives the counts generated, ran, killed, survived, timeout, compile error, not run and skipped, the score, and each survivor as `file:line:operator`; `--json` gives the same as one record with a record per mutant. The exit code is always 0."
+      ],
+      "verify": [],
+      "notes": [
+        "Out of scope on purpose (ADR-0100): a gate rule, a threshold or criticality field, suppressing equivalent mutants, external mutation tools, C and C++, incremental runs in CI.",
+        "A mutant is written with `ast.unparse`, which drops comments; the null-mutant guard is what shows the traced tests do not depend on them."
+      ],
+      "current_impl": [],
+      "accept": "CASE-1 — a strong test kills every mutant\n  Given  a requirement whose traced test asserts `add(2, 3) == 5` and `add(2, -3) == -1`\n  When   `ask --mutation` runs for it\n  Then   the guards pass, no mutant survives and the score is 1.0\n\nCASE-2 — a weak test leaves a survivor named by file, line and operator\n  Given  the same code with a traced test asserting only `add(2, 3) is not None`\n  When   `ask --mutation` runs for it\n  Then   at least one survivor is listed, the `+` mutant among them as `calc.py:<line>:plus-minus-swap`\n\nCASE-3 — the working tree is left as it was\n  Given  a repository whose files and directory listings are hashed before the run\n  When   `ask --mutation` runs from the command line\n  Then   every hash and every listing is the same afterwards, and no `__pycache__` exists\n\nCASE-4 — a red baseline refuses to score\n  Given  a requirement whose traced test already fails on the unchanged code\n  When   `ask --mutation` runs for it\n  Then   the report names the baseline guard, no mutant is run, and the exit code is 0\n\nCASE-5 — a hanging mutant is a timeout, not a kill\n  Given  a loop whose `-` mutated to `+` never ends\n  When   `ask --mutation` runs for it\n  Then   that mutant is counted as a timeout, and the killed count does not include it",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-MUTATION-080"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap.py:191"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_mutation.py:75"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:78"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mutation.py:12"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mutation.py:237"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mutation.py:345"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 5,
+      "covered": 5,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 7 clauses and 5 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
     },
     {
       "id": "ARCH-NEW-004",
@@ -15871,11 +15997,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:390"
+          "loc": "plugin-full/scripts/reqmap.py:398"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:411"
+          "loc": "plugin-full/scripts/reqmap.py:419"
         },
         {
           "role": "tested-by",
@@ -15930,7 +16056,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:411"
+          "loc": "plugin-full/scripts/reqmap.py:419"
         },
         {
           "role": "tested-by",
@@ -16287,7 +16413,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:280"
+          "loc": "plugin-full/scripts/reqmap.py:288"
         },
         {
           "role": "tested-by",
@@ -16831,7 +16957,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:324"
+          "loc": "plugin-full/scripts/reqmap.py:332"
         },
         {
           "role": "tested-by",
@@ -19652,7 +19778,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_scan.py:1935"
+          "loc": "plugin-full/scripts/test_reqmap_scan.py:1937"
         },
         {
           "role": "implements",
@@ -19966,7 +20092,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_scan.py:1957"
+          "loc": "plugin-full/scripts/test_reqmap_scan.py:1959"
         },
         {
           "role": "implements",
@@ -20614,7 +20740,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_scan.py:1666"
+          "loc": "plugin-full/scripts/test_reqmap_scan.py:1668"
         },
         {
           "role": "implements",
@@ -20672,7 +20798,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_scan.py:1666"
+          "loc": "plugin-full/scripts/test_reqmap_scan.py:1668"
         },
         {
           "role": "implements",
@@ -24014,11 +24140,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_scan.py:1792"
+          "loc": "plugin-full/scripts/test_reqmap_scan.py:1794"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_scan.py:1876"
+          "loc": "plugin-full/scripts/test_reqmap_scan.py:1878"
         },
         {
           "role": "implements",
@@ -24082,7 +24208,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_scan.py:1792"
+          "loc": "plugin-full/scripts/test_reqmap_scan.py:1794"
         },
         {
           "role": "implements",
@@ -27129,6 +27255,7 @@
         "ARCH-COVERAGE-029",
         "ARCH-FINDINGS-010",
         "ARCH-HEALTH-017",
+        "ARCH-MUTATION-080",
         "ARCH-NEXT-013",
         "ARCH-REGISTRYLAG-035",
         "ARCH-ROADMAP-038",
@@ -27621,6 +27748,14 @@
     [
       "ARCH-MEMBERDRIFT-027",
       "ARCH-CHECK-006"
+    ],
+    [
+      "ARCH-MUTATION-080",
+      "ARCH-ACVERIFY-019"
+    ],
+    [
+      "ARCH-MUTATION-080",
+      "ARCH-MEMBERDRIFT-027"
     ],
     [
       "ARCH-NEW-004",
@@ -28647,6 +28782,14 @@
     [
       "REQ-MEMBERDRIFT-1140",
       "ARCH-MEMBERDRIFT-027"
+    ],
+    [
+      "ARCH-MUTATION-080",
+      "SYS-REPORT-105"
+    ],
+    [
+      "REQ-MUTATION-1160",
+      "ARCH-MUTATION-080"
     ],
     [
       "ARCH-NEW-004",
@@ -32016,7 +32159,7 @@
     {
       "name": "ask",
       "group": "read",
-      "summary": "Ask the corpus a question without running the verdict. Read-only, never writes, and its exit code is the question's, never the gate's: --search ranks requirements by relevance, --dupes ranks overlapping contracts, --design reviews the code against the OOP pillars, --review emits the machine-readable review plan, --bugs lists the known bugs by module. Exactly one mode per call. Since v8.0.0, `gate` refuses these flags and names `ask`.",
+      "summary": "Ask the corpus a question without running the verdict. Never writes to the working tree, and its exit code is the question's, never the gate's: --search ranks requirements by relevance, --dupes ranks overlapping contracts, --design reviews the code against the OOP pillars, --review emits the machine-readable review plan, --bugs lists the known bugs by module, --mutation scores one requirement's traced tests against small changes to its code. --mutation is the one mode that runs tests, in a temporary copy of the repository. Exactly one mode per call. Since v8.0.0, `gate` refuses these flags and names `ask`.",
       "arg": null,
       "flags": [
         {
@@ -32046,6 +32189,14 @@
         {
           "flag": "--prio",
           "help": "With --bugs: only these priorities, as P1 or P0,P1."
+        },
+        {
+          "flag": "--mutation",
+          "help": "Report-only mutation testing for one requirement: changes its def-level Python members one at a time and RUNS its traced unittest tests against each change. Every change is written to a temporary copy of the git-tracked files, never to the working tree. Prints killed, survived and timeout counts, the score and each survivor as file:line:operator. Takes --max and --json. Always exits 0."
+        },
+        {
+          "flag": "--max",
+          "help": "With --mutation: run at most this many mutants (default 60)."
         },
         {
           "flag": "--i18n",
@@ -32223,12 +32374,12 @@
     }
   ],
   "design": {
-    "files": 156,
+    "files": 157,
     "clean_files": 154,
-    "score": 99,
+    "score": 98,
     "candidates": {
-      "encapsulation": 0,
-      "abstraction": 2,
+      "encapsulation": 1,
+      "abstraction": 3,
       "inheritance": 0,
       "polymorphism": 0,
       "standards": 0
@@ -32244,6 +32395,22 @@
       },
       {
         "pillar": "abstraction",
+        "kind": "deep-nesting",
+        "file": "plugin-full/scripts/reqmap_engine/mutation.py",
+        "line": 121,
+        "name": "_sites",
+        "detail": "`_sites` nests 6 levels deep (over 5)"
+      },
+      {
+        "pillar": "encapsulation",
+        "kind": "data-clump",
+        "file": "plugin-full/scripts/reqmap_engine/mutation.py",
+        "line": 181,
+        "name": "_run",
+        "detail": "groups, root, timeout travel together through 3 functions: _run, _run_with, _score"
+      },
+      {
+        "pillar": "abstraction",
         "kind": "long-function",
         "file": "plugin-full/scripts/reqmap_engine/review.py",
         "line": 13,
@@ -32252,20 +32419,22 @@
       }
     ],
     "advice": {
+      "data-clump": "the same parameters travel through several functions: make them one object with those functions as methods",
+      "deep-nesting": "nesting this deep hides the main path: return early, or extract the inner block",
       "long-function": "a function this long hides several steps: extract each step under a name that says what it does"
     }
   },
   "health": {
-    "score": 99,
-    "total": 385,
-    "scored": 363,
+    "score": 98,
+    "total": 387,
+    "scored": 365,
     "healthy": 358,
     "exempt": 5,
     "deprecated": 22,
     "confirmed": 358,
-    "implemented": 353,
-    "tested": 354,
-    "drafts": 5,
+    "implemented": 354,
+    "tested": 355,
+    "drafts": 7,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -32275,6 +32444,22 @@
     "reviewed_score": 100,
     "reviewed_total": 358,
     "unhealthy": [
+      {
+        "id": "ARCH-MUTATION-080",
+        "status": "draft",
+        "why": [
+          "not confirmed",
+          "not implemented",
+          "not tested"
+        ]
+      },
+      {
+        "id": "REQ-MUTATION-1160",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
       {
         "id": "REQ-REVISION-1157",
         "status": "draft",
@@ -32459,10 +32644,10 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 209,
-      "tagged_files": 204,
-      "production_files": 171,
-      "drift_files": 109
+      "code_files": 211,
+      "tagged_files": 206,
+      "production_files": 172,
+      "drift_files": 110
     },
     "suggestions": {},
     "hygiene": {
