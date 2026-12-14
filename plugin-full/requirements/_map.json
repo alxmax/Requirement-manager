@@ -32014,9 +32014,9 @@
     },
     {
       "month": "2026-12",
-      "count": 9,
+      "count": 10,
       "first": "2026-12-03",
-      "last": "2026-12-10",
+      "last": "2026-12-14",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -32026,11 +32026,20 @@
         "v8.33.4",
         "v8.33.5",
         "v8.33.6",
-        "v8.33.7"
+        "v8.33.7",
+        "v8.34.0"
       ],
-      "landmark": "v8.33.0",
-      "headline": "Release v8.33.0",
+      "landmark": "v8.34.0",
+      "headline": "Release v8.34.0",
       "entries": [
+        {
+          "version": "v8.34.0",
+          "date": "2026-12-14",
+          "headline": "Release v8.34.0",
+          "body": "**Release v8.34.0.**\n\n**`ask --mutation` names the small changes to a requirement's code that its traced tests miss, and `sync_reqmap.sh` no longer accepts a consumer's drift.**\n\n- `ask --mutation ID [--max N] [--json]` reports how many small changes to one requirement's def-level Python code its traced unittest tests notice, and names each change they miss as `file:line:operator` ([ADR-0100](docs/adr/0100-requirement-linked-mutation-testing-is-a-report-on-ask.md)). It runs those tests in a temporary copy of the git-tracked files, never in the working tree, refuses to score when the baseline, null-mutant or canary guard fails, and always exits 0. The module is lazy: `sync` and `gate` never load it. Engine `2026-12-14.1`.\n- `sync_reqmap.sh` no longer runs `sync --accept-drift` in consumer repos. It reads each repo's drift before copying the engine; a repo with an edited, unreviewed confirmed contract gets the engine but no sync, and a warning naming the drifted ids.",
+          "first_commit": "2026-12-14",
+          "last_commit": "2026-12-14"
+        },
         {
           "version": "v8.33.7",
           "date": "2026-12-10",
