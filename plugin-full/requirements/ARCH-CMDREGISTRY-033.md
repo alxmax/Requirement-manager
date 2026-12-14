@@ -373,7 +373,7 @@ CASE-4 — help is written once
 
 ---
 id: REQ-CMDREGISTRY-1162
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

@@ -287,7 +287,7 @@ CASE-3 — the engine path is the repository's own
 
 ---
 id: REQ-INIT-1161
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

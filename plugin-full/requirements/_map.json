@@ -5807,7 +5807,7 @@
       "id": "REQ-CMDREGISTRY-1162",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A flag v9.0.0 removes says so on 8.x",
       "intent": "The v9.0.0 batch removes or changes several spellings in one commit. A consumer whose script uses one learns it from the release notes only if they read them; a line on stderr reaches the person running it, for the whole window before the batch, without changing what the script gets on stdout or as its exit code.",
@@ -5841,12 +5841,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -10953,7 +10948,7 @@
       "id": "REQ-INIT-1161",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A wipe can be previewed, and a failed one stops",
       "intent": "`init --wipe` deletes every requirement a team wrote and strips every membership tag. Before this, nobody could see what it would remove without running it, and a file it could not delete was skipped in silence, after which `init` drafted a new corpus over what was left. See [ADR-0101](../../docs/adr/0101-a-wipe-is-previewed-before-it-runs.md).",
@@ -11006,12 +11001,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": []
@@ -32642,16 +32632,16 @@
     }
   },
   "health": {
-    "score": 98,
+    "score": 99,
     "total": 389,
     "scored": 367,
-    "healthy": 360,
+    "healthy": 362,
     "exempt": 5,
     "deprecated": 22,
-    "confirmed": 360,
+    "confirmed": 362,
     "implemented": 357,
     "tested": 358,
-    "drafts": 7,
+    "drafts": 5,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -32659,22 +32649,8 @@
     "gate_errors": 0,
     "gate_link_sync_clean": true,
     "reviewed_score": 100,
-    "reviewed_total": 360,
+    "reviewed_total": 362,
     "unhealthy": [
-      {
-        "id": "REQ-CMDREGISTRY-1162",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-INIT-1161",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
       {
         "id": "REQ-REVISION-1157",
         "status": "draft",
