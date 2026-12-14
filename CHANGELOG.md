@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `init --wipe --dry-run` lists every requirement file a wipe would delete and every source file it would strip, then stops: nothing is written, scaffolding included ([ADR-0101](docs/adr/0101-a-wipe-is-previewed-before-it-runs.md), Proposed). `init --wipe --apply` performs the wipe and is the spelling that keeps deleting after v9.0.0; a bare `init --wipe` still wipes and says so on stderr. `--dry-run` or `--apply` without `--wipe`, or the two together, exit 2. A real wipe now names each path it could not read, delete or rewrite and exits 1 before drafting, where it used to skip the path in silence and draft over what was left. `sync --strict` prints one stderr line naming v9.0.0 and `gate --strict`. Engine `2026-12-14.2`.
+
 - `ask --mutation ID [--max N] [--json]` reports how many small changes to one requirement's def-level Python code its traced unittest tests notice, and names each change they miss as `file:line:operator` ([ADR-0100](docs/adr/0100-requirement-linked-mutation-testing-is-a-report-on-ask.md)). It runs those tests in a temporary copy of the git-tracked files, never in the working tree, refuses to score when the baseline, null-mutant or canary guard fails, and always exits 0. The module is lazy: `sync` and `gate` never load it. Engine `2026-12-14.1`.
 - `sync_reqmap.sh` no longer runs `sync --accept-drift` in consumer repos. It reads each repo's drift before copying the engine; a repo with an edited, unreviewed confirmed contract gets the engine but no sync, and a warning naming the drifted ids.
 

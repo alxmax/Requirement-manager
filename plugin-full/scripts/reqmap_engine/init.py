@@ -1,6 +1,7 @@
 """`init`: scaffold, seed .reqmapignore, wipe."""
 import json
 import os
+import sys
 
 from . import ENGINE_DIR
 from .draft import cmd_extract
@@ -55,21 +56,25 @@ def _strip_line_tag(line):
     return line[:cut].rstrip() + nl
 
 
-def _wipe(reqs_dir, code_root):
+def _wipe(reqs_dir, code_root, dry_run=False):
+    # implements: REQ-INIT-1161
     """Hard-reset: delete non-generated requirement files (names not starting
     with `_`) and strip membership tags from every scanned source file so that
-    `cmd_extract` can re-draft from a clean slate."""
-    deleted = 0
+    `cmd_extract` can re-draft from a clean slate. With `dry_run`, list what
+    it would delete and strip and write nothing. Returns how many paths it
+    could not read or change, each named on its own line."""
+    deleted, changed, failed = [], [], []
     if os.path.isdir(reqs_dir):
-        for fn in os.listdir(reqs_dir):
+        for fn in sorted(os.listdir(reqs_dir)):
             if fn.endswith(".md") and not fn.startswith("_"):
+                path = os.path.join(reqs_dir, fn)
                 try:
-                    os.remove(os.path.join(reqs_dir, fn))
-                    deleted += 1
-                except OSError:
-                    pass
-    stripped_files = 0
-    for fp, _rel in _walk_code(code_root, reqs_dir):
+                    if not dry_run:
+                        os.remove(path)
+                    deleted.append(path)
+                except OSError as e:
+                    failed.append((path, e))
+    for fp, rel in _walk_code(code_root, reqs_dir):
         try:
             # surrogateescape (read AND write) round-trips any non-UTF-8
             # bytes verbatim, so stripping a tag never silently corrupts
@@ -105,14 +110,35 @@ def _wipe(reqs_dir, code_root):
                 if stripped.strip():
                     new_lines.append(stripped)
             if new_lines != lines:
-                with open(fp, "w", encoding="utf-8",
-                          errors="surrogateescape", newline="") as f:
-                    f.writelines(new_lines)
-                stripped_files += 1
-        except OSError:
-            continue
-    print("wipe: deleted {} requirement file(s), stripped tags from {} "
-          "source file(s).".format(deleted, stripped_files))
+                if not dry_run:
+                    with open(fp, "w", encoding="utf-8",
+                              errors="surrogateescape", newline="") as f:
+                        f.writelines(new_lines)
+                changed.append(rel)
+        except OSError as e:
+            failed.append((fp, e))
+    _wipe_report(code_root, dry_run, deleted, changed, failed)
+    return len(failed)
+
+
+def _wipe_report(code_root, dry_run, deleted, changed, failed):
+    # implements: REQ-INIT-1161
+    """What `_wipe` did, or with `dry_run` would do: every path, then a count."""
+    def rel(p):
+        return os.path.relpath(p, code_root).replace(os.sep, "/")
+    if dry_run:
+        print("wipe --dry-run: nothing is written.")
+        for p in deleted:
+            print("  would delete " + rel(p))
+        for r in changed:
+            print("  would strip tags from " + r)
+    for path, err in failed:
+        print("wipe: could not change {}: {}".format(rel(path), err))
+    done = ("would delete", "would strip") if dry_run else ("deleted", "stripped")
+    print("wipe{}: {} {} requirement file(s), {} tags from {} source file(s)"
+          "{}.".format(" --dry-run" if dry_run else "", done[0], len(deleted),
+                       done[1], len(changed),
+                       ", {} failed".format(len(failed)) if failed else ""))
 
 
 
@@ -359,14 +385,43 @@ def _print_assistant_block(code_root):
         print("  - " + line.format(e=engine))
 
 
-def cmd_init(reqs_dir, code_root, wipe=False, no_site=False, minimal=False):
+def _wipe_flags(wipe, dry_run, apply_it):
+    # implements: REQ-INIT-1161
+    """None when the wipe flags agree, else exit 2 after saying why. A bare
+    `--wipe` still wipes, and says on stderr that v9.0.0 makes it a preview."""
+    if (dry_run or apply_it) and not wipe:
+        print("usage: reqmap init --wipe [--dry-run | --apply] "
+              "(--dry-run and --apply act on a wipe and need --wipe)")
+        return 2
+    if dry_run and apply_it:
+        print("usage: reqmap init --wipe [--dry-run | --apply] (one of the two)")
+        return 2
+    if wipe and not dry_run and not apply_it:
+        print("note: from v9.0.0 `init --wipe` alone only previews; pass "
+              "`--apply` to keep deleting.", file=sys.stderr)
+    return None
+
+
+def cmd_init(reqs_dir, code_root, wipe=False, no_site=False, minimal=False,
+             dry_run=False, apply_it=False):
     # implements: ARCH-INIT-012  # implements: REQ-INIT-861
     """First-use bootstrap for a fresh repo: create requirements/, seed
     a minimal .reqmapignore (idempotent — never clobbers an existing
     one), draft requirements from existing code, build the lock + map,
     then print guided next steps. Pass wipe=True (--wipe flag) for a
     hard reset: all non-generated requirement files are deleted and
-    membership tags stripped from source before re-extracting."""
+    membership tags stripped from source before re-extracting. With
+    dry_run (--wipe --dry-run) it lists what the wipe would change and
+    stops before writing anything, scaffolding included; apply_it
+    (--wipe --apply) is the spelling that still deletes after v9.0.0."""
+    bad_flags = _wipe_flags(wipe, dry_run, apply_it)
+    if bad_flags is not None:
+        return bad_flags
+    if dry_run:  # implements: REQ-INIT-1161
+        if not os.path.exists(os.path.join(code_root, ".reqmapignore")):
+            print("note: no .reqmapignore yet. A real run seeds one before "
+                  "wiping, so it may strip fewer files than listed here.")
+        return 1 if _wipe(reqs_dir, code_root, dry_run=True) else 0
     created = []
     if not os.path.isdir(reqs_dir):
         os.makedirs(reqs_dir, exist_ok=True)
@@ -385,8 +440,11 @@ def cmd_init(reqs_dir, code_root, wipe=False, no_site=False, minimal=False):
         created.append(".gitignore entry for _map.html")
     release_notes = ([] if minimal else
                      _seed_plan_files(code_root, reqs_dir, created))
-    if wipe:
-        _wipe(reqs_dir, code_root)
+    if wipe and _wipe(reqs_dir, code_root):  # implements: REQ-INIT-1161
+        print("wipe: stopped before re-extracting, so no draft is written "
+              "over a half-wiped corpus. Fix the paths above and run "
+              "`init --wipe` again.")
+        return 1
     print("Bootstrapping draft requirements from existing code...\n")
     cmd_extract(Workspace(load_requirements(reqs_dir),
                           scan_members(code_root, reqs_dir),

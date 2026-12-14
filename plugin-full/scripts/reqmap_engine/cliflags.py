@@ -46,6 +46,7 @@ def _add_query_flags(ap):
                     default=False, metavar="REASON")
     ap.add_argument("--since", metavar="REF")
     ap.add_argument("--wipe", action="store_true")
+    ap.add_argument("--dry-run", dest="dry_run", action="store_true")
     ap.add_argument("--watch", metavar="REF", default=None)
     ap.add_argument("--propose", metavar="TEXT", default=None)
     ap.add_argument("--propose-files", dest="propose_files", default=None)

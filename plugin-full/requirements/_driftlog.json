@@ -34,8 +34,8 @@
       "reason": null
     },
     "ARCH-CMDREGISTRY-033": {
-      "hash": "93c7a2a3ece7",
-      "reason": "Help rendered from the registry"
+      "hash": "57bd0292396f",
+      "reason": "ARCH-CMDREGISTRY-033 gains the obligation linking REQ-CMDREGISTRY-1162 (v9.0.0 notices on 8.x)"
     },
     "ARCH-CONFIG-060": {
       "hash": "2815463426d3",
@@ -78,8 +78,8 @@
       "reason": "ADR-0036 / RM032: six childless architecture requirements lowered to level: code under their teams (ATOMICFORM, MODULEFILE -> ARCH-PARSE-001; DESCRIPTION -> ARCH-SECTIONS-068; REDUNDANCY -> ARCH-SIMILAR-016; VRUNGS -> ARCH-VLEVEL-037; REVIEWEDSCORE -> ARCH-HEALTH-017); each parent names its new member; SYS listings updated"
     },
     "ARCH-INIT-012": {
-      "hash": "46433d99f0d1",
-      "reason": "ADR-0084: init prints the instructions an assistant without the skill reads (REQ-INIT-1132)"
+      "hash": "4d1aba71bdb3",
+      "reason": "ARCH-INIT-012 gains the obligation that links REQ-INIT-1161 (init --wipe --dry-run)"
     },
     "ARCH-LINT-014": {
       "hash": "231ccfc2d76e",
