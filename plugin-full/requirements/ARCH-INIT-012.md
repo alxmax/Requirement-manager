@@ -22,6 +22,7 @@ Every bullet below is binding.
 - `init` creates the requirements folder and a starter `.reqmapignore` when either is missing, never overwriting one that already exists. [[REQ-INIT-860]]
 - `init` drafts requirements from untagged code, writes the lock, then builds the map, in that order, and ends with a short summary pointing at the one next command. [[REQ-INIT-861]]
 - `init` prints the instructions an assistant that does not load the skill needs, and writes no instructions file. [[REQ-INIT-1132]]
+- `init --wipe --dry-run` lists what a wipe would delete and strip and writes nothing, and a wipe that cannot change a path names it and stops before drafting. [[REQ-INIT-1161]]
 
 ## Cases
 CASE-1
@@ -280,3 +281,65 @@ CASE-3 — the engine path is the repository's own
   When   the block is printed
   Then   the first names `python scripts/reqmap.py gate --full`, the second
          `python reqmap.py gate --full`
+
+--------------------
+
+
+---
+id: REQ-INIT-1161
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-INIT-012]
+---
+
+# A wipe can be previewed, and a failed one stops
+
+## Description
+> `init --wipe` deletes every requirement a team wrote and strips every membership tag. Before
+> this, nobody could see what it would remove without running it, and a file it could not
+> delete was skipped in silence, after which `init` drafted a new corpus over what was left.
+> See [ADR-0101](../../docs/adr/0101-a-wipe-is-previewed-before-it-runs.md).
+
+Every bullet below is binding.
+- `init --wipe --dry-run` lists every requirement file the wipe would delete and every source
+  file it would strip tags from, then a count, and writes nothing: no requirement or source
+  file, no `.reqmapignore`, no plan files, no lock and no map.
+- `--dry-run` or `--apply` without `--wipe`, and `--dry-run` with `--apply`, are refused with
+  exit 2, and nothing is written.
+- `init --wipe --apply` performs the wipe. Through v8.x a bare `init --wipe` does the same and
+  prints one stderr line naming v9.0.0 and `--apply`, with its output and exit code unchanged.
+- A wipe names every path it could not read, delete or rewrite, with the error, and its count
+  line says how many failed.
+- When any path failed, `init --wipe` exits 1 before drafting, so no draft is written over a
+  half-wiped corpus. A dry run that could not read a path also exits 1.
+
+## Cases
+CASE-1 — a dry run writes nothing
+  Given  a repository with a requirement file and a source file tagged to it
+  When   `init --wipe --dry-run` runs
+  Then   it exits 0, names both files, prints `would delete 1 requirement file(s)`, and every
+         file under the repository is byte-identical afterwards
+
+CASE-2 — the preview and apply flags need a wipe, and only one of them
+  Given  any repository
+  When   `init --dry-run` runs without `--wipe`, or `init --wipe --dry-run --apply` runs
+  Then   it exits 2 and every file is byte-identical afterwards
+
+CASE-3 — a failed delete stops the wipe
+  Given  a requirement file the wipe cannot delete
+  When   `init --wipe` runs
+  Then   it names that file with the error, its count line says `1 failed`, it exits 1, the
+         file is still there and no draft requirement was written
+
+CASE-4 — --apply is the spelling that keeps deleting
+  Given  a requirement file
+  When   `init --wipe --apply` runs through the command line
+  Then   it exits 0, the file is gone, and stderr does not mention v9.0.0
+
+CASE-5 — a bare wipe still wipes and names v9.0.0
+  Given  a requirement file
+  When   `init --wipe` runs through the command line
+  Then   it exits 0, the file is gone, stdout carries `wipe: deleted 1 requirement file(s)`, and
+         stderr names v9.0.0 once and `--apply`

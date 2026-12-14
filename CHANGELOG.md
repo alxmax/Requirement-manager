@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `init --wipe --dry-run` lists every requirement file a wipe would delete and every source file it would strip, then stops: nothing is written, scaffolding included ([ADR-0101](docs/adr/0101-a-wipe-is-previewed-before-it-runs.md), Proposed). `init --wipe --apply` performs the wipe and is the spelling that keeps deleting after v9.0.0; a bare `init --wipe` still wipes and says so on stderr. `--dry-run` or `--apply` without `--wipe`, or the two together, exit 2. A real wipe now names each path it could not read, delete or rewrite and exits 1 before drafting, where it used to skip the path in silence and draft over what was left. `sync --strict` prints one stderr line naming v9.0.0 and `gate --strict`. Engine `2026-12-14.2`.
+
 ## plugin `v8.34.0` — 2026-12-14
 
 **Release v8.34.0.**

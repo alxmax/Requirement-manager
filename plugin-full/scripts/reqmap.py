@@ -252,6 +252,9 @@ def _sync_write_mode(a, ws):
 
 def _dispatch_sync(a, ws, code_root, reqs_dir):
     """`sync` and its write modes. Returns the exit code."""
+    if a.strict:  # implements: REQ-CMDREGISTRY-1162
+        print("note: `sync --strict` is removed in v9.0.0; `gate --strict` "
+              "gives the same verdict.", file=sys.stderr)
     rc = _sync_write_mode(a, ws)
     if rc is not None:
         return rc
@@ -375,7 +378,8 @@ def main():
     if a.cmd == "init" and not a.plan:
         from reqmap_engine.init import cmd_init  # only on init (ADR-0053)
         return cmd_init(reqs_dir, code_root, wipe=a.wipe,
-                        no_site=a.no_site, minimal=a.minimal)
+                        no_site=a.no_site, minimal=a.minimal,
+                        dry_run=a.dry_run, apply_it=a.do_apply)
 
     # One walk for the commands that need coverage too (gate/sync); the rest
     # only ever asked for members. --cache stays on scan_members, the only

@@ -394,7 +394,7 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
     def _init(self, code_root, wipe=False):
         reqs_dir = os.path.join(code_root, "requirements")
         buf = io.StringIO()
-        with redirect_stdout(buf):
+        with redirect_stdout(buf), redirect_stderr(io.StringIO()):
             code = R.cmd_init(reqs_dir, code_root, wipe=wipe)
         return code, buf.getvalue(), reqs_dir
 
@@ -599,6 +599,105 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
             req_path = self._req_file(d)
             self._init(d, wipe=False)
             self.assertTrue(os.path.exists(req_path))       # untouched without --wipe
+
+    @staticmethod
+    def _tree(d):
+        """Every file under `d`, relative path -> bytes."""
+        out = {}
+        for root, _dirs, files in os.walk(d):
+            for name in files:
+                path = os.path.join(root, name)
+                with open(path, "rb") as f:
+                    out[os.path.relpath(path, d)] = f.read()
+        return out
+
+    def test_a_wipe_dry_run_writes_nothing(self):  # verifies: REQ-INIT-1161#CASE-1
+        # tested-by: REQ-INIT-1161 @unit
+        with tempfile.TemporaryDirectory() as d:
+            self._req_file(d)
+            _write(os.path.join(d, "app.py"),
+                   "def f():  " + tag("CORE-FOO-001") + "\n    pass\n")
+            before = self._tree(d)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = R.cmd_init(os.path.join(d, "requirements"), d,
+                                  wipe=True, dry_run=True)
+            out = buf.getvalue()
+            self.assertEqual(0, code)
+            self.assertIn("would delete requirements/CORE-FOO-001.md", out)
+            self.assertIn("would strip tags from app.py", out)
+            self.assertIn("would delete 1 requirement file(s)", out)
+            # no .reqmapignore, no plan files, no lock, no map, no stripped tag
+            self.assertEqual(before, self._tree(d))
+
+    def test_dry_run_needs_wipe(self):  # verifies: REQ-INIT-1161#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "app.py"), "def f(): pass\n")
+            before = self._tree(d)
+            with redirect_stdout(io.StringIO()):
+                code = R.cmd_init(os.path.join(d, "requirements"), d,
+                                  dry_run=True)
+            self.assertEqual(2, code)
+            self.assertEqual(before, self._tree(d))
+
+    def test_a_failed_delete_stops_before_drafting(self):  # verifies: REQ-INIT-1161#CASE-3
+        import reqmap_engine.init as init_mod
+        with tempfile.TemporaryDirectory() as d:
+            req_path = self._req_file(d)
+            _write(os.path.join(d, "app.py"), "def f(): pass\n")
+            with mock.patch.object(init_mod.os, "remove",
+                                   side_effect=PermissionError("locked")):
+                code, out, reqs_dir = self._init(d, wipe=True)
+            self.assertEqual(1, code)
+            self.assertIn("could not change requirements/CORE-FOO-001.md: locked",
+                          out)
+            self.assertIn("1 failed", out)
+            self.assertTrue(os.path.exists(req_path))
+            self.assertEqual([], [n for n in os.listdir(reqs_dir)
+                                  if n.startswith("DRAFT-")])
+
+    @staticmethod
+    def _cli(*argv):
+        old, out, err = sys.argv, io.StringIO(), io.StringIO()
+        sys.argv = ["reqmap"] + list(argv)
+        try:
+            with redirect_stdout(out), redirect_stderr(err):
+                rc = R.main()
+        finally:
+            sys.argv = old
+        return rc, out.getvalue(), err.getvalue()
+
+    def test_wipe_apply_is_accepted_and_deletes(self):  # verifies: REQ-INIT-1161#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            req_path = self._req_file(d)
+            _write(os.path.join(d, "app.py"), "def f(): pass\n")
+            rc, _out, err = self._cli("init", "--wipe", "--apply", "--no-site",
+                                      "--root", d, "--code", d)
+            self.assertEqual(0, rc, err)
+            self.assertFalse(os.path.exists(req_path))
+            self.assertNotIn("v9.0.0", err)
+
+    def test_a_bare_wipe_still_wipes_and_names_v9(self):  # verifies: REQ-INIT-1161#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            req_path = self._req_file(d)
+            _write(os.path.join(d, "app.py"), "def f(): pass\n")
+            rc, out, err = self._cli("init", "--wipe", "--no-site",
+                                     "--root", d, "--code", d)
+            self.assertEqual(0, rc, err)
+            self.assertFalse(os.path.exists(req_path))
+            self.assertIn("wipe: deleted 1 requirement file(s)", out)
+            self.assertEqual(1, err.count("v9.0.0"))
+            self.assertIn("--apply", err)
+
+    def test_dry_run_and_apply_together_are_refused(self):  # verifies: REQ-INIT-1161#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "app.py"), "def f(): pass\n")
+            before = self._tree(d)
+            with redirect_stdout(io.StringIO()):
+                code = R.cmd_init(os.path.join(d, "requirements"), d, wipe=True,
+                                  dry_run=True, apply_it=True)
+            self.assertEqual(2, code)
+            self.assertEqual(before, self._tree(d))
 
     @unittest.skipUnless(os.path.exists(R._viewer_template_path()), "viewer template not vendored")
     def test_completed_init_leaves_html_md_map_and_lock(self):  # verifies: ARCH-INIT-012#CASE-4

@@ -45,6 +45,16 @@ COMMANDS = {
              "help": "Hard-reset: delete all non-generated requirements and "
                      "strip membership tags from source files before "
                      "re-extracting."},
+            {"name": "dry_run", "flag": "--dry-run",
+             "consumer": "docs/commands.md", "type": "bool",
+             "help": "With --wipe: list every requirement file it would "
+                     "delete and every source file it would strip, then "
+                     "stop. Writes nothing, scaffolding included."},
+            {"name": "do_apply", "flag": "--apply",
+             "consumer": "docs/commands.md", "type": "bool",
+             "help": "With --wipe: perform the wipe. Through v8.x a bare "
+                     "--wipe does the same and warns; from v9.0.0 a bare "
+                     "--wipe only previews."},
             {"name": "minimal", "flag": "--minimal", "type": "bool",
              "consumer": "docs/commands.md",
              "help": "Skip planning, release, MCP and site scaffolding."},

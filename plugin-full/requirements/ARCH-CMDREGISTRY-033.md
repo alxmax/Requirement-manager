@@ -24,6 +24,7 @@ Every bullet below is binding.
 - `gate` owns the verdict and the reports on it, and `ask` owns every other read-only question; `gate`'s old spellings of those questions run the same call with one migration line on stderr until v8.0.0. [[REQ-CMDREGISTRY-1031]]
 - The registry holds six verbs: `new` and `new --from-todo` are removed, and the template they stamped stays as the documented shape. [[REQ-NEWGONE-1034]]
 - The CLI's help is rendered from the registry: `--help` lists the six verbs, `<verb> --help` that verb's own flags, and a bare call points to where to start, without scanning. [[REQ-CMDREGISTRY-1085]]
+- A flag v9.0.0 removes keeps working through v8.x and says so in one stderr line that names v9.0.0 and what to use instead. [[REQ-CMDREGISTRY-1162]]
 
 ## Cases
 CASE-1
@@ -365,3 +366,45 @@ CASE-4 — help is written once
 ## Context
 **Notes**
 - `distinct_from: REQ-SELFGATE-1011` - `REQ-SELFGATE-1011` refuses an instruction that names a retired verb; this renders the help for the live ones.
+
+
+--------------------
+
+
+---
+id: REQ-CMDREGISTRY-1162
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-CMDREGISTRY-033]
+---
+
+# A flag v9.0.0 removes says so on 8.x
+
+## Description
+> The v9.0.0 batch removes or changes several spellings in one commit. A consumer whose script
+> uses one learns it from the release notes only if they read them; a line on stderr reaches the
+> person running it, for the whole window before the batch, without changing what the script
+> gets on stdout or as its exit code.
+
+Every bullet below is binding.
+- `sync --strict` keeps its behaviour and exit code through v8.x and prints one stderr line that
+  names v9.0.0 and `gate --strict`.
+- `sync` without `--strict`, and `gate --strict`, print no such line.
+
+## Cases
+CASE-1 — sync --strict names v9.0.0 and keeps its exit code
+  Given  a repository with one draft requirement
+  When   `sync --strict` runs after a plain `sync`
+  Then   both exit with the same code, and stderr carries one line naming v9.0.0 and `gate --strict`
+
+CASE-2 — a plain sync says nothing of v9.0.0
+  Given  the same repository
+  When   `sync` runs
+  Then   stderr does not mention v9.0.0
+
+CASE-3 — the replacement is not itself deprecated
+  Given  the same repository, synced
+  When   `gate --strict` runs
+  Then   stderr does not mention v9.0.0

@@ -27,6 +27,14 @@
             "type": "boolean",
             "description": "Hard-reset: delete all non-generated requirements and strip membership tags from source files before re-extracting."
           },
+          "dry_run": {
+            "type": "boolean",
+            "description": "With --wipe: list every requirement file it would delete and every source file it would strip, then stop. Writes nothing, scaffolding included."
+          },
+          "do_apply": {
+            "type": "boolean",
+            "description": "With --wipe: perform the wipe. Through v8.x a bare --wipe does the same and warns; from v9.0.0 a bare --wipe only previews."
+          },
           "minimal": {
             "type": "boolean",
             "description": "Skip planning, release, MCP and site scaffolding."

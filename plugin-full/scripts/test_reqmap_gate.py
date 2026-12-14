@@ -1144,6 +1144,47 @@ class DependsOnCycles(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # tested
             self.assertEqual(code, 0)
 
 
+class V9Notices(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1162 @unit
+    """A flag v9.0.0 removes still works on 8.x and says so on stderr."""
+
+    def _main(self, d, *argv):
+        old, err = sys.argv, io.StringIO()
+        sys.argv = ["reqmap"] + list(argv) + ["--root", d, "--code", d]
+        try:
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                rc = R.main()
+        finally:
+            sys.argv = old
+        return rc, err.getvalue()
+
+    def _repo(self, d):
+        _write(os.path.join(d, "requirements", "A-FOO-001.md"),
+               _spec("A-FOO-001", ["`f` returns its input."], status="draft"))
+        _write(os.path.join(d, "app.py"), "def f(x):\n    return x\n")
+
+    def test_sync_strict_names_v9_and_keeps_its_exit_code(self):  # verifies: REQ-CMDREGISTRY-1162#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            rc_plain, _ = self._main(d, "sync")
+            rc_strict, err = self._main(d, "sync", "--strict")
+            self.assertEqual(rc_plain, rc_strict)
+            self.assertEqual(1, err.count("v9.0.0"))
+            self.assertIn("`gate --strict`", err)
+
+    def test_plain_sync_says_nothing_of_v9(self):  # verifies: REQ-CMDREGISTRY-1162#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            _rc, err = self._main(d, "sync")
+            self.assertNotIn("v9.0.0", err)
+
+    def test_gate_strict_says_nothing_of_v9(self):  # verifies: REQ-CMDREGISTRY-1162#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            self._main(d, "sync")
+            _rc, err = self._main(d, "gate", "--strict")
+            self.assertNotIn("v9.0.0", err)
+
+
 class SyncMapNotRegenerated(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # tested-by: REQ-CHECK-1133
     """`sync` writes the map whatever the gate's verdict: a first check of an existing
     repository fails, and that is when its map is read. The exit code stays the gate's."""
