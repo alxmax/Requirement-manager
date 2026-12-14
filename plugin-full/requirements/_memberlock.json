@@ -12,7 +12,7 @@
     },
     "ARCH-CHECK-006": {
       "plugin-full/hooks/pre-commit": "3f8d3f6e1d16604c471085c414e2e49c6f5f9092bd58a571d42d80b5a85673d4",
-      "plugin-full/scripts/reqmap_engine/__init__.py": "d2fbc5edc19501de91bdc63e67e409b7adfa570551211ca282fdbcb3e6f46298",
+      "plugin-full/scripts/reqmap_engine/__init__.py": "f170287c2903dda2e30ac0df0494c891e710df31c31b1b9180b46315ee5d903f",
       "plugin-full/scripts/reqmap_engine/gate.py#GateMode": "869959219fa60aaf121e26917cbd7ca59dd300d1c3b487337ea333755da00aae",
       "plugin-full/scripts/reqmap_engine/locks.py#_ver_key": "1745e23093550073e8bdbd40a822ad8b9214051794bb0a5ad8b4204644fba3a3",
       "plugin-full/scripts/reqmap_engine/locks.py#warn_if_stale": "fb64eb42f3ebc46457a9eccdcf398e996ef5c288f7188b06a994632304bb9d3f",
@@ -478,6 +478,10 @@
       "plugin-full/scripts/reqmap_engine/parse.py#split_requirement_blocks": "2a04d6f568df2af1bce0d00f6d875a5e99fc596d391a1fbe43cdef3e2223ecdd",
       "plugin-full/scripts/reqmap_engine/text.py#_req_file": "1a19ea5daf75024dece666f55bc42bc0794ecb00fb270d72ea59753a332df216"
     },
+    "REQ-MUTATION-1160": {
+      "plugin-full/scripts/reqmap_engine/mutation.py": "0879d77afcff99d24372ba0041540071e74fe9a37e9bd35e1baaf8fbaee10ea4",
+      "plugin-full/scripts/reqmap_engine/mutation.py#mutation_report": "23ad6a85cd84944e4b279935b8f1bb735d6f557c5b3afc07fe8e0a43b8bf27e6"
+    },
     "REQ-NEWGONE-1034": {
       "plugin-full/scripts/reqmap_engine/author.py": "09377d24655417a2d079bda55d6c33e1a9267e29caf133ca5ee1d05a74517385"
     },
@@ -534,7 +538,7 @@
       "plugin-full/scripts/reqmap_engine/watch.py#cmd_propose": "d2e4f812013b12ed79859a40d4c0d635b3ced0d352be4da73cc3174c8250e997"
     },
     "REQ-PYFLOOR-902": {
-      "plugin-full/scripts/reqmap.py": "7089407783742663dfc69b6fa78916458a9483a5e0be825ba5cf5173c6402c03"
+      "plugin-full/scripts/reqmap.py": "0396a06792c7ff4447674a85ac746a615cff75c74c3b9a45a9a6f4c149cca7e2"
     },
     "REQ-REDUNDANCY-058": {
       "plugin-full/scripts/reqmap_engine/similar.py#_redundant_groups": "60a5966ee67c5f4d7ae327036c8a44cd08688e3de46834b4a493f14234e0a817"
