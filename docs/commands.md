@@ -28,7 +28,9 @@ mutants (default 60), `--json` gives one record, and the exit code is always 0. 
 repository run it with `--code ..`, or the engine's own code is not scanned.
 
 `reqmap.py --help` lists the six verbs and where to start; `reqmap.py <verb> --help` lists
-that verb's own flags. Both are drawn from the command registry, as is this page's table
+that verb's everyday flags and `--help --all` every flag. A call with no verb also prints
+a Next block, up to three commands to run with the reason for each, and still exits 2;
+`gate --risk` opens with the same block. Both are drawn from the command registry, as is this page's table
 of flags.
 
 | Verb | What it does |

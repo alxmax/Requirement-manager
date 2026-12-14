@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
+from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -2197,13 +2198,20 @@ class RegistryHelp(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1085
         # verifies: REQ-CMDREGISTRY-1085#CASE-2
         with tempfile.TemporaryDirectory() as d:
             for verb, spec in R.COMMANDS.items():
-                r = self._run(verb, "--help", cwd=d)
-                self.assertEqual(r.returncode, 0, r.stderr)
-                listed = set(re.findall(r"^  (--[a-z0-9-]+)", r.stdout, re.M))
                 own = {p["flag"] for p in spec["params"]}
-                self.assertEqual(listed, own, verb)
-                for flag in R.WORKSPACE_FLAGS:
-                    self.assertIn(flag, r.stdout, verb)
+                everyday = set(R.EVERYDAY.get(verb, ()))
+                self.assertLessEqual(everyday, own, verb)
+                for argv, want in (((verb, "--help"), everyday),
+                                   ((verb, "--help", "--all"), own)):
+                    r = self._run(*argv, cwd=d)
+                    self.assertEqual(r.returncode, 0, r.stderr)
+                    listed = set(re.findall(r"^  (--[a-z0-9-]+)", r.stdout, re.M))
+                    self.assertEqual(listed, want, argv)
+                    for flag in R.WORKSPACE_FLAGS:
+                        self.assertIn(flag, r.stdout, argv)
+                    hint = "{} more flag(s)".format(len(own) - len(want))
+                    self.assertEqual(want != own, hint in r.stdout, argv)
+                    self.assertEqual(bool(want), "Flags:" in r.stdout, argv)
 
     def test_bare_call_points_to_start_and_fails(self):
         # verifies: REQ-CMDREGISTRY-1085#CASE-3
@@ -2215,6 +2223,7 @@ class RegistryHelp(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1085
         for verb in R.COMMANDS:
             self.assertIn(verb, r.stderr)
         self.assertIn("gate --risk", r.stderr)
+        self.assertIn("1. reqmap.py init --minimal", r.stderr)
 
     def test_help_is_written_once(self):
         # verifies: REQ-CMDREGISTRY-1085#CASE-4
@@ -2226,6 +2235,100 @@ class RegistryHelp(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1085
                 m = re.match(r"([a-z]+)( --[a-z-]+)?: ", p.get("help", ""))
                 if m:
                     self.assertIn(m.group(1), live, p["flag"])
+
+class NextSteps(unittest.TestCase):  # tested-by: REQ-NEXT-1163 @unit
+    """The Next block: at most three commands, each with its reason."""
+
+    def _cli(self, d, *args):
+        reqmap = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reqmap.py")
+        return subprocess.run([sys.executable, "-X", "utf8", reqmap, *args], cwd=d,
+                              capture_output=True, text=True, encoding="utf-8")
+
+    def _repo(self, d):
+        """One confirmed, implemented, tested requirement, synced: nothing to do."""
+        _write(os.path.join(d, "requirements", "A-FOO-001.md"),
+               _spec("A-FOO-001", ["`f` returns its input."]))
+        _write(os.path.join(d, "app.py"), "def f(x):  " + tag("A-FOO-001")
+               + "\n    return x\n")
+        _write(os.path.join(d, "test_app.py"), "def test_f():  " + tb_tag("A-FOO-001")
+               + " @unit  " + v_tag("A-FOO-001", "CASE-1") + "\n    pass\n")
+        r = self._cli(d, "sync", "--root", d, "--code", d)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def _steps(self, d):
+        ws = R.Workspace.load(os.path.join(d, "requirements"), d)
+        return R.nextsteps.next_steps(ws)
+
+    def _stale(self, d):
+        _write(os.path.join(d, "requirements", "A-BAR-002.md"),
+               _spec("A-BAR-002", ["`g` is new."], status="draft"))
+
+    @staticmethod
+    def _tree(d):
+        return {os.path.join(r, n): Path(r, n).read_bytes()
+                for r, _ds, ns in os.walk(d) for n in ns}
+
+    def test_a_stale_map_is_answered_with_sync(self):  # verifies: REQ-NEXT-1163#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            self._stale(d)
+            before = self._tree(d)
+            r = self._cli(d)
+            self.assertEqual(before, self._tree(d))
+        self.assertEqual(2, r.returncode)
+        self.assertEqual("", r.stdout)
+        self.assertIn("Next:", r.stderr)
+        self.assertRegex(r.stderr, r"\d\. reqmap\.py sync\n")
+
+    def test_an_edited_confirmed_contract_comes_first(self):  # verifies: REQ-NEXT-1163#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            p = os.path.join(d, "requirements", "A-FOO-001.md")
+            with open(p, encoding="utf-8") as f:
+                body = f.read()
+            _write(p, body.replace("returns its input", "returns its input twice"))
+            steps = self._steps(d)
+        self.assertTrue(steps[0][0].startswith("sync --accept-drift"), steps)
+
+    def test_a_clean_repository_has_nothing_to_do(self):  # verifies: REQ-NEXT-1163#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            steps = self._steps(d)
+        self.assertEqual([], steps)
+        self.assertTrue(R.nextsteps.render(steps).startswith("Next: nothing to do"))
+
+    def test_flags_are_repeated_and_both_places_agree(self):  # verifies: REQ-NEXT-1163#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            self._stale(d)
+            flags = ("--root", d, "--code", d)
+            bare = self._cli(d, *flags).stderr
+            risk = self._cli(d, "gate", "--risk", *flags).stdout
+
+        def block(text):
+            return text[text.index("Next:"):].split("\n\n")[0]
+        self.assertEqual(block(bare), block(risk))
+        cmds = [ln for ln in block(bare).splitlines() if ". reqmap.py " in ln]
+        self.assertTrue(cmds)
+        for ln in cmds:
+            self.assertIn("--root " + d, ln)
+            self.assertIn("--code " + d, ln)
+
+    def test_no_requirements_and_a_failing_scan(self):  # verifies: REQ-NEXT-1163#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            empty = self._cli(d)
+            self._repo(d)
+            err = io.StringIO()
+            with mock.patch.object(R.nextsteps, "next_steps", side_effect=OSError("x")), \
+                    redirect_stderr(err), redirect_stdout(io.StringIO()):
+                rc = R.usage.intercept(["--root", d])
+        self.assertEqual(2, empty.returncode)
+        self.assertIn("1. reqmap.py init --minimal", empty.stderr)
+        self.assertEqual(2, rc)
+        self.assertNotIn("Next:", err.getvalue())
+        self.assertNotIn("Traceback", err.getvalue())
+        self.assertIn("choose a verb", err.getvalue())
+
 
 class SyncDriftGuard(unittest.TestCase):  # tested-by: ARCH-CHECK-006
     """sync must not silently re-baseline an edited confirmed contract."""

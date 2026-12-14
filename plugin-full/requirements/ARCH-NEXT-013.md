@@ -28,6 +28,7 @@ Every bullet below is binding.
 - `next` closes with the plan's own gaps — the horizon work `ROADMAP.md` leaves open and `_planning.json` does not schedule — and the health record counts the same gaps. [[REQ-PLANGAPS-1033]]
 - `next` names the tests the gate cannot see missing: confirmed cases with no `# verifies:` tag, test files standing for several requirements with no case tagged, and exemption keys left empty. [[REQ-TESTGAPS-1088]]
 - `next` names each tagged test that cannot fail, the sync'd map carries the same list, and the viewer's Report counts it. [[REQ-TESTGAPS-1146]]
+- `gate --risk` opens with a Next block of at most three commands, each with its reason, and a call with no verb prints the same block. [[REQ-NEXT-1163]]
 - The same three shapes are read from C and C++ tests: GoogleTest, Catch2, CppUTest and Unity. [[REQ-TESTGAPS-1147]]
 
 ## Cases
@@ -703,3 +704,64 @@ CASE-5 — what the reader cannot read is skipped
   Given  a tagged `.cpp` test file whose braces do not balance
   When   the tagged tests are read
   Then   nothing is named for it and nothing fails
+
+
+--------------------
+
+
+---
+id: REQ-NEXT-1163
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-NEXT-013]
+---
+
+# The next commands to run, with why
+
+## Description
+> A person who uses only `sync` and `gate` does not find `gate --risk`, and its buckets name
+> requirements, not commands. The Next block turns what the gate and the buckets already
+> know into the command to type, so the answer to "what now" is one line to copy.
+
+Every bullet below is binding.
+- The Next block lists at most three commands, most urgent first, each followed by a
+  one-line reason, in this order: `gate` when the bare gate reports an error,
+  `sync --accept-drift` for a confirmed contract that drifted (RM018), `sync` for member
+  drift (RM019) or a stale committed map or generated file, then `gate --show ID` for the
+  first requirement of each risk bucket in `gate --risk` order. A command is listed once.
+- Every command repeats the workspace flags the call was given (`--root`, `--reqs`,
+  `--code`, `--cache`).
+- With no requirements it names `init --minimal`; with nothing to do it says so in one line.
+- `gate --risk` prints it first, and a call with no verb prints the same lines.
+- A call counts as having no verb only when every argument is a workspace flag or its
+  value; any other word reaches the parser, so a retired verb is still refused by name.
+- It adds no gate rule, writes no file and does not change an exit code.
+
+## Cases
+CASE-1 — a stale map is answered with sync, and the bare call still fails
+  Given  a repository whose committed map is older than its requirements
+  When   `reqmap.py` runs with no verb
+  Then   it exits 2, stdout is empty, stderr's Next block names `sync`, and no file changes
+
+CASE-2 — an edited confirmed contract comes first as an accepted drift
+  Given  a confirmed requirement whose contract changed after the last `sync`
+  When   the Next block is built
+  Then   its first command is `sync --accept-drift`
+
+CASE-3 — a clean repository has nothing to do
+  Given  a repository that passes the gate with a fresh map and no open risk signal
+  When   the Next block is built
+  Then   it is the one line saying there is nothing to do
+
+CASE-4 — the workspace flags are repeated, and both places agree
+  Given  a repository with a stale map, called with `--code` and `--root`
+  When   `gate --risk` and a call with no verb run with those flags
+  Then   both print the same Next lines, and every command in them carries both flags
+
+CASE-5 — no requirements directory, and a scan that fails
+  Given  a directory with no `requirements/`, and separately a scan that raises
+  When   `reqmap.py` runs with no verb
+  Then   the first names `init --minimal`; the second prints the overview without a Next
+         block and without a traceback; both exit 2

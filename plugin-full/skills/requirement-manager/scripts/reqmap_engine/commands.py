@@ -553,3 +553,8 @@ COMMAND_GROUPS = (
 # written down (a workflow, a hook, the shipped skill, a config, a named repo),
 # or "none recorded". `consumer` is registry-only: no generated artifact reads it.
 CORE_PATH = {"init": (), "gate": ("--full",), "sync": ()}
+
+# The flags a person reaches for, which `<verb> --help` lists; `--help --all`
+# lists every flag (ADR-0102). Help only: no generated artifact reads it.
+EVERYDAY = {"init": ("--minimal",), "sync": ("--accept-drift",),
+            "gate": ("--risk", "--show", "--full")}

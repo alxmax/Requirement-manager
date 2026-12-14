@@ -23,7 +23,7 @@ Every bullet below is binding.
 - The registry is also emitted as data on the map, so a surface can document the CLI without running it. [[REQ-CMDREGISTRY-963]]
 - `gate` owns the verdict and the reports on it, and `ask` owns every other read-only question; `gate`'s old spellings of those questions run the same call with one migration line on stderr until v8.0.0. [[REQ-CMDREGISTRY-1031]]
 - The registry holds six verbs: `new` and `new --from-todo` are removed, and the template they stamped stays as the documented shape. [[REQ-NEWGONE-1034]]
-- The CLI's help is rendered from the registry: `--help` lists the six verbs, `<verb> --help` that verb's own flags, and a bare call points to where to start, without scanning. [[REQ-CMDREGISTRY-1085]]
+- The CLI's help is rendered from the registry: `--help` lists the six verbs, `<verb> --help` that verb's everyday flags and `--help --all` every one, and a call with no verb points to where to start and what to run next, and still fails. [[REQ-CMDREGISTRY-1085]]
 - A flag v9.0.0 removes keeps working through v8.x and says so in one stderr line that names v9.0.0 and what to use instead. [[REQ-CMDREGISTRY-1162]]
 
 ## Cases
@@ -330,11 +330,16 @@ Every bullet below is binding.
 - `reqmap.py --help` prints the six verbs grouped as the registry groups them, one headline
   each, marks `ask` and `mcp` as for assistants, names `init --minimal`, `gate`,
   `gate --risk` and `sync` as where to start, and exits 0.
-- `reqmap.py <verb> --help` prints that verb's summary, every flag the registry gives it,
-  and the workspace flags `--root --reqs --code --cache`, and no flag another verb owns;
-  it exits 0.
-- A bare `reqmap.py` prints the same overview on stderr and exits 2, without loading the
-  workspace or scanning, so a script that forgot its verb still fails.
+- `reqmap.py <verb> --help` prints that verb's summary, the flags `EVERYDAY` names for it,
+  a line counting the rest and naming `--help --all`, and the workspace flags
+  `--root --reqs --code --cache`; it exits 0. A verb with no everyday flag prints no empty
+  `Flags:` block.
+- `reqmap.py <verb> --help --all` prints every flag the registry gives that verb and no flag
+  another verb owns; it exits 0.
+- A call with no verb prints the same overview and the Next block of REQ-NEXT-1163 on
+  stderr, nothing on stdout, writes no file and exits 2, so a script that forgot its verb
+  still fails. Without a `requirements/` directory it scans nothing, and when the scan
+  fails it prints the overview alone.
 - No help text is written twice: the parser's flags carry none, and every flag's help is
   read from the registry.
 
@@ -345,17 +350,18 @@ CASE-1 — the overview lists the verbs and where to start
   Then   it exits 0 and prints the six verbs, `(for assistants)` beside `ask` and `mcp`,
          and `gate --risk`
 
-CASE-2 — a verb's help lists only its own flags
+CASE-2 — a verb's help lists its everyday flags, and --all every flag of its own
   Given  each of the six verbs
-  When   `reqmap.py <verb> --help` runs
-  Then   it exits 0 and prints every flag the registry gives that verb and the workspace
-         flags, and no flag only another verb owns
+  When   `reqmap.py <verb> --help` and `reqmap.py <verb> --help --all` run
+  Then   both exit 0 and print the workspace flags; the first lists exactly the flags
+         `EVERYDAY` names for the verb and counts the rest; the second lists every flag the
+         registry gives that verb and no flag only another verb owns
 
 CASE-3 — a bare call points to where to start and still fails
   Given  an empty directory
   When   `reqmap.py` runs with no arguments
-  Then   it exits 2, stderr names the six verbs and `gate --risk`, stdout is empty and no
-         file is written
+  Then   it exits 2, stderr names the six verbs, `gate --risk` and `init --minimal`, stdout is
+         empty and no file is written
 
 CASE-4 — help is written once
   Given  the parser and the registry
