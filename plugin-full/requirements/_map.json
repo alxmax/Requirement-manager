@@ -29882,6 +29882,16 @@
       "section_date": null
     },
     {
+      "name": "To decide: requirements checked as constraints by an optional solver (Z3 or similar). Numeric, ordering and state clauses are translated into constraints, a person confirms each translation, and the solver reports contradictions between requirements, one configuration that satisfies all of them, or a missing constraint. Prototype outside the engine first, on 10 to 20 numeric requirements",
+      "horizon": "later",
+      "req": "REQ-RULES-1143",
+      "unpark": "the prototype finds at least one real contradiction, its false alarms stay under 1 in 10 (ADR-0092's bar), and the maintainer decides it belongs in the engine as an optional adapter",
+      "done": false,
+      "category": "Checking an existing repository",
+      "context": "",
+      "section_date": null
+    },
+    {
       "name": "RO search: rank on inflections, not on literal matches",
       "horizon": "later",
       "req": null,
