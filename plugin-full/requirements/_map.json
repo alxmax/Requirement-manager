@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-14",
+  "engine_version": "2026-12-14.1",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -14261,7 +14261,7 @@
       "id": "ARCH-MUTATION-080",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Requirement-linked mutation testing",
       "intent": "A traced test proves a case on paper. Whether it would notice the code being wrong is a different question, and the trace cannot answer it: ADR-0039 answered it once by hand, with a mutation matrix, and found four of four mutants surviving behind a green gate. This asks the same question of one requirement on demand, and only reports.",
@@ -14286,23 +14286,29 @@
       "satisfied_by": [
         "REQ-MUTATION-1160"
       ],
-      "members": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_mutation.py:75"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mutation.py:346"
+        }
+      ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
+      "clauses": 2,
+      "covered": 2,
       "clarify": []
     },
     {
       "id": "REQ-MUTATION-1160",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "`ask --mutation` scores one requirement's traced tests against small changes to its code",
       "intent": "A `verifies:` tag closes a case whatever the test under it checks; ADR-0092 names the tests whose shape shows they cannot fail, but a test can assert something real and still miss the code being wrong. Changing the code and watching the test is the direct measurement. It runs tests, so it is a question asked on demand, never part of `sync` or `gate`, and it writes only to a temporary copy.",
@@ -14338,7 +14344,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_mutation.py:75"
+          "loc": "plugin-full/scripts/test_reqmap_mutation.py:76"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_mutation.py:162"
         },
         {
           "role": "implements",
@@ -14354,18 +14364,13 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mutation.py:345"
+          "loc": "plugin-full/scripts/reqmap_engine/mutation.py:346"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": [
@@ -32425,16 +32430,16 @@
     }
   },
   "health": {
-    "score": 98,
+    "score": 99,
     "total": 387,
     "scored": 365,
-    "healthy": 358,
+    "healthy": 360,
     "exempt": 5,
     "deprecated": 22,
-    "confirmed": 358,
-    "implemented": 354,
-    "tested": 355,
-    "drafts": 7,
+    "confirmed": 360,
+    "implemented": 355,
+    "tested": 356,
+    "drafts": 5,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -32442,24 +32447,8 @@
     "gate_errors": 0,
     "gate_link_sync_clean": true,
     "reviewed_score": 100,
-    "reviewed_total": 358,
+    "reviewed_total": 360,
     "unhealthy": [
-      {
-        "id": "ARCH-MUTATION-080",
-        "status": "draft",
-        "why": [
-          "not confirmed",
-          "not implemented",
-          "not tested"
-        ]
-      },
-      {
-        "id": "REQ-MUTATION-1160",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
       {
         "id": "REQ-REVISION-1157",
         "status": "draft",

@@ -1,7 +1,7 @@
 # ADR-0100 — Requirement-linked mutation testing is a report on `ask`
 
-- **Status:** Proposed.
-- **Decided:** 2026-12-14, proposed for the maintainer's review in a draft pull request.
+- **Status:** Accepted.
+- **Decided:** 2026-12-14, accepted by the maintainer.
 - **Evidence:** [ADR-0039](0039-the-first-recorded-criterion-that-did-not-cover-its-clause.md)'s
   hand-run mutation matrix (0 of 4 mutants killed behind a green gate);
   [ADR-0092](0092-tests-that-cannot-fail.md), which names the tests whose *shape* shows they

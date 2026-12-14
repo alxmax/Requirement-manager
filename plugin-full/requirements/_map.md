@@ -1,6 +1,6 @@
 ---
 generated: 2026-12-14
-engine: 2026-12-14
+engine: 2026-12-14.1
 nodes: 387
 edges: 132
 design pass-rate: 98% (154/157 source files without a design candidate)
@@ -811,7 +811,10 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_89["plugin-full/scripts/reqmap_engine/rulesrepo.py:89"]
   ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_89
   ARCH_MUTATION_080["Requirement-linked mutation testing<br><small>ARCH-MUTATION-080</small>"]
-  style ARCH_MUTATION_080 fill:#eee,stroke:#bbb,color:#888
+  f_plugin_full_scripts_test_reqmap_mutation_py_75["plugin-full/scripts/test_reqmap_mutation.py:75"]
+  ARCH_MUTATION_080 -->|tested-by| f_plugin_full_scripts_test_reqmap_mutation_py_75
+  f_plugin_full_scripts_reqmap_engine_mutation_py_346["plugin-full/scripts/reqmap_engine/mutation.py:346"]
+  ARCH_MUTATION_080 -->|implements| f_plugin_full_scripts_reqmap_engine_mutation_py_346
   ARCH_NEW_004["Scaffold a requirement<br><small>ARCH-NEW-004</small>"]
   style ARCH_NEW_004 fill:#eee,stroke:#bbb,color:#888
   ARCH_NEXT_013["What-should-I-do-next report<br><small>ARCH-NEXT-013</small>"]
@@ -1265,18 +1268,12 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 ```mermaid
 graph LR
   subgraph sg_REQ["REQ"]
-    REQ_MUTATION_1160["'ask --mutation' scores one requirement's traced tests against small changes to its code<br><small>REQ-MUTATION-1160</small><br>unreviewed"]
     REQ_REVISION_1157["A revision is a contract change, read from git<br><small>REQ-REVISION-1157</small><br>unreviewed"]
     REQ_REVISION_1158["The history says where git cannot answer<br><small>REQ-REVISION-1158</small><br>unreviewed"]
     REQ_REVISION_1159["The map shows the history when asked<br><small>REQ-REVISION-1159</small><br>unreviewed"]
     REQ_VIEWER_1151["A PDF of a page looks like the page<br><small>REQ-VIEWER-1151</small><br>unreviewed"]
     REQ_VIEWER_1152["Bugs and questions export as a spreadsheet<br><small>REQ-VIEWER-1152</small><br>unreviewed"]
   end
-  subgraph sg_misc["misc"]
-    ARCH_MUTATION_080["Requirement-linked mutation testing<br><small>ARCH-MUTATION-080</small><br>unreviewed"]
-  end
-  style ARCH_MUTATION_080 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_MUTATION_1160 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVISION_1157 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVISION_1158 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVISION_1159 fill:#fff3cd,stroke:#a66,color:#630
@@ -1288,8 +1285,6 @@ graph LR
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
-| ARCH-MUTATION-080 | draft | 0 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-MUTATION-1160 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVISION-1157 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVISION-1158 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVISION-1159 | draft | 11 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |

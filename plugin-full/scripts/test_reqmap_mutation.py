@@ -72,6 +72,7 @@ def _snapshot(d):
     return out
 
 
+# tested-by: ARCH-MUTATION-080 @integration
 class Mutation(unittest.TestCase):  # tested-by: REQ-MUTATION-1160 @integration
     def test_a_strong_test_kills_every_mutant(self):
         # verifies: REQ-MUTATION-1160#CASE-1
@@ -101,6 +102,8 @@ class Mutation(unittest.TestCase):  # tested-by: REQ-MUTATION-1160 @integration
 
     def test_the_working_tree_is_left_as_it_was(self):
         # verifies: REQ-MUTATION-1160#CASE-3
+        # verifies: ARCH-MUTATION-080#CASE-1
+        # verifies: ARCH-MUTATION-080#CASE-2
         d = _repo(self, ADD, _test_file("add", "assert add(2, 3) is not None"))
         before = _snapshot(d)
         r = subprocess.run(
@@ -156,6 +159,7 @@ class Mutation(unittest.TestCase):  # tested-by: REQ-MUTATION-1160 @integration
         self.assertEqual(0, rec["ran"])
 
     def test_the_flag_belongs_to_ask_and_is_lazy(self):
+        # tested-by: REQ-MUTATION-1160 @unit
         flags = {p["flag"] for p in R.COMMANDS["ask"]["params"]}
         self.assertLessEqual({"--mutation", "--max"}, flags)
         self.assertIn("mutation", R._LAZY_MODULES)

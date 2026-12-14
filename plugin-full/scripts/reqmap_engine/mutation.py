@@ -342,7 +342,8 @@ def _text(rec):
     return "\n".join(lines)
 
 
-def cmd_mutation(ws, rid, max_mutants=None, as_json=False):  # implements: REQ-MUTATION-1160
+def cmd_mutation(ws, rid, max_mutants=None, as_json=False):
+    # implements: ARCH-MUTATION-080  # implements: REQ-MUTATION-1160
     """`ask --mutation ID [--max N] [--json]`. Report only: always 0."""
     rec = mutation_report(ws, rid, max_mutants)
     print(json.dumps(rec, indent=2) if as_json else _text(rec))
