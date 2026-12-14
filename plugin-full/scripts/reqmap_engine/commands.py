@@ -177,14 +177,18 @@ COMMANDS = {
     },
     "ask": {
         "summary": (
-            "Ask the corpus a question without running the verdict. Read-only, "
-            "never writes, and its exit code is the question's, never the "
+            "Ask the corpus a question without running the verdict. Never "
+            "writes to the working tree, and its exit code is the question's, "
+            "never the "
             "gate's: --search ranks requirements by relevance, --dupes ranks "
             "overlapping contracts, --design reviews the code against the OOP "
             "pillars, --review emits the machine-readable review plan, --bugs "
-            "lists the known bugs by module. Exactly "
-            "one mode per call. Since v8.0.0, `gate` refuses these flags and "
-            "names `ask`. "
+            "lists the known bugs by module, --mutation scores one "
+            "requirement's traced tests against small changes to its code. "
+            "--mutation is the one mode that runs tests, in a temporary "
+            "copy of the repository. Exactly one mode per call. Since v8.0.0, "
+            "`gate` refuses "
+            "these flags and names `ask`. "
         ),
         "arg": None,
         "consumer": [
@@ -238,6 +242,20 @@ COMMANDS = {
             {"name": "prio", "flag": "--prio",
              "consumer": "docs/commands.md", "type": "str",
              "help": "With --bugs: only these priorities, as P1 or P0,P1."},
+            {"name": "mode_mutation", "flag": "--mutation",
+             "consumer": "none recorded", "type": "str",
+             "help": "Report-only mutation testing for one requirement: "
+                     "changes its def-level Python members one at a time "
+                     "and RUNS its traced unittest tests against each "
+                     "change. Every change is written to a temporary copy "
+                     "of the git-tracked files, never to the working tree. "
+                     "Prints killed, survived and timeout counts, the score "
+                     "and each survivor as file:line:operator. Takes --max "
+                     "and --json. Always exits 0."},
+            {"name": "max", "flag": "--max", "consumer": "none recorded",
+             "type": "int",
+             "help": "With --mutation: run at most this many mutants "
+                     "(default 60)."},
             {"name": "mode_i18n", "flag": "--i18n", "consumer": "none recorded",
              "type": "bool",
              "help": "Removed in v8.2.0 (ADR-0047): accepted and ignored, "
