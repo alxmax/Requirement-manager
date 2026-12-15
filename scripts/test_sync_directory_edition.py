@@ -32,8 +32,8 @@ class SyncDirectoryEdition(unittest.TestCase):  # tested-by: ARCH-SELFGATE-039 @
         with tempfile.TemporaryDirectory() as d:
             src, dst = _tree(d)
             (src / S.REFS / "bugs.md").write_text("new\n", encoding="utf-8")
-            (dst / S.REFS / "ci.md").unlink()
-            self.assertEqual(["differs    bugs.md", "missing    ci.md"], sorted(
+            (dst / S.REFS / "triage.md").unlink()
+            self.assertEqual(["differs    bugs.md", "missing    triage.md"], sorted(
                 S.diff(src, dst), key=lambda x: x.split()[1]))
 
     def test_build_repairs_and_leaves_other_files_alone(self):
@@ -51,7 +51,7 @@ class SyncDirectoryEdition(unittest.TestCase):  # tested-by: ARCH-SELFGATE-039 @
     def test_crlf_is_not_drift(self):
         with tempfile.TemporaryDirectory() as d:
             src, dst = _tree(d)
-            (dst / S.REFS / "ci.md").write_bytes(b"# ci.md\r\n")
+            (dst / S.REFS / "triage.md").write_bytes(b"# triage.md\r\n")
             self.assertEqual([], S.diff(src, dst))
 
     def test_the_committed_edition_is_current(self):

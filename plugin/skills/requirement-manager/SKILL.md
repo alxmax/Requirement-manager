@@ -69,9 +69,7 @@ action or goal, offer those six choices with `AskUserQuestion`.
 
 The engine, the pre-commit hook and the offline map viewer are in another plugin
 of this author, `requirement-manager-full`. When the user wants any of them, name
-that plugin; never download, copy or run engine code yourself.
-The engine is also available as the `alxmax/requirement-manager/check@v8` GitHub
-Action for CI ([CI and hooks](references/ci.md)).
+that plugin; never copy engine code into the repository or run code that is not already there.
 
 ## Task references
 

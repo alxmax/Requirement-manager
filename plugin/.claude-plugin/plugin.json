@@ -1,12 +1,10 @@
 {
   "name": "requirement-manager",
   "description": "Directory edition of requirement-manager: the conventions and workflow as Markdown skills only. One markdown file per capability as the single source of truth, membership tags in code, and a drift review. Runs the repository's own vendored engine when it has one; otherwise applies the same rules by hand. No bundled engine or hooks; the engine is in the separate plugin requirement-manager-full.",
-  "version": "8.35.1",
+  "version": "8.35.2",
   "author": {
     "name": "Schipor Alexandru"
   },
-  "homepage": "https://alxmax.github.io/Requirement-manager/",
-  "repository": "https://github.com/alxmax/Requirement-manager",
   "license": "Apache-2.0",
   "keywords": [
     "requirements",

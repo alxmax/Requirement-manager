@@ -2,7 +2,7 @@
 # implements: ARCH-SELFGATE-039
 """Keep the directory edition's copied references equal to plugin-full's.
 
-`plugin/` carries hand-maintained copies of five reference pages that
+`plugin/` carries hand-maintained copies of four reference pages that
 `plugin-full/` owns. `check_versions.py` compares only the version field, so
 nothing noticed when a page changed on one side (ADR-0083's bugs bullet reached
 `plugin/` only, and the assistant-steps paragraph reached `plugin-full/` only).
@@ -11,7 +11,8 @@ nothing noticed when a page changed on one side (ADR-0083's bugs bullet reached
     python scripts/sync_directory_edition.py --check    # exit 1 when one differs
 
 Not copied, on purpose: `workflow.md` (opening note, `update-engine` row, ADR
-links) and `requirement-quality-review/SKILL.md` (no `implements:` comment, the
+links), `ci.md` (no published action: the directory edition names no
+address) and `requirement-quality-review/SKILL.md` (no `implements:` comment, the
 'no engine in the repository' branch) differ by design, and `manual-mode.md`
 exists only in `plugin/`. Dev/CI tooling, kept out of `plugin/`, which may hold
 only Markdown, JSON and images. stdlib only.
@@ -26,7 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REFS = Path("skills") / "requirement-manager" / "references"
 SOURCE = REPO_ROOT / "plugin-full"
 DEST = REPO_ROOT / "plugin"
-COPIED = ("ci.md", "triage.md", "prose-buckets.md", "assistant-steps.md", "bugs.md")
+COPIED = ("triage.md", "prose-buckets.md", "assistant-steps.md", "bugs.md")
 
 
 def _text(path: Path) -> bytes:
