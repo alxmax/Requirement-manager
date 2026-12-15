@@ -17,7 +17,7 @@ vocabulary below still hold, and only the commands change.
 | **draft** (discover missing requirements) | Discovery pass: draft new requirements for any untagged code/prose files. Pick this when code has grown since the last extraction and you want to catch new untagged capabilities. Existing requirement files and membership tags are **preserved**. Covers code and prose (`.md`/`.html`). After drafting, run `gate` and report the draft count + gate result (`N errors`). Remind the user to review + `confirm` the real ones. | `python scripts/reqmap.py init --minimal` → `gate` → report draft count + result |
 | **confirm** (validate a reviewed requirement) | Human-validation step. There is no command: read the requirement, then set `status: confirmed` in its frontmatter. The gate refuses a confirmed requirement with no `implements:` member (RM006), and `sync` demotes an edited contract back to `draft` on its own. | 1. Tag the implementing file. 2. Edit `status:`. 3. `python scripts/reqmap.py sync`. |
 | **sync** (refresh lock + map after edits) | Rescan code members, advance the drift baseline, and regenerate the map (plus `_findings.md`, if the repo keeps one) — all in one step. Pick this after editing requirement files or tagging new code members (i.e. whenever you want to advance the committed baseline). Use `--accept-drift` to advance an edited confirmed/implemented contract. | `python scripts/reqmap.py sync --accept-drift "review reason"` (if confirmed contracts changed) or `python scripts/reqmap.py sync` (for new/draft requirements only) → advisory doc-sync |
-| **update-engine** (refresh a vendored engine) | This edition carries no engine to copy from. Report the repository's current `MAP_ENGINE_VERSION` (in `scripts/reqmap_engine/__init__.py`) and tell the user that a refresh needs the full plugin (see SKILL.md). Never download or run engine code yourself. | none in this edition |
+| **update-engine** (refresh a vendored engine) | This edition carries no engine to copy from. Report the repository's current `MAP_ENGINE_VERSION` (in `scripts/reqmap_engine/__init__.py`) and tell the user that a refresh needs the full plugin (see SKILL.md). Never copy engine code into the repository or run code that is not already there. | none in this edition |
 | **triage** (classify a vibe-coded corpus) | Classify all auto-extracted requirements as Core / Emergent / Accidental. Pick this when the corpus is vibe-coded (most requirements have `owner: auto` and none are `confirmed`). Surfaces what the tool genuinely needs vs. what AI invented. Leads to deprecate / delete decisions for Accidental requirements. | 1. `reqmap.py gate --risk` (see status). 2. Present C/E/A framework to user (see triage.md). 3. User classifies each requirement. 4. Apply: Core → confirm path; Accidental → `deprecated` + delete; Emergent → keep as `baseline`. 5. `reqmap.py sync`. |
 
 **Advisory doc-sync and clarify answers** are assistant steps, not engine commands: read [references/assistant-steps.md](assistant-steps.md) before relaying a `clarify` or `gate --risk` question to the user.
@@ -35,7 +35,7 @@ vocabulary below still hold, and only the commands change.
   `## Context (non-binding)` section with bold `**Notes**` / `**Example**` / `**Current
   implementation**` sub-groups, replacing the older three separate headings (`## WHAT —
   Notes & known limitations`, `## Example — in practice`, `## WHERE — Current
-  implementation`) for newly-authored requirements ([ADR-0017](https://github.com/alxmax/requirement-manager/blob/main/docs/adr/0017-consolidated-context-section.md)).
+  implementation`) for newly-authored requirements (ADR-0017 in the repository's `docs/adr/`).
   The three-heading form remains fully valid — nothing in the gate, lint, or drift hash
   reads either form by name over the other, so existing requirement files never need to
   change. `map`'s emitted `notes`/`current_impl` fields try the legacy heading first and
@@ -117,7 +117,7 @@ The check is mechanical: **try to write the `Then`**. If the observable you writ
 repeats the clause in other words, the clause is not a capability. That test is the rule —
 no word count, no clause count, and no lint check substitutes for it, because none of them
 can tell a terse-but-complete obligation from a fragment (see
-[ADR-0022](https://github.com/alxmax/requirement-manager/blob/main/docs/adr/0022-no-minimum-requirement-size-check.md), which measured the
+ADR-0022 in the repository's `docs/adr/`, which measured the
 attempt and rejected it).
 
 1. **Before implementing**, run `reqmap.py sync` or read `requirements/` and check
@@ -348,13 +348,13 @@ exemption in force with its requirement — silenced is not invisible, and the c
 debt. An exemption a reviewer can argue with beats a warning everyone learns to scroll past;
 an exemption nobody wrote a sentence for is neither.
 
-**GitHub Actions** — the published action, pinned to the plugin's major:
+**CI** — add a step that runs the vendored engine's gate:
 
 ```yaml
-      - uses: alxmax/requirement-manager/check@v8
+      - run: python -X utf8 scripts/reqmap.py gate --full
 ```
 
-The full workflow, its inputs and the plain `- run:` alternative: [references/ci.md](ci.md). Wire both the hook and CI.
+More in [references/ci.md](ci.md). Wire both the hook and CI.
 
 ## Export choices
 

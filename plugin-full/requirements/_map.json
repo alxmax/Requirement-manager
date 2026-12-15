@@ -32261,7 +32261,7 @@
     },
     {
       "month": "2026-12",
-      "count": 12,
+      "count": 13,
       "first": "2026-12-03",
       "last": "2026-12-16",
       "versions": [
@@ -32276,11 +32276,20 @@
         "v8.33.7",
         "v8.34.0",
         "v8.35.0",
-        "v8.35.1"
+        "v8.35.1",
+        "v8.35.2"
       ],
       "landmark": "v8.35.0",
       "headline": "Release v8.35.0",
       "entries": [
+        {
+          "version": "v8.35.2",
+          "date": "2026-12-16",
+          "headline": "The directory edition names no web address",
+          "body": "**The directory edition names no web address.**\n\n- `plugin/.claude-plugin/plugin.json` drops `homepage` and `repository`. `references/workflow.md` cites ADR-0017 and ADR-0022 by name instead of by link.\n- The directory edition no longer names the published `check@v8` action. Its `SKILL.md` drops the sentence, and `workflow.md` and `references/ci.md` show the plain `- run:` gate step instead. `ci.md` is therefore no longer a copy of `plugin-full/`'s, and `scripts/sync_directory_edition.py` keeps four pages in step instead of five.\n- `SKILL.md` and `workflow.md` say \"never copy engine code into the repository\" instead of \"never download\".",
+          "first_commit": "2026-12-16",
+          "last_commit": "2026-12-16"
+        },
         {
           "version": "v8.35.1",
           "date": "2026-12-16",

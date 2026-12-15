@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## plugin `v8.35.2` — 2026-12-16
+
+**The directory edition names no web address.**
+
+- `plugin/.claude-plugin/plugin.json` drops `homepage` and `repository`. `references/workflow.md` cites ADR-0017 and ADR-0022 by name instead of by link.
+- The directory edition no longer names the published `check@v8` action. Its `SKILL.md` drops the sentence, and `workflow.md` and `references/ci.md` show the plain `- run:` gate step instead. `ci.md` is therefore no longer a copy of `plugin-full/`'s, and `scripts/sync_directory_edition.py` keeps four pages in step instead of five.
+- `SKILL.md` and `workflow.md` say "never copy engine code into the repository" instead of "never download".
+
 ## plugin `v8.35.1` — 2026-12-16
 
 **The directory edition no longer gives an install command or address for the full edition, and no longer names an MCP server.**
