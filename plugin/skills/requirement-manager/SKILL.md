@@ -13,7 +13,7 @@ description: >
 # Requirement manager (directory edition)
 
 This edition ships the conventions and the workflow as Markdown only. It carries
-no engine, no MCP server and no hooks. Read [the shared workflow](references/workflow.md)
+no engine and no hooks. Read [the shared workflow](references/workflow.md)
 before authoring, confirming, synchronizing or reviewing requirements: its authoring
 rules, status model and gate vocabulary apply in both modes below.
 
