@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## plugin `v8.35.1` — 2026-12-16
+
+**The directory edition no longer gives an install command or address for the full edition, and no longer names an MCP server.**
+
+- The plugin directory refused the directory edition: its text pointed at an MCP server the edition does not declare. `plugin/README.md` drops the `/plugin marketplace add` and `/plugin install` commands and the link to `plugin-full/`. It names `requirement-manager-full` only.
+- `plugin/README.md`, `plugin/skills/requirement-manager/SKILL.md` and `plugin/.claude-plugin/plugin.json` no longer mention an MCP server.
+
 ## plugin `v8.35.0` — 2026-12-15
 
 **Release v8.35.0.**

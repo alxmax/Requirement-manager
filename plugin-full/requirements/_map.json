@@ -32261,9 +32261,9 @@
     },
     {
       "month": "2026-12",
-      "count": 11,
+      "count": 12,
       "first": "2026-12-03",
-      "last": "2026-12-15",
+      "last": "2026-12-16",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -32275,17 +32275,26 @@
         "v8.33.6",
         "v8.33.7",
         "v8.34.0",
-        "v8.35.0"
+        "v8.35.0",
+        "v8.35.1"
       ],
       "landmark": "v8.35.0",
       "headline": "Release v8.35.0",
       "entries": [
         {
+          "version": "v8.35.1",
+          "date": "2026-12-16",
+          "headline": "The directory edition no longer gives an install command or address for the full edition, and no longer names an MCP server",
+          "body": "**The directory edition no longer gives an install command or address for the full edition, and no longer names an MCP server.**\n\n- The plugin directory refused the directory edition: its text pointed at an MCP server the edition does not declare. `plugin/README.md` drops the `/plugin marketplace add` and `/plugin install` commands and the link to `plugin-full/`. It names `requirement-manager-full` only.\n- `plugin/README.md`, `plugin/skills/requirement-manager/SKILL.md` and `plugin/.claude-plugin/plugin.json` no longer mention an MCP server.",
+          "first_commit": "2026-12-16",
+          "last_commit": "2026-12-16"
+        },
+        {
           "version": "v8.35.0",
           "date": "2026-12-15",
           "headline": "Release v8.35.0",
           "body": "**Release v8.35.0.**\n\n**A call with no verb names the next commands to run, `<verb> --help` shows the everyday flags first, and `init --wipe` can be previewed and stops when it fails.**\n\n- **A call with no verb says what to run next.** `reqmap.py` (with any `--root`/`--code`) prints up to three commands with the reason for each: `gate` on an error, `sync --accept-drift` for an edited confirmed contract, `sync` for a stale map, then `gate --show ID` per risk bucket. Same block at the top of `gate --risk`. Still exits 2, stdout empty, writes nothing. `<verb> --help` lists the everyday flags; `--help --all` lists all of them ([ADR-0102](docs/adr/0102-a-call-with-no-verb-says-what-to-run-next.md)). Engine `2026-12-14.3`.\n- `init --wipe --dry-run` lists every requirement file a wipe would delete and every source file it would strip, then stops: nothing is written, scaffolding included ([ADR-0101](docs/adr/0101-a-wipe-is-previewed-before-it-runs.md)). `init --wipe --apply` performs the wipe and is the spelling that keeps deleting after v9.0.0; a bare `init --wipe` still wipes and says so on stderr. `--dry-run` or `--apply` without `--wipe`, or the two together, exit 2. A real wipe now names each path it could not read, delete or rewrite and exits 1 before drafting, where it used to skip the path in silence and draft over what was left. `sync --strict` prints one stderr line naming v9.0.0 and `gate --strict`. Engine `2026-12-14.2`.",
-          "first_commit": "2026-12-15",
+          "first_commit": "2026-12-14",
           "last_commit": "2026-12-15"
         },
         {

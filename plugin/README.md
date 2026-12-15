@@ -1,26 +1,16 @@
 # requirement-manager — directory edition
 
 The plugin as submitted to the Claude plugin directory: the two skills as Markdown,
-the manifest and the icon, and nothing that runs. The directory accepts local MCP
-servers, scripts and hooks only from Verified organizations, so this edition ships
-none of them.
+the manifest and the icon, and nothing that runs: no scripts and no hooks.
 
 - With a repository that already vendors the engine (`scripts/reqmap.py` and
   `scripts/reqmap_engine/`), the skill runs that local copy.
 - Without one, the skill applies the same conventions by hand
   (`skills/requirement-manager/references/manual-mode.md`) and says what it cannot do.
 
-Install this edition:
-
-```
-/plugin marketplace add alxmax/requirement-manager
-/plugin install requirement-manager@requirement-manager
-```
-
 This edition is the marketplace's `requirement-manager` entry. The engine, the
 pre-commit hook and the offline map viewer are in another plugin of this author,
-`requirement-manager-full`, whose source is
-[`plugin-full/`](https://github.com/alxmax/requirement-manager/tree/main/plugin-full).
+`requirement-manager-full`.
 
 ## Keeping it in step
 
