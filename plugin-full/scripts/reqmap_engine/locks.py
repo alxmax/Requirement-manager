@@ -27,7 +27,9 @@ def load_lock(reqs_dir):
             # a valid-JSON-but-non-object lock ([], null, 42) must also
             # fail open — consumers call lock.get(rid); fail open like
             # load_memberlock/_load_scancache
-            return data if isinstance(data, dict) else {}
+            if isinstance(data, dict):
+                return {k: v for k, v in data.items() if isinstance(v, str) and v}
+            return {}
         except (ValueError, OSError):
             # empty / corrupt / merge-conflicted / non-UTF-8 lock: treat
             # as no lock. ValueError covers both json.JSONDecodeError
@@ -48,12 +50,13 @@ def save_lock(reqs_dir, lock):
 def _read_json(path):
     # implements: REQ-DRIFT-1103  # implements: REQ-DRIFT-1104
     """(parsed value, None), (None, None) for a file that is not there, or
-    (None, why) for one that is there and cannot be used as JSON."""
+    (None, why) for unreadable JSON or an explicit null."""
     if not os.path.exists(path):
         return None, None
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f), None
+            data = json.load(f)
+            return (None, "is null") if data is None else (data, None)
     except (ValueError, OSError):
         return None, "is not readable JSON"
 
@@ -67,20 +70,30 @@ def baseline_problems(reqs_dir):
     `_reqlock.json` must map each id to a hash (text), and `_memberlock.json`
     must carry this engine's schema and `{id: {file: hash}}`. Reading both
     still fails open; this only names why."""
+    out = _contract_problems(reqs_dir)
+    return out + _member_problems(reqs_dir)
+
+
+def _contract_problems(reqs_dir):
     out = []
     data, why = _read_json(lock_path(reqs_dir))
     if why or (data is not None and not isinstance(data, dict)):
         out.append("_reqlock.json present but unreadable (corrupt/merge-"
                    "conflicted) — drift detection skipped this run; restore "
-                   "it or run `reqmap.py sync`")
+                   "it from version control before syncing")
     elif data:
         bad = sorted(k for k, v in data.items()
                      if not isinstance(v, str) or not v)
         if bad:
             out.append("_reqlock.json holds no hash for {} — {} drift is not "
-                       "detected; run `reqmap.py sync` to re-baseline".format(
+                       "detected; restore the lock before syncing".format(
                            ", ".join(bad[:5]) + (" …" if len(bad) > 5 else ""),
                            "its" if len(bad) == 1 else "their"))
+    return out
+
+
+def _member_problems(reqs_dir):
+    out = []
     data, why = _read_json(_memberlock_path(reqs_dir))
     if why or (data is not None and not isinstance(data, dict)):
         out.append("_memberlock.json present but unreadable — member drift "
@@ -94,7 +107,7 @@ def baseline_problems(reqs_dir):
                            data.get("_schema"), MEMBERLOCK_SCHEMA))
         elif not isinstance(members, dict) or not all(
                 isinstance(v, dict) and all(
-                    isinstance(h, str) for h in v.values())
+                    isinstance(h, str) and h for h in v.values())
                 for v in members.values()):
             out.append("_memberlock.json holds records this engine cannot "
                        "use — member drift is not detected this run; run "
@@ -135,7 +148,10 @@ def load_memberlock(reqs_dir):
     if not isinstance(data, dict) or data.get("_schema") != MEMBERLOCK_SCHEMA:
         return {}
     members = data.get("members")
-    return members if isinstance(members, dict) else {}
+    if not isinstance(members, dict):
+        return {}
+    return {rid: {k: v for k, v in record.items() if isinstance(v, str) and v}
+            for rid, record in members.items() if isinstance(record, dict)}
 
 
 def save_memberlock(reqs_dir, member_hashes):

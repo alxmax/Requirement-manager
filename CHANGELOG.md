@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## plugin `v8.36.0` — 2026-12-17
+
+**Ask about missing boundary examples and overwritten Python keys. Keep a removed implementation visible in review.**
+
+- `clarify ID` asks what happens exactly at a threshold when cases give values on both sides in one unit. Python drafts flag a later duplicate dictionary key at its source line. Both are advisory.
+- `gate --full` compares named constants without rounding large integers. RM038 skips C/C++ comments, strings and compound macro expressions, and Python comments and strings.
+- `gate --since` reads prior tags as well as current ones. A failed comparison falls back to the full gate. JSON null and malformed lock records get diagnostics. A damaged contract baseline must be restored before sync can replace it.
+- Wiping tags preserves code after block comments and literals beside real tags. The trace scanners ignore C/C++ string and character literals. Engine `2026-12-17.1`.
+
 ## plugin `v8.35.3` — 2026-12-17
 
 **`sync` and `gate` run faster, with byte-identical output.**

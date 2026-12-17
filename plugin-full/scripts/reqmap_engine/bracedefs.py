@@ -35,6 +35,24 @@ _CONTROL = frozenset(("if", "for", "while", "switch", "catch", "do", "else",
                       "return", "sizeof"))
 
 
+# Match literals and comments in a single pass so neither opens the other.
+# C++ raw strings can contain unescaped quotes and span several lines.
+_C_TOKENS = re.compile(
+    r'(?P<comment>//[^\n]*|/\*[\s\S]*?(?:\*/|\Z))'
+    r'|R"(?P<delim>[^\s()\\]{0,16})\([\s\S]*?(?:\)(?P=delim)"|\Z)'
+    r'|"(?:\\[\s\S]|[^"\\\n])*(?:"|$)'
+    r"|(?<!\w)'(?:\\[\s\S]|[^'\\\n])*(?:'|$)", re.M)
+
+
+def c_visible(text, comments=True):  # implements: REQ-SCAN-992
+    """Blank literals in place. Keep comments for tags, hide them for RM038."""
+    def mask(m):
+        if comments and m.group("comment"):
+            return m.group()
+        return re.sub(r"[^\n]", " ", m.group())
+    return _C_TOKENS.sub(mask, text)
+
+
 def _mask_preprocessor(text):
     """Blank `#` lines and their backslash continuations, keeping newlines,
     so a brace inside a macro never moves the depth."""

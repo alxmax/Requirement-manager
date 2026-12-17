@@ -730,6 +730,30 @@ class StripLineTag(unittest.TestCase):  # tested-by: ARCH-INIT-012
     def _line(self, prefix):
         return "{}{}: {}".format(prefix, _ROLE, self._CID)
 
+    def test_wipe_keeps_code_around_comments_and_text_inside_strings(self):
+        # verifies: REQ-INIT-1161#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            cases = {
+                "a.cpp": ("int f() { /* implements: X-1 */ return 42; }",
+                          "int f() {  return 42; }"),
+                "b.html": ("<!-- implements: X-1 --><h1>Hello</h1>", "<h1>Hello</h1>"),
+                "c.py": ('s = "# implements: X-1"  # implements: Y-1',
+                         's = "# implements: X-1"'),
+                "d.py": ('s = """start\n# implements: X-1"""  # implements: Y-1',
+                         's = """start\n# implements: X-1"""'),
+                "e.cpp": ("int/* implements: X-1 */x;", "int x;"),
+                "f.cpp": ('const char *s = "// implements: X-1";',
+                          'const char *s = "// implements: X-1";'),
+            }
+            for name, (source, _) in cases.items():
+                _write(os.path.join(d, name), source + "\n")
+            for preview in (True, False):
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(R._wipe(os.path.join(d, "requirements"), d, preview), 0)
+                for name, (source, expected) in cases.items():
+                    with open(os.path.join(d, name), encoding="utf-8") as f:
+                        self.assertEqual(f.read(), (source if preview else expected) + "\n", name)
+
     def test_strips_trailing_code_comment(self):
         self.assertEqual(R._strip_line_tag(self._line("def f():  # ") + "\n"),
                          "def f():\n")
@@ -1769,6 +1793,25 @@ class DraftQuestions(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # teste
         verify = text.split("## Verify intent")[1].split("\n## ")[0]
         return text, [ln for ln in verify.splitlines() if ln.startswith("- ")]
 
+    def test_duplicate_keys_ask_at_the_overwrite(self):
+        # tested-by: REQ-EXTRACT-1165 @integration
+        # verifies: REQ-EXTRACT-1165#CASE-1
+        _, asks = self._draft("config.py", 'cfg = {"ms": 10,\n       "ms": 20}\n')
+        self.assertEqual(len(asks), 1)
+        self.assertIn("config.py:2", asks[0])
+        self.assertIn("Which value", asks[0])
+
+    def test_dictionary_keys_are_compared_per_dict(self):
+        # tested-by: REQ-EXTRACT-1165 @unit
+        # verifies: REQ-EXTRACT-1165#CASE-2
+        # verifies: REQ-EXTRACT-1165#CASE-3
+        src = 'a = {"a": 0, "nested": {"a": 2}, **other, key: 3}\nb = {"a": 2}\n'
+        self.assertFalse(R.draft_questions("cfg.py", src)[0])
+        src = 'def f():\n    return {1: "A", True: "B"}\n'
+        asks = R.draft_questions("cfg.py", src)[0]
+        self.assertEqual(len(asks), 1)
+        self.assertIn("overwrites", asks[0])
+
     def test_each_python_signal_is_one_located_question(self):  # verifies: REQ-EXTRACT-1099#CASE-1
         src = ("def load(p):\n"
                "    # TODO: retry on 429\n"
@@ -2635,6 +2678,30 @@ class Clarify(unittest.TestCase):  # tested-by: ARCH-CLARIFY-062  # tested-by: R
         self.assertTrue(vague)
         self.assertIn("quickly", vague[0]["question"])
 
+    def test_boundary_question_points_at_the_clause_once(self):
+        # tested-by: REQ-CLARIFY-1164 @integration
+        # verifies: REQ-CLARIFY-1164#CASE-1
+        clause = "The relay opens at least 100 ms after the pulse."
+        cases = ("CASE-1\n  Given 99 ms\n  When sampled\n  Then closed",
+                 "CASE-2\n  Given 101 ms\n  When sampled\n  Then open")
+        qs = self._qs([clause, "Output stays high above 100 ms."], cases)
+        q, = [item for item in qs if item["rule"] == "boundary-case"]
+        self.assertEqual((q["severity"], q["where"], q["quote"]),
+                         ("advisory", "clause 1", clause))
+        self.assertIn("exactly 100 ms", q["question"])
+
+    def test_boundaries_need_both_sides_in_one_unit(self):
+        # tested-by: REQ-CLARIFY-1164 @unit
+        # verifies: REQ-CLARIFY-1164#CASE-2
+        # verifies: REQ-CLARIFY-1164#CASE-3
+        from reqmap_engine.clarify import _boundary_questions
+        clause = "Open when t >= 100 ms."
+        for values in ("99 ms and 101 s", "99 ms, 100ms, 101 ms", "99 ms", "0.99 ms and 101 ms"):
+            self.assertFalse(list(_boundary_questions([clause], values)), values)
+        for text in ("Wait 100 ms.", clause + " [[REQ-OTHER-002]]", "Example: `t >= 100 ms`"):
+            self.assertFalse(list(_boundary_questions([text], "99 ms and 101 ms")))
+        self.assertEqual(len(list(_boundary_questions([clause], "99ms and 101ms"))), 1)
+
     def test_a_number_asks_nothing(self):  # verifies: REQ-CLARIFY-956#CASE-2
         for clause in ("`gate` retries 3 times before it fails.",
                        "`viewer` turns amber below 60.",
@@ -3329,7 +3396,8 @@ class BaselineInputs(unittest.TestCase):  # tested-by: ARCH-DRIFT-003  # tested-
             self.assertNotIn("RM016", self._rules(found))
 
     def test_a_member_lock_that_cannot_be_used_is_named(self):  # verifies: REQ-DRIFT-1103#CASE-2
-        unusable = {"schema": '{"_schema": 99, "members": {}}',
+        unusable = {"null": "null", "active record": '{"_schema":2,"members":{"AREA-E-001":[]}}',
+                    "schema": '{"_schema": 99, "members": {}}',
                     "old schema": '{"_schema": 1, "members": {}}',
                     "no schema": '{"members": {}}',
                     "corrupt": '{ not json',
@@ -3346,6 +3414,21 @@ class BaselineInputs(unittest.TestCase):  # tested-by: ARCH-DRIFT-003  # tested-
                 self.assertEqual(1, len(hit), label)
                 self.assertIn("_memberlock.json", str(hit[0]), label)
                 self.assertEqual("error", hit[0]["severity"], label)
+
+    def test_sync_preserves_an_unusable_contract_lock(self):
+        # verifies: REQ-DRIFT-1103#CASE-1
+        for bad in ("null", '{"AREA-E-001":42}'):
+            with tempfile.TemporaryDirectory() as d:
+                rq = self._baselined(d)
+                self._edit(rq)
+                path = os.path.join(rq, "_reqlock.json")
+                _write(path, bad)
+                self.assertIn("RM016", self._rules(self._run(d, strict=True)[1]))
+                rc, found, _ = self._run(d, update=True)
+                self.assertEqual(rc, 1)
+                self.assertIn("INPUT:baseline", self._rules(found))
+                with open(path, encoding="utf-8") as f:
+                    self.assertEqual(f.read(), bad)
 
     def test_an_absent_or_valid_baseline_is_not_a_problem(self):  # verifies: REQ-DRIFT-1103#CASE-3
         with tempfile.TemporaryDirectory() as d:
@@ -3369,7 +3452,7 @@ class BaselineInputs(unittest.TestCase):  # tested-by: ARCH-DRIFT-003  # tested-
             self.assertIn("RM019", self._rules(found))
 
     def test_a_drift_log_this_engine_cannot_keep_is_not_overwritten(self):  # verifies: REQ-DRIFT-1104#CASE-1
-        keep = {"newer schema": '{"_schema": 2, "accepted": {"B-C-001": {"hash": "ab", '
+        keep = {"null": "null", "newer schema": '{"_schema": 2, "accepted": {"B-C-001": {"hash": "ab", '
                                   '"reason": "keep me"}}}',
                 "corrupt": '{ not json', "not an object": '[1]',
                 "accepted not an object": '{"_schema": 1, "accepted": [1]}'}

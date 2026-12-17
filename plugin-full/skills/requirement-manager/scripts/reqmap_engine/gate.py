@@ -7,7 +7,8 @@ from .clarify import blocking_question_rules
 from .findings import collect_findings
 from .git import _git
 from .locks import (
-    DriftlogUnusable, compute_member_hashes, load_clarifylock, lock_path,
+    DriftlogUnusable, _contract_problems, compute_member_hashes,
+    load_clarifylock, lock_path,
     record_accepted_drift, save_clarifylock, save_lock,
     save_memberlock, warn_if_stale
 )
@@ -94,7 +95,7 @@ def run_gate_rules(ctx, strict=False):
     return errors, warns
 
 
-def _scope_members_since(since, code_root, members):
+def _scope_members_since(since, code_root, members, reqs, reqs_dir):
     # implements: ARCH-CHECK-006  # implements: ARCH-RULES-059
     # implements: REQ-CHECK-832  # implements: REQ-CHECK-833
     # implements: REQ-RULES-948
@@ -102,13 +103,16 @@ def _scope_members_since(since, code_root, members):
     back to the full set if git is unavailable or the ref is invalid."""
     if not since:
         return members, []
-    changed = _since_changed_files(since, code_root)
+    previous = set()
+    changed = _since_changed_files(since, code_root, previous, reqs_dir)
     if changed is None:
         warn = Finding("RM000", "warn", None,
-                       f"--since {since!r}: git diff failed or ref not found; "
+                       f"--since {since!r}: comparison unavailable; "
                        "falling back to full scan")
         return members, [warn]
-    filtered = {}
+    # Keep an empty entry for a removed tag only if its requirement
+    # still exists. RM006 then checks today's roles, never yesterday's.
+    filtered = {rid: [] for rid in sorted(previous.intersection(reqs))}
     for cap, entries in members.items():
         kept = [(role, fp, ln) for role, fp, ln in entries
                 if _path_key(os.path.join(code_root, fp)) in changed]
@@ -401,12 +405,14 @@ def cmd_check(ws, update_lock, strict=False, accept_drift=False, mode=None,
     # --since: scope checks to requirements whose member files changed since
     # ref. Fail-open: fall back to full scan with WARN if git is unavailable
     # or ref invalid.
-    members, pre_warns = _scope_members_since(since, code_root, members)
+    members, pre_warns = _scope_members_since(
+        since, code_root, members, reqs, reqs_dir)
     # built from the resolved locals, not from `ws` directly: `--since`
     # narrowed `members`, and `code_root` fell back to the cwd just above.
     ctx = GateContext(Workspace(reqs, members, reqs_dir, code_root,
                                 ac_cover, level_cover),
-                      since=since, full_members=full_members,
+                      since=None if pre_warns else since,
+                      full_members=full_members,
                       update_lock=update_lock)
     ctx.quiet = quiet
     # the CALLER's workspace carries the map-document cache, so the freshness
@@ -424,7 +430,12 @@ def cmd_check(ws, update_lock, strict=False, accept_drift=False, mode=None,
                   for message in getattr(reqs, "problems", ()))
     warns = pre_warns + warns
 
-    if update_lock and not getattr(reqs, "problems", ()):
+    # A missing baseline is first use. Overwriting a malformed contract
+    # baseline, however, would silently confirm edits we could not compare.
+    if update_lock and _contract_problems(reqs_dir):
+        errors.append(Finding("INPUT:baseline", "error", None,
+                              "restore _reqlock.json before syncing"))
+    elif update_lock and not getattr(reqs, "problems", ()):
         ctx.accepted_drift = set()
         ctx.demoted = demoted if demoted is not None else []
         refused = _advance_lock_and_report(ctx,

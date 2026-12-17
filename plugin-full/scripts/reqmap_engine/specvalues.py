@@ -12,6 +12,7 @@ side is right.
 """
 # implements: ARCH-RULES-059
 # implements: REQ-RULES-1143
+from decimal import Decimal, InvalidOperation
 import os
 import re
 
@@ -19,11 +20,12 @@ from . import wikilinks  # noqa: F401 - RM038 registers after RM037
 from . import planinput  # noqa: F401
 from .model import gate_rule
 from .sections import CONTRACT_LABELS, _from_any
+from .tags import _C_SOURCE_EXTS, _visible_lines
 from .text import _bullets
 
 _NUM = r"-?(?:0[xX][0-9a-fA-F]+|\d+(?:_\d+)*(?:,\d{3})*(?:\.\d+)?)"
 _CLAIM_RE = re.compile(
-    r"`([A-Za-z_]\w{2,})`\s*(?:\(\s*|(?:=|:|is|equals|is set to|set to)\s+)"
+    r"`([A-Za-z_]\w{2,})`\s*(?:\(\s*|(?:=|:)\s*|(?:is|equals|is set to|set to)\s+)"
     r"(" + _NUM + r")(?!\w|[.,]\d)")
 _MAX_FILE = 512 * 1024
 
@@ -34,8 +36,8 @@ def _value(tok):
     t = tok.replace(",", "").replace("_", "").strip()
     t = t.rstrip("uUlL") if "x" in t.lower() else t.rstrip("uUlLfF")
     try:
-        return float(int(t, 16)) if "x" in t.lower() else float(t)
-    except ValueError:
+        return Decimal(int(t, 16)) if "x" in t.lower() else Decimal(t)
+    except (ValueError, InvalidOperation):
         return None
 
 
@@ -53,7 +55,10 @@ def spec_claims(body):  # implements: REQ-RULES-1143
 def _def_patterns(name):
     n = re.escape(name)
     num = r"(" + _NUM + r")[uUlLfF]*"
-    return (re.compile(r"^\s*#\s*define\s+" + n + r"\s+\(?\s*" + num, re.M),
+    # A macro expression such as (1 << 4) does not define the value 1.
+    macro = (r"^[ \t]*#[ \t]*define[ \t]+" + n + r"[ \t]+\(?[ \t]*"
+             + num + r"[ \t]*\)?[ \t]*$")
+    return (re.compile(macro, re.M),
             re.compile(r"(?<![\w.>])" + n + r"\s*(?::[^=\n;]+)?=(?!=)\s*\(?\s*"
                        + num + r"\s*\)?(?=[ \t]*(?:[;,)\n}#]|//|/\*|$))"),
             re.compile(r"(?<![\w.>])" + n + r"\s*\{\s*" + num + r"\s*\}"))
@@ -73,6 +78,14 @@ def code_values(code_root, files, name):  # implements: REQ-RULES-1143
             continue
         if name not in text:
             continue
+        if fp.lower().endswith(_C_SOURCE_EXTS + (".inl",)):
+            from .bracedefs import c_visible
+            text = c_visible(text, comments=False)
+        elif fp.lower().endswith(".py"):
+            lines = text.split("\n")
+            visible = dict(_visible_lines(fp, lines))
+            text = "\n".join(visible.get(i, "").partition("#")[0]
+                             for i in range(1, len(lines) + 1))
         for rx in pats:
             for m in rx.finditer(text):
                 v = _value(m.group(1))
