@@ -13212,7 +13212,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:221"
+          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:225"
         },
         {
           "role": "implements",
@@ -15661,7 +15661,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:340"
+          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:344"
         },
         {
           "role": "implements",
@@ -20024,11 +20024,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:128"
+          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:132"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:203"
+          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:207"
         },
         {
           "role": "implements",

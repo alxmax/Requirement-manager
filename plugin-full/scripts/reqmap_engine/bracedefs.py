@@ -41,7 +41,7 @@ _C_TOKENS = re.compile(
     r'(?P<comment>//[^\n]*|/\*[\s\S]*?(?:\*/|\Z))'
     r'|R"(?P<delim>[^\s()\\]{0,16})\([\s\S]*?(?:\)(?P=delim)"|\Z)'
     r'|"(?:\\[\s\S]|[^"\\\n])*(?:"|$)'
-    r"|(?<!\w)'(?:\\[\s\S]|[^'\\\n])*(?:'|$)", re.M)
+    r"|(?<!\w)(?:u8|[LuU])?'(?:\\[\s\S]|[^'\\\n])*(?:'|$)", re.M)
 
 
 def c_visible(text, comments=True):  # implements: REQ-SCAN-992

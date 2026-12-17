@@ -119,9 +119,13 @@ class CppTraceComments(unittest.TestCase):  # tested-by: REQ-SCAN-992 @unit
                '// verifies: B-002#CASE-1\n// tested-by: B-002 @unit\n)msg";\n'
                "char c = '/'; /* implements: C-003 */\n"
                'auto x = "quote: \\""; // implements: D-004\n')
+        src += "".join(f"auto x{i} = {prefix}'/'; // implements: CHAR-{i}\n"
+                       for i, prefix in enumerate(("L", "U", "u", "u8")))
+        src += "auto count = 1'000; // implements: COUNT-01\n"
         _write(os.path.join(d, "a.cpp"), src)
         members, ac, levels = R.scan_all(d)
-        self.assertEqual(set(members), {"C-003", "D-004"})
+        expected = {"C-003", "D-004", "COUNT-01"} | {f"CHAR-{i}" for i in range(4)}
+        self.assertEqual(set(members), expected)
         self.assertEqual((ac, levels), ({}, {}))
 
 
