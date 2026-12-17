@@ -1718,6 +1718,34 @@ class CheckSince(unittest.TestCase):
         subprocess.run(["git", "-C", d, "commit", "-m", msg],
                        check=True, capture_output=True)
 
+    def test_since_sees_last_tag_removed_even_with_an_invalid_base(self):
+        # verifies: REQ-CHECK-828#CASE-4
+        for change in ("delete", "edit", "rename"):
+            with tempfile.TemporaryDirectory() as d:
+                self._init_git_repo(d)
+                root = Path(d) / "nested"
+                req = root / "requirements"
+                _write(str(req / "A-001.md"), _spec("A-001", ["Greet the user."]))
+                source = root / "two words.py"
+                _write(str(source), tag("A-001") + "\npass\n")
+                self._commit_all(d)
+                if change == "delete":
+                    source.unlink()
+                else:
+                    if change == "rename":
+                        source = source.rename(root / "renamed.py")
+                    _write(str(source), "pass\n")
+                self._commit_all(d, change)
+                for ref in ("HEAD~1", "unknown-revision"):
+                    p = subprocess.run(
+                        [sys.executable, "-X", "utf8", os.path.abspath(R.__file__),
+                         "gate", "--strict", "--since", ref, "--json"],
+                        cwd=root, encoding="utf-8", capture_output=True)
+                    self.assertEqual(p.returncode, 1, (ref, change, p.stdout, p.stderr))
+                    rules = {f["rule"] for f in json.loads(p.stdout)["findings"]}
+                    self.assertIn("RM006", rules)
+                    self.assertEqual("RM000" in rules, ref == "unknown-revision")
+
     def test_since_fallback_on_bad_ref(self):
         """--since with a non-existent ref falls back to full scan and emits WARN."""
         with tempfile.TemporaryDirectory() as d:

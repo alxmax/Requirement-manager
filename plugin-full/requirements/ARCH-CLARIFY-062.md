@@ -451,3 +451,41 @@ CASE-4 — a list of the wrong type is refused
   Given  `CLARIFY_FAILURE_WORDS` set to a single string instead of a list
   When   the config is applied
   Then   the key is reported and the default list stays in force
+
+---
+id: REQ-CLARIFY-1164
+status: draft
+level: code
+layer: feature
+satisfies: [ARCH-CLARIFY-062]
+---
+
+# Ask for the exact threshold between two examples
+
+## Description
+> The examples on either side of a threshold cannot distinguish a strict comparison
+> from an inclusive one. The author can decide what equality should do.
+
+Every bullet below is binding.
+- For an explicit comparison with a whole-number threshold, clarify asks what happens
+  at equality when cases mention lower and higher values in the same unit.
+- The advisory question quotes the clause and cites the nearest values on either side.
+- An example at equality suppresses the question. Each threshold and unit is asked once.
+- A plain number, an inline code example, a delegated clause or a stakeholder need
+  generates no boundary question.
+
+## Cases
+CASE-1 — examples on either side
+  Given  two clauses about a 100 ms limit and examples at 99 ms and 101 ms
+  When   the reader asks for clarification
+  Then   one advisory question quotes the first clause and asks about exactly 100 ms
+
+CASE-2 — equality or inadequate evidence
+  Given  an exact example, a single side or two different units
+  When   the reader asks for clarification
+  Then   the boundary check stays silent
+
+CASE-3 — incidental numbers
+  Given  an ordinary duration, a quoted expression or a delegated limit
+  When   examples mention nearby durations
+  Then   the boundary check stays silent

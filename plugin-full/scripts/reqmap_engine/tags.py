@@ -221,7 +221,7 @@ def _visible_lines(fp, lines):
     blanked. JS/TS: quoted strings, template and regex literals are blanked to
     the end of their line; a block comment's state is carried. Comments are
     kept — `code()  # implements: X` is a real tag.
-    Anything else: yielded unchanged.
+    C/C++ literals are blanked in place. Other languages pass through.
     
     Backtick spans are deliberately NOT stripped here. The callers disagree on
     that (see `_extract_coverage`), and folding it in would hide a difference
@@ -253,11 +253,18 @@ def _visible_lines(fp, lines):
         for i, raw in enumerate(lines, 1):
             s = raw.rstrip("\n\r")
             if in_triple is not None:
-                s, in_triple = _close_triple_quote(s, in_triple)
+                rest, in_triple = _close_triple_quote(s, in_triple)
+                s = None if rest is None else rest.rjust(len(s))
             if s is None:
                 continue
             s, in_triple = _strip_py_strings(s)
             yield i, s
+
+    elif ext in _C_SOURCE_EXTS or ext == ".inl":
+        from .bracedefs import c_visible
+        text = "\n".join(line.rstrip("\n\r") for line in lines)
+        if lines:
+            yield from enumerate(c_visible(text).split("\n"), 1)
 
     elif ext in JS_EXTS:
         from .jsmask import strip_js_strings  # only when a JS/TS file is read

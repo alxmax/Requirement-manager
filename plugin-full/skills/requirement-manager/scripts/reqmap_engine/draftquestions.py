@@ -32,6 +32,8 @@ _ASK = {
              "unit?",
     "dead": "can never run: it follows a return/raise. Delete it, or is "
             "the exit the bug?",
+    "duplicate-key": "overwrites an earlier literal key in this dictionary. "
+                     "Which value should the caller receive?",
     "discard": "discards a return value. Intended, or an unchecked error?",
 }
 _C_EXTS = (".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".inl")
@@ -95,7 +97,7 @@ def _magic(node):
 
 def _py_signals(src):
     # implements: ARCH-EXTRACT-008  # implements: REQ-EXTRACT-1099
-    """(line, kind) for every swallowed error, magic number inside a
+    """(line, kind) for repeated literal keys, swallowed errors, magic numbers inside a
     function, and statement after an unconditional exit. None for an
     unparseable file: the regex signals still apply."""
     try:
@@ -104,6 +106,14 @@ def _py_signals(src):
         return None
     out = []
     for fn in ast.walk(tree):
+        if isinstance(fn, ast.Dict):  # implements: REQ-EXTRACT-1165
+            seen = set()
+            for key in fn.keys:
+                # A computed key or **mapping has no known value here.
+                if isinstance(key, ast.Constant):
+                    if key.value in seen:
+                        out.append((key.lineno, "duplicate-key"))
+                    seen.add(key.value)
         if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
         for node in ast.walk(fn):
@@ -167,7 +177,8 @@ def draft_questions(rel, src):
         else ("comment markers, suppressions, " + _UNPARSED,
               "it does not tokenize as Python"))
     seen, items = set(), []
-    for n, kind in sorted(set(found)):
+    ordered = sorted(set(found), key=lambda k: (k[0], k[1] != "duplicate-key", k[1]))
+    for n, kind in ordered:
         if n in seen or not 0 < n <= len(lines):
             continue                     # one question per line is enough
         seen.add(n)

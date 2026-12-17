@@ -33,7 +33,7 @@ FIXTURES = [
 ]
 
 
-class RegexBefore(unittest.TestCase):
+class RegexBefore(unittest.TestCase):  # tested-by: REQ-SCAN-992 @unit
     def test_same_verdict_as_the_anchored_pattern(self):
         n = 0
         for s in FIXTURES:

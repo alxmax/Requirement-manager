@@ -54,6 +54,26 @@ verdict as text output,
 `--since <ref>` scopes it to requirements whose members changed since a git ref, and
 `--no-lint` / `--no-map-check` opt out of the two extras.
 
+When a change removes the last implementation tag, `--since` checks the requirement
+against the remaining code. If Git cannot supply the comparison, the full scan runs.
+Restore a damaged `_reqlock.json` from version control before running `sync`. A missing
+baseline on first use remains valid.
+
+### Questions worth reviewing
+
+- With a clause such as “Open when elapsed time >= 100 ms” and cases at 99 ms and
+  101 ms, `clarify ID` asks what should happen at 100 ms. An exact example silences it.
+  The check recognizes integer comparisons with `<`, `>`, `<=`, `>=`, `≤`, `≥`, “at least”,
+  “at most”, “above”, “below”, “more than” and “less than”. It compares the same written
+  unit only (ms, s, us, µs, Hz, bytes, km/h). Check that both examples describe the same
+  input. This is a wording hint, never a build failure.
+- When drafting from Python, a repeated constant key in a dictionary prompts a question
+  on the line where its value is overwritten. Computed keys and unpacked mappings are
+  outside this check. Existing requirements are left alone.
+- `gate --full` reports a mismatch between a stated constant such as `LIMIT` = 100 and
+  its literal definition. RM038 compares large integers exactly and skips compound C
+  macros. It does not evaluate expressions or decide which value is correct.
+
 **`gate` — the reports on the verdict.**
 
 | Flag | What it answers |

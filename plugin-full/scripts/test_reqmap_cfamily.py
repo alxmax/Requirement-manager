@@ -111,6 +111,24 @@ class CDraftQuestions(unittest.TestCase):  # tested-by: REQ-EXTRACT-1142 @unit
         self.assertIn("braces do not balance", partial[1])
 
 
+class CppTraceComments(unittest.TestCase):  # tested-by: REQ-SCAN-992 @unit
+    def test_literal_tags_do_not_count_as_members_or_coverage(self):
+        d = _repo(self)
+        src = ('const char *a = "// implements: A-001";\n'
+               'const char *b = R"msg(quoted " text\n'
+               '// verifies: B-002#CASE-1\n// tested-by: B-002 @unit\n)msg";\n'
+               "char c = '/'; /* implements: C-003 */\n"
+               'auto x = "quote: \\""; // implements: D-004\n')
+        src += "".join(f"auto x{i} = {prefix}'/'; // implements: CHAR-{i}\n"
+                       for i, prefix in enumerate(("L", "U", "u", "u8")))
+        src += "auto count = 1'000; // implements: COUNT-01\n"
+        _write(os.path.join(d, "a.cpp"), src)
+        members, ac, levels = R.scan_all(d)
+        expected = {"C-003", "D-004", "COUNT-01"} | {f"CHAR-{i}" for i in range(4)}
+        self.assertEqual(set(members), expected)
+        self.assertEqual((ac, levels), ({}, {}))
+
+
 class SpecValueAgainstCode(unittest.TestCase):  # tested-by: REQ-RULES-1143 @integration
     """RM038: a value a clause gives a named constant, against its code."""
 
@@ -139,6 +157,25 @@ class SpecValueAgainstCode(unittest.TestCase):  # tested-by: REQ-RULES-1143 @int
         self.assertIn("RM038 CFG-001", full)
         self.assertIn("`MAX_RETRIES` 3", full)
         self.assertIn("src/cfg.h:2 defines 5", full)
+
+    def test_adjacent_wide_integers_remain_distinct(self):
+        # verifies: REQ-RULES-1143#CASE-1
+        full, bare = self._gate(_repo(self), "- `LIMIT`=9007199254740992.\n",
+                                "#define LIMIT (9007199254740993ULL) // 64 bit\n")
+        self.assertIn("RM038 CFG-001", full)
+        self.assertIn("src/cfg.h:2 defines 9007199254740993", full)
+        self.assertNotIn("RM038", bare)
+
+    def test_a_comment_literal_or_expression_is_not_a_definition(self):
+        # verifies: REQ-RULES-1143#CASE-3
+        full, _ = self._gate(_repo(self), "- `LIMIT`: 16.\n",
+                             '/*\n#define LIMIT 9\n*/\n// LIMIT = 7;\n'
+                             'const char *s = "LIMIT = 8;";\n#define LIMIT (1 << 4)\n')
+        self.assertNotIn("RM038", full)
+        d = _repo(self)
+        _write(os.path.join(d, "a.py"), '# LIMIT = 7\ns = "LIMIT = 7;"\nLIMIT = 16\n')
+        self.assertEqual(R.specvalues.code_values(d, ["a.py"], "LIMIT"),
+                         [(16, "a.py", 3, "16")])
 
     def test_the_same_value_written_otherwise_is_not(self):  # verifies: REQ-RULES-1143#CASE-2
         full, _bare = self._gate(

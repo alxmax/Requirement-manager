@@ -14,7 +14,7 @@ _REGEX_BEFORE_CHARS = frozenset("(,=:[!&|?{};+-*%<>~^")
 
 
 def _regex_before(s, j):
-    """True when the `/` at `j` opens a regex literal. Read backwards from
+    r"""True when the `/` at `j` opens a regex literal. Read backwards from
     `j`: the last non-space character before it is an operator or an opening
     bracket, or there is none, or the text ends in the whole word `return` /
     `typeof`. It replaces the anchored pattern

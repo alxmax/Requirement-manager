@@ -1,6 +1,7 @@
 """`init`: scaffold, seed .reqmapignore, wipe."""
 import json
 import os
+import re
 import sys
 
 from . import ENGINE_DIR
@@ -13,47 +14,43 @@ from .versions import version_files
 from .parse import load_requirements
 from .scan import _walk_code, scan_members
 from .site import _site_default_target, _site_pages_bootstrap, cmd_site
-from .tags import TAG_RE, _findall_tags, _scan_file_tags
+from .tags import PROSE_EXTS, TAG_LIST_RE, _BACKTICK_RE, _findall_tags, _visible_lines
 from .workspace import Workspace
 
 
-def _strip_line_tag(line):
-    """Remove a reqmap membership-tag comment from a source line.
+_OPEN = re.compile(r"(<!--|/\*|#+|/{2,}|--|;)[ \t]*$")
 
-    Strips only when a comment marker (#, //, <!--) *directly opens* the tag —
-    i.e. nothing but whitespace sits between the marker and the tag id. A line
-    that merely mentions a tag in prose or a heading (e.g. a doc line
-    `# How implements: AREA-NAME-001 tags work`, or
-    `<!-- note --> ... implements: AREA-NAME-001 is required <!-- end -->`) is
-    left unchanged, so `init --wipe` never truncates documentation that
-    documents the tagging convention. A multi-char heading/banner marker
-    (`## `, `//// `) is removed whole rather than leaving a dangling bare `#`.
-    Lines with no tag are returned unchanged."""
-    m = TAG_RE.search(line)
-    if m is None:
+
+def _strip_line_tag(line, visible=None):  # implements: REQ-INIT-1161
+    """Use scanner offsets. A block comment can have code on either side.
+    Keep the delimiters around other comment text and never cut a suffix."""
+    raw = line.rstrip("\r\n")
+    visible = raw if visible is None else visible
+    if len(raw) != len(visible):
         return line
-    pre = line[:m.start()]
-    nl = ("\r\n" if line.endswith("\r\n")
-          else "\n" if line.endswith("\n") else "")
-    cut = -1
-    for marker in ("#", "//", "<!--", "/*", "--", ";"):
-        idx = pre.rfind(marker)
-        if marker == "--" and idx >= 2 and pre[idx - 2:idx] == "<!":
-            continue   # the tail of an HTML comment opener, handled as
-            # `<!--` above
-        # the marker opens the tag's comment only when the gap between the
-        # marker token and the tag id is whitespace-only; otherwise it is an
-        # unrelated heading / inline comment and must not anchor the cut
-        if idx > cut and pre[idx + len(marker):].strip() == "":
-            cut = idx
-    if cut < 0:
-        return line  # no comment marker directly opens the tag — leave
-        # unchanged
-    # walk back over a contiguous run of the same marker char (`## `, `//// `)
-    # so the whole heading/banner marker is removed, not just its last char
-    while cut > 0 and pre[cut - 1] == pre[cut]:
-        cut -= 1
-    return line[:cut].rstrip() + nl
+    result = raw
+    tail = raw
+    for hit in reversed(list(TAG_LIST_RE.finditer(visible))):
+        opening = _OPEN.search(raw, 0, hit.start())
+        if not opening:
+            continue
+        start, end = opening.start(), hit.end()
+        closer = {"<!--": "-->", "/*": "*/"}.get(opening.group(1))
+        tail = result[end:]
+        if closer and tail.lstrip().startswith(closer):
+            tail = tail.lstrip()[len(closer):]
+            # A C comment can be the only separator between two tokens.
+            if (closer == "*/" and tail and start and not raw[start - 1].isspace()
+                    and not tail[0].isspace()):
+                tail = " " + tail
+        elif closer or tail.strip():
+            start = hit.start()  # retain prose or an open multiline comment
+        result = result[:start] + tail
+    if result == raw:
+        return line
+    if not tail:
+        result = result.rstrip()
+    return result + line[len(raw):]
 
 
 def _wipe(reqs_dir, code_root, dry_run=False):
@@ -88,26 +85,16 @@ def _wipe(reqs_dir, code_root, dry_run=False):
             with open(fp, encoding="utf-8", errors="surrogateescape",
                       newline="") as f:
                 lines = f.readlines()
-            # Only the lines the SCANNER reads as tags. Cutting every
-            # TAG_RE hit sliced a tag-shaped string literal in a test
-            # fixture in half (`"# implements: X\n..."` -> `"`, a
-            # SyntaxError) and blanked the fenced examples in every README
-            # that documents the tagging convention.
-            hits = {ln for _role, _cid, ln
-                    in (_scan_file_tags(fp, lines) or [])}
-            # A line that was NOTHING but a tag comment leaves no blank
-            # line behind. `_strip_line_tag` blanks it (its own tested
-            # contract, and the right answer for `def f():  # implements:
-            # X`), but `init` now writes whole-line tags itself, so a wipe
-            # that left one blank per file would make init --wipe --> init
-            # grow the source a line at a time. implements: REQ-INITTAG-1008
+            visible = dict(_visible_lines(fp, lines))
+            prose = os.path.splitext(fp)[1].lower() in PROSE_EXTS
             new_lines = []
-            for i, l in enumerate(lines, 1):
-                if i not in hits:
-                    new_lines.append(l)
-                    continue
-                stripped = _strip_line_tag(l)
-                if stripped.strip():
+            for i, line in enumerate(lines, 1):
+                seen = visible.get(i, "")
+                if prose:
+                    seen = _BACKTICK_RE.sub(lambda m: " " * len(m.group()), seen)
+                stripped = _strip_line_tag(line, seen)
+                # implements: REQ-INITTAG-1008
+                if stripped == line or stripped.strip():
                     new_lines.append(stripped)
             if new_lines != lines:
                 if not dry_run:

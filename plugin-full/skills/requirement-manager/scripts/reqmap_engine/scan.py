@@ -305,7 +305,7 @@ def scan_all(code_root, reqs_dir=None, cache=False):
             e = old.get(rel)
             if (e and e.get("mtime_ns") == st.st_mtime_ns
                     and e.get("size") == st.st_size
-                    and "ac" in e and "lv" in e):
+                    and "ac" in e and "lv" in e and e.get("mask") == 2):
                 ent = e
         if ent is None:
             lines, _problem = read_source_lines(fp)
@@ -319,6 +319,7 @@ def scan_all(code_root, reqs_dir=None, cache=False):
                    "lv": [[cap, l, ln] for cap, d in lv.items()
                           for l, locs in d.items() for (_r, ln) in locs]}
             if use_cache:
+                ent["mask"] = 2  # C/C++ strings no longer count as trace tags
                 ent["mtime_ns"], ent["size"] = st.st_mtime_ns, st.st_size
         if use_cache:
             new[rel] = ent

@@ -549,3 +549,38 @@ CASE-3 — unbalanced braces are reported as not read
   Given  a C function with no closing brace
   When   its draft questions are computed
   Then   none is asked, and the note says its braces do not balance
+
+---
+id: REQ-EXTRACT-1165
+status: draft
+level: code
+layer: feature
+satisfies: [ARCH-EXTRACT-008]
+---
+
+# Ask which value a repeated Python dictionary key should have
+
+## Description
+> A later value silently replaces an earlier entry. A draft can point to that line
+> while leaving the intended result to the author.
+
+Every bullet below is binding.
+- A Python draft asks about the later occurrence of an equal constant key in one dictionary.
+- Each dictionary has its own set of literal keys. Dynamic keys and unpacking add none.
+- Python equality decides which literal keys coincide. The draft keeps one question per line.
+
+## Cases
+CASE-1 — the second value wins
+  Given  a configuration dictionary with a repeated string key on line 2
+  When   the engine drafts its requirement
+  Then   a question cites line 2 and asks which value the caller should receive
+
+CASE-2 — different dictionaries
+  Given  distinct dictionaries using the same key, a computed key and unpacking
+  When   the engine reads their signals
+  Then   none produces a duplicate-key question
+
+CASE-3 — equal literal values
+  Given  a dictionary with keys 1 and True on one line
+  When   the engine reads its signals
+  Then   exactly one question names the overwrite
