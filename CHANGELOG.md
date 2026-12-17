@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## plugin `v8.35.3` — 2026-12-17
+
+**`sync` and `gate` run faster, with byte-identical output.**
+
+- **The JS mask no longer costs quadratic time on long lines.** Deciding whether a `/` opens a regex literal searched an end-anchored pattern over the whole line before it, retried at every offset, once per `/`. `jsmask._regex_before` reads backwards from the `/` instead; the old pattern lives on only in `test_reqmap_speed.py` as the oracle. A 200 KB line with 5,000 slashes went from 9.6 s to milliseconds.
+- **A passing `sync` reviews the design once.** The advisory tail took the design summary from a second review of the whole tree; it now takes the one the map just wrote (`Workspace.map_data`). `_design_candidate_line` still computes it for any caller that passes none.
+- Every generated file and the stdout of both commands stay byte-identical. Engine `2026-12-17`.
+
 ## plugin `v8.35.2` — 2026-12-16
 
 **The directory edition names no web address.**

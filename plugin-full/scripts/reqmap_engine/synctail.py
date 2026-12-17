@@ -48,4 +48,7 @@ def after_passing_sync(a, ws):
     # repo could sync for months without ever meeting `dupes`, `design`, the
     # exemption list or the
     # fact that its corpus is flat.  # implements: REQ-AUDIT-973
-    _audit_summary(reqs, members, reqs_dir, code_root)
+    # The design summary is the one `cmd_map` just put in the map (the
+    # workspace keeps the assembled map), not a second review of the tree.
+    design = ws.map_data(code_root, with_design=True).get("design")
+    _audit_summary(reqs, members, reqs_dir, code_root, design)
