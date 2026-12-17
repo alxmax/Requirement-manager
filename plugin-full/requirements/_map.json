@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-14.3",
+  "engine_version": "2026-12-17",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -972,31 +972,31 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:122"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:125"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:135"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:142"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:143"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:150"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:155"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:162"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:166"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:173"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:188"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:195"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:223"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:230"
         },
         {
           "role": "implements",
@@ -1309,19 +1309,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:122"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:125"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:135"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:142"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:188"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:195"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:223"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:230"
         },
         {
           "role": "implements",
@@ -17655,7 +17655,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:155"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:162"
         },
         {
           "role": "implements",
@@ -17971,7 +17971,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:166"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:173"
         },
         {
           "role": "implements",
@@ -18631,7 +18631,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/jsmask.py:42"
+          "loc": "plugin-full/scripts/reqmap_engine/jsmask.py:63"
         },
         {
           "role": "implements",
@@ -19057,7 +19057,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:195"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:202"
         },
         {
           "role": "implements",
@@ -19316,7 +19316,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:143"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:150"
         },
         {
           "role": "implements",
@@ -19383,7 +19383,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:167"
+          "loc": "plugin-full/scripts/reqmap_engine/audittail.py:174"
         },
         {
           "role": "implements",
@@ -20276,7 +20276,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/jsmask.py:42"
+          "loc": "plugin-full/scripts/reqmap_engine/jsmask.py:63"
         },
         {
           "role": "implements",
@@ -32261,9 +32261,9 @@
     },
     {
       "month": "2026-12",
-      "count": 13,
+      "count": 14,
       "first": "2026-12-03",
-      "last": "2026-12-16",
+      "last": "2026-12-17",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -32277,11 +32277,20 @@
         "v8.34.0",
         "v8.35.0",
         "v8.35.1",
-        "v8.35.2"
+        "v8.35.2",
+        "v8.35.3"
       ],
       "landmark": "v8.35.0",
       "headline": "Release v8.35.0",
       "entries": [
+        {
+          "version": "v8.35.3",
+          "date": "2026-12-17",
+          "headline": "`sync` and `gate` run faster, with byte-identical output",
+          "body": "**`sync` and `gate` run faster, with byte-identical output.**\n\n- **The JS mask no longer costs quadratic time on long lines.** Deciding whether a `/` opens a regex literal searched an end-anchored pattern over the whole line before it, retried at every offset, once per `/`. `jsmask._regex_before` reads backwards from the `/` instead; the old pattern lives on only in `test_reqmap_speed.py` as the oracle. A 200 KB line with 5,000 slashes went from 9.6 s to milliseconds.\n- **A passing `sync` reviews the design once.** The advisory tail took the design summary from a second review of the whole tree; it now takes the one the map just wrote (`Workspace.map_data`). `_design_candidate_line` still computes it for any caller that passes none.\n- Every generated file and the stdout of both commands stay byte-identical. Engine `2026-12-17`.",
+          "first_commit": "2026-12-17",
+          "last_commit": "2026-12-17"
+        },
         {
           "version": "v8.35.2",
           "date": "2026-12-16",
@@ -32982,7 +32991,7 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 212,
+      "code_files": 213,
       "tagged_files": 207,
       "production_files": 173,
       "drift_files": 111

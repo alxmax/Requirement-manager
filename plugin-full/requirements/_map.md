@@ -1,6 +1,6 @@
 ---
-generated: 2026-12-16
-engine: 2026-12-14.3
+generated: 2026-12-17
+engine: 2026-12-17
 nodes: 390
 edges: 132
 design pass-rate: 97% (154/158 source files without a design candidate)
@@ -508,8 +508,8 @@ graph LR
   ARCH_AUDIT_065 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3626_5582
   f_plugin_full_scripts_reqmap_engine_audit_py_31_294["plugin-full/scripts/reqmap_engine/audit.py:31-294"]
   ARCH_AUDIT_065 -->|implements| f_plugin_full_scripts_reqmap_engine_audit_py_31_294
-  f_plugin_full_scripts_reqmap_engine_audittail_py_19_223["plugin-full/scripts/reqmap_engine/audittail.py:19-223"]
-  ARCH_AUDIT_065 -->|implements| f_plugin_full_scripts_reqmap_engine_audittail_py_19_223
+  f_plugin_full_scripts_reqmap_engine_audittail_py_19_230["plugin-full/scripts/reqmap_engine/audittail.py:19-230"]
+  ARCH_AUDIT_065 -->|implements| f_plugin_full_scripts_reqmap_engine_audittail_py_19_230
   f_plugin_full_scripts_reqmap_engine_relevel_py_20_220["plugin-full/scripts/reqmap_engine/relevel.py:20-220"]
   ARCH_AUDIT_065 -->|implements| f_plugin_full_scripts_reqmap_engine_relevel_py_20_220
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_35["plugin-full/scripts/reqmap_engine/rulesrepo.py:35"]
