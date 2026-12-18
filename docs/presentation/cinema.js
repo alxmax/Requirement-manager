@@ -661,7 +661,7 @@ function mountCinema() {
     if (e.target === sculpt && ["ArrowLeft", "ArrowRight", "Home"].includes(e.key)) {
       e.preventDefault();
       if (e.key === "Home") reset();
-      else target = clamp(target + (e.key === "ArrowLeft" ? -0.13 : 0.13), -1.6, 0.89);
+      else target = clamp(target + (e.key === "ArrowLeft" ? 0.13 : -0.13), -1.6, 0.89);
       return;
     }
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -683,6 +683,7 @@ function mountCinema() {
     }
   }
   function pointer(e) {
+    if (!e.isPrimary) return;
     if (e.target.closest("button,a,summary,dialog")) return;
     if (playing || jump) pause();
     if (e.button !== 0 || !set.contains(e.target)) return;
@@ -704,9 +705,12 @@ function mountCinema() {
       dy = e.clientY - grab.y;
     if (Math.hypot(dx, dy) > 6) grab.drag = true;
     if (!grab.drag) return;
-    if (realFull() && Math.abs(dy) > Math.abs(dx) && e.pointerType === "touch") {
-      seek(grab.orig - dy / h);
-      return;
+    if (realFull() && e.pointerType === "touch") {
+      if (!grab.mode) grab.mode = Math.abs(dy) > Math.abs(dx) ? "seek" : "rotate";
+      if (grab.mode === "seek") {
+        seek(grab.orig - dy / h);
+        return;
+      }
     }
     target = clamp(grab.a - dx * 0.004, -1.6, 0.89);
     tip = clamp(grab.l + dy * 0.002, -0.27, 0.23);
