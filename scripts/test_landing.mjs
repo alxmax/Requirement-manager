@@ -112,3 +112,32 @@ test("the film keeps both inputs stable and only fixes the empty greeting after 
   assert.ok(drift.includes('greet("") → "Hello, there!"'));
   assert.ok(fix.includes('name.strip() or "there"'));
 });
+
+test("dragging the front edge follows the pointer on both axes", () => {
+  // Exercise the page's actual pointer handler with a stationary starting pose.
+  const source = read("presentation/cinema.js");
+  const handler = source.match(/  function move\(e\) \{[\s\S]*?\n  \}/)[0];
+  const move = new Script(handler + "\nmove(event)");
+  function drag(x, y) {
+    const context = {
+      grab: { id: 1, x: 0, y: 0, a: 0, l: 0 },
+      event: { pointerId: 1, clientX: x, clientY: y, pointerType: "mouse" },
+      realFull: () => false,
+      clamp: (n, lo, hi) => Math.max(lo, Math.min(hi, n)),
+      target: 0,
+      tip: 0,
+    };
+    move.runInNewContext(context);
+    return context;
+  }
+  // The near edge projects to (-sin(roll), cos(roll) * cos(tilt)).
+  // Around the initial pose, decreasing either angle increases its screen coordinate.
+  for (const sign of [-1, 1]) {
+    const vertical = drag(0, sign * 60);
+    assert.ok(sign * vertical.tip < 0);
+    assert.equal(vertical.target, 0);
+    const horizontal = drag(sign * 60, 0);
+    assert.ok(sign * horizontal.target < 0);
+    assert.equal(horizontal.tip, 0);
+  }
+});
