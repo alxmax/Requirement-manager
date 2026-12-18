@@ -257,8 +257,7 @@ code{font:500 .86em var(--mono);background:var(--surface-hov);color:var(--fg);
 .stat b{color:var(--fg-secondary);font-weight:600}
 
 /* ── header ── */
-header{position:sticky;top:0;z-index:10;background:var(--chrome-glass);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+header{position:sticky;top:0;z-index:10;background:var(--surface);
   border-bottom:1px solid var(--border-soft)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg);
@@ -753,7 +752,7 @@ CASE-2 — an unknown email is not revealed
       <div class="cmds">
         <div class="cmd"><i>/</i>plugin marketplace add alxmax/requirement-manager</div>
         <div class="cmd"><i>/</i>plugin install requirement-manager-full@requirement-manager</div>
-        <div class="cmd"><i>$</i>apm install alxmax/requirement-manager/plugin
+        <div class="cmd"><i>$</i>apm install alxmax/requirement-manager/plugin-full
           <small>GitHub Copilot: the skill, with its engine</small></div>
         <div class="cmd"><i>$</i>python scripts/reqmap.py init</div>
         <div class="cmd"><i>ci</i>uses: alxmax/requirement-manager/check@v8

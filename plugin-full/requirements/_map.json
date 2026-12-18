@@ -2570,7 +2570,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:477"
+          "loc": "app/src/styles/app.css:475"
         },
         {
           "role": "implements",
@@ -2696,7 +2696,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:535"
+          "loc": "app/src/styles/app.css:533"
         },
         {
           "role": "implements",
@@ -22305,7 +22305,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:591"
+          "loc": "app/src/styles/app.css:589"
         },
         {
           "role": "implements",
@@ -26454,7 +26454,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:537"
+          "loc": "app/src/styles/app.css:535"
         },
         {
           "role": "implements",
@@ -26525,7 +26525,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:581"
+          "loc": "app/src/styles/app.css:579"
         },
         {
           "role": "implements",
@@ -32417,9 +32417,9 @@
     },
     {
       "month": "2026-12",
-      "count": 15,
+      "count": 16,
       "first": "2026-12-03",
-      "last": "2026-12-17",
+      "last": "2026-12-18",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -32435,11 +32435,20 @@
         "v8.35.1",
         "v8.35.2",
         "v8.35.3",
-        "v8.36.0"
+        "v8.36.0",
+        "v8.36.1"
       ],
       "landmark": "v8.36.0",
       "headline": "Ask about missing boundary examples and overwritten Python keys. Keep a removed implementation visible in review",
       "entries": [
+        {
+          "version": "v8.36.1",
+          "date": "2026-12-18",
+          "headline": "The presentation page and the viewer's bars stop crashing iOS Safari; the drift demo tells its story from the beginning",
+          "body": "**The presentation page and the viewer's bars stop crashing iOS Safari; the drift demo tells its story from the beginning.**\n\n- **Sticky bars lose their backdrop blur.** The presentation page's header and the viewer's top bar and tab bar blurred the content scrolling beneath them on every frame; on iOS Safari, over a page with two videos or a large graph, the renderer died after a few scrolls (\"a problem repeatedly occurred\"). All three now sit on a solid `--surface` background. The APM install line on the presentation page also names `plugin-full`, where `apm.yml` actually lives.\n- **`examples/hello-drift` starts green.** The spacing rule was part of the requirement from its first confirmation, and `hello.py` implemented it (`greet(\" Ada \")` → `Hello, Ada!`); CASE-1 uses the spaced name. The contract then gained a rule for an empty name — `Hello, there!` — and `hello.py` was not touched, which is what RM018 reports. Viewer `8.36.1`.",
+          "first_commit": "2026-12-18",
+          "last_commit": "2026-12-18"
+        },
         {
           "version": "v8.36.0",
           "date": "2026-12-17",

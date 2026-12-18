@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## plugin `v8.36.1` — 2026-12-18
+
+**The presentation page and the viewer's bars stop crashing iOS Safari; the drift demo tells its story from the beginning.**
+
+- **Sticky bars lose their backdrop blur.** The presentation page's header and the viewer's top bar and tab bar blurred the content scrolling beneath them on every frame; on iOS Safari, over a page with two videos or a large graph, the renderer died after a few scrolls ("a problem repeatedly occurred"). All three now sit on a solid `--surface` background. The APM install line on the presentation page also names `plugin-full`, where `apm.yml` actually lives.
+- **`examples/hello-drift` starts green.** The spacing rule was part of the requirement from its first confirmation, and `hello.py` implemented it (`greet(" Ada ")` → `Hello, Ada!`); CASE-1 uses the spaced name. The contract then gained a rule for an empty name — `Hello, there!` — and `hello.py` was not touched, which is what RM018 reports. Viewer `8.36.1`.
+
 ## plugin `v8.36.0` — 2026-12-17
 
 **Ask about missing boundary examples and overwritten Python keys. Keep a removed implementation visible in review.**
