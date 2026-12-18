@@ -1533,7 +1533,6 @@ body.cinema {
 }
 .closeup::backdrop {
   background: #071221b8;
-  backdrop-filter: blur(8px);
 }
 
 .closeup .dialogBar {

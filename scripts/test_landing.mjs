@@ -54,3 +54,10 @@ test("the close-up transcript stays in the accessibility tree on every viewport"
   for (const [, body] of rules) assert.doesNotMatch(body, /display:\s*none|visibility:\s*hidden/);
   assert.match(rules[0][1], /clip-path: inset\(50%\)/);
 });
+
+test("nothing on the presentation page blurs content behind it on the GPU", () => {
+  // backdrop-filter over the theatre's 3D layers and videos killed iOS Safari (v8.36.1);
+  // the ban is page-wide so a modal backdrop cannot reintroduce it.
+  for (const file of ["index.html", "presentation/landing.css"])
+    assert.doesNotMatch(read(file), /backdrop-filter/i);
+});

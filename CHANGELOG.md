@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
+
 ## plugin `v8.36.1` — 2026-12-18
 
 **The presentation page and the viewer's bars stop crashing iOS Safari; the drift demo tells its story from the beginning.**
