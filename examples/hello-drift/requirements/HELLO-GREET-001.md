@@ -12,9 +12,15 @@ owner: you
 
 Every bullet below is binding.
 - `greet(name)` returns `Hello, <name>!`, with spaces around `name` removed first.
+- An empty `name` greets `Hello, there!`.
 
 ## Cases
-CASE-1 — a name is greeted
-  Given  the name "Ada"
-  When   `greet("Ada")` runs
+CASE-1 — a name with stray spaces is greeted cleanly
+  Given  the name " Ada "
+  When   `greet(" Ada ")` runs
   Then   it returns "Hello, Ada!"
+
+CASE-2 — an empty name is greeted with a fallback
+  Given  an empty name
+  When   `greet("")` runs
+  Then   it returns "Hello, there!"
