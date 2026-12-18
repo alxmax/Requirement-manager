@@ -29,47 +29,64 @@ const glyph = (name, n = 20) =>
 // These illustrative snippets use the public examples/hello-drift requirement.
 // Keep example tags separate from actual requirement membership annotations.
 const greeting = "HELLO-GREET-001";
+// The same two calls run throughout. The spec changes the expected value
+// for an empty name. Its actual value changes only when the code is fixed.
+const namedCall = 'greet(" Ada ")';
+const emptyCall = 'greet("")';
+const namedResult = '"Hello, Ada!"';
+const emptyBefore = '"Hello, !"';
+const emptyAfter = '"Hello, there!"';
 const examples = [
   [
     "hello.py",
     "Python",
-    ["# implements: " + greeting, "def greet(name):", '    return "Hello, {}!".format(name)'],
-    "Hello, Ada!",
+    [
+      "# implements: " + greeting,
+      "def greet(name):",
+      '    return "Hello, {}!".format(name.strip())',
+    ],
+    `${namedCall} → ${namedResult}\n${emptyCall} → ${emptyBefore}`,
   ],
   [
     "test_hello.py",
     "Test suite",
-    ["# verifies: " + greeting + "#CASE-1", 'assert greet("Ada") == "Hello, Ada!"'],
+    [
+      "# verifies: " + greeting + "#CASE-1",
+      `assert ${namedCall} == ${namedResult}`,
+      `# Untested: ${emptyCall} → ${emptyBefore}`,
+    ],
     "✓  1 test passed",
   ],
   [
     greeting + ".md",
     "Requirement",
     [
-      "Greeting a user",
-      "CASE-1   Greet the user by name.",
-      "CASE-2   Trim spaces around the name.",
+      "CASE-1   Trim spaces around the name.",
+      `         ${namedCall} → ${namedResult}`,
+      `CASE-2   ${emptyCall} → ${emptyAfter}`,
     ],
-    "New acceptance case",
+    "New rule for empty names",
   ],
   [
-    "reqmap gate",
+    "reqmap gate + test_hello.py",
     "Review",
     [
       "WARN  RM018   /   DRIFT",
       "Re-check hello.py:1",
-      'Expected    "Hello, Ada!"',
-      'Actual      "Hello,  Ada !"',
+      `Expected    ${emptyCall} → ${emptyAfter}`,
+      `Actual      ${emptyCall} → ${emptyBefore}`,
     ],
-    "Two extra spaces",
+    "CASE-2 fails on the unchanged code",
   ],
   [
     "hello.py + test_hello.py",
     "Fix",
     [
-      'return "Hello, {}!".format(name.strip())',
-      "# verifies: " + greeting + "#CASE-2",
-      'assert greet(" Ada ") == "Hello, Ada!"',
+      "def greet(name):",
+      '    name = name.strip() or "there"',
+      '    return "Hello, {}!".format(name)',
+      `assert ${namedCall} == ${namedResult}`,
+      `assert ${emptyCall} == ${emptyAfter}`,
     ],
     "✓  2 tests passed",
   ],
@@ -109,31 +126,31 @@ const movieScenes = [
   [
     "Code",
     "Link<br><em>the code.</em>",
-    "A comment ties the Python function to HELLO-GREET-001. The name goes straight into the greeting, spaces and all.",
+    "The code trims spaces around Ada’s name. An empty field leaves a gap before the exclamation mark.",
     1,
   ],
   [
     "Tests",
     "The test<br><em>passes.</em>",
-    "The test points to the same requirement. It checks “Ada”, but what if the user types a space on either side?",
+    "The test covers a name with extra spaces. Nobody has specified what to say when the field is empty.",
     2,
   ],
   [
     "Spec",
     "A new rule<br><em>lands.</em>",
-    "The team adds a second case. The greeting must now ignore spaces at the beginning and end of the name.",
+    "The team adds a second case. An empty name should produce “Hello, there!” The rule for Ada stays the same.",
     0,
   ],
   [
     "Drift",
-    "Still green.<br><em>Still wrong.</em>",
-    "The old test passes. The gate flags the edited requirement for review. A new test reveals two extra spaces.",
+    "Same code.<br><em>Failed test.</em>",
+    "The gate flags hello.py for review. Ada’s test still passes. The new test gets “Hello, !” instead of “Hello, there!”",
     1,
   ],
   [
     "Fix",
     "Close<br><em>the gap.</em>",
-    "Trim the name and test the second case. A reviewer can now confirm the behavior and save the updated baseline.",
+    "Use “there” when the trimmed name is empty. The same two inputs now give the expected greetings. A reviewer can confirm the change.",
     1,
   ],
   [
