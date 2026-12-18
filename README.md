@@ -91,11 +91,12 @@ WARN  RM018 HELLO-GREET-001: DRIFT — contract changed since lock; re-check 1 m
 gate: PASS — link sync + drift + test links, readability, map freshness (advice: `gate --full`).
 ```
 
-`HELLO-GREET-001` was confirmed and `sync` recorded its contract. Then the contract changed:
-`greet(name)` must now strip the spaces around `name`. The code that backs it, `hello.py`, was
-never touched. Nothing else in the toolchain catches that; `gate` does, because the drift
-baseline in `_reqlock.json` hashes the requirement's own contract text, not just its
-existence.
+`HELLO-GREET-001` asked from the start for the spaces around `name` to be stripped, and
+`hello.py` did exactly that; a person confirmed it and `sync` recorded the contract. Then the
+contract gained one more rule — an empty name greets `Hello, there!` — and the code that backs
+it, `hello.py`, was never touched. Nothing else in the toolchain catches that; `gate` does,
+because the drift baseline in `_reqlock.json` hashes the requirement's own contract text, not
+just its existence.
 
 ## Run the gate in CI
 

@@ -2,9 +2,14 @@
 
 One requirement, one file, one contract change: the smallest thing `gate` can catch.
 
-`requirements/HELLO-GREET-001.md` was written, read and set to `confirmed`, and `sync`
-recorded its contract in `requirements/_reqlock.json`. Then the contract was edited: it now
-also asks `greet` to strip the spaces around `name`. `hello.py` was not touched.
+`requirements/HELLO-GREET-001.md` asked from the start for the spaces around `name` to be
+stripped — names arrive from forms with stray spaces — and `hello.py` does exactly that:
+`greet(" Ada ")` returns `Hello, Ada!`. A person read it, set `status: confirmed`, and
+`sync` recorded the contract in `requirements/_reqlock.json`. At that point the gate was
+green.
+
+Then the contract gained one more rule: an empty `name` greets `Hello, there!`. The code
+that backs it, `hello.py`, was not touched.
 
 Run the gate from this directory:
 
