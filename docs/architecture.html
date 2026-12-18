@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Requirement Manager</title>
 <meta name="description" content="One Markdown file per capability, a one-line tag in the code, and a gate that keeps the two in step.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<meta property="og:title" content="Requirement Manager — write it down, then keep it true">
+<meta property="og:description" content="One Markdown file per capability, a one-line tag in the code, and a gate that keeps the two in step. Offline by construction: no network code, no telemetry, no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alxmax.github.io/Requirement-manager/">
+<meta property="og:image" content="https://alxmax.github.io/Requirement-manager/requirement-manager-audit-engine.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Colours come from design/tokens.json — the same source as the requirement viewer.
    Everything between ##TOKENS## markers is written by scripts/gen_tokens.py; edit the
@@ -393,10 +400,17 @@ ul.list li::before{content:"";position:absolute;left:2px;top:.68em;width:6px;hei
 .install p code{background:rgba(255,255,255,.08);color:#ece5d6}
 .cmds{display:grid;gap:10px;align-content:center}
 .cmd{font:13.5px var(--mono);background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:11px 14px;
-  overflow-wrap:anywhere}
+  border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:11px 56px 11px 14px;
+  position:relative;overflow-wrap:anywhere}
 .cmd i{font-style:normal;color:#8d8577;margin-right:8px;user-select:none}
 .cmd small{display:block;font:12px var(--sans);color:#a59c89;margin-top:2px}
+.cmd-copy{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  font:600 11px var(--sans);color:var(--fg-muted);background:transparent;
+  border:1px solid var(--border-soft);border-radius:5px;padding:2px 9px;cursor:pointer}
+.cmd-copy:hover{color:var(--fg);border-color:var(--border-strong)}
+.proof{font:15px var(--sans);color:var(--fg-secondary);max-width:640px;
+  border-left:3px solid var(--accent);padding-left:12px}
+.proof a{color:var(--accent)}
 
 footer{padding:36px 0 48px;font-size:14px;color:var(--fg-muted)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
@@ -429,6 +443,8 @@ footer a:hover{color:var(--fg)}
       <a class="opt" href="#uses">What it's for</a>
       <a class="opt" href="#how">How it works</a>
       <a class="opt" href="#gate">The gate</a>
+      <a class="opt" href="#viewer">Map</a>
+      <a class="opt" href="#commands">Commands</a>
       <a class="opt" href="#install">Install</a>
       <!--##REQMAP:NAV##-->
 <nav class="nav-links"><a href="https://github.com/alxmax/Requirement-manager" target="_blank" rel="noopener">GitHub ↗</a></nav>
@@ -441,13 +457,16 @@ footer a:hover{color:var(--fg)}
 
 <div class="hero">
   <div class="wrap">
-    <div class="eyebrow">Claude Code plugin · GitHub Copilot skill · Python stdlib · any assistant</div>
+    <div class="eyebrow">Claude Code plugin · GitHub Copilot skill · Python stdlib · any assistant · nothing leaves your machine</div>
     <h1>Write down what the code should do. <span>Then keep it true.</span></h1>
     <p class="lead">
       One Markdown file per capability says what it must do. The code points back to it with a
       one-line comment. A small Python engine checks that the two never fall out of step — and
       draws a map of how everything connects.
     </p>
+    <p class="proof">On the demo repository the tool alone finds 3 of the 4 structural problems
+      in seconds, without anyone reading the code; Copilot adds the one-character bug that only
+      a reader catches. <a href="#video">Watch it happen →</a></p>
     <div class="actions">
       <a class="btn btn-primary" href="./map.html">Open the live map →</a>
       <a class="btn btn-secondary" href="#video">Watch the presentation</a>
@@ -750,12 +769,12 @@ CASE-2 — an unknown email is not revealed
         </p>
       </div>
       <div class="cmds">
-        <div class="cmd"><i>/</i>plugin marketplace add alxmax/requirement-manager</div>
-        <div class="cmd"><i>/</i>plugin install requirement-manager-full@requirement-manager</div>
-        <div class="cmd"><i>$</i>apm install alxmax/requirement-manager/plugin-full
+        <div class="cmd" data-copy="/plugin marketplace add alxmax/requirement-manager"><i>/</i>plugin marketplace add alxmax/requirement-manager</div>
+        <div class="cmd" data-copy="/plugin install requirement-manager-full@requirement-manager"><i>/</i>plugin install requirement-manager-full@requirement-manager</div>
+        <div class="cmd" data-copy="apm install alxmax/requirement-manager/plugin-full"><i>$</i>apm install alxmax/requirement-manager/plugin-full
           <small>GitHub Copilot: the skill, with its engine</small></div>
-        <div class="cmd"><i>$</i>python scripts/reqmap.py init</div>
-        <div class="cmd"><i>ci</i>uses: alxmax/requirement-manager/check@v8
+        <div class="cmd" data-copy="python scripts/reqmap.py init"><i>$</i>python scripts/reqmap.py init</div>
+        <div class="cmd" data-copy="uses: alxmax/requirement-manager/check@v8"><i>ci</i>uses: alxmax/requirement-manager/check@v8
           <small>GitHub Action: the same gate, in CI</small></div>
       </div>
     </div>
@@ -763,6 +782,26 @@ CASE-2 — an unknown email is not revealed
 </section>
 
 </main>
+
+<script>
+(function () {
+  var cmds = document.querySelectorAll(".cmd[data-copy]");
+  for (var i = 0; i < cmds.length; i++) (function (cmd) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cmd-copy"; b.textContent = "copy";
+    b.setAttribute("aria-label", "Copy the command to the clipboard");
+    b.addEventListener("click", function () {
+      var done = function () { b.textContent = "copied";
+        setTimeout(function () { b.textContent = "copy"; }, 1200); };
+      try {
+        navigator.clipboard.writeText(cmd.getAttribute("data-copy")).then(done, function () {
+          b.textContent = "select it"; });
+      } catch (e) { b.textContent = "select it"; }
+    });
+    cmd.appendChild(b);
+  })(cmds[i]);
+})();
+</script>
 
 <footer>
   <div class="wrap">
