@@ -1991,3 +1991,28 @@ body.cinema {
     display: block;
   }
 }
+/* Touch screens get flat planes. In preserve-3d every .rim (11 per plane), the shadow and
+   the face is its own composited layer: 39 layers of 720x440, rasterized at the plane's
+   scale and the phone's pixel ratio, which runs iOS Safari out of GPU memory and kills the
+   tab. Flattening paints each plane into one layer; the rims keep the edge with a Y offset. */
+@media (pointer: coarse), (max-width: 779px) {
+  .plane {
+    transform-style: flat;
+  }
+  .rim {
+    transform: translateY(calc((11 - var(--j)) * 0.9px)) !important;
+  }
+  .slabShadow {
+    transform: translateY(16px) scale(0.96);
+    box-shadow: 0 14px 30px #15355430;
+  }
+  .pos1 .slabShadow {
+    box-shadow: 0 14px 30px #053a9650;
+  }
+  .panelFace {
+    transform: none;
+  }
+  .shine {
+    display: none;
+  }
+}

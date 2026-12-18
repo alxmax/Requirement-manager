@@ -72,3 +72,13 @@ test("night mode follows the system theme and survives a reload", () => {
   const html = read("index.html");
   assert.match(html, /name="theme-color"[\s\S]*?prefers-color-scheme: dark/);
 });
+
+test("touch screens draw the sculpture's planes flat", () => {
+  // 3 planes x (11 rims + shadow + face) as preserve-3d layers ran iOS Safari out of GPU
+  // memory on load; touch and narrow viewports must flatten each plane into one layer.
+  const css = read("presentation/landing.css");
+  const block = css.match(/@media \(pointer: coarse\), \(max-width: 779px\) \{([\s\S]*?)\n\}/);
+  assert.ok(block, "touch media block");
+  assert.match(block[1], /\.plane\s*\{[^}]*transform-style:\s*flat/);
+  assert.match(block[1], /\.rim\s*\{[^}]*transform:[^;]*!important/);
+});
