@@ -749,7 +749,8 @@ function mountCinema() {
       }
     }
     target = clamp(grab.a - dx * 0.004, -1.6, 0.89);
-    tip = clamp(grab.l + dy * 0.002, -0.27, 0.23);
+    // A smaller rotateX brings the front edge down as the pointer moves down.
+    tip = clamp(grab.l - dy * 0.002, -0.27, 0.23);
   }
   function release(e) {
     if (grab?.id !== e.pointerId) return;
