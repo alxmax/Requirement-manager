@@ -44,3 +44,13 @@ test("walkthroughs retain the release videos and link to shipped slides", () => 
   assert.ok(originals.length >= 2);
   for (const [, url] of originals) assert.ok(sources.has(url), url);
 });
+
+test("the close-up transcript stays in the accessibility tree on every viewport", () => {
+  // openClip() hides the rendered panel from assistive tech, so the <pre> is the only copy
+  assert.match(read("presentation/cinema.js"), /panel\.setAttribute\("aria-hidden", "true"\)/);
+  const css = read("presentation/landing.css");
+  const rules = [...css.matchAll(/\.closeup pre\s*\{([^}]*)\}/g)];
+  assert.ok(rules.length >= 2);
+  for (const [, body] of rules) assert.doesNotMatch(body, /display:\s*none|visibility:\s*hidden/);
+  assert.match(rules[0][1], /clip-path: inset\(50%\)/);
+});

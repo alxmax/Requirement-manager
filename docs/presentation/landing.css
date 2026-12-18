@@ -1548,11 +1548,20 @@ body.cinema {
   padding: 6px;
 }
 .closeup pre {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip-path: inset(50%);
 }
 @media (max-width: 779px), (max-aspect-ratio: 100/103) {
   .closeup pre {
-    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
     font-size: 0.91rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
