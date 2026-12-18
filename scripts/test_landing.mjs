@@ -88,3 +88,27 @@ test("touch screens draw the sculpture's planes flat", () => {
   assert.match(cinema, /setProperty\("--ex"/);
   assert.match(cinema, /setProperty\("--ey"/);
 });
+
+test("the film keeps both inputs stable and only fixes the empty greeting after drift", () => {
+  // Read the same transcripts as the replay dialog without mounting a browser UI.
+  const source = read("presentation/cinema.js").replace(/mountCinema\(\);\s*$/, "");
+  const story = new Script(source + "\n[1, 2, 3, 4, 5].map(exampleText)");
+  const [code, tests, spec, drift, fix] = story.runInNewContext({
+    document: { getElementById: () => null },
+  });
+  const original = read("../examples/hello-drift/hello.py").trim();
+  assert.ok(code.includes(original));
+  const named = 'greet(" Ada ")';
+  const empty = 'greet("")';
+  const contract = read("../examples/hello-drift/requirements/HELLO-GREET-001.md");
+  for (const [call, expected] of [[named, '"Hello, Ada!"'], [empty, '"Hello, there!"']]) {
+    assert.ok(contract.includes(call) && contract.includes(expected));
+    assert.ok(spec.includes(call + " → " + expected));
+    assert.ok(fix.includes("assert " + call + " == " + expected));
+  }
+  assert.ok(tests.includes('assert greet(" Ada ") == "Hello, Ada!"'));
+  for (const scene of [code, tests, drift]) assert.ok(scene.includes('greet("") → "Hello, !"'));
+  for (const scene of [code, tests]) assert.ok(!scene.includes("there"));
+  assert.ok(drift.includes('greet("") → "Hello, there!"'));
+  assert.ok(fix.includes('name.strip() or "there"'));
+});

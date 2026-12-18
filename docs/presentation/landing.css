@@ -1952,6 +1952,10 @@ body.cinema {
   color: white;
   background: linear-gradient(125deg, #0749d8, #1686ef);
 }
+.footage[data-film="1"] .output {
+  white-space: pre;
+  font: 3.05cqw/1.45 Mono, monospace;
+}
 .footage[data-film="1"] .source div:first-child {
   color: #c2faff;
 }
