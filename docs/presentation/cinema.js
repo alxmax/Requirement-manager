@@ -708,7 +708,7 @@ function mountCinema() {
       seek(grab.orig - dy / h);
       return;
     }
-    target = clamp(grab.a + dx * 0.004, -1.6, 0.89);
+    target = clamp(grab.a - dx * 0.004, -1.6, 0.89);
     tip = clamp(grab.l + dy * 0.002, -0.27, 0.23);
   }
   function release(e) {
