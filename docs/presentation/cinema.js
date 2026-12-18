@@ -212,13 +212,6 @@ function mountCinema() {
     narr = $("#narration"),
     play = $("#player"),
     orb = $("#orbit");
-  try {
-    const stored = localStorage.getItem("rm-theme");
-    baseDark = stored ? stored === "night" : matchMedia("(prefers-color-scheme: dark)").matches;
-  } catch {
-    baseDark = matchMedia("(prefers-color-scheme: dark)").matches;
-  }
-  if (baseDark) applyTheme();
   const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n)),
     mix = (a, b, f) => a + (b - a) * f,
     ease = (n) => {
@@ -248,6 +241,13 @@ function mountCinema() {
     last = performance.now(),
     jump = null,
     observing = true;
+  try {
+    const stored = localStorage.getItem("rm-theme");
+    baseDark = stored ? stored === "night" : matchMedia("(prefers-color-scheme: dark)").matches;
+  } catch {
+    baseDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  if (baseDark) applyTheme();
   // Six transitions plus a short hold on the final state. One unit is one chapter.
   const end = 6.14,
     realFull = () =>
