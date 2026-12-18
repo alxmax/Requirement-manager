@@ -212,6 +212,13 @@ function mountCinema() {
     narr = $("#narration"),
     play = $("#player"),
     orb = $("#orbit");
+  try {
+    const stored = localStorage.getItem("rm-theme");
+    baseDark = stored ? stored === "night" : matchMedia("(prefers-color-scheme: dark)").matches;
+  } catch {
+    baseDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  if (baseDark) applyTheme();
   const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n)),
     mix = (a, b, f) => a + (b - a) * f,
     ease = (n) => {
@@ -260,6 +267,13 @@ function mountCinema() {
     n = clamp(n, 0, end);
     if (realFull()) virtual = n;
     else window.scrollTo({ top: (n / end) * len, behavior: "instant" });
+  }
+  function applyTheme() {
+    document.body.classList.toggle("night", baseDark);
+    const b = $("#theme");
+    b.innerHTML = glyph(baseDark ? "sun" : "moon");
+    b.title = baseDark ? "Light mode" : "Dark mode";
+    b.setAttribute("aria-label", b.title);
   }
   function caption() {
     let name = playing ? "Pause" : p >= 6 ? "Replay" : "Play";
@@ -593,10 +607,10 @@ function mountCinema() {
     }
     if (b.id === "theme") {
       baseDark = !baseDark;
-      document.body.classList.toggle("night", baseDark);
-      b.innerHTML = glyph(baseDark ? "sun" : "moon");
-      b.title = baseDark ? "Light mode" : "Dark mode";
-      b.setAttribute("aria-label", b.title);
+      try {
+        localStorage.setItem("rm-theme", baseDark ? "night" : "day");
+      } catch {}
+      applyTheme();
     }
     if (b.id === "cam") reset();
     if (b.id === "fullScreen") fullscreen();

@@ -61,3 +61,14 @@ test("nothing on the presentation page blurs content behind it on the GPU", () =
   for (const file of ["index.html", "presentation/landing.css"])
     assert.doesNotMatch(read(file), /backdrop-filter/i);
 });
+
+test("night mode follows the system theme and survives a reload", () => {
+  // The page must read the OS preference on load (phone bug: dark system, light page)
+  // and remember a manual override; storage access is guarded for private mode.
+  const cinema = read("presentation/cinema.js");
+  assert.match(cinema, /prefers-color-scheme: dark/);
+  assert.match(cinema, /localStorage\.getItem\("rm-theme"\)/);
+  assert.match(cinema, /localStorage\.setItem\("rm-theme"/);
+  const html = read("index.html");
+  assert.match(html, /name="theme-color"[\s\S]*?prefers-color-scheme: dark/);
+});
