@@ -80,5 +80,11 @@ test("touch screens draw the sculpture's planes flat", () => {
   const block = css.match(/@media \(pointer: coarse\), \(max-width: 779px\) \{([\s\S]*?)\n\}/);
   assert.ok(block, "touch media block");
   assert.match(block[1], /\.plane\s*\{[^}]*transform-style:\s*flat/);
-  assert.match(block[1], /\.rim\s*\{[^}]*transform:[^;]*!important/);
+  assert.match(block[1], /\.rim\s*\{[^}]*transform:[^;]*var\(--ey[^;]*!important/);
+  // A fixed offset grows as a plane turns face-on, the reverse of real depth; the offset
+  // must follow each plane's tilt and roll, which cinema.js publishes every frame.
+  const cinema = read("presentation/cinema.js");
+  assert.match(cinema, /Math\.tan\(tilt\)/);
+  assert.match(cinema, /setProperty\("--ex"/);
+  assert.match(cinema, /setProperty\("--ey"/);
 });

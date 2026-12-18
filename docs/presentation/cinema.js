@@ -432,6 +432,11 @@ function mountCinema() {
       el.style.opacity = opacity;
       el.style.zIndex = String(5 - i + (idx && movieScenes[idx][3] === i ? 5 : 0));
       el.style.setProperty("--beam", ((t * 15 + i * 39) % 210) - 60 + "%");
+      // Flat planes (touch screens) fake the rims' depth: an offset k in the plane maps to
+      // k*cos(tilt) on screen, a depth d to d*sin(tilt), so k = d*tan(tilt), undone for roll.
+      const depth = Math.max(-3.5, Math.min(3.5, Math.tan(tilt)));
+      el.style.setProperty("--ex", (Math.sin(roll) * depth).toFixed(3));
+      el.style.setProperty("--ey", (Math.cos(roll) * depth).toFixed(3));
     }
     // Project attachment points with the same perspective and Euler angles as the planes.
     function point(i, u, v) {
