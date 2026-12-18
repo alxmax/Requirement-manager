@@ -1,0 +1,46 @@
+// Offline checks for GitHub Pages. Run with node --test scripts/test_landing.mjs.
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { test } from "node:test";
+import { Script } from "node:vm";
+
+const docs = new URL("../docs/", import.meta.url);
+const read = (file) => readFileSync(new URL(file, docs), "utf8");
+const index = read("index.html");
+
+test("the project URL opens the presentation and loads its local assets in order", () => {
+  assert.doesNotMatch(index, /http-equiv=["']refresh/i);
+  for (const id of ["theatre", "sculpture", "scenes", "videos", "start"]) {
+    assert.ok(index.includes(`id="${id}"`), id);
+  }
+  assert.match(index, /href="\.\/architecture\.html"/);
+  assert.match(index, /href="\.\/map\.html"/); // map.html is generated during deployment
+  const files = Array.from(index.matchAll(/<script defer src="([^"]+)"/g), (m) => m[1]);
+  assert.deepEqual(
+    files,
+    ["videos", "gallery", "cinema"].map((n) => `./presentation/${n}.js`),
+  );
+  for (const file of files) new Script(read(file), { filename: file });
+  const css = "./presentation/landing.css";
+  assert.ok(index.includes(`href="${css}"`));
+  const fonts = [...read(css).matchAll(/url\(["']?([^"')]+\.woff2)/g)];
+  assert.ok(fonts.length);
+  for (const [, path] of fonts) assert.ok(existsSync(new URL(path, new URL(css, docs))), path);
+});
+
+test("walkthroughs retain the release videos and link to shipped slides", () => {
+  const script = new Script(read("presentation/videos.js") + "\nwalkthroughVideos");
+  const entries = script.runInNewContext();
+  const sources = new Set();
+  for (const entry of entries) {
+    assert.ok(entry.title.trim());
+    if (!entry.src) continue; // announced, not yet playable
+    assert.ok(entry.description.trim());
+    assert.ok(!sources.has(entry.src), entry.title);
+    sources.add(entry.src);
+    for (const [, path] of entry.slides || []) assert.ok(existsSync(new URL(path, docs)), path);
+  }
+  const originals = [...read("architecture.html").matchAll(/<source src="([^"]+\.mp4)"/g)];
+  assert.ok(originals.length >= 2);
+  for (const [, url] of originals) assert.ok(sources.has(url), url);
+});

@@ -32,6 +32,8 @@ The marketplace lists two editions of the plugin:
 - `requirement-manager-full` adds the engine, its MCP server and the pre-commit hook. The
   engine runs under Claude, Copilot, Cursor, Codex, Gemini or in CI.
 
+**[Interactive introduction](https://alxmax.github.io/Requirement-manager/)** · [Video walkthroughs](https://alxmax.github.io/Requirement-manager/#videos)
+
 **▶ [Live requirement map](https://alxmax.github.io/Requirement-manager/map.html)** —
 this repo's own requirement graph, republished on every push to `main`.
 

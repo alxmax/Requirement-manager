@@ -134,6 +134,9 @@ app/viewer.html
 app/vite.config.js
 app/scripts/install-viewer.mjs
 docs/index.html
+# Static assets for the hand-authored Pages landing page above. The interactive
+# example illustrates the independent examples/hello-drift requirement.
+docs/presentation/**
 docs/audit/**
 scripts/benchmark_scan.py
 
