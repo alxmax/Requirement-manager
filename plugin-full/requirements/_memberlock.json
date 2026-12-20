@@ -95,7 +95,7 @@
     "ARCH-SELFGATE-039": {
       "scripts/bundle_skill_engine.py": "2512d70ffb8e9bc24ed770e50ed867f066a9149fdd8ae19ceeb9b7b4e84d43d3",
       "scripts/changelog_notes.py": "89166efdb420e6ddb62b5c17d9515dee46e86a6e948eb2bffc0b61a51d9a4f1b",
-      "scripts/check_engine_budget.py": "38a07b075fdef0232bb207b6c2074283601eee73a9ae5976ebdaf329063c4925",
+      "scripts/check_engine_budget.py": "2d5140f9c2c19ffb23cec80250497cce8dd88e21b959592d8e51d42f92ef7b7d",
       "scripts/check_engine_bump.py": "932755e793aa6382a307ec5a6778e3c6151645fe335641aefc7945f792c1c8c4",
       "scripts/check_engine_perf.py": "e40efe01de81aa0125be1134afd5463d29631329012baf5505947995de00089f",
       "scripts/check_versions.py": "d03219ba846c71ec634cdaa5c2542d16edc849d8bea6a2e42cfaec227c8cfb84",

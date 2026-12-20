@@ -4204,6 +4204,37 @@ class CasesCmdRegistry(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  #
             self.assertNotIn("site-packages", origin, "{} looks third-party: {}".format(name, origin))
 
 
+class EngineIsStdlibOnly(unittest.TestCase):
+    """ADR-0001 and ADR-0104: the engine imports nothing outside the standard
+    library, not even optionally behind a try/except fallback."""
+
+    @unittest.skipUnless(hasattr(sys, "stdlib_module_names"), "Python 3.10+ lists the stdlib")
+    def test_every_engine_import_is_the_stdlib_or_the_engine(self):
+        here = os.path.dirname(os.path.abspath(R.__file__))
+        pkg = os.path.join(here, "reqmap_engine")
+        files = [os.path.join(here, "reqmap.py")] + [
+            os.path.join(pkg, fn) for fn in sorted(os.listdir(pkg)) if fn.endswith(".py")]
+        own = {"reqmap", "reqmap_engine"}
+        outside = []
+        for path in files:
+            with open(path, encoding="utf-8") as f:
+                tree = ast.parse(f.read(), path)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                    names = [node.module]
+                else:
+                    continue    # a relative import is the package itself
+                for name in names:
+                    top = name.split(".")[0]
+                    if top not in sys.stdlib_module_names and top not in own:
+                        outside.append("{}:{} {}".format(
+                            os.path.relpath(path, here), node.lineno, name))
+        self.assertGreater(len(files), 50)
+        self.assertEqual([], outside)
+
+
 class CasesFindings(unittest.TestCase):  # tested-by: ARCH-FINDINGS-010  # tested-by: REQ-FINDINGS-853
     def test_findings_writes_single_file(self):  # verifies: REQ-FINDINGS-853#CASE-2
         with tempfile.TemporaryDirectory() as d:
