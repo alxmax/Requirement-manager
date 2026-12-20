@@ -3,7 +3,7 @@ generated: 2026-12-20
 engine: 2026-12-17.1
 nodes: 392
 edges: 132
-design pass-rate: 97% (154/158 source files without a design candidate)
+design pass-rate: 97% (155/159 source files without a design candidate)
 ---
 
 # Requirement Map

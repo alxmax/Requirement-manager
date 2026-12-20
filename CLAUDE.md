@@ -48,6 +48,7 @@ python -X utf8 scripts/test_changelog_notes.py    # CI runs it with cwd=scripts/
 python -X utf8 scripts/test_cross_tool.py         # seeds the engine into a tempdir, runs sync -> gate -> map
 python -X utf8 scripts/test_engine_staleness.py   # the only thing that exercises check/engine_staleness.py before it ships
 node --test scripts/test_landing.mjs              # the Pages landing page (docs/index.html + docs/presentation/), offline
+node --test scripts/smoke_landing.mjs             # the same page in headless Chrome (Node 22+, CHROME_PATH to pick the browser)
 ```
 
 ### CI and hooks

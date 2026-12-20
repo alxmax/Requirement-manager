@@ -241,6 +241,22 @@ jobs:
             exit 1
           fi
 
+  # The Pages landing page loaded in a real browser. test_landing.mjs (in `tests`)
+  # reads the files; this loads docs/ in headless Chrome and fails on an exception
+  # while mounting or scrolling, a console error or a local file that does not load
+  # — the mount crash that shipped in the presentation (a variable read before its
+  # declaration) passed every file-level check. No packages: the runner's Chrome,
+  # driven over the DevTools protocol with Node 22+'s built-in WebSocket.
+  landing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Landing page in headless Chrome
+        run: node --test scripts/smoke_landing.mjs
+
   # The repository's own gate run through the Action consumers pin, so a change
   # that breaks the Action fails here before `check@v8` is moved onto it. It uses
   # `./check`, the Action at this commit: the release job force-moves `@v8` onto
