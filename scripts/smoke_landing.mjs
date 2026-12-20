@@ -79,6 +79,9 @@ before(async () => {
       if (m) clearTimeout(timer), ok(m[1]);
     });
     chrome.on("exit", (code) => fail(new Error("Chrome exited " + code + ":\n" + err)));
+    // A CHROME_PATH that does not exist or cannot run: spawn reports it here, not on exit.
+    chrome.on("error", (e) => (clearTimeout(timer), fail(new Error("cannot run " + exe + ": "
+      + e.message))));
   });
   browser = new WebSocket(endpoint);
   await new Promise((ok, fail) => ((browser.onopen = ok), (browser.onerror = fail)));
@@ -115,11 +118,16 @@ async function visit({ width, height, mobile, scheme }) {
   const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
   const call = (method, params) => send(method, params, sessionId);
   const problems = [];
-  let loaded;
+  const page = origin + "/index.html";
+  let loaded, committed = false;
   const onLoad = new Promise((ok) => (loaded = ok));
   const listen = ({ method, params, sessionId: from }) => {
     if (from !== sessionId) return;
-    if (method === "Page.loadEventFired") loaded();
+    // The load event counts only once the main frame holds the page: a late one
+    // from the initial about:blank would start scrolling before the page exists.
+    if (method === "Page.frameNavigated" && !params.frame.parentId)
+      committed = params.frame.url === page;
+    if (method === "Page.loadEventFired" && committed) loaded();
     if (method === "Runtime.exceptionThrown") {
       const d = params.exceptionDetails;
       problems.push("exception: " + (d.exception?.description || d.text));
@@ -146,7 +154,7 @@ async function visit({ width, height, mobile, scheme }) {
     await call("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-color-scheme", value: scheme }],
     });
-    await call("Page.navigate", { url: origin + "/index.html" });
+    await call("Page.navigate", { url: page });
     let timer;
     await Promise.race([onLoad, new Promise((ok, fail) => {
       timer = setTimeout(() => fail(new Error("the page did not load in 20 s")), 20000);
