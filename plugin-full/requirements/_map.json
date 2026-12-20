@@ -18285,7 +18285,7 @@
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:400"
+          "loc": ".github/workflows/ci.yml:416"
         },
         {
           "role": "tested-by",
@@ -21488,7 +21488,7 @@
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:252"
+          "loc": ".github/workflows/ci.yml:268"
         },
         {
           "role": "tested-by",
@@ -32903,8 +32903,8 @@
     }
   ],
   "design": {
-    "files": 158,
-    "clean_files": 154,
+    "files": 159,
+    "clean_files": 155,
     "score": 97,
     "candidates": {
       "encapsulation": 1,
@@ -33179,9 +33179,9 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 214,
+      "code_files": 215,
       "tagged_files": 208,
-      "production_files": 173,
+      "production_files": 174,
       "drift_files": 111
     },
     "suggestions": {},
