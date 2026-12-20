@@ -155,3 +155,6 @@ examples/**
 # already reads. Left in the tree, every member is counted twice.
 build/**
 *.egg-info/**
+
+# Cargo generated sources and build artifacts
+native/target/**

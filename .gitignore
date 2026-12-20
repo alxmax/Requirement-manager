@@ -50,3 +50,6 @@ build/
 
 # Videos are release assets (v8.33.1), not repository files: the plugin directory refuses a file over 5 MiB
 docs/*.mp4
+
+# Local native builds
+/native/target/
