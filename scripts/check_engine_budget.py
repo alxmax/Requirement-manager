@@ -98,7 +98,8 @@ PACKAGE = "reqmap_engine"
 # steps; each named step costs its def, docstring and return.
 # Moved to 7,500 by the maintainer's decision (ADR-0095), leaving room
 # above the measured core.
-CORE_LOGICAL_BUDGET = 7500
+# Moved to 8,000 by the maintainer's decision (ADR-0103): the core was 7,402.
+CORE_LOGICAL_BUDGET = 8000
 # An alarm, not a target (ADR-0053): the maintainer's line in the sand for
 # the whole vendored engine, in physical lines. It moves only by decision.
 # Moved to 21,000 by the maintainer's decision, recorded in ADR-0086.
