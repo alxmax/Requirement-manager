@@ -2526,6 +2526,35 @@ class EngineVersionFreshness(unittest.TestCase):  # tested-by: ARCH-MAP-007  # t
                 code = R.cmd_map(R.Workspace(reqs, {}, rd), d, True)
             self.assertEqual(code, 0, buf.getvalue())
 
+    def test_a_release_span_alone_is_not_stale(self):  # verifies: REQ-MAP-871#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            rd = os.path.join(d, "requirements")
+            _write(os.path.join(rd, "AREA-A-001.md"), REQ.format(id="AREA-A-001", status="baseline", layer="bus", extra="", title="A"))
+            _write(os.path.join(d, "CHANGELOG.md"),
+                   "# Changelog\n\n## plugin `v1.1.0` — 2026-01-21\n\n**Second.**\n\n"
+                   "## plugin `v1.0.0` — 2026-01-18\n\n**First.**\n")
+            reqs = R.load_requirements(rd)
+            ws = R.Workspace(reqs, {}, rd)
+            with redirect_stdout(io.StringIO()):
+                R.cmd_map(ws, d)
+            p = os.path.join(rd, "_map.json")
+            with open(p, encoding="utf-8") as f:
+                data = json.load(f)
+            entry = data["history"][0]["entries"][0]
+            self.assertEqual("v1.1.0", entry["version"])
+            # What a tag pushed after the commit does: the point becomes a span.
+            entry["first_commit"], entry["last_commit"] = "2026-01-19", "2026-01-21"
+            _write(p, json.dumps(data, indent=2))
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(R.cmd_map(ws, d, True), 0, buf.getvalue())
+            entry["headline"] = "Something else"
+            _write(p, json.dumps(data, indent=2))
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(R.cmd_map(ws, d, True), 1, buf.getvalue())
+            self.assertIn("_map.json", buf.getvalue())
+
 
 class ClosedPipe(unittest.TestCase):  # tested-by: ARCH-PIPE-046  # tested-by: REQ-PIPE-893
     def test_broken_pipe_and_windows_einval_exit_zero(self):  # verifies: REQ-PIPE-893#CASE-1  # verifies: ARCH-PIPE-046#CASE-1

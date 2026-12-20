@@ -115,6 +115,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0102](0102-a-call-with-no-verb-says-what-to-run-next.md) | A call with no verb says what to run next, and help shows the everyday flags first | Accepted |
 | [0103](0103-the-core-budget-moves-to-8000.md) | The core budget moves to 8,000 | Accepted |
 | [0104](0104-no-native-backend.md) | The engine gets no native backend, and a test holds it to the standard library | Rejected |
+| [0105](0105-release-spans-are-not-compared-for-freshness.md) | A release's span is left out of the map's freshness check | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is
