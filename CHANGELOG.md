@@ -6,6 +6,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.36.2` — 2026-12-21
+
+**`gate --full` runs a third faster and `ask --dupes` two fifths faster, with the same output.**
+
+- **Each file is masked once.** The scan masked every file twice, once for `verifies:` coverage and once for membership tags; both now read one pass. A line without a colon is skipped, since every built-in tag has one; a custom `TRACE_TAGS` pattern still sees every line.
+- **A requirement body is walked once.** The section walk and the acceptance parse are memoised per body text (512 bodies, none over 16 KiB). Each caller gets its own copy, so editing a returned criterion never changes what the next caller reads.
+- **`dupes` computes each vector's norm once**, not once per pair. A C/C++ definition's line numbers come from one sorted list of newline offsets instead of a recount from the start of the file per block.
+- Measured on this repository, Windows, median of five runs: `gate --full --code ..` 7.06 s → 4.68 s, `ask --dupes` 2.45 s → 1.48 s. `_findings.md`, `_reqlock.json` and the output of `ask --dupes`, `--search` and `--design` are byte-identical. Engine `2026-12-21`.
+
 ## plugin `v8.36.1` — 2026-12-18
 
 **The presentation page and the viewer's bars stop crashing iOS Safari; the drift demo tells its story from the beginning.**

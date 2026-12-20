@@ -609,6 +609,20 @@ class AcParsing(unittest.TestCase):  # tested-by: ARCH-ACVERIFY-019  # tested-by
             body = _ac_body(acceptance=acceptance)
             self.assertEqual(R._count_ac(body), len(R._acc_blocks(body)))
 
+    def test_a_caller_cannot_edit_the_memoised_criteria(self):
+        body = _ac_body(acceptance=self.GHERKIN)
+        first = R._acc_blocks(body)
+        first[0]["text"] = "edited"
+        first.pop()
+        again = R._acc_blocks(body)
+        self.assertEqual(len(again), 2)
+        self.assertTrue(again[0]["text"].startswith("Given"))
+
+    def test_a_body_over_the_memo_limit_parses_the_same(self):
+        body = _ac_body(acceptance=self.GHERKIN)
+        long = body + "\n## Context\n" + "x" * R.sections._MEMO_MAX_BODY
+        self.assertEqual(R._acc_blocks(long), R._acc_blocks(body))
+
     def test_fenced_example_not_counted(self):
         body = _ac_body(acceptance="AC-1\n  Given x\n```\n- not a criterion\nAC-9\n```\n")
         self.assertEqual(R._labeled_acs(body), ["AC-1"])
@@ -1683,6 +1697,13 @@ class OneSectionReader(unittest.TestCase):  # tested-by: ARCH-SECTIONS-068  # te
     def test_the_fence_is_checked_before_the_heading(self):  # verifies: REQ-SECTIONS-994#CASE-1  # verifies: ARCH-SECTIONS-068#CASE-1
         seen = [line.strip() for is_h, line in R._body_lines(self.FENCED) if is_h]
         self.assertEqual(seen, ["## Notes", "## Cases"])
+
+    def test_each_walk_of_a_body_is_whole(self):
+        # The walk is memoised: a second reader still sees every line.
+        once = list(R._body_lines(self.FENCED))
+        self.assertEqual(list(R._body_lines(self.FENCED)), once)
+        long = self.FENCED + "x" * R.sections._MEMO_MAX_BODY
+        self.assertEqual(list(R._body_lines(long))[:-1], once)
 
     def test_every_reader_agrees_a_fenced_section_is_absent(self):  # verifies: REQ-SECTIONS-994#CASE-1  # verifies: ARCH-SECTIONS-068#CASE-1
         self.assertFalse(R._has_section(self.FENCED, "description"))

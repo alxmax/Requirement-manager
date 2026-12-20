@@ -16,6 +16,8 @@ and the caller keeps the whole-file hash.
 # implements: ARCH-MEMBERDRIFT-027
 # implements: REQ-MEMBERDRIFT-1140
 import re
+from bisect import bisect_left
+from collections import Counter
 
 from .design_brace import _design_mask
 
@@ -199,6 +201,9 @@ def c_def_spans_text(text):  # implements: REQ-MEMBERDRIFT-1140
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     masked = mask_c(text)
     lines = text.split("\n")
+    # A line number is the count of newlines before an offset: one sorted list
+    # and a bisect, not a rescan of the file from its start for every block.
+    newlines = [m.start() for m in re.finditer("\n", masked)]
     found = []
     try:
         for start, _open, close, header in _blocks(masked):
@@ -210,17 +215,17 @@ def c_def_spans_text(text):  # implements: REQ-MEMBERDRIFT-1140
             if not t and not fn:
                 continue
             first_idx = start + (len(header) - len(header.lstrip()))
-            first = masked.count("\n", 0, first_idx) + 1
-            last = masked.count("\n", 0, close) + 1
+            first = bisect_left(newlines, first_idx) + 1
+            last = bisect_left(newlines, close) + 1
             found.append((first, last, t.group(2) if t else fn[0],
                           None if t else fn[1]))
     except ValueError:
         return None
-    names = [f[2] for f in found]
+    names = Counter(f[2] for f in found)
     out = []
     for first, last, name, params in found:
         key = name
-        if params is not None and names.count(name) > 1:
+        if params is not None and names[name] > 1:
             key = "{}({})".format(name, params)
         out.append((_lead_line(lines, first), first, last, key))
     return out
