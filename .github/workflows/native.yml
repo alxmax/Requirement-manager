@@ -1,0 +1,49 @@
+name: optional Rust core
+# implements: ARCH-SELFGATE-039
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path native/Cargo.toml --check
+      - name: Rust unit tests
+        run: cargo test --manifest-path native/Cargo.toml --locked
+      - name: Install local wheel
+        run: python -m pip install ./native
+      - name: Compare both implementations
+        env:
+          REQMAP_BACKEND: rust
+        run: python -X utf8 scripts/test_native.py -v
+      - name: Regression suite with the installed extension disabled
+        working-directory: plugin-full/scripts
+        env:
+          REQMAP_BACKEND: python
+        run: python -X utf8 -m unittest test_reqmap
+      - name: Regression suite requiring the installed extension
+        working-directory: plugin-full/scripts
+        env:
+          REQMAP_BACKEND: rust
+        run: python -X utf8 -m unittest test_reqmap
+      - name: Native repository gate
+        working-directory: plugin-full
+        env:
+          REQMAP_BACKEND: rust
+        run: python -X utf8 scripts/reqmap.py gate --full --code ..

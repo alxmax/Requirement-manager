@@ -25,6 +25,9 @@ The copy stays the offline install. See [docs/stability.md](docs/stability.md).
 The two skills also install into Copilot, Cursor, Codex, Gemini and others with
 [APM](docs/integrations.md#apm-agent-package-manager).
 
+For CPU-intensive scans and duplicate checks, the [optional Rust core](native/README.md)
+installs separately. The same CLI runs with either backend.
+
 The marketplace lists two editions of the plugin:
 
 - `requirement-manager` is the directory edition, for Claude Code only: the two skills as
