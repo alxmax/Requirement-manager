@@ -5,7 +5,8 @@ import { test } from "node:test";
 import { Script } from "node:vm";
 
 const docs = new URL("../docs/", import.meta.url);
-const read = (file) => readFileSync(new URL(file, docs), "utf8");
+// A Windows checkout (core.autocrlf) has CRLF, while a JS template literal always yields LF.
+const read = (file) => readFileSync(new URL(file, docs), "utf8").replace(/\r\n/g, "\n");
 const index = read("index.html");
 
 test("the project URL opens the presentation and loads its local assets in order", () => {
