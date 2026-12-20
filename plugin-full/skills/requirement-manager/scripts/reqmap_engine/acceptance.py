@@ -1,8 +1,9 @@
 """The acceptance section: CASE-N blocks, folded items, labelled and
 automatable criteria."""
 import re
+from functools import lru_cache
 
-from .sections import ACCEPTANCE_LABELS, _atomic_spans, _section_lines
+from .sections import ACCEPTANCE_LABELS, _MEMO_MAX_BODY, _atomic_spans, _section_lines
 
 
 # CASE-N is current, AC-N legacy
@@ -39,7 +40,23 @@ def _acc_blocks(body):
     One parser, three callers (`_acc_items`, `_labeled_acs`, `_count_ac`) so a
     criterion cannot be counted by one and missed by another. The block-start
     test is `_count_ac`'s verbatim, keeping `len(_acc_blocks(b)) ==
-    _count_ac(b)`."""
+    _count_ac(b)`.
+
+    Memoised per body text; each call gets its own copies of the records, so a
+    caller that edits one never changes what the next caller reads."""
+    if len(body) > _MEMO_MAX_BODY:
+        return _parse_acc_blocks(body)
+    return [dict(b) for b in _memo_acc_blocks(body)]
+
+
+@lru_cache(maxsize=512)
+def _memo_acc_blocks(body):
+    # implements: ARCH-ACVERIFY-019  # implements: REQ-ATOMICFORM-053
+    return _parse_acc_blocks(body)
+
+
+def _parse_acc_blocks(body):
+    # implements: ARCH-ACVERIFY-019  # implements: REQ-ATOMICFORM-053
     _sp = _atomic_spans(body)
     if _sp:
         # atomic: the Scenario is the one criterion

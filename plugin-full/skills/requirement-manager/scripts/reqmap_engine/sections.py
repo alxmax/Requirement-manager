@@ -2,7 +2,11 @@
 form, and the binding hash the drift baseline compares.
 """
 import hashlib, re
+from functools import lru_cache
 
+# A body longer than this is parsed fresh on every call instead of memoised,
+# so a long-lived process (the MCP server) never pins an outsized document.
+_MEMO_MAX_BODY = 16384
 
 
 # ---------- hashing / drift ----------
@@ -88,7 +92,23 @@ def _body_lines(body):
     A line of dashes is structure, never text: the module-file separator
     used to leak into Context notes, the last case and the map's
     `accept` block, each reader filtering it (or not) on its own.
+
+    Every section reader walks the same body again, so the walk is memoised
+    per body text; each call still gets its own iterator.
     """
+    if len(body) > _MEMO_MAX_BODY:
+        return _walk_body(body)
+    return iter(_memo_body_lines(body))
+
+
+@lru_cache(maxsize=512)
+def _memo_body_lines(body):
+    # implements: ARCH-SECTIONS-068  # implements: REQ-SECTIONS-994
+    return tuple(_walk_body(body))
+
+
+def _walk_body(body):
+    # implements: ARCH-SECTIONS-068  # implements: REQ-SECTIONS-994
     fence = None
     for line in body.splitlines():
         s = line.strip()

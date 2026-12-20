@@ -1,6 +1,6 @@
 ---
-generated: 2026-12-20
-engine: 2026-12-17.1
+generated: 2026-12-21
+engine: 2026-12-21
 nodes: 392
 edges: 132
 design pass-rate: 97% (155/159 source files without a design candidate)
@@ -485,16 +485,16 @@ graph LR
   ARCH_ACVERIFY_019["Per-criterion test coverage<br><small>ARCH-ACVERIFY-019</small>"]
   f_plugin_full_scripts_test_reqmap_gate_py_739_846["plugin-full/scripts/test_reqmap_gate.py:739-846"]
   ARCH_ACVERIFY_019 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_739_846
-  f_plugin_full_scripts_test_reqmap_scan_py_586_966["plugin-full/scripts/test_reqmap_scan.py:586-966"]
-  ARCH_ACVERIFY_019 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_586_966
-  f_plugin_full_scripts_reqmap_engine_acceptance_py_23_114["plugin-full/scripts/reqmap_engine/acceptance.py:23-114"]
-  ARCH_ACVERIFY_019 -->|implements| f_plugin_full_scripts_reqmap_engine_acceptance_py_23_114
+  f_plugin_full_scripts_test_reqmap_scan_py_586_980["plugin-full/scripts/test_reqmap_scan.py:586-980"]
+  ARCH_ACVERIFY_019 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_586_980
+  f_plugin_full_scripts_reqmap_engine_acceptance_py_24_131["plugin-full/scripts/reqmap_engine/acceptance.py:24-131"]
+  ARCH_ACVERIFY_019 -->|implements| f_plugin_full_scripts_reqmap_engine_acceptance_py_24_131
   f_plugin_full_scripts_reqmap_engine_mapdata_py_20["plugin-full/scripts/reqmap_engine/mapdata.py:20"]
   ARCH_ACVERIFY_019 -->|implements| f_plugin_full_scripts_reqmap_engine_mapdata_py_20
   f_plugin_full_scripts_reqmap_engine_rules_py_209_228["plugin-full/scripts/reqmap_engine/rules.py:209-228"]
   ARCH_ACVERIFY_019 -->|implements| f_plugin_full_scripts_reqmap_engine_rules_py_209_228
-  f_plugin_full_scripts_reqmap_engine_scan_py_252_366["plugin-full/scripts/reqmap_engine/scan.py:252-366"]
-  ARCH_ACVERIFY_019 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_252_366
+  f_plugin_full_scripts_reqmap_engine_scan_py_253_375["plugin-full/scripts/reqmap_engine/scan.py:253-375"]
+  ARCH_ACVERIFY_019 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_253_375
   ARCH_ADOPT_075["Adoption before the whole tree is tagged<br><small>ARCH-ADOPT-075</small>"]
   f_plugin_full_scripts_test_reqmap_adopt_py_187["plugin-full/scripts/test_reqmap_adopt.py:187"]
   ARCH_ADOPT_075 -->|tested-by| f_plugin_full_scripts_test_reqmap_adopt_py_187
@@ -543,8 +543,8 @@ graph LR
   ARCH_CANDIDATES_009 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_507_549
   f_plugin_full_scripts_reqmap_engine_candidates_py_25_373["plugin-full/scripts/reqmap_engine/candidates.py:25-373"]
   ARCH_CANDIDATES_009 -->|implements| f_plugin_full_scripts_reqmap_engine_candidates_py_25_373
-  f_plugin_full_scripts_reqmap_engine_tags_py_381_397["plugin-full/scripts/reqmap_engine/tags.py:381-397"]
-  ARCH_CANDIDATES_009 -->|implements| f_plugin_full_scripts_reqmap_engine_tags_py_381_397
+  f_plugin_full_scripts_reqmap_engine_tags_py_384_400["plugin-full/scripts/reqmap_engine/tags.py:384-400"]
+  ARCH_CANDIDATES_009 -->|implements| f_plugin_full_scripts_reqmap_engine_tags_py_384_400
   ARCH_CHECK_006["The gate<br><small>ARCH-CHECK-006</small>"]
   f_plugin_full_hooks_pre_commit_2["plugin-full/hooks/pre-commit:2"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_hooks_pre_commit_2
@@ -564,8 +564,8 @@ graph LR
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_model_py_235
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_186["plugin-full/scripts/reqmap_engine/rulesrepo.py:186"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_186
-  f_plugin_full_scripts_reqmap_engine_sections_py_139_284["plugin-full/scripts/reqmap_engine/sections.py:139-284"]
-  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_139_284
+  f_plugin_full_scripts_reqmap_engine_sections_py_159_304["plugin-full/scripts/reqmap_engine/sections.py:159-304"]
+  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_159_304
   ARCH_CLARIFY_062["Questions a requirement has not answered<br><small>ARCH-CLARIFY-062</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_2661_3722["plugin-full/scripts/test_reqmap_author.py:2661-3722"]
   ARCH_CLARIFY_062 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_2661_3722
@@ -647,14 +647,14 @@ graph LR
   ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_3348
   f_plugin_full_scripts_test_reqmap_gate_py_54_2963["plugin-full/scripts/test_reqmap_gate.py:54-2963"]
   ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_54_2963
-  f_plugin_full_scripts_test_reqmap_scan_py_1503["plugin-full/scripts/test_reqmap_scan.py:1503"]
-  ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1503
+  f_plugin_full_scripts_test_reqmap_scan_py_1517["plugin-full/scripts/test_reqmap_scan.py:1517"]
+  ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1517
   f_plugin_full_scripts_reqmap_engine_locks_py_13_229["plugin-full/scripts/reqmap_engine/locks.py:13-229"]
   ARCH_DRIFT_003 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_13_229
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_21_69["plugin-full/scripts/reqmap_engine/rulesrepo.py:21-69"]
   ARCH_DRIFT_003 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_21_69
-  f_plugin_full_scripts_reqmap_engine_sections_py_227["plugin-full/scripts/reqmap_engine/sections.py:227"]
-  ARCH_DRIFT_003 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_227
+  f_plugin_full_scripts_reqmap_engine_sections_py_247["plugin-full/scripts/reqmap_engine/sections.py:247"]
+  ARCH_DRIFT_003 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_247
   ARCH_DRIFTIMPACT_035["Drift blast-radius: name dependents<br><small>ARCH-DRIFTIMPACT-035</small>"]
   f_plugin_full_scripts_test_reqmap_gate_py_487["plugin-full/scripts/test_reqmap_gate.py:487"]
   ARCH_DRIFTIMPACT_035 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_487
@@ -677,8 +677,8 @@ graph LR
   ARCH_EXTRACT_008 -->|implements| f_plugin_full_scripts_reqmap_engine_draftquestions_py_46_192
   f_plugin_full_scripts_reqmap_engine_levelshape_py_41["plugin-full/scripts/reqmap_engine/levelshape.py:41"]
   ARCH_EXTRACT_008 -->|implements| f_plugin_full_scripts_reqmap_engine_levelshape_py_41
-  f_plugin_full_scripts_reqmap_engine_tags_py_441_456["plugin-full/scripts/reqmap_engine/tags.py:441-456"]
-  ARCH_EXTRACT_008 -->|implements| f_plugin_full_scripts_reqmap_engine_tags_py_441_456
+  f_plugin_full_scripts_reqmap_engine_tags_py_444_459["plugin-full/scripts/reqmap_engine/tags.py:444-459"]
+  ARCH_EXTRACT_008 -->|implements| f_plugin_full_scripts_reqmap_engine_tags_py_444_459
   ARCH_FANOUT_052["Hierarchy breadth<br><small>ARCH-FANOUT-052</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_2193_2404["plugin-full/scripts/test_reqmap_author.py:2193-2404"]
   ARCH_FANOUT_052 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_2193_2404
@@ -694,8 +694,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_text_py_208["plugin-full/scripts/reqmap_engine/text.py:208"]
   ARCH_FINDINGS_010 -->|implements| f_plugin_full_scripts_reqmap_engine_text_py_208
   ARCH_GITRUN_067["Talking to git<br><small>ARCH-GITRUN-067</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_1595["plugin-full/scripts/test_reqmap_scan.py:1595"]
-  ARCH_GITRUN_067 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1595
+  f_plugin_full_scripts_test_reqmap_scan_py_1609["plugin-full/scripts/test_reqmap_scan.py:1609"]
+  ARCH_GITRUN_067 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1609
   f_plugin_full_scripts_reqmap_engine_git_py_7_139["plugin-full/scripts/reqmap_engine/git.py:7-139"]
   ARCH_GITRUN_067 -->|implements| f_plugin_full_scripts_reqmap_engine_git_py_7_139
   ARCH_HEALTH_017["Corpus health snapshot<br><small>ARCH-HEALTH-017</small>"]
@@ -761,8 +761,8 @@ graph LR
   ARCH_MAP_007 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_379_5491
   f_plugin_full_scripts_test_reqmap_scan_py_586["plugin-full/scripts/test_reqmap_scan.py:586"]
   ARCH_MAP_007 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_586
-  f_plugin_full_scripts_reqmap_engine_acceptance_py_85["plugin-full/scripts/reqmap_engine/acceptance.py:85"]
-  ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_acceptance_py_85
+  f_plugin_full_scripts_reqmap_engine_acceptance_py_102["plugin-full/scripts/reqmap_engine/acceptance.py:102"]
+  ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_acceptance_py_102
   f_plugin_full_scripts_reqmap_engine_git_py_71["plugin-full/scripts/reqmap_engine/git.py:71"]
   ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_git_py_71
   f_plugin_full_scripts_reqmap_engine_mapcmd_py_26_267["plugin-full/scripts/reqmap_engine/mapcmd.py:26-267"]
@@ -843,8 +843,8 @@ graph LR
   ARCH_PARSE_001["Requirement reading<br><small>ARCH-PARSE-001</small>"]
   f_plugin_full_scripts_test_reqmap_report_py_5491["plugin-full/scripts/test_reqmap_report.py:5491"]
   ARCH_PARSE_001 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_5491
-  f_plugin_full_scripts_test_reqmap_scan_py_32_935["plugin-full/scripts/test_reqmap_scan.py:32-935"]
-  ARCH_PARSE_001 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_32_935
+  f_plugin_full_scripts_test_reqmap_scan_py_32_949["plugin-full/scripts/test_reqmap_scan.py:32-949"]
+  ARCH_PARSE_001 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_32_949
   f_plugin_full_scripts_reqmap_engine_model_py_70_192["plugin-full/scripts/reqmap_engine/model.py:70-192"]
   ARCH_PARSE_001 -->|implements| f_plugin_full_scripts_reqmap_engine_model_py_70_192
   f_plugin_full_scripts_reqmap_engine_parse_py_9_125["plugin-full/scripts/reqmap_engine/parse.py:9-125"]
@@ -871,12 +871,12 @@ graph LR
   ARCH_PROMOTE_TODO_001["Promote a TODO item into a requirement draft<br><small>ARCH-PROMOTE-TODO-001</small>"]
   style ARCH_PROMOTE_TODO_001 fill:#eee,stroke:#bbb,color:#888
   ARCH_PROSE_024["Prose capability classification & drafting<br><small>ARCH-PROSE-024</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_398_1365["plugin-full/scripts/test_reqmap_scan.py:398-1365"]
-  ARCH_PROSE_024 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_398_1365
+  f_plugin_full_scripts_test_reqmap_scan_py_398_1379["plugin-full/scripts/test_reqmap_scan.py:398-1379"]
+  ARCH_PROSE_024 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_398_1379
   f_plugin_full_scripts_reqmap_engine_draft_py_16_285["plugin-full/scripts/reqmap_engine/draft.py:16-285"]
   ARCH_PROSE_024 -->|implements| f_plugin_full_scripts_reqmap_engine_draft_py_16_285
-  f_plugin_full_scripts_reqmap_engine_tags_py_323["plugin-full/scripts/reqmap_engine/tags.py:323"]
-  ARCH_PROSE_024 -->|implements| f_plugin_full_scripts_reqmap_engine_tags_py_323
+  f_plugin_full_scripts_reqmap_engine_tags_py_326["plugin-full/scripts/reqmap_engine/tags.py:326"]
+  ARCH_PROSE_024 -->|implements| f_plugin_full_scripts_reqmap_engine_tags_py_326
   ARCH_PYFLOOR_040["Declared Python support floor<br><small>ARCH-PYFLOOR-040</small>"]
   f__github_workflows_ci_yml_3[".github/workflows/ci.yml:3"]
   ARCH_PYFLOOR_040 -->|implements| f__github_workflows_ci_yml_3
@@ -946,19 +946,19 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_workspace_py_98_167["plugin-full/scripts/reqmap_engine/workspace.py:98-167"]
   ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_workspace_py_98_167
   ARCH_SCAN_002["Member discovery<br><small>ARCH-SCAN-002</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_113_1937["plugin-full/scripts/test_reqmap_scan.py:113-1937"]
-  ARCH_SCAN_002 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_113_1937
-  f_plugin_full_scripts_reqmap_engine_scan_py_24_347["plugin-full/scripts/reqmap_engine/scan.py:24-347"]
-  ARCH_SCAN_002 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_24_347
-  f_plugin_full_scripts_reqmap_engine_sections_py_60["plugin-full/scripts/reqmap_engine/sections.py:60"]
-  ARCH_SCAN_002 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_60
+  f_plugin_full_scripts_test_reqmap_scan_py_113_1958["plugin-full/scripts/test_reqmap_scan.py:113-1958"]
+  ARCH_SCAN_002 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_113_1958
+  f_plugin_full_scripts_reqmap_engine_scan_py_25_356["plugin-full/scripts/reqmap_engine/scan.py:25-356"]
+  ARCH_SCAN_002 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_25_356
+  f_plugin_full_scripts_reqmap_engine_sections_py_64["plugin-full/scripts/reqmap_engine/sections.py:64"]
+  ARCH_SCAN_002 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_64
   f_plugin_full_scripts_reqmap_engine_tags_py_93_282["plugin-full/scripts/reqmap_engine/tags.py:93-282"]
   ARCH_SCAN_002 -->|implements| f_plugin_full_scripts_reqmap_engine_tags_py_93_282
   ARCH_SCANCACHE_023["Opt-in scan cache<br><small>ARCH-SCANCACHE-023</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_633["plugin-full/scripts/test_reqmap_scan.py:633"]
-  ARCH_SCANCACHE_023 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_633
-  f_plugin_full_scripts_reqmap_engine_scan_py_105_274["plugin-full/scripts/reqmap_engine/scan.py:105-274"]
-  ARCH_SCANCACHE_023 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_105_274
+  f_plugin_full_scripts_test_reqmap_scan_py_647["plugin-full/scripts/test_reqmap_scan.py:647"]
+  ARCH_SCANCACHE_023 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_647
+  f_plugin_full_scripts_reqmap_engine_scan_py_106_278["plugin-full/scripts/reqmap_engine/scan.py:106-278"]
+  ARCH_SCANCACHE_023 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_106_278
   ARCH_SEARCH_036["Free-text requirement search<br><small>ARCH-SEARCH-036</small>"]
   f_app_scripts_smoke_views_jsx_8["app/scripts/smoke/views.jsx:8"]
   ARCH_SEARCH_036 -->|tested-by| f_app_scripts_smoke_views_jsx_8
@@ -969,10 +969,10 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_search_py_32_149["plugin-full/scripts/reqmap_engine/search.py:32-149"]
   ARCH_SEARCH_036 -->|implements| f_plugin_full_scripts_reqmap_engine_search_py_32_149
   ARCH_SECTIONS_068["Reading a requirement's sections<br><small>ARCH-SECTIONS-068</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_1668["plugin-full/scripts/test_reqmap_scan.py:1668"]
-  ARCH_SECTIONS_068 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1668
-  f_plugin_full_scripts_reqmap_engine_sections_py_79_109["plugin-full/scripts/reqmap_engine/sections.py:79-109"]
-  ARCH_SECTIONS_068 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_79_109
+  f_plugin_full_scripts_test_reqmap_scan_py_1682["plugin-full/scripts/test_reqmap_scan.py:1682"]
+  ARCH_SECTIONS_068 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1682
+  f_plugin_full_scripts_reqmap_engine_sections_py_83_129["plugin-full/scripts/reqmap_engine/sections.py:83-129"]
+  ARCH_SECTIONS_068 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_83_129
   ARCH_SELFGATE_039["This repo's own gate wiring<br><small>ARCH-SELFGATE-039</small>"]
   f_plugin_full_scripts_test_reqmap_report_py_5240_5262["plugin-full/scripts/test_reqmap_report.py:5240-5262"]
   ARCH_SELFGATE_039 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_5240_5262
@@ -1028,8 +1028,8 @@ graph LR
   ARCH_SIMILAR_016["Duplicate-capability detector<br><small>ARCH-SIMILAR-016</small>"]
   f_plugin_full_scripts_test_reqmap_report_py_1384_4501["plugin-full/scripts/test_reqmap_report.py:1384-4501"]
   ARCH_SIMILAR_016 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_1384_4501
-  f_plugin_full_scripts_reqmap_engine_similar_py_19_352["plugin-full/scripts/reqmap_engine/similar.py:19-352"]
-  ARCH_SIMILAR_016 -->|implements| f_plugin_full_scripts_reqmap_engine_similar_py_19_352
+  f_plugin_full_scripts_reqmap_engine_similar_py_19_359["plugin-full/scripts/reqmap_engine/similar.py:19-359"]
+  ARCH_SIMILAR_016 -->|implements| f_plugin_full_scripts_reqmap_engine_similar_py_19_359
   ARCH_SITE_026["Generate & maintain a project presentation page<br><small>ARCH-SITE-026</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_4974["plugin-full/scripts/test_reqmap_author.py:4974"]
   ARCH_SITE_026 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4974
@@ -1077,8 +1077,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_show_py_47["plugin-full/scripts/reqmap_engine/show.py:47"]
   ARCH_TRACE_020 -->|implements| f_plugin_full_scripts_reqmap_engine_show_py_47
   ARCH_TRACKED_042["Untracked members reported<br><small>ARCH-TRACKED-042</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_851["plugin-full/scripts/test_reqmap_scan.py:851"]
-  ARCH_TRACKED_042 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_851
+  f_plugin_full_scripts_test_reqmap_scan_py_865["plugin-full/scripts/test_reqmap_scan.py:865"]
+  ARCH_TRACKED_042 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_865
   f_plugin_full_scripts_reqmap_engine_orphans_py_15["plugin-full/scripts/reqmap_engine/orphans.py:15"]
   ARCH_TRACKED_042 -->|implements| f_plugin_full_scripts_reqmap_engine_orphans_py_15
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_122["plugin-full/scripts/reqmap_engine/rulesrepo.py:122"]
@@ -1089,17 +1089,17 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_i18n_py_13_94["plugin-full/scripts/reqmap_engine/i18n.py:13-94"]
   ARCH_TRANSLATE_044 -->|implements| f_plugin_full_scripts_reqmap_engine_i18n_py_13_94
   ARCH_UNREADABLE_070["Source files the scan cannot decode<br><small>ARCH-UNREADABLE-070</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_1794_1878["plugin-full/scripts/test_reqmap_scan.py:1794-1878"]
-  ARCH_UNREADABLE_070 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1794_1878
+  f_plugin_full_scripts_test_reqmap_scan_py_1815_1899["plugin-full/scripts/test_reqmap_scan.py:1815-1899"]
+  ARCH_UNREADABLE_070 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1815_1899
   f_plugin_full_scripts_reqmap_engine_orphans_py_243["plugin-full/scripts/reqmap_engine/orphans.py:243"]
   ARCH_UNREADABLE_070 -->|implements| f_plugin_full_scripts_reqmap_engine_orphans_py_243
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_149["plugin-full/scripts/reqmap_engine/rulesrepo.py:149"]
   ARCH_UNREADABLE_070 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_149
-  f_plugin_full_scripts_reqmap_engine_scan_py_191_231["plugin-full/scripts/reqmap_engine/scan.py:191-231"]
-  ARCH_UNREADABLE_070 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_191_231
+  f_plugin_full_scripts_reqmap_engine_scan_py_192_232["plugin-full/scripts/reqmap_engine/scan.py:192-232"]
+  ARCH_UNREADABLE_070 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_192_232
   ARCH_UNSCANNEDTAG_045["Tags in unscanned file types reported<br><small>ARCH-UNSCANNEDTAG-045</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_1021["plugin-full/scripts/test_reqmap_scan.py:1021"]
-  ARCH_UNSCANNEDTAG_045 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1021
+  f_plugin_full_scripts_test_reqmap_scan_py_1035["plugin-full/scripts/test_reqmap_scan.py:1035"]
+  ARCH_UNSCANNEDTAG_045 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1035
   f_plugin_full_scripts_reqmap_engine_orphans_py_61["plugin-full/scripts/reqmap_engine/orphans.py:61"]
   ARCH_UNSCANNEDTAG_045 -->|implements| f_plugin_full_scripts_reqmap_engine_orphans_py_61
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_135["plugin-full/scripts/reqmap_engine/rulesrepo.py:135"]
@@ -1223,8 +1223,8 @@ graph LR
   ARCH_VLEVEL_037 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_262_324
   f_plugin_full_scripts_reqmap_engine_rules_py_135_152["plugin-full/scripts/reqmap_engine/rules.py:135-152"]
   ARCH_VLEVEL_037 -->|implements| f_plugin_full_scripts_reqmap_engine_rules_py_135_152
-  f_plugin_full_scripts_reqmap_engine_scan_py_379["plugin-full/scripts/reqmap_engine/scan.py:379"]
-  ARCH_VLEVEL_037 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_379
+  f_plugin_full_scripts_reqmap_engine_scan_py_388["plugin-full/scripts/reqmap_engine/scan.py:388"]
+  ARCH_VLEVEL_037 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_388
   f_plugin_full_scripts_reqmap_engine_show_py_11["plugin-full/scripts/reqmap_engine/show.py:11"]
   ARCH_VLEVEL_037 -->|implements| f_plugin_full_scripts_reqmap_engine_show_py_11
   f_scripts_test_cross_tool_py_84["scripts/test_cross_tool.py:84"]

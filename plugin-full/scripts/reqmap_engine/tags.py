@@ -278,7 +278,7 @@ def _visible_lines(fp, lines):
             yield i, raw.rstrip("\n\r")
 
 
-def _scan_file_tags(fp, lines=None, rel=None):
+def _scan_file_tags(fp, lines=None, rel=None, visible=None):
     # implements: ARCH-SCAN-002  # implements: REQ-SCAN-908
     """Membership tags in one file as [[role, cap, line], ...], or None on read
     error.
@@ -293,7 +293,8 @@ def _scan_file_tags(fp, lines=None, rel=None):
     
     Which positions count is `_visible_lines`' business; this adds the one rule
     that is its own — a prose backtick span is an example, not a tag — and
-    de-duplicates the same (role, id) pair repeated on one line.
+    de-duplicates the same (role, id) pair repeated on one line. `visible` is
+    `_visible_lines`' output when the caller has already masked the file.
     """
     out = []
     if lines is None:
@@ -303,7 +304,9 @@ def _scan_file_tags(fp, lines=None, rel=None):
         except OSError:
             return None
     prose = os.path.splitext(fp)[1].lower() in PROSE_EXTS
-    for i, s in _visible_lines(fp, lines):
+    if visible is None:
+        visible = _visible_lines(fp, lines)
+    for i, s in visible:
         if prose:
             s = _BACKTICK_RE.sub("", s)
         seen = set()
