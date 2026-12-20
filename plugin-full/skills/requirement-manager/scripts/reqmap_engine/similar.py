@@ -1,7 +1,7 @@
 """TF-IDF over contracts: `dupes` and `search`."""
 import argparse, json, math, re
 
-from . import config as cfg
+from . import config as cfg, native
 from .model import _as_list
 from .sections import CONTRACT_LABELS, _from_any
 from .tags import _ID_PAT
@@ -198,7 +198,11 @@ def _tfidf(docs):  # implements: ARCH-SIMILAR-016  # implements: REQ-SIMILAR-922
     return vecs
 
 
-def _cosine(a, b):
+def _norm(vector):
+    return math.sqrt(sum(v * v for v in vector.values()))
+
+
+def _cosine(a, b, na=None, nb=None):
     # implements: ARCH-SIMILAR-016  # implements: REQ-SIMILAR-922
     """Cosine similarity of two {term: weight} vectors, in [0, 1]. The
     result is clamped to 1.0 because floating-point rounding can push
@@ -207,8 +211,8 @@ def _cosine(a, b):
     if not a or not b:
         return 0.0
     dot = sum(a[t] * b[t] for t in set(a) & set(b))
-    na = math.sqrt(sum(v * v for v in a.values()))
-    nb = math.sqrt(sum(v * v for v in b.values()))
+    na = _norm(a) if na is None else na
+    nb = _norm(b) if nb is None else nb
     return min(1.0, dot / (na * nb)) if na and nb else 0.0
 
 
@@ -303,6 +307,17 @@ def _similar_skips(skipped):
               .format(skipped["distinct"]))
 
 
+def _candidate_rows(vectors, threshold):
+    """Bound intermediate pairs even for an all-identical corpus."""
+    if native.core is None:
+        for i in range(len(vectors)):
+            yield range(i + 1, len(vectors))
+        return
+    index = native.core.Index(vectors)
+    for start in range(0, len(vectors), 64):
+        yield from index.candidates(start, 64, threshold)
+
+
 def similar_record(reqs, threshold=cfg.SIMILAR_THRESHOLD, members=None):
     # implements: ARCH-SIMILAR-016  # implements: REQ-SIMILAR-920
     # implements: REQ-SIMILAR-923
@@ -328,9 +343,11 @@ def similar_record(reqs, threshold=cfg.SIMILAR_THRESHOLD, members=None):
         return rec
     vecs = _tfidf(docs)
     ids = sorted(vecs)
-    for i in range(len(ids)):
-        for j in range(i + 1, len(ids)):
-            s = _cosine(vecs[ids[i]], vecs[ids[j]])
+    vectors = [vecs[rid] for rid in ids]
+    norms = [_norm(v) for v in vectors]
+    for i, row in enumerate(_candidate_rows(vectors, threshold)):
+        for j in row:
+            s = _cosine(vectors[i], vectors[j], norms[i], norms[j])
             if s < threshold:
                 continue
             pair = frozenset((ids[i], ids[j]))

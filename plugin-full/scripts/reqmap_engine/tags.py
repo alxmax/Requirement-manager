@@ -5,7 +5,7 @@ classifiers.
 """
 import os, re
 
-from . import config as cfg
+from . import config as cfg, native
 from .sections import _fence_transition
 
 
@@ -199,7 +199,7 @@ def _close_triple_quote(s, in_triple):
     return s[idx + len(in_triple):], None
 
 
-def _visible_lines(fp, lines):
+def _visible_lines(fp, lines, tags_only=False):
     # implements: ARCH-SCAN-002  # implements: REQ-SCAN-908
     # implements: REQ-SCAN-992
     """Yield `(lineno, text)` for every line of `fp` a tag may legitimately live
@@ -228,6 +228,14 @@ def _visible_lines(fp, lines):
     that is load-bearing. State is local, so nothing leaks between files.
     """
     ext = os.path.splitext(fp)[1].lower()
+    if native.core and (ext == ".py" or ext in JS_EXTS):
+        try:
+            yield from native.core.scan_lines(lines, ext in JS_EXTS, not tags_only)
+            return
+        except UnicodeEncodeError:
+            # The wipe path preserves undecodable bytes via surrogateescape.
+            # Rust strings cannot carry them. Keep the original Python text.
+            pass
     if ext in PROSE_EXTS:
         # None = not fenced; else the opening fence string e.g. "```"
         fence = None
@@ -278,7 +286,7 @@ def _visible_lines(fp, lines):
             yield i, raw.rstrip("\n\r")
 
 
-def _scan_file_tags(fp, lines=None, rel=None):
+def _scan_file_tags(fp, lines=None, rel=None, visible=None):
     # implements: ARCH-SCAN-002  # implements: REQ-SCAN-908
     """Membership tags in one file as [[role, cap, line], ...], or None on read
     error.
@@ -303,7 +311,9 @@ def _scan_file_tags(fp, lines=None, rel=None):
         except OSError:
             return None
     prose = os.path.splitext(fp)[1].lower() in PROSE_EXTS
-    for i, s in _visible_lines(fp, lines):
+    if visible is None:
+        visible = _visible_lines(fp, lines, tags_only=not cfg.TRACE_TAGS)
+    for i, s in visible:
         if prose:
             s = _BACKTICK_RE.sub("", s)
         seen = set()

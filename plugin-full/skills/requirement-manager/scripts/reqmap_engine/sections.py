@@ -2,6 +2,9 @@
 form, and the binding hash the drift baseline compares.
 """
 import hashlib, re
+from functools import lru_cache
+
+from . import native
 
 
 
@@ -76,6 +79,18 @@ def _fence_transition(stripped, fence):
 
 
 def _body_lines(body):
+    # A fresh iterator per reader. Avoid retaining outsized bodies in MCP.
+    if len(body) > 16384:
+        return _parse_lines(body)
+    return iter(_cached_lines(body))
+
+
+@lru_cache(maxsize=512)
+def _cached_lines(body):
+    return tuple(_parse_lines(body))
+
+
+def _parse_lines(body):
     # implements: ARCH-SECTIONS-068  # implements: REQ-SECTIONS-994
     """Yield `(is_heading, line)` for every line of a requirement body
     outside a fenced code block.
@@ -89,6 +104,9 @@ def _body_lines(body):
     used to leak into Context notes, the last case and the map's
     `accept` block, each reader filtering it (or not) on its own.
     """
+    if native.core:
+        yield from native.core.body_lines(body.splitlines())
+        return
     fence = None
     for line in body.splitlines():
         s = line.strip()

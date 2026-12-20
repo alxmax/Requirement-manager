@@ -3,6 +3,7 @@
 """
 import fnmatch, io, json, os
 
+from . import config as cfg
 from .tags import (
     AC_VERIFY_RE, TEST_LEVEL_RE, _BACKTICK_RE, _ID_RE, _is_code_file,
     _scan_file_tags, _visible_lines
@@ -248,7 +249,7 @@ def _walk_code(code_root, reqs_dir=None):  # implements: ARCH-SCAN-002
     return _walk_files(code_root, reqs_dir, lambda fn, _rel: _is_code_file(fn))
 
 
-def _extract_coverage(fp, rel, lines, ac_out, level_out):
+def _extract_coverage(fp, rel, lines, ac_out, level_out, visible=None):
     # implements: ARCH-ACVERIFY-019  # implements: REQ-SCAN-992
     """Accumulate `verifies:` and levelled `tested-by:` hits from one
     file's lines.
@@ -261,7 +262,9 @@ def _extract_coverage(fp, rel, lines, ac_out, level_out):
     raw scan. Both now see prose fences, which they did not before — an
     example inside a ``` block is an example in either spelling.
     """
-    for i, s in _visible_lines(fp, lines):
+    if visible is None:
+        visible = _visible_lines(fp, lines)
+    for i, s in visible:
         for cap, ac in AC_VERIFY_RE.findall(s):
             ac_out.setdefault(cap, {}).setdefault(ac, []).append((rel, i))
         for idlist, level in TEST_LEVEL_RE.findall(_BACKTICK_RE.sub("", s)):
@@ -312,8 +315,13 @@ def scan_all(code_root, reqs_dir=None, cache=False):
             if lines is None:
                 continue          # unreadable file is skipped, never fatal
             ac, lv = {}, {}
-            _extract_coverage(fp, rel, lines, ac, lv)
-            ent = {"tags": _scan_file_tags(fp, lines, rel) or [],
+            # Mask once, sharing numbered lines with both grammars. A custom
+            # trace pattern may have no colon and must see every visible line.
+            custom = bool(cfg.TRACE_TAGS)
+            visible = [(i, s) for i, s in _visible_lines(fp, lines, tags_only=not custom)
+                       if custom or ":" in s]
+            _extract_coverage(fp, rel, lines, ac, lv, visible)
+            ent = {"tags": _scan_file_tags(fp, lines, rel, visible) or [],
                    "ac": [[cap, a, ln] for cap, d in ac.items()
                           for a, locs in d.items() for (_r, ln) in locs],
                    "lv": [[cap, l, ln] for cap, d in lv.items()

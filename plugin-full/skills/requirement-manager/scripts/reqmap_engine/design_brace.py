@@ -3,6 +3,7 @@ JS/TS/Java/C-family sources.
 """
 import re
 
+from . import native
 from .design import chain_findings, shape_findings
 
 _BRACE_KEYWORDS = frozenset((
@@ -56,6 +57,8 @@ def _design_mask(src):  # implements: REQ-DESIGN-955
     """The source with comments and string/char literals replaced by spaces
     (newlines kept), so brace matching and keyword searches never see text.
     """
+    if native.core:
+        return native.core.design_mask(src)
     out, i, n = [], 0, len(src)
     while i < n:
         c, two = src[i], src[i:i + 2]

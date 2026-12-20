@@ -2,6 +2,7 @@
 compares with."""
 import json
 
+from . import native
 from .i18n import _load_translations
 from .sections import ACCEPTANCE_LABELS, CONTRACT_LABELS, _from_any
 from .similar import _cosine, _sim_text, _sim_tokens, _tfidf
@@ -113,7 +114,16 @@ def search_record(reqs, query, top=SEARCH_TOP, floor=SEARCH_FLOOR,
     corpus["\x00query"] = qtok
     vecs = _tfidf(corpus)
     qv = vecs["\x00query"]
-    scored = sorted(((_cosine(qv, vecs[rid]), rid) for rid in docs),
+    rank = docs
+    if native.core and floor > 0:
+        keys = list(docs)
+        index = native.core.Index([qv] + [vecs[rid] for rid in keys])
+        hits = index.candidates(0, 1, floor)[0]
+        # An empty shortlist still needs the best below-floor score for
+        # the no-match diagnostic.
+        if hits:
+            rank = [keys[j - 1] for j in hits]
+    scored = sorted(((_cosine(qv, vecs[rid]), rid) for rid in rank),
                     key=lambda x: (-x[0], x[1]))
     # Order: id, then literal text, then the ranked model. A document
     # that CONTAINS the query is stronger evidence than a partial

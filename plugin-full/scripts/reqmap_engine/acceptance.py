@@ -1,6 +1,9 @@
 """The acceptance section: CASE-N blocks, folded items, labelled and
 automatable criteria."""
 import re
+from functools import lru_cache
+
+from . import native
 
 from .sections import ACCEPTANCE_LABELS, _atomic_spans, _section_lines
 
@@ -20,6 +23,18 @@ _AC_MANUAL_WORDS = (
 
 
 def _acc_blocks(body):
+    # Never hand out a reference to a cached, mutable criterion.
+    if len(body) > 16384:
+        return _parse_blocks(body)
+    return [dict(b) for b in _cached_blocks(body)]
+
+
+@lru_cache(maxsize=512)
+def _cached_blocks(body):
+    return _parse_blocks(body)
+
+
+def _parse_blocks(body):
     # implements: ARCH-ACVERIFY-019  # implements: REQ-ATOMICFORM-053
     """Parse the HOW — Acceptance section into one record per criterion:
     `{"label": "AC-1" or "", "text": <folded prose>, "manual": bool}`.
@@ -50,8 +65,14 @@ def _acc_blocks(body):
             "manual": bool(_AC_VERIFIABLE_RE.search(_txt))
             and any(w in _txt.lower() for w in _AC_MANUAL_WORDS),
         }]
+    lines = list(_section_lines(body, ACCEPTANCE_LABELS))
+    folded = native.core.criteria(lines) if native.core else None
+    return _criteria_records(_fold(lines) if folded is None else folded)
+
+
+def _fold(lines):
     out = []
-    for s in _section_lines(body, ACCEPTANCE_LABELS):
+    for s in lines:
         m = _AC_LABEL_RE.match(s)
         if m or s.startswith("- "):
             label = m.group(1) if m else ""
@@ -65,13 +86,17 @@ def _acc_blocks(body):
             # folded in, so a multi-line criterion is never truncated to its
             # first physical line.
             out[-1]["raw"].append(s)
+    return [(b["label"], " ".join(b["raw"])) for b in out]
+
+
+def _criteria_records(folded):
     blocks = []
-    for b in out:
-        raw = " ".join(b["raw"]).strip()
+    for label, raw in folded:
+        raw = raw.strip()
         mark = _AC_VERIFIABLE_RE.search(raw)
         marker = mark.group(1) if mark else ""
         blocks.append({
-            "label": b["label"],
+            "label": label,
             "text": _HTML_COMMENT_RE.sub("", raw).strip(),
             # `|` means the template's unedited placeholder list ("automated
             # test | manual | inspection | load test") — an author who never
