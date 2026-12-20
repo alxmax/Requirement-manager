@@ -12,7 +12,7 @@
     },
     "ARCH-CHECK-006": {
       "plugin-full/hooks/pre-commit": "3f8d3f6e1d16604c471085c414e2e49c6f5f9092bd58a571d42d80b5a85673d4",
-      "plugin-full/scripts/reqmap_engine/__init__.py": "7de21ac0e6db92af464db96259108a99c5846560ddd3726ee35430e7ebe9e8c7",
+      "plugin-full/scripts/reqmap_engine/__init__.py": "c860d271ecc484802f6fc4d1a2487daa9602c9f36a1a02839784e12ead4982b1",
       "plugin-full/scripts/reqmap_engine/gate.py#GateMode": "869959219fa60aaf121e26917cbd7ca59dd300d1c3b487337ea333755da00aae",
       "plugin-full/scripts/reqmap_engine/locks.py#_ver_key": "1745e23093550073e8bdbd40a822ad8b9214051794bb0a5ad8b4204644fba3a3",
       "plugin-full/scripts/reqmap_engine/locks.py#warn_if_stale": "fb64eb42f3ebc46457a9eccdcf398e996ef5c288f7188b06a994632304bb9d3f",
@@ -89,10 +89,13 @@
       "plugin-full/scripts/reqmap_engine/model.py#Rule": "3c911b1e97ad572738a99a386a135deb1174d1a5a2b945170745d83f0d2fd07f"
     },
     "ARCH-SCAN-002": {
+      "plugin-full/scripts/reqmap_engine/native.py": "505784dceffd90e7afc76ecc7a7a587c5c11216d82d9c85bee188634b0cda472",
       "plugin-full/scripts/reqmap_engine/scan.py#_walk_code": "31a2cc56ea3f7a0f30885b74dbc00bdd96fb23a962a64b867c298c168767ec12",
       "plugin-full/scripts/reqmap_engine/tags.py#_is_code_file": "459b8ee6dc8c63bff02c1b99a3d588e5fbde56f8d52c6c6892a30df2b10e94a1"
     },
     "ARCH-SELFGATE-039": {
+      ".github/workflows/native.yml": "b02d1b1f351814792ecdc9554a62137c939d32778ae62494c4c7f8ff15ca7099",
+      "scripts/benchmark_native.py": "8cfbb6d0304cc5c99b586550c637e2b474bcf354eff03f2e62b185cb8cbf283a",
       "scripts/bundle_skill_engine.py": "2512d70ffb8e9bc24ed770e50ed867f066a9149fdd8ae19ceeb9b7b4e84d43d3",
       "scripts/changelog_notes.py": "89166efdb420e6ddb62b5c17d9515dee46e86a6e948eb2bffc0b61a51d9a4f1b",
       "scripts/check_engine_budget.py": "38a07b075fdef0232bb207b6c2074283601eee73a9ae5976ebdaf329063c4925",
@@ -103,6 +106,7 @@
       "scripts/sync_directory_edition.py": "cba84746affdfc8b5fb2e42af0585ab5d5048fb68b763573adcc0308ef610b36"
     },
     "ARCH-SIMILAR-016": {
+      "native/src/similarity.rs": "9cbb7daad343114443ee1ab28999a247bea12e3ae6bbb8c3cc62bbf013da6cb1",
       "plugin-full/scripts/reqmap_engine/similar.py#_placeholder_contract": "8da20d58cf3045618e116dcfb06a7c62b6fbfb5803df3bca8e253708db2df17e",
       "plugin-full/scripts/reqmap_engine/similar.py#_threshold_arg": "78f44005010205879f9e5dbc8ddade9f956e5e33d9866e6715689d92aeaa4799"
     },
@@ -381,7 +385,7 @@
       "plugin-full/scripts/reqmap_engine/design_brace.py#_brace_classes": "ecf5282f2f7bda371b1a82dacfb954968ff61b4ed141a02cd10549b50a50cd05",
       "plugin-full/scripts/reqmap_engine/design_brace.py#_brace_fns": "dd569b830df452bea0775d996cc7ed7fd9162a14b888e96e364df089efd5470a",
       "plugin-full/scripts/reqmap_engine/design_brace.py#_design_brace": "1f66f78b8ab1f1fd5f4d9740e9eee86f20990b128dcb49475f2a9f5eda76af59",
-      "plugin-full/scripts/reqmap_engine/design_brace.py#_design_mask": "cf5a1c193ccf09c99c16c546ac4380713d3d802ff64980c90459dea86d283e9e"
+      "plugin-full/scripts/reqmap_engine/design_brace.py#_design_mask": "5b1ef336731f71ef8c24cac3b970a92c11c61a9fe6775b403f810cced777ab06"
     },
     "REQ-DRIFT-1104": {
       "plugin-full/scripts/reqmap_engine/locks.py#driftlog_problem": "db871dc9006ef6f1ebad3c31d5823dc37f4fd474a8981eab4ba6e63a10e6e03c"
@@ -470,7 +474,7 @@
     },
     "REQ-MEMBERDRIFT-1140": {
       "plugin-full/scripts/reqmap_engine/bracedefs.py#c_def_spans": "4a7c110f4f4d7db2e610bda71c797ed26d44020e12a030143e65174b4dca8146",
-      "plugin-full/scripts/reqmap_engine/bracedefs.py#c_def_spans_text": "d4adc01c20cd0583657d78b4870f18a41aee7c788f772fabee7938bb0c0b1e0b",
+      "plugin-full/scripts/reqmap_engine/bracedefs.py#c_def_spans_text": "d868c352e154a04cb183bc53eeae8e1a8278b84b97e129768bf27faf91a26fbc",
       "plugin-full/scripts/reqmap_engine/memberspans.py#_def_spans": "12741f89a0353935c642fdcd074df9e3376f24e8daa17cfd12e2ca9d458df198"
     },
     "REQ-MEMBERDRIFT-880": {
