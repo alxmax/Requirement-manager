@@ -114,6 +114,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0101](0101-a-wipe-is-previewed-before-it-runs.md) | A wipe can be previewed, and a wipe that fails stops before drafting | Accepted |
 | [0102](0102-a-call-with-no-verb-says-what-to-run-next.md) | A call with no verb says what to run next, and help shows the everyday flags first | Accepted |
 | [0103](0103-the-core-budget-moves-to-8000.md) | The core budget moves to 8,000 | Accepted |
+| [0104](0104-no-native-backend.md) | The engine gets no native backend, and a test holds it to the standard library | Rejected |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is
