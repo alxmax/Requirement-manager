@@ -179,6 +179,12 @@ jobs:
         run: python -X utf8 test_changelog_notes.py
       - name: Cross-tool falsification (seed engine -> sync -> gate -> map)
         run: python -X utf8 scripts/test_cross_tool.py
+      # The Pages landing page's offline checks. The runner's preinstalled Node is
+      # enough (node:test, no packages); once per OS, because a CRLF checkout on
+      # Windows is the case these checks once failed on.
+      - name: Landing page tests
+        if: matrix.python == '3.12'
+        run: node --test scripts/test_landing.mjs
       # Report only: gate and import timings for this commit, one cell per
       # OS so the series has a Windows and a Linux line. The script exits 0
       # on anything but a usage error; continue-on-error keeps even that
