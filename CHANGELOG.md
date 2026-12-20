@@ -6,6 +6,12 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.36.3` — 2026-12-21
+
+**A release tag no longer makes the committed map stale.**
+
+- The map draws each release from the commit after the previous tag through its own tag. Before the tag exists, a release is a point on its CHANGELOG date. The release job adds the tag without a commit, so after any release worked on for more than a day, `gate` on `main` reported the committed `_map.json` stale (`v8.36.2`: 2026-12-21 became 2026-12-18 → 2026-12-21). The freshness check now leaves a release's `first_commit` and `last_commit` out of the comparison, as it already does for `repo` and `engine_version`. The published map is rebuilt with the tags. Engine `2026-12-21.1`.
+
 ## plugin `v8.36.2` — 2026-12-21
 
 **`gate --full` runs a third faster and `ask --dupes` two fifths faster, with the same output.**
