@@ -32487,7 +32487,7 @@
           "date": "2026-12-21",
           "headline": "`gate --full` runs a third faster and `ask --dupes` two fifths faster, with the same output",
           "body": "**`gate --full` runs a third faster and `ask --dupes` two fifths faster, with the same output.**\n\n- **Each file is masked once.** The scan masked every file twice, once for `verifies:` coverage and once for membership tags; both now read one pass. A line without a colon is skipped, since every built-in tag has one; a custom `TRACE_TAGS` pattern still sees every line.\n- **A requirement body is walked once.** The section walk and the acceptance parse are memoised per body text (512 bodies, none over 16 KiB). Each caller gets its own copy, so editing a returned criterion never changes what the next caller reads.\n- **`dupes` computes each vector's norm once**, not once per pair. A C/C++ definition's line numbers come from one sorted list of newline offsets instead of a recount from the start of the file per block.\n- Measured on this repository, Windows, median of five runs: `gate --full --code ..` 7.06 s → 4.68 s, `ask --dupes` 2.45 s → 1.48 s. `_findings.md`, `_reqlock.json` and the output of `ask --dupes`, `--search` and `--design` are byte-identical. Engine `2026-12-21`.",
-          "first_commit": "2026-12-21",
+          "first_commit": "2026-12-18",
           "last_commit": "2026-12-21"
         },
         {
