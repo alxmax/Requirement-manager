@@ -161,7 +161,12 @@ def _strip_generated(text):
     `line:`), so comparing them gave advice ERROR severity: the gate
     failed with zero requirement errors (issue #243).
     The committed rows may lag the code until the next `sync`; that is the
-    trade for advice nobody should be blocked by."""
+    trade for advice nobody should be blocked by.
+
+    A release's `first_commit` / `last_commit` go too. They are read from git
+    tags, and the release job pushes a tag with no commit, so a map committed
+    before the tag went stale on `main` after every release worked on for
+    more than a day. The published map is rebuilt with the tags."""
     try:
         payload = json.loads(text)
     except ValueError:
@@ -169,6 +174,11 @@ def _strip_generated(text):
     if isinstance(payload, dict) and "nodes" in payload:
         for key in ("engine_version", "repo", "branch", "design", "trace"):
             payload.pop(key, None)
+        for month in payload.get("history") or []:
+            for entry in (month.get("entries") or []) if isinstance(month, dict) else []:
+                if isinstance(entry, dict):
+                    entry.pop("first_commit", None)
+                    entry.pop("last_commit", None)
         return json.dumps(payload, sort_keys=True, ensure_ascii=False)
     out, in_design = [], False
     for l in text.splitlines():

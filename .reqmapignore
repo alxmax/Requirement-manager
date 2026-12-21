@@ -100,8 +100,7 @@ docs/engine_components.html
 # docs/plan-source-audit.html is a local working page (gitignored): a CI checkout
 # never has it, so scanning it here would make the committed map disagree.
 docs/plan-source-audit.html
-# docs/local/ holds personal working notes (gitignored). Same reason: a CI checkout
-# never has them; scanned, a large HTML note there raises RM021 only on this machine.
+# docs/local/ holds local working notes (gitignored), for the same reason.
 docs/local/**
 
 # The suite's entry point and its shared fixtures hold no test function of their own

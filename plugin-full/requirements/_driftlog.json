@@ -478,8 +478,8 @@
       "reason": "cases added after reading clause-without-case questions; REQ-SELFGATE-1011 clause aligned with the bare-invocation check"
     },
     "REQ-MAP-871": {
-      "hash": "f01cc889b58d",
-      "reason": "cases added after reading clause-without-case questions; REQ-SELFGATE-1011 clause aligned with the bare-invocation check"
+      "hash": "81307d45b9d9",
+      "reason": null
     },
     "REQ-MAP-873": {
       "hash": "6371c9dfc4a0",

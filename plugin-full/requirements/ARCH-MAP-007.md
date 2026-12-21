@@ -203,6 +203,8 @@ Every bullet below is binding.
   absent or the tree may not be a checkout.
 - `engine_version` is likewise excluded from the `map --check` freshness diff. Updating the
   vendored engine alone never makes a committed map stale; the next `sync` refreshes it.
+- A release's `first_commit` and `last_commit` in `_map.json`'s `history` are excluded from
+  the freshness diff too: they are read from git tags, which a release adds without a commit.
 - `_map.json` carries a top-level `todos` array, derived from `TODO.md` via
   `_parse_todos`, so the viewer's Roadmap tab can show planned work alongside
   requirements.
@@ -231,8 +233,9 @@ CASE-2 — repo is resolved in a fixed order, and no remote never fails map
   Then   it is `acme/widgets`, then `owner/public`, then null, then the directory name,
          never raising; the written `repo` field is null
 
-CASE-3 — a changed engine_version never trips map --check
-  Given  a committed `_map.json` and a fresh render whose only difference is `engine_version`
+CASE-3 — a changed engine_version or release span never trips map --check
+  Given  a committed `_map.json` and a fresh render whose only difference is `engine_version`,
+         or a release's `first_commit` and `last_commit`
   When   `map --check` runs
   Then   it reports no staleness
 
