@@ -15,9 +15,10 @@ date. The map is committed in the pull request that bumps the version, before th
 The `release` job then pushes the tag on the merge commit, without a commit of its own.
 
 From that moment the fresh map differs from the committed one, and the freshness check fails
-on `main` until someone runs `sync` again and merges the result. Earlier releases were worked
-on and tagged on the same day, so the span and the point coincided and nothing showed.
-`v8.36.2` was worked on from 2026-12-18 to 2026-12-21.
+on `main` until someone runs `sync` again and merges the result. It is not new: with their
+tag present, the maps committed for `v8.33.2` and `v8.34.0` are stale too. Then the next merge
+already carried a refreshed map. The merge after `v8.36.2`, worked on from 2026-12-18 to
+2026-12-21, did not.
 
 The freshness check answers one question: did a commit change something the map reflects
 without running `sync`? A tag pushed by CI is not such a commit.
@@ -35,8 +36,9 @@ without running `sync`? A tag pushed by CI is not such a commit.
 
 - A release no longer turns `main` red.
 - The committed `_map.json` can carry a release's old point until the next `sync` on any
-  pull request. The published map is rebuilt by `deploy-map` with the tags, so what readers
-  see is never behind.
+  pull request. The published map is rebuilt by `deploy-map` from a full clone, with every tag
+  pushed by then. That job does not wait for `release`, so the newest release stays a point
+  there until the next push to `main`.
 - A span that is wrong in the committed map is not caught by the gate. The span is computed
   from git on every build, so the committed copy is never its source.
 

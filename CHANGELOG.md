@@ -6,6 +6,13 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.36.4` — 2026-12-22
+
+**The published map shows each release's span again.**
+
+- The job that publishes the map cloned the repository without tags, so all 219 releases were drawn as points, including the 23 worked on for more than a day. It now clones the full history. The newest release stays a point until the next push to `main`, because its tag can arrive after the map is published. The `v8.36.3` entry said the published map already had the tags; it did not.
+- `gate` no longer crashes on a `_map.json` whose `history` or `entries` is not a list. It reports the map stale, as before `v8.36.3`. Engine `2026-12-22`.
+
 ## plugin `v8.36.3` — 2026-12-21
 
 **A release tag no longer makes the committed map stale.**
