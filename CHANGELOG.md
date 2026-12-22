@@ -6,6 +6,17 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.36.5` — 2026-12-22
+
+**`retire --delete` no longer deletes more than it was asked to, and two fence shapes no longer hide text.**
+
+- **A source file is never deleted for one requirement.** `sync --retire ID --delete` on a requirement read from a `text`, `html`, `csv` or `json` source removed the whole file. It now refuses, names the file, and says so in the plan too; `--force` does not override it.
+- **An `md` source with text above its first block is written in the right block.** Deleting one requirement removed its neighbour, and a drift demotion set `draft` on the wrong one.
+- **Inline code written with three backticks no longer opens a fence, and a fence opened on a list item does.** Either one hid everything after it from the drift hash, the cases, the map and the tag scan. A requirement with such a line may report drift once: text that was hidden is now read, or a list-item example is now left out.
+- **`retire --delete` rewrites a member file that is not UTF-8** with its other bytes unchanged, instead of crashing after it had stripped earlier files.
+- **A status change keeps U+2028, U+0085, `\x0b` and `\x0c`.** Retiring and demoting deleted them.
+- **`sync --retire --apply --json` writes one JSON document to stdout**, the dirty-tree refusal included. Engine `2026-12-22.1`.
+
 ## plugin `v8.36.3` — 2026-12-21
 
 **A release tag no longer makes the committed map stale.**

@@ -230,20 +230,25 @@ def _visible_lines(fp, lines):
     ext = os.path.splitext(fp)[1].lower()
     if ext in PROSE_EXTS:
         # None = not fenced; else the opening fence string e.g. "```"
-        fence = None
+        fence, item_col = None, -1   # column of a fence opened on a list item
         for i, raw in enumerate(lines, 1):
             s = raw.rstrip("\n\r")
+            stripped = s.lstrip()
+            indent = len(s) - len(stripped)
             # Markdown indented code block (>=4 spaces / tab): treat as code so
             # an indented ```-prefixed line never opens a phantom fence that
             # would swallow every later tag, and an indented tag is excluded.
             # Checked BEFORE fence detection. HTML has no indented-code concept,
             # so the guard is Markdown-only — an indented tag comment in HTML
             # stays valid.
-            if ext == ".md" and (s.startswith("    ") or s.startswith("\t")):
+            if (ext == ".md" and s.startswith(("    ", "\t"))
+                    and not (fence and indent <= item_col + 3)):
                 continue
-            stripped = s.lstrip()
+            opening = fence is None
             fence, is_marker = _fence_transition(stripped, fence)
             if is_marker:
+                if opening:
+                    item_col = s.find(fence) if s.find(fence) > indent else -1
                 continue
             if fence is None:
                 yield i, s

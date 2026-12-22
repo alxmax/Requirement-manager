@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-21.1",
+  "engine_version": "2026-12-22.1",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -3570,11 +3570,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:384"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:389"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:400"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:405"
         }
       ],
       "test_exempt": null,
@@ -3746,7 +3746,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:384"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:389"
         }
       ],
       "test_exempt": null,
@@ -3788,11 +3788,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4116"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4165"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:400"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:405"
         }
       ],
       "test_exempt": null,
@@ -3836,7 +3836,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4116"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4165"
         },
         {
           "role": "implements",
@@ -3894,7 +3894,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4116"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4165"
         },
         {
           "role": "implements",
@@ -3960,7 +3960,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:371"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:376"
         }
       ],
       "test_exempt": null,
@@ -4196,11 +4196,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:159"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:163"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:304"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:308"
         }
       ],
       "test_exempt": null,
@@ -6578,7 +6578,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:314"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:319"
         }
       ],
       "test_exempt": null,
@@ -6636,7 +6636,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:390"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:395"
         }
       ],
       "test_exempt": null,
@@ -6666,12 +6666,13 @@
         "`clarify` asks no case of a requirement read from text or HTML.",
         "A source file is not reported as untagged code.",
         "A source that matches no file, and a duplicate id, are `INPUT:requirements` errors, as for `requirements/`.",
-        "The lock, the map and every generated file stay in `requirements/`."
+        "The lock, the map and every generated file stay in `requirements/`.",
+        "A requirement read from an `md` source is rewritten in its own block, text before the first block included."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — text in two module folders is read\n  Given  a text source on `modules/*/reqs/**/*.txt` with `start` `^([A-Z][A-Z0-9_]+):`, and requirements in `modules/brake/reqs/` and `modules/door/reqs/sub/`\n  When   the workspace loads\n  Then   every requirement is found, with its own file and one clause per sentence\n\nCASE-2 — an HTML table row is one requirement\n  Given  an HTML source whose table row holds an id cell and a text cell\n  When   the workspace loads\n  Then   the row is one requirement with that id and that text\n\nCASE-3 — a text requirement is not held to the Markdown format\n  Given  a confirmed requirement read from text, with code and a test\n  When   `gate --full` runs\n  Then   it reports no missing section, no missing case and no readability finding for it\n\nCASE-4 — a source that matches nothing is named\n  Given  a source on `nowhere/**/*.txt`\n  When   `gate` runs\n  Then   it is an `INPUT:requirements` error naming the glob\n\nCASE-5 — the generated files stay put, and a source is not untagged code\n  Given  an HTML source and a code tree\n  When   `sync` and `gate --risk` run\n  Then   `_reqlock.json` and `_map.json` are written in `requirements/` only, and the HTML file is not listed as untagged",
+      "accept": "CASE-1 — text in two module folders is read\n  Given  a text source on `modules/*/reqs/**/*.txt` with `start` `^([A-Z][A-Z0-9_]+):`, and requirements in `modules/brake/reqs/` and `modules/door/reqs/sub/`\n  When   the workspace loads\n  Then   every requirement is found, with its own file and one clause per sentence\n\nCASE-2 — an HTML table row is one requirement\n  Given  an HTML source whose table row holds an id cell and a text cell\n  When   the workspace loads\n  Then   the row is one requirement with that id and that text\n\nCASE-3 — a text requirement is not held to the Markdown format\n  Given  a confirmed requirement read from text, with code and a test\n  When   `gate --full` runs\n  Then   it reports no missing section, no missing case and no readability finding for it\n\nCASE-4 — a source that matches nothing is named\n  Given  a source on `nowhere/**/*.txt`\n  When   `gate` runs\n  Then   it is an `INPUT:requirements` error naming the glob\n\nCASE-5 — the generated files stay put, and a source is not untagged code\n  Given  an HTML source and a code tree\n  When   `sync` and `gate --risk` run\n  Then   `_reqlock.json` and `_map.json` are written in `requirements/` only, and the HTML file is not listed as untagged\n\nCASE-6 — prose above the first block shifts no write\n  Given  an `md` source of a heading, a paragraph and the blocks A, B and C\n  When   `retire --delete --apply` runs on B\n  Then   A and C are still in the file and B is gone",
       "input": "",
       "output": "",
       "desc": "",
@@ -6685,6 +6686,10 @@
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_customtrace.py:142"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_customtrace.py:377"
         },
         {
           "role": "implements",
@@ -6708,7 +6713,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:232"
+          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:233"
         },
         {
           "role": "implements",
@@ -6731,8 +6736,8 @@
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 5,
-      "covered": 5,
+      "clauses": 6,
+      "covered": 6,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -6740,7 +6745,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 11 clauses and 5 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 12 clauses and 6 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -6783,11 +6788,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:216"
+          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:217"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:238"
+          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:239"
         }
       ],
       "test_exempt": null,
@@ -6849,7 +6854,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:198"
+          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:199"
         },
         {
           "role": "implements",
@@ -6954,7 +6959,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3918"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3967"
         },
         {
           "role": "tested-by",
@@ -7224,7 +7229,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3918"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3967"
         },
         {
           "role": "implements",
@@ -8402,7 +8407,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:247"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:251"
         }
       ],
       "test_exempt": null,
@@ -8459,7 +8464,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:248"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:252"
         }
       ],
       "test_exempt": null,
@@ -9010,11 +9015,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:444"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:449"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:459"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:464"
         }
       ],
       "test_exempt": null,
@@ -9327,7 +9332,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4246"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4295"
         },
         {
           "role": "implements",
@@ -9339,11 +9344,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:444"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:449"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:459"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:464"
         }
       ],
       "test_exempt": null,
@@ -11024,7 +11029,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5210"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5259"
         },
         {
           "role": "implements",
@@ -11070,7 +11075,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4466"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4515"
         },
         {
           "role": "implements",
@@ -12793,7 +12798,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/author.py:207"
+          "loc": "plugin-full/scripts/reqmap_engine/author.py:209"
         },
         {
           "role": "implements",
@@ -16253,27 +16258,27 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:175"
-        },
-        {
-          "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/sections.py:179"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:221"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:183"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:238"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:225"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:247"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:242"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:339"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:251"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:343"
         },
         {
           "role": "implements",
@@ -16327,7 +16332,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/author.py:173"
+          "loc": "plugin-full/scripts/reqmap_engine/author.py:180"
         },
         {
           "role": "implements",
@@ -16687,7 +16692,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/author.py:155"
+          "loc": "plugin-full/scripts/reqmap_engine/author.py:165"
         }
       ],
       "test_exempt": null,
@@ -16711,12 +16716,13 @@
         "The rewrite preserves that line's indentation and any trailing inline comment.",
         "The rewrite leaves the body untouched, byte for byte.",
         "The rewrite preserves the file's own line endings, per line, so a file with mixed endings keeps every line it did not touch exactly as it was.",
-        "In a module file holding several requirements, it edits the block of the requirement it was given, not the first block in the file."
+        "In a module file holding several requirements, it edits the block of the requirement it was given, not the first block in the file.",
+        "A status write ends a line on `\\n` alone: every other byte of the file is kept, U+2028, U+0085, `\\x0b` and `\\x0c` included."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — only the frontmatter's first status line changes\n  Given  a requirement whose body also contains the word \"status:\" in prose\n  When   the status is rewritten\n  Then   only the frontmatter's first `status:` line changes; the prose text is untouched\n\nCASE-2 — the status line's formatting survives\n  Given  a frontmatter line `status: confirmed  # reviewed by A`\n  When   the status is rewritten to `draft`\n  Then   the line becomes `status: draft  # reviewed by A`, comment and spacing intact\n\nCASE-3 — the body is never touched\n  Given  a requirement with a body\n  When   the status is rewritten\n  Then   every byte after the frontmatter stays identical\n\nCASE-4 — the right block in a module file\n  Given  a file holding several requirements, one of the later ones targeted\n  When   the status is rewritten\n  Then   that block's status changes and the others are untouched",
+      "accept": "CASE-1 — only the frontmatter's first status line changes\n  Given  a requirement whose body also contains the word \"status:\" in prose\n  When   the status is rewritten\n  Then   only the frontmatter's first `status:` line changes; the prose text is untouched\n\nCASE-2 — the status line's formatting survives\n  Given  a frontmatter line `status: confirmed  # reviewed by A`\n  When   the status is rewritten to `draft`\n  Then   the line becomes `status: draft  # reviewed by A`, comment and spacing intact\n\nCASE-3 — the body is never touched\n  Given  a requirement with a body\n  When   the status is rewritten\n  Then   every byte after the frontmatter stays identical\n\nCASE-4 — the right block in a module file\n  Given  a file holding several requirements, one of the later ones targeted\n  When   the status is rewritten\n  Then   that block's status changes and the others are untouched\n\nCASE-5 — no character is read away as a line break\n  Given  a requirement holding U+2028, U+0085, `\\x0b` and `\\x0c`\n  When   its status is changed by `retire --apply` or by a drift demotion\n  Then   all four are still in the file",
       "input": "",
       "output": "",
       "desc": "",
@@ -16741,15 +16747,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:244"
+          "loc": "plugin-full/scripts/reqmap_engine/author.py:155"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:249"
         }
       ],
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
       "risks": [],
-      "clauses": 4,
-      "covered": 4,
+      "clauses": 5,
+      "covered": 5,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -16757,17 +16767,8 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 5 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 6 clauses and 5 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
-        },
-        {
-          "rule": "no-failure-case",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
-          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
         }
       ]
     },
@@ -17097,7 +17098,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:326"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:331"
         }
       ],
       "test_exempt": null,
@@ -17155,7 +17156,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:326"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:331"
         }
       ],
       "test_exempt": null,
@@ -17605,7 +17606,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4762"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4811"
         },
         {
           "role": "implements",
@@ -17696,7 +17697,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4379"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4428"
         },
         {
           "role": "implements",
@@ -17749,7 +17750,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4432"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4481"
         },
         {
           "role": "implements",
@@ -17804,7 +17805,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4511"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4560"
         },
         {
           "role": "implements",
@@ -17863,7 +17864,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4548"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4597"
         },
         {
           "role": "implements",
@@ -17925,7 +17926,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4570"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4619"
         },
         {
           "role": "implements",
@@ -18007,7 +18008,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4682"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4731"
         },
         {
           "role": "implements",
@@ -18066,7 +18067,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4570"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4619"
         },
         {
           "role": "implements",
@@ -18120,7 +18121,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4803"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4852"
         },
         {
           "role": "implements",
@@ -18191,7 +18192,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4918"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4967"
         },
         {
           "role": "implements",
@@ -18377,7 +18378,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3848"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3897"
         },
         {
           "role": "tested-by",
@@ -18397,19 +18398,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:182"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:188"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:193"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:199"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:215"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:225"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:229"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:239"
         },
         {
           "role": "implements",
@@ -18507,12 +18508,13 @@
         "A dependent or child that is already `deprecated` does not count as a blocker: it is out of service and exempt from every gate, so its pointer cannot make a retirement unsafe.",
         "`--apply` without `--delete` sets the requirement's status to deprecated and leaves its code and tags untouched.",
         "`--apply` refuses on a working tree with uncommitted changes unless `--force`, so the retirement is one reviewable diff.",
-        "An unknown id exits 1."
+        "An unknown id exits 1.",
+        "With `--json`, stdout is one JSON document, a refusal included."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the default run writes nothing\n  Given  any requirement\n  When   `retire <ID>` runs\n  Then   the requirement file is byte-identical afterwards\n\nCASE-2 — force overrides the dependent refusal\n  Given  a requirement with one dependent\n  When   `retire --apply --force` runs\n  Then   the retirement proceeds\n\nCASE-3 — deprecation is a status change and nothing else\n  Given  a confirmed requirement with members and no dependents\n  When   `retire --apply --force` runs\n  Then   its frontmatter reads `status: deprecated` and its member tags are unchanged\n\nCASE-4 — a deprecated dependent does not block\n  Given  a requirement whose only dependent already reads `status: deprecated`\n  When   `retire --apply` runs without `--force`\n  Then   the retirement proceeds",
+      "accept": "CASE-1 — the default run writes nothing\n  Given  any requirement\n  When   `retire <ID>` runs\n  Then   the requirement file is byte-identical afterwards\n\nCASE-2 — force overrides the dependent refusal\n  Given  a requirement with one dependent\n  When   `retire --apply --force` runs\n  Then   the retirement proceeds\n\nCASE-3 — deprecation is a status change and nothing else\n  Given  a confirmed requirement with members and no dependents\n  When   `retire --apply --force` runs\n  Then   its frontmatter reads `status: deprecated` and its member tags are unchanged\n\nCASE-4 — a deprecated dependent does not block\n  Given  a requirement whose only dependent already reads `status: deprecated`\n  When   `retire --apply` runs without `--force`\n  Then   the retirement proceeds\n\nCASE-5 — `--json` keeps stdout one document\n  Given  a confirmed requirement, then the same repository with uncommitted changes\n  When   `retire --apply --json` runs on each\n  Then   stdout parses as JSON both times, the second naming the refusal under `refused`",
       "input": "",
       "output": "",
       "desc": "",
@@ -18545,19 +18547,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:182"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:188"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:193"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:199"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:215"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:225"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:229"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:239"
         },
         {
           "role": "implements",
@@ -18565,15 +18567,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:244"
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:249"
         }
       ],
       "test_exempt": null,
       "milestone": "v4.2",
       "priority": "",
       "risks": [],
-      "clauses": 4,
-      "covered": 4,
+      "clauses": 5,
+      "covered": 5,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -18581,7 +18583,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 6 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 7 clauses and 5 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -18600,12 +18602,13 @@
         "`--delete` strips `implements:`, `tested-by:` and `verifies:` tokens for that id from the files that carry them; a comment line that held only that tag is removed, a line carrying other tags keeps them.",
         "In a tag naming several ids, such as `implements: A, B`, only that id and one comma go; the tag keeps the other ids, read with the scanner's own grammar.",
         "No function body, class or file of source code is removed on the strength of a tag.",
-        "The files where the tag was exclusive are reported as code nothing points at any more."
+        "The files where the tag was exclusive are reported as code nothing points at any more.",
+        "`--delete` refuses a requirement read from a `text`, `html`, `csv` or `json` source, naming the file, before any tag is stripped, in the plan-only run too; `--force` does not override it. An `md` source holds native blocks and is cut like any other."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a module file keeps its other requirements\n  Given  a file holding requirements A and B\n  When   A is deleted\n  Then   the file still holds B, byte-identical, and A is gone\n\nCASE-2 — a tag line goes, a shared line survives\n  Given  one line carrying only `# implements: A` and one carrying `# implements: A  # implements: B`\n  When   A is deleted\n  Then   the first line is removed and the second keeps `# implements: B`\n\nCASE-3 — the lock forgets the requirement\n  Given  a lock holding an entry for A\n  When   A is deleted\n  Then   the lock no longer carries that entry\n\nCASE-4 — code is never removed on the strength of a tag\n  Given  a file whose only tag was A's, carrying a function body\n  When   A is deleted\n  Then   the function body is still there and the file is named as now-unreferenced\n\nCASE-5 — a tag naming several ids keeps the others\n  Given  a line carrying `# implements: W, A, Y`\n  When   A is deleted, or W, or Y\n  Then   the line keeps the tag with the two other ids, and no id but the deleted one is lost",
+      "accept": "CASE-1 — a module file keeps its other requirements\n  Given  a file holding requirements A and B\n  When   A is deleted\n  Then   the file still holds B, byte-identical, and A is gone\n\nCASE-2 — a tag line goes, a shared line survives\n  Given  one line carrying only `# implements: A` and one carrying `# implements: A  # implements: B`\n  When   A is deleted\n  Then   the first line is removed and the second keeps `# implements: B`\n\nCASE-3 — the lock forgets the requirement\n  Given  a lock holding an entry for A\n  When   A is deleted\n  Then   the lock no longer carries that entry\n\nCASE-4 — code is never removed on the strength of a tag\n  Given  a file whose only tag was A's, carrying a function body\n  When   A is deleted\n  Then   the function body is still there and the file is named as now-unreferenced\n\nCASE-5 — a tag naming several ids keeps the others\n  Given  a line carrying `# implements: W, A, Y`\n  When   A is deleted, or W, or Y\n  Then   the line keeps the tag with the two other ids, and no id but the deleted one is lost\n\nCASE-6 — a source file is never deleted for one requirement\n  Given  a CSV source of three requirements, each tagged in code\n  When   `retire --delete` runs on one, with and without `--apply`, and with `--force`\n  Then   it exits 1 naming the CSV file, and the file and every tag are unchanged",
       "input": "",
       "output": "",
       "desc": "",
@@ -18625,32 +18628,40 @@
           "loc": "plugin-full/scripts/test_reqmap_author.py:3848"
         },
         {
-          "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:70"
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3897"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:82"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:177"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:159"
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:72"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:196"
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:84"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:229"
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:164"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:201"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:234"
         }
       ],
       "test_exempt": null,
       "milestone": "v4.2",
       "priority": "",
       "risks": [],
-      "clauses": 5,
-      "covered": 5,
+      "clauses": 6,
+      "covered": 6,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -18658,7 +18669,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 6 clauses and 5 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 7 clauses and 6 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -18712,19 +18723,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:183"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:189"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:194"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:200"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:216"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:226"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:230"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:240"
         },
         {
           "role": "implements",
@@ -18762,12 +18773,13 @@
         "A member file that cannot be read or written makes the retirement fail; the requirement and its lock entries stay.",
         "A block that cannot be removed makes the retirement fail; its lock entries stay.",
         "`applied` is true only when the tags, the block and the lock entries are all gone.",
-        "A failed step exits 1 and stops the batch: no later requirement is retired."
+        "A failed step exits 1 and stops the batch: no later requirement is retired.",
+        "Stripping a tag rewrites a member file that is not UTF-8 with every other byte unchanged."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a string literal survives\n  Given  a member line `s = \"# implements: X\"  # implements: X`, and the same in a `.ts`\n         member written `const s = 'implements: X';  // implements: X`\n  When   `retire --delete --apply` retires X\n  Then   the literal keeps its text and only the comment tag goes\n\nCASE-2 — a block that cannot be removed is not reported as applied\n  Given  a requirement whose block removal fails\n  When   `retire --delete --apply` runs\n  Then   it exits 1, `applied` is not true, and the lock entry is still there\n\nCASE-3 — a file that cannot be written fails the step\n  Given  a member file that cannot be written\n  When   `retire --delete --apply` runs\n  Then   it exits 1 and the requirement block is still in its file\n\nCASE-4 — the batch stops at the first failure\n  Given  a batch of two where the first retirement fails\n  When   `retire --delete --apply` runs on both\n  Then   the second is not attempted and the exit code is 1\n\nCASE-5 — an HTML-comment tag is still cut\n  Given  a Markdown member carrying `<!-- implements: X -->` on its own line\n  When   `retire --delete --apply` retires X\n  Then   the line is gone and the next gate reports no dangling tag",
+      "accept": "CASE-1 — a string literal survives\n  Given  a member line `s = \"# implements: X\"  # implements: X`, and the same in a `.ts`\n         member written `const s = 'implements: X';  // implements: X`\n  When   `retire --delete --apply` retires X\n  Then   the literal keeps its text and only the comment tag goes\n\nCASE-2 — a block that cannot be removed is not reported as applied\n  Given  a requirement whose block removal fails\n  When   `retire --delete --apply` runs\n  Then   it exits 1, `applied` is not true, and the lock entry is still there\n\nCASE-3 — a file that cannot be written fails the step\n  Given  a member file that cannot be written\n  When   `retire --delete --apply` runs\n  Then   it exits 1 and the requirement block is still in its file\n\nCASE-4 — the batch stops at the first failure\n  Given  a batch of two where the first retirement fails\n  When   `retire --delete --apply` runs on both\n  Then   the second is not attempted and the exit code is 1\n\nCASE-5 — an HTML-comment tag is still cut\n  Given  a Markdown member carrying `<!-- implements: X -->` on its own line\n  When   `retire --delete --apply` retires X\n  Then   the line is gone and the next gate reports no dangling tag\n\nCASE-6 — a member file that is not UTF-8 keeps its bytes\n  Given  a tagged member holding the byte `0xE9`\n  When   `retire --delete --apply` retires the requirement\n  Then   it exits 0, the tag is gone and the byte is still there",
       "input": "",
       "output": "",
       "desc": "",
@@ -18788,27 +18800,27 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retire.py:292"
+          "loc": "plugin-full/scripts/reqmap_engine/retire.py:305"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:37"
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:39"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:82"
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:84"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:178"
+          "loc": "plugin-full/scripts/reqmap_engine/retireapply.py:183"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 5,
-      "covered": 5,
+      "clauses": 6,
+      "covered": 6,
       "clarify": []
     },
     {
@@ -19133,7 +19145,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/author.py:198"
+          "loc": "plugin-full/scripts/reqmap_engine/author.py:200"
         },
         {
           "role": "implements",
@@ -19615,7 +19627,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4918"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4967"
         },
         {
           "role": "implements",
@@ -20211,7 +20223,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:64"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:66"
         },
         {
           "role": "implements",
@@ -20227,7 +20239,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:282"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:287"
         }
       ],
       "test_exempt": null,
@@ -20287,7 +20299,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:64"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:66"
         },
         {
           "role": "implements",
@@ -20299,7 +20311,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/tags.py:282"
+          "loc": "plugin-full/scripts/reqmap_engine/tags.py:287"
         }
       ],
       "test_exempt": null,
@@ -20403,12 +20415,13 @@
         "In a `.md` file, a line indented by four spaces or a tab is an indented code block and carries no tag. The check runs before fence detection, so an indented fence marker cannot open a fence that swallows the rest of the file.",
         "In a `.py` file, string-literal content — including a docstring spanning many lines — is blanked before the search, and comment text is not.",
         "In a `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs` or `.cjs` file, the content of a quoted string, a template literal and a regex literal is blanked to the end of its line, and `//` and `/* */` comment text, a block comment spanning lines included, is not.",
-        "Stripping inline backtick spans is the caller's decision, not the masking pass's: member discovery strips them in prose, the levelled `tested-by:` scan strips them everywhere, and the `verifies:` scan does not."
+        "Stripping inline backtick spans is the caller's decision, not the masking pass's: member discovery strips them in prose, the levelled `tested-by:` scan strips them everywhere, and the `verifies:` scan does not.",
+        "A fence opened on a list item closes on its indented bare line, in `.md` too; a line of inline code written with three backticks opens none."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a verifies tag inside a Markdown fence is not coverage\n  Given  a `.md` file whose ```-fenced example contains `# verifies: REQ-FAKE-999#CASE-1`\n  When   the per-criterion coverage scan runs\n  Then   `REQ-FAKE-999` is absent from the coverage map\n\nCASE-2 — a tag outside the fence in the same file is still real\n  Given  the same file also carrying `<!-- verifies: REQ-REAL-001#CASE-2 -->` outside any fence\n  When   the per-criterion coverage scan runs\n  Then   `REQ-REAL-001` maps `CASE-2` to that file and line\n\nCASE-3 — a tag in a Python docstring is masked, one in a comment is not\n  Given  a `.py` file with `# verifies: REQ-DOC-1#CASE-1` inside a triple-quoted string and\n         `# verifies: REQ-CODE-1#CASE-1` on a comment line\n  When   the per-criterion coverage scan runs\n  Then   only `REQ-CODE-1` is recorded\n\nCASE-4 — an indented fence marker does not open a fence\n  Given  a `.md` file whose four-space-indented line begins with ``` and whose later lines\n         carry a real `<!-- implements: <ID> -->` tag\n  When   member discovery runs\n  Then   the later tag is still recorded\n\nCASE-5 — the three scanners agree on every position\n  Given  a tree mixing fenced examples, docstring examples and real tags\n  When   `scan_all` and the three standalone scanners run over it\n  Then   they return the same members, the same `verifies:` coverage and the same levels\n\nCASE-6 — a JS or TS string is masked, a comment is not\n  Given  a `.ts` file with a `verifies:` tag inside a quoted string, one inside a template\n         literal, one in a `//` comment after a regex literal holding a backtick, one in a\n         block comment spanning two lines and one in a `//` comment\n  When   the per-criterion coverage scan runs\n  Then   only the three tags in comments are recorded, the one after the regex literal included",
+      "accept": "CASE-1 — a verifies tag inside a Markdown fence is not coverage\n  Given  a `.md` file whose ```-fenced example contains `# verifies: REQ-FAKE-999#CASE-1`\n  When   the per-criterion coverage scan runs\n  Then   `REQ-FAKE-999` is absent from the coverage map\n\nCASE-2 — a tag outside the fence in the same file is still real\n  Given  the same file also carrying `<!-- verifies: REQ-REAL-001#CASE-2 -->` outside any fence\n  When   the per-criterion coverage scan runs\n  Then   `REQ-REAL-001` maps `CASE-2` to that file and line\n\nCASE-3 — a tag in a Python docstring is masked, one in a comment is not\n  Given  a `.py` file with `# verifies: REQ-DOC-1#CASE-1` inside a triple-quoted string and\n         `# verifies: REQ-CODE-1#CASE-1` on a comment line\n  When   the per-criterion coverage scan runs\n  Then   only `REQ-CODE-1` is recorded\n\nCASE-4 — an indented fence marker does not open a fence\n  Given  a `.md` file whose four-space-indented line begins with ``` and whose later lines\n         carry a real `<!-- implements: <ID> -->` tag\n  When   member discovery runs\n  Then   the later tag is still recorded\n\nCASE-5 — the three scanners agree on every position\n  Given  a tree mixing fenced examples, docstring examples and real tags\n  When   `scan_all` and the three standalone scanners run over it\n  Then   they return the same members, the same `verifies:` coverage and the same levels\n\nCASE-6 — a JS or TS string is masked, a comment is not\n  Given  a `.ts` file with a `verifies:` tag inside a quoted string, one inside a template\n         literal, one in a `//` comment after a regex literal holding a backtick, one in a\n         block comment spanning two lines and one in a `//` comment\n  When   the per-criterion coverage scan runs\n  Then   only the three tags in comments are recorded, the one after the regex literal included\n\nCASE-7 — inline code and a list-item fence hide no later tag\n  Given  a `.md` file with a line reading ```` ```done``` ````, then a fence opened as `- ```text`\n         and closed by an indented line, then a tag\n  When   the member scan runs\n  Then   the tag after both is a member and a tag inside the fence is not",
       "input": "",
       "output": "",
       "desc": "",
@@ -20426,6 +20439,10 @@
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_scan.py:1536"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_scan.py:2022"
         },
         {
           "role": "tested-by",
@@ -20449,7 +20466,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:65"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:67"
         },
         {
           "role": "implements",
@@ -20464,8 +20481,8 @@
       "milestone": "v6.3",
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
+      "clauses": 7,
+      "covered": 7,
       "clarify": []
     },
     {
@@ -21149,23 +21166,23 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:83"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:87"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:106"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:110"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:111"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:115"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:122"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:126"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:129"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:133"
         }
       ],
       "test_exempt": null,
@@ -21190,7 +21207,7 @@
         "`raw=True` preserves the physical line, indentation and blank lines included, for the Given/When/Then blocks rendered as authored.",
         "What the lines mean — bullets, clauses, prose, criteria — stays with each caller. Only the boundary is shared.",
         "`binding_hash` reads the body through `_body_lines`, so a fenced heading neither opens a normative span nor closes one.",
-        "A fence opens on a run of three or more backticks or tildes.",
+        "A fence opens on a run of three or more backticks or tildes, after a list marker (`-`, `*`, `+`, `1.`, `1)`) too. A backtick run whose info string holds a backtick is inline code and opens nothing.",
         "A fence closes on a bare line of the same character at least as long as the opener; a closing line that carries an info string, or a shorter run, stays inside the fence.",
         "`_atomic_spans` reads through `_body_lines`, so a fenced line is neither the statement nor the scenario of an atomic body.",
         "`_body_lines` drops a line of three or more dashes, the separator between two requirements in a module file, so no reader sees it as a section's text."
@@ -21198,7 +21215,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the fence is checked before the heading\n  Given  a body with `## Cases` inside a fenced block\n  When   `_body_lines` runs\n  Then   that line is not yielded at all, as a heading or otherwise\n\nCASE-2 — a section stops at the next heading\n  Given  a Description followed by a Notes section\n  When   `_section_lines` reads the Description\n  Then   nothing from Notes is included\n\nCASE-3 — a legacy spelling still reads\n  Given  a body using `## WHAT — Contract` rather than `## Description`\n  When   `_section_lines` is asked for `CONTRACT_LABELS`\n  Then   it returns that section's lines\n\nCASE-4 — raw keeps indentation, stripped does not\n  Given  a section with an indented continuation line\n  When   the same section is read with and without `raw`\n  Then   the raw form keeps the leading spaces and the stripped form does not\n\nCASE-5 — a fenced heading changes no hash\n  Given  a normative section whose text contains a fenced example of another heading\n  When   `binding_hash` runs\n  Then   the fenced lines are absent from the hashed span\n\nCASE-6 — a fence closes only on a bare run of its own character\n  Given  a four-backtick fence holding a three-backtick line, and a fence whose closing\n         line carries an info string\n  When   `_body_lines` runs\n  Then   neither line closes its fence, so a `## ` after it is still code until the real\n         closer\n\nCASE-7 — a fenced line is no part of an atomic body\n  Given  an atomic body with a fenced example holding a `>` line and a `Scenario:` line\n  When   `_atomic_spans` and `binding_hash` run\n  Then   the fenced lines are in neither the statement nor the scenario, and the hash\n         equals the hash of the same body without the example",
+      "accept": "CASE-1 — the fence is checked before the heading\n  Given  a body with `## Cases` inside a fenced block\n  When   `_body_lines` runs\n  Then   that line is not yielded at all, as a heading or otherwise\n\nCASE-2 — a section stops at the next heading\n  Given  a Description followed by a Notes section\n  When   `_section_lines` reads the Description\n  Then   nothing from Notes is included\n\nCASE-3 — a legacy spelling still reads\n  Given  a body using `## WHAT — Contract` rather than `## Description`\n  When   `_section_lines` is asked for `CONTRACT_LABELS`\n  Then   it returns that section's lines\n\nCASE-4 — raw keeps indentation, stripped does not\n  Given  a section with an indented continuation line\n  When   the same section is read with and without `raw`\n  Then   the raw form keeps the leading spaces and the stripped form does not\n\nCASE-5 — a fenced heading changes no hash\n  Given  a normative section whose text contains a fenced example of another heading\n  When   `binding_hash` runs\n  Then   the fenced lines are absent from the hashed span\n\nCASE-6 — only a real fence line opens or closes a fence\n  Given  a four-backtick fence holding a three-backtick line, a fence whose closing line\n         carries an info string, a line reading ```` ```done``` ````, and a fence opened as\n         `- ```text`\n  When   `_body_lines` runs\n  Then   the first two lines close nothing, the third opens nothing, and the fourth is\n         closed by its bare closing line\n\nCASE-7 — a fenced line is no part of an atomic body\n  Given  an atomic body with a fenced example holding a `>` line and a `Scenario:` line\n  When   `_atomic_spans` and `binding_hash` run\n  Then   the fenced lines are in neither the statement nor the scenario, and the hash\n         equals the hash of the same body without the example",
       "input": "",
       "output": "",
       "desc": "",
@@ -21215,23 +21232,23 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:83"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:87"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:106"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:110"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:111"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:115"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:122"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:126"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:129"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:133"
         }
       ],
       "test_exempt": null,
@@ -21297,11 +21314,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:320"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:324"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/sections.py:328"
+          "loc": "plugin-full/scripts/reqmap_engine/sections.py:332"
         }
       ],
       "test_exempt": null,
@@ -22962,7 +22979,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4974"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5023"
         },
         {
           "role": "implements",
@@ -23077,7 +23094,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4977"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5026"
         },
         {
           "role": "implements",
@@ -32387,7 +32404,7 @@
           "date": "2026-11-25",
           "headline": "Release v8.29.2",
           "body": "**Release v8.29.2.**\n\n**`sync --accept-drift` no longer reports the drift it has just accepted.**\n\n- The gate rules ran against the old lock, so after `accepted drift on N confirmed contract(s)` and `lock updated.` the same run still printed RM018 for those requirements. A contract the run re-baselined (accepted, or re-baselined because only the engine's hash changed) is now dropped from that run's RM018 findings. REQ-PROMOTE-974 CASE-3 says so and its test fails without the fix. Engine change: `MAP_ENGINE_VERSION` is `2026-11-25.1`.\n- The same run printed RM019 for every member drift the member lock it was writing had just cleared. That sync now prints `member drift re-baselined: ID (file)` instead, so the change stays visible to someone who runs only `sync`, and a gate after it is quiet. REQ-MEMBERDRIFT-880 CASE-5.\n\n**A release waits for the published-action smoke test.**\n\n- The Action smoke test (`published-action`, running this repository's gate through `./check`) moves from its own `dogfood.yml` workflow into `ci.yml`, and `release` now needs it: a workflow cannot wait on a job in another workflow, so a red smoke test could still be tagged. REQ-SELFGATE-916 CASE-4.\n\n**The words about `sync` match what it does.**\n\n- `docs/commands.md` and the `reqmap_sync` MCP description said `sync` refuses an edited confirmed contract; it demotes it to draft. `app/scripts/sync-data.mjs` pointed at `reqmap.py export`, which no longer exists; it now names `sync --code ..`.",
-          "first_commit": "2026-11-23",
+          "first_commit": "2026-11-25",
           "last_commit": "2026-11-25"
         },
         {
@@ -32458,9 +32475,9 @@
     },
     {
       "month": "2026-12",
-      "count": 18,
+      "count": 19,
       "first": "2026-12-03",
-      "last": "2026-12-21",
+      "last": "2026-12-22",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -32479,11 +32496,20 @@
         "v8.36.0",
         "v8.36.1",
         "v8.36.2",
-        "v8.36.3"
+        "v8.36.3",
+        "v8.36.5"
       ],
       "landmark": "v8.36.0",
       "headline": "Ask about missing boundary examples and overwritten Python keys. Keep a removed implementation visible in review",
       "entries": [
+        {
+          "version": "v8.36.5",
+          "date": "2026-12-22",
+          "headline": "`retire --delete` no longer deletes more than it was asked to, and two fence shapes no longer hide text",
+          "body": "**`retire --delete` no longer deletes more than it was asked to, and two fence shapes no longer hide text.**\n\n- **A source file is never deleted for one requirement.** `sync --retire ID --delete` on a requirement read from a `text`, `html`, `csv` or `json` source removed the whole file. It now refuses, names the file, and says so in the plan too; `--force` does not override it.\n- **An `md` source with text above its first block is written in the right block.** Deleting one requirement removed its neighbour, and a drift demotion set `draft` on the wrong one.\n- **Inline code written with three backticks no longer opens a fence, and a fence opened on a list item does.** Either one hid everything after it from the drift hash, the cases, the map and the tag scan. A requirement with such a line may report drift once: text that was hidden is now read, or a list-item example is now left out.\n- **`retire --delete` rewrites a member file that is not UTF-8** with its other bytes unchanged, instead of crashing after it had stripped earlier files.\n- **A status change keeps U+2028, U+0085, `\\x0b` and `\\x0c`.** Retiring and demoting deleted them.\n- **`sync --retire --apply --json` writes one JSON document to stdout**, the dirty-tree refusal included. Engine `2026-12-22.1`.",
+          "first_commit": "2026-12-22",
+          "last_commit": "2026-12-22"
+        },
         {
           "version": "v8.36.3",
           "date": "2026-12-21",
@@ -32963,11 +32989,11 @@
   ],
   "design": {
     "files": 159,
-    "clean_files": 155,
+    "clean_files": 154,
     "score": 97,
     "candidates": {
       "encapsulation": 1,
-      "abstraction": 4,
+      "abstraction": 5,
       "inheritance": 0,
       "polymorphism": 0,
       "standards": 0
@@ -33012,6 +33038,14 @@
         "line": 13,
         "name": "cmd_review",
         "detail": "`cmd_review` is 81 lines (over 80)"
+      },
+      {
+        "pillar": "abstraction",
+        "kind": "long-function",
+        "file": "plugin-full/scripts/reqmap_engine/tags.py",
+        "line": 202,
+        "name": "_visible_lines",
+        "detail": "`_visible_lines` is 82 lines (over 80)"
       }
     ],
     "advice": {

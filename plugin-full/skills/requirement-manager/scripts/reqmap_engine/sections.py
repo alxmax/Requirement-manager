@@ -54,6 +54,8 @@ _NORMATIVE_HEADING_RE = re.compile(
 # CommonMark fence opener/closer, shared by the tag scanner, the requirement-block
 # split and the section reader
 _FENCE_RE = re.compile(r'^(`{3,}|~{3,})')
+# A fence may open on a list item (`- ```text`), never close on one.
+_LIST_MARKER_RE = re.compile(r"^(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)+")
 # A line of dashes: the `--------------------` that separates two requirements
 # in a module file rides along on the block BEFORE it. `_body_lines` drops it,
 # so no section reader sees it as text.
@@ -67,12 +69,14 @@ def _fence_transition(stripped, fence):
     `stripped` is a fence opener/closer line itself (so the caller skips
     yielding it), and `new_fence` is the fence state to carry into the next
     line."""
-    fm = _FENCE_RE.match(stripped)
+    fm = _FENCE_RE.match(stripped if fence else _LIST_MARKER_RE.sub("", stripped))
     if not fm:
         return fence, False
     marker = fm.group(1)
-    rest = stripped[len(marker):].strip()
+    rest = fm.string[len(marker):].strip()
     if fence is None:
+        if marker[0] == "`" and "`" in rest:
+            return None, False   # ```inline``` code, not an opener
         return marker, True
     if marker[0] == fence[0] and len(marker) >= len(fence) and not rest:
         return None, True   # closer must be bare (no info string)
