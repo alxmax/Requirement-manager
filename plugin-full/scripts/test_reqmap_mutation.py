@@ -100,6 +100,19 @@ class Mutation(unittest.TestCase):  # tested-by: REQ-MUTATION-1160 @integration
         self.assertEqual(1, rec["killed"])          # `return None` is noticed
         self.assertEqual(0.5, rec["score"])
 
+    def test_a_member_not_in_git_is_skipped(self):
+        # verifies: REQ-MUTATION-1160#CASE-6
+        d = _repo(self, ADD, _test_file("add", "assert add(2, 3) == 5"))
+        _write(os.path.join(d, "new.py"), ADD.replace("add", "other"))
+        rec = _report(d)
+        self.assertIsNone(rec["guard"], rec)
+        self.assertEqual(["new.py"], [s["file"] for s in rec["skipped"]])
+        self.assertNotIn("new.py", [m["file"] for m in rec["mutants"]])
+        os.makedirs(os.path.join(d, "more"))
+        _write(os.path.join(d, "more", "test_more.py"),
+               _test_file("add", "assert add(2, 3) == 5"))
+        self.assertIn("baseline", _report(d)["guard"])
+
     def test_the_working_tree_is_left_as_it_was(self):
         # verifies: REQ-MUTATION-1160#CASE-3
         # verifies: ARCH-MUTATION-080#CASE-1

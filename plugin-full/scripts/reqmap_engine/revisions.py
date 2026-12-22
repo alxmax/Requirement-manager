@@ -18,6 +18,7 @@ import re
 
 from .git import _git
 from .parse import parse_frontmatter, split_requirement_blocks
+from .scan import _UTF16_BOMS
 from .sections import _NORMATIVE_HEADING_RE, _body_lines, binding_hash
 
 # One commit per record: \x1e opens it, \x1f separates the fields, \x1d
@@ -121,7 +122,9 @@ def _blob_texts(top, specs):  # implements: REQ-REVISION-1159
         if line.endswith(b" missing"):   # "<spec> missing"; a spec may hold spaces
             continue
         size = int(line.split()[-1])
-        texts[spec] = out[pos:pos + size].decode("utf-8", "replace")
+        raw = out[pos:pos + size]     # UTF-16 as the scan reads it
+        wide = raw[:2] in _UTF16_BOMS
+        texts[spec] = raw.decode("utf-16" if wide else "utf-8", "replace")
         pos += size + 1
     return texts
 

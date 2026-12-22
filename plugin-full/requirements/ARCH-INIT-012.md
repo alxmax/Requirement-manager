@@ -130,6 +130,8 @@ Every bullet below is binding.
   already in the repo.
 - `init` adds the rendered viewer, `<requirements>/_map.html`, to `.gitignore` once, creating
   the file if needed. It appends and never rewrites a line already there.
+- A `.gitignore` that is not UTF-8 never stops `init`: its bytes are kept and the line is
+  appended, except to a UTF-16 file, which is left as it is and named in one printed line.
 
 ## Cases
 CASE-1 — init creates a missing requirements directory
@@ -163,9 +165,12 @@ CASE-6 — a tag pointing at no local requirement is not self-hosting
   Then   the self-hosting exception does not fire: the written `.reqmapignore` still ignores `scripts/reqmap.py`
 
 CASE-7 — the rendered viewer is gitignored once
-  Given  a repo whose `.gitignore` holds `node_modules/`
-  When   `cmd_init` runs twice
-  Then   `.gitignore` still starts with `node_modules/` and lists `requirements/_map.html` once
+  Given  a repo whose `.gitignore` holds `node_modules/`, separately one holding a Latin-1 byte,
+         and one in UTF-16
+  When   `cmd_init` runs twice on the first and once on the others
+  Then   the first still starts with `node_modules/` and lists `requirements/_map.html` once; the
+         Latin-1 file keeps its bytes and gains the line; the UTF-16 file is unchanged and one
+         printed line names it
 
 
 --------------------
@@ -312,6 +317,9 @@ Every bullet below is binding.
   prints one stderr line naming v9.0.0 and `--apply`, with its output and exit code unchanged.
 - A wipe names every path it could not read, delete or rewrite, with the error, and its count
   line says how many failed.
+- The wipe cuts every tag the scanner reads: one on an inner line of a multi-line comment,
+  and several tags sharing one comment. A tag inside a string the scanner masks, or in a
+  fenced block, is kept, and so is a mention in the middle of a comment that opens on the line.
 - When any path failed, `init --wipe` exits 1 before drafting, so no draft is written over a
   half-wiped corpus. A dry run that could not read a path also exits 1.
 
@@ -343,3 +351,9 @@ CASE-5 — a bare wipe still wipes and names v9.0.0
   When   `init --wipe` runs through the command line
   Then   it exits 0, the file is gone, stdout carries `wipe: deleted 1 requirement file(s)`, and
          stderr names v9.0.0 once and `--apply`
+
+CASE-6 — no tag is left for the gate to report
+  Given  tags on inner lines of JS, C and HTML multi-line comments, and two tags in one comment
+  When   `init --wipe` runs
+  Then   each tag is gone, the comment delimiters and the code are kept, and a comment that
+         held only tags is removed

@@ -4,7 +4,7 @@
  *
  * This is a faithful JS port of the Python scoring in
  * plugin-full/scripts/reqmap.py
- * (`_sim_tokens` / `_sim_text` / `_tfidf` / `_cosine`, contract
+ * (`_sim_tokens` / `_search_text` / `_tfidf` / `_cosine`, contract
  * ARCH-SIMILAR-016)
  * exactly as the `search` CLI command uses it (ARCH-SEARCH-036). The
  * viewer's search box and the CLI therefore rank by ONE model, not two
@@ -39,13 +39,11 @@ function tokens(text) {
   return out;
 }
 
-// Mirror of `_sim_text`: the bag is built from title + intent + Contract
-// bullets. (In the engine the intent is the first blockquote line; here
-// `intent` is already that extracted line, and `contract` the bullet list
-// — same text, same order.)
+// Mirror of `_search_text`: the bag is built from title + intent + Contract
+// bullets. `intent` is the whole quote, joined by the engine, and `contract`
+// the bullet list — same text, same order.
 function simText(r) {
-  const intent = (r.intent || "").split("\n")[0];
-  return [r.title || "", intent, ...(r.contract || [])].join(" ");
+  return [r.title || "", r.intent || "", ...(r.contract || [])].join(" ");
 }
 
 // Mirror of `_tfidf`: {id: tokenList} -> {id: {term: weight}}, smoothed idf.
@@ -125,8 +123,10 @@ function idMatches(reqs, query) {
   if (q.length < 3) return [];
   const exact = reqs.find((r) => r.id.toUpperCase() === q);
   if (exact) return [exact];
-  const prefix = reqs.filter((r) => r.id.toUpperCase().startsWith(q));
-  const inner = reqs.filter(
+  // in id order, as the engine's `sorted(reqs)`, never the map's
+  const sorted = [...reqs].sort((a, b) => (a.id < b.id ? -1 : 1));
+  const prefix = sorted.filter((r) => r.id.toUpperCase().startsWith(q));
+  const inner = sorted.filter(
     (r) => r.id.toUpperCase().includes(q) && !prefix.includes(r));
   return prefix.concat(inner).slice(0, SEARCH_ID_MAX);
 }

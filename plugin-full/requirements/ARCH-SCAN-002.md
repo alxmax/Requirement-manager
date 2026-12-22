@@ -283,6 +283,9 @@ Every bullet below is binding.
 - Stripping inline backtick spans is the caller's decision, not the masking pass's: member
   discovery strips them in prose, the levelled `tested-by:` scan strips them everywhere, and
   the `verifies:` scan does not.
+- A fence opened on a list item closes on its indented bare line, in `.md` too, and ends
+  with the item when it has no such line: at the first text no deeper than the list marker.
+  A line of inline code written with three backticks opens none.
 
 ## Cases
 CASE-1 — a verifies tag inside a Markdown fence is not coverage
@@ -318,6 +321,12 @@ CASE-6 — a JS or TS string is masked, a comment is not
          block comment spanning two lines and one in a `//` comment
   When   the per-criterion coverage scan runs
   Then   only the three tags in comments are recorded, the one after the regex literal included
+
+CASE-7 — inline code and a list-item fence hide no later tag
+  Given  a `.md` file with a line reading ```` ```done``` ````, then a fence opened as `- ```text`
+         and closed by an indented line or by the end of its item, then a tag
+  When   the member scan runs
+  Then   the tag after both is a member and a tag inside the fence is not
 
 --------------------
 

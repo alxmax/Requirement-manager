@@ -3,12 +3,24 @@
  * requirement, description. Questions: priority, requirement, question, and
  * the answer options when the question offers any. Highest priority first. */
 
-/** Markdown and wiki links reduced to the words a cell shows. */
+/* Paired emphasis only: a `*` or `_` inside a word, or one with no partner,
+ * belongs to the text (`MAX_RETRIES`, `.worktrees/**`). */
+const EMPHASIS = [
+  /(?<![\p{L}\p{N}_*])\*\*(?=\S)(.*?\S)\*\*(?![\p{L}\p{N}_*])/gu,
+  /(?<![\p{L}\p{N}_*])\*(?=[^\s*])([^*\n]*?[^\s*])\*(?![\p{L}\p{N}_*])/gu,
+  /(?<![\p{L}\p{N}_])_(?=[^\s_])([^\n]*?[^\s_])_(?![\p{L}\p{N}_])/gu,
+];
+
+/** Markdown and wiki links reduced to the words a cell shows. What a code span
+ * holds is taken out first and put back as written. */
 export function plain(s) {
-  return String(s ?? "")
+  const code = [];
+  const prose = String(s ?? "")
+    .replace(/`([^`]+)`/g, (_m, span) => `\u0000${code.push(span) - 1}\u0000`)
     .replace(/\[\[([^\]]+)\]\]/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[*_`]+/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+  return EMPHASIS.reduce((text, re) => text.replace(re, "$1"), prose)
+    .replace(/\u0000(\d+)\u0000/g, (_m, i) => code[i])
     .replace(/\s+\n/g, "\n")
     .trim();
 }
@@ -23,7 +35,7 @@ const byPrio = (a, b) => (PRIO_RANK[a[0]] ?? 9) - (PRIO_RANK[b[0]] ?? 9)
 export function bugRows(bugs) {
   return (bugs || []).map((b) => [
     `${b.prio || ""}${b.estimated ? "*" : ""}`,
-    plain(b.source || ""),
+    plain((b.reqs || []).join(", ") || b.source || ""),
     [plain(b.title), plain(b.why)].filter(Boolean).join("\n"),
   ]).sort(byPrio);
 }

@@ -61,6 +61,8 @@ Every bullet below is binding.
   requirement, each run as the unittest id `module.Class.method` from the test file's own
   directory. A test that is not a method of a class with a base, such as a pytest-style
   function, is listed as not runnable and never counted as a survivor.
+- A member that is not in the copy, such as a file git does not track yet, is listed as
+  skipped and never mutated.
 - The git-tracked files are copied once into a temporary directory, every mutant is written
   there, the original bytes are restored after each run, and the directory is removed at the
   end. The working tree is never written.
@@ -104,6 +106,12 @@ CASE-5 — a hanging mutant is a timeout, not a kill
   Given  a loop whose `-` mutated to `+` never ends
   When   `ask --mutation` runs for it
   Then   that mutant is counted as a timeout, and the killed count does not include it
+
+CASE-6 — a member not in git yet is skipped
+  Given  a tagged member file that was never added to git, and then an untracked test folder
+  When   `ask --mutation` runs for it
+  Then   the member is listed as skipped and the rest is scored; with the untracked test the
+         baseline guard refuses, and neither run raises
 
 ## Context
 **Notes**

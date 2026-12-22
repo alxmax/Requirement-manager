@@ -123,6 +123,12 @@ class CiWorkflow(unittest.TestCase):  # tested-by: REQ-SELFGATE-916 @unit
         self.assertIn("published-action",
                       {n.strip() for n in needs.group(1).split(",")})
 
+    def test_the_published_map_is_built_with_the_tags(self):
+        # A shallow clone has no tags, and the gate does not compare release
+        # spans (ADR-0105), so nothing else would notice them missing.
+        steps = _ci_steps("deploy-map")
+        self.assertIn("fetch-depth: 0", steps[_find(steps, "actions/checkout@")])
+
 
 class DevHooks(unittest.TestCase):  # tested-by: REQ-SELFGATE-1070 @unit
     CHECKS = ("check_versions.py", "check_engine_bump.py",

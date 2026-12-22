@@ -29,7 +29,7 @@ export function moduleFile(module) {
   return stem ? `${stem}.md` : "";
 }
 
-const cells = (line) => line.trim().split(/(?<!\\)\|/).slice(1, -1)
+const cells = (line) => line.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/)
   .map((c) => c.trim().replace(/\\\|/g, "|"));
 const isSeparator = (line) => line.startsWith("|")
   && /^[\s|:-]+$/.test(line) && line.includes("-");
@@ -127,7 +127,8 @@ export function appendBug(text, bug, floor = 0, format = DEFAULT_FORMAT) {
 
 /** `bugs.py`'s `module_key`: a module's words, without case or diacritics. */
 export function moduleKey(name) {
-  const text = name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+  const text = name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+    .replace(/ß/g, "ss");   // as the engine's casefold does
   return (text.match(/[\p{L}\p{N}]+/gu) || []).join(" ") || name;
 }
 
@@ -207,14 +208,30 @@ function highestClosed(stem) {
   return Math.max(0, ...numbers);
 }
 
+/** A file's text, refused when it is not UTF-8: writing it back would replace
+ * every byte that does not decode. A leading BOM is dropped, as `text()`
+ * drops it. */
+async function utf8Text(handle, name) {
+  const bytes = await (await handle.getFile()).arrayBuffer();
+  try {
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true })
+      .decode(bytes).replace(/^\uFEFF/, "");
+  } catch {
+    throw new Error(`requirements/bugs/${name} is not UTF-8, so nothing was `
+      + "written. Save it as UTF-8 and try again.");
+  }
+}
+
 /** Write `bug` to its module's file, reading the file first so a row added
  * since the map was built is kept. Returns {ref, file}. */
 export async function saveBug(bug) {
   const dir = await bugsFolder();
   const files = await folderFiles(dir);
   const name = bugFile(files, bug.module);
+  const taken = name.toLowerCase() === (BUG_FORMAT.register || "_fixed.md").toLowerCase();
+  if (taken) throw new Error(`${name} is the register of fixed bugs; pick another module.`);
   const handle = await dir.getFileHandle(name, { create: true });
-  const current = await (await handle.getFile()).text();
+  const current = await utf8Text(handle, name);
   const format = { ...DEFAULT_FORMAT, ...BUG_FORMAT };
   const { text, ref } = appendBug(current, bug,
     highestClosed(name.slice(0, -".md".length)), format);

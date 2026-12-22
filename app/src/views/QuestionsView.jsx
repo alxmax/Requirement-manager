@@ -98,6 +98,15 @@ export function questionTabs(qs = computeQuestions()) {
   return tabs;
 }
 
+/** How many questions the tab prints under `keep`, a rule filter included.
+ * implements: REQ-VIEWER-1151 */
+export function countKept(qs, tab, keep) {
+  const verify = (tab.verify || []).flatMap((o) => qs[o])
+    .reduce((n, r) => n + r.questions.length, 0);
+  return verify
+    + qs.clarify.reduce((n, r) => n + r.questions.filter(keep).length, 0);
+}
+
 const MUTED = { color: "var(--fg-muted)", font: "var(--text-small)" };
 const BADGE = { marginRight: 6, padding: "1px 6px" };
 const COUNT = {
@@ -312,7 +321,7 @@ export function QuestionsView({ openSpec, initialTab = "all",
       </div>
       {printing && (
         <PrintDoc title={t("Open questions")}
-          meta={[t(tab.label), rule, t("{n} questions", { n: tab.n })]}>
+          meta={[t(tab.label), rule, t("{n} questions", { n: countKept(qs, tab, keep) })]}>
           <div className="problems">
             <QuestionList qs={qs} tab={tab} keep={keep} openSpec={() => {}}
               pick={() => {}} setPick={() => {}} />

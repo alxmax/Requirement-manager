@@ -17,6 +17,69 @@
 - `scripts/check_versions.py --fix` keeps LF files LF on Windows.
 - The plain-CLI install steps copy `reqmap_engine/`, and `app/README.md` names `sync` where it named retired verbs. The retired-name guard now reads `app/*.md` and `docs/*.md`.
 
+## plugin `v8.36.9` — 2026-12-22
+
+**A release bumps the version it reads, a wipe leaves no tag behind, and four crashes are gone.**
+
+- `sync --release --apply` moves the top-level JSON `version`, not a nested one that comes first. In a `VERSION` file only the number changes: a `v`, the line endings and the other lines stay.
+- `init --wipe` cuts tags on inner lines of multi-line comments and several tags sharing one comment, which the next gate reported as dangling.
+- `ask --mutation` lists a member git does not track yet as skipped. `init` no longer crashes on a `.gitignore` that is not UTF-8, and `sync --release --apply` refuses a CHANGELOG that is not UTF-8 without writing.
+- A plan bar written with `name` and `reqId` keeps its text in the CHANGELOG. `init` in a subdirectory of a repository writes no release workflow, which GitHub would never run, and says so. Engine `2026-12-22.5`.
+
+## plugin `v8.36.8` — 2026-12-22
+
+**The bug register no longer loses history, rows or numbers.**
+
+- **The register is never overwritten.** `sync --bug --module _fixed`, or a module named like `BUG_REGISTER` in any case, replaced every closed bug with one new row. It now exits 2, as it does for any existing file the bug list does not include.
+- **A commit's old `Fixes-bug:` trailer no longer closes a new bug.** A number a trailer names is taken, so it is not given again after its row was deleted by hand.
+- **A table without trailing pipes is read in full**, and so is one indented by up to three spaces. It lost its last column, so `ask --bugs` reported no bugs and `sync --bug` added a second table.
+- **`sync --fix` on a read-only module file writes nothing.** The register was written first, leaving the bug both closed and open.
+- **A byte order mark and CRLF line endings survive** `sync --bug` in a bug file and `sync --fix` in the register.
+- **An id with a space, such as `pay:BUG 12`, can be closed**, by `--fix` and by a commit's trailer.
+- The viewer's `Add bug` refuses the register's name and reads a table without trailing pipes. Engine `2026-12-22.4`.
+
+## plugin `v8.36.7` — 2026-12-22
+
+**Ten fixes in the scan cache, member drift, the site page and the value check.**
+
+- `gate --cache` re-reads a file after `TRACE_TAGS`, `TEST_FILE_PATTERNS` or the engine changes. It kept the tags the old settings had found, so it could fail a passing repository or pass a failing one.
+- `sync` takes the member hashes and the map again when it rewrites a site page that is itself a member, so the next `gate --strict` no longer reports the page as drifted.
+- `sync` no longer crashes on a `docs/architecture.html` that is not UTF-8, and no longer changes the page's line endings.
+- Member drift works again for a Python file holding a form feed and for a C++ file holding a digit separator (`1'000`). Two definitions with one name (`def _` under `singledispatch`, C++ `const` overloads) are both hashed; a file without such a pair keeps its hashes.
+- `gate --since` sees a last tag removed from a UTF-16 file.
+- An escaped `\"""` inside a Python docstring no longer closes the string and hides the tags after it.
+- `RM038` no longer reads a JS or TS comment as a definition, or `60 // 2` in Python as 60. Engine `2026-12-22.3`.
+
+## plugin `v8.36.6` — 2026-12-22
+
+**The viewer's Report, Problems page, exports, search and explorer say what the engine says.**
+
+- **The Report counts dangling tags.** It looked for `RM001` in lines that hold no rule code, so it read `Dangling tags 0` and `Nothing is open` while the gate failed.
+- **The Problems banner gives the gate's verdict.** The map's health record now carries the RM002 and RM003 errors beside RM001 and RM006, and the banner reads its count, so a missing `depends_on` target blocks and a `gate_exempt: [RM006]` requirement does not. `health` counts the same four.
+- **Saving a bug refuses a module file that is not UTF-8** instead of replacing its bytes. The page folds `ß` as the engine does.
+- **The XLSX export keeps identifiers** (`_config.json`, `MAX_RETRIES`, globs), and a bug's Requirement column names its requirements.
+- **Search ranks alike on both sides.** `ask --search` and the search box both index the whole intent quote, and both take the first id matches in id order. `ask --dupes` is unchanged.
+- **The explorer keeps the chip you click** after a rail tally row, says `not in this map` for an unknown id instead of opening another requirement, and draws missing ids as text.
+- **Smaller:** `**` inside a code span no longer turns bold; a printed question list counts what it prints; dismissals and duplicates leave the last 30 days' fixes; the bug chart names no peak when nothing was open; the Audit page is translated into Romanian and German. Engine `2026-12-22.2`.
+
+## plugin `v8.36.5` — 2026-12-22
+
+**`retire --delete` no longer deletes more than it was asked to, and two fence shapes no longer hide text.**
+
+- **A source file is never deleted for one requirement.** `sync --retire ID --delete` on a requirement read from a `text`, `html`, `csv` or `json` source removed the whole file. It now refuses, names the file, and says so in the plan too; `--force` does not override it.
+- **An `md` source with text above its first block is written in the right block.** Deleting one requirement removed its neighbour, and a drift demotion set `draft` on the wrong one.
+- **Inline code written with three backticks no longer opens a fence, and a fence opened on a list item does.** Either one hid everything after it from the drift hash, the cases, the map and the tag scan. A requirement with such a line may report drift once: text that was hidden is now read, or a list-item example is now left out. A list-item fence that is never closed ends with its item.
+- **`retire --delete` rewrites a member file that is not UTF-8** with its other bytes unchanged, instead of crashing after it had stripped earlier files.
+- **A status change keeps U+2028, U+0085, `\x0b` and `\x0c`.** Retiring and demoting deleted them.
+- **`sync --retire --apply --json` writes one JSON document to stdout**, the dirty-tree refusal included. Engine `2026-12-22.1`.
+
+## plugin `v8.36.4` — 2026-12-22
+
+**The published map shows each release's span again.**
+
+- The job that publishes the map cloned the repository without tags, so all 219 releases were drawn as points, including the 23 worked on for more than a day. It now clones the full history. The newest release stays a point until the next push to `main`, because its tag can arrive after the map is published. The `v8.36.3` entry said the published map already had the tags; it did not.
+- `gate` no longer crashes on a `_map.json` whose `history` or `entries` is not a list. It reports the map stale, as before `v8.36.3`. Engine `2026-12-22`.
+
 ## plugin `v8.36.3` — 2026-12-21
 
 **A release tag no longer makes the committed map stale.**

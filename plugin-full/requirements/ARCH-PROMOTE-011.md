@@ -102,6 +102,7 @@ Every bullet below is binding.
   endings keeps every line it did not touch exactly as it was.
 - In a module file holding several requirements, it edits the block of the requirement it
   was given, not the first block in the file.
+- A status write ends a line on `\n` alone: every other byte of the file is kept, U+2028, U+0085, `\x0b` and `\x0c` included.
 
 ## Cases
 CASE-1 — only the frontmatter's first status line changes
@@ -123,6 +124,11 @@ CASE-4 — the right block in a module file
   Given  a file holding several requirements, one of the later ones targeted
   When   the status is rewritten
   Then   that block's status changes and the others are untouched
+
+CASE-5 — no character is read away as a line break
+  Given  a requirement holding U+2028, U+0085, `\x0b` and `\x0c`
+  When   its status is changed by `retire --apply` or by a drift demotion
+  Then   all four are still in the file
 
 
 --------------------

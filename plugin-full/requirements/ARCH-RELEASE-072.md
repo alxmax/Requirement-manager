@@ -251,11 +251,12 @@ Every bullet below is binding.
   milestone's label in bold, then one bullet per bar planned on that version — directly under
   `Unreleased` when the file has one, otherwise above the newest release.
 - A bar's bullet is worded as the ROADMAP item its `roadmap:` links, and as its title when it
-  links none.
+  links none. A bar's `name` and `reqId` are read where it has no `title` or `req`.
 - A version named after `--release` is released instead of the planned one.
-- `sync --release --apply` refuses with exit 2 and writes nothing in four cases: nothing is
-  planned above the baseline, the version is not above it, the gate reports errors, or the
-  repository has neither a version file nor a tag, so CI would have no declared version to tag.
+- `sync --release --apply` refuses with exit 2 and writes nothing in five cases: nothing is
+  planned above the baseline, the version is not above it, the gate reports errors, the
+  repository has neither a version file nor a tag, so CI would have no declared version to tag,
+  or the CHANGELOG is not UTF-8.
 - With tags but no version file, the release proceeds and says that nothing is bumped and the
   release is tagged by hand.
 - An entry for the version that already exists is never written a second time.
@@ -271,12 +272,14 @@ CASE-2 — apply bumps the files and writes the entry under Unreleased
          whose `roadmap:` links the item `CSV writer for every export`
   When   `sync --release --apply` runs
   Then   `package.json` declares 1.5.0 and the 1.5.0 entry, below Unreleased, lists the planned bar and the collected item;
-         the linked bar is listed as `CSV writer for every export`
+         the linked bar is listed as `CSV writer for every export`, and a bar written with
+         `name` and `reqId` is listed with that name and requirement
 
-CASE-3 — apply with nothing planned is refused
-  Given  a declared 1.4.0 and an empty plan
+CASE-3 — apply with nothing to write safely is refused
+  Given  a declared 1.4.0 and an empty plan, and separately a CHANGELOG holding a Latin-1 byte
   When   `sync --release --apply` runs
-  Then   it exits 2, says nothing is planned above `v1.4.0`, and `package.json` is unchanged
+  Then   it exits 2, says nothing is planned above `v1.4.0` or that the CHANGELOG is not UTF-8,
+         and no file changes
 
 CASE-4 — a named version not above the baseline is refused
   Given  a declared 1.4.0
@@ -321,6 +324,8 @@ Every bullet below is binding.
 - The workflow runs the engine vendored in the checkout and creates the tag and GitHub release
   only when the declared version has no tag and the CHANGELOG has an entry for it; with no
   engine inside the repository, `init` writes no workflow and says why.
+- When the code root is a subdirectory of its git repository, GitHub never runs a workflow
+  written there, so `init` writes none and says why.
 - The workflow runs on a push that touches a version file or the CHANGELOG, and can be started
   by hand; its shell line continuations reach the written file as written.
 - `sync --release` notes a GitHub repository with no release workflow, because nothing may
@@ -337,10 +342,12 @@ CASE-2 — an existing workflow is never overwritten
   When   the release files are seeded
   Then   the workflow is unchanged and not reported as created
 
-CASE-3 — a repository off GitHub gets no workflow
-  Given  a repository with no `.github` directory and no remote
-  When   `init` runs
-  Then   no `.github` directory is created
+CASE-3 — a repository GitHub would not run it for gets no workflow
+  Given  a repository with no `.github` directory and no remote, and separately a code root below
+         the git root that holds a `.github` directory
+  When   `init` runs, or the release files are seeded
+  Then   no workflow is written; the first gains no `.github` directory and the second a note
+         saying why
 
 CASE-4 — the workflow runs the vendored engine and releases once
   Given  the engine inside the checkout, and a checkout without it

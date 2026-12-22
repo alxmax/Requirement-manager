@@ -134,8 +134,8 @@
       "reason": "ADR-0064: the level axis is a tree; plan bars too short for their titles"
     },
     "ARCH-RULES-059": {
-      "hash": "4dd48d469cc4",
-      "reason": "ARCH-CANDIDATES-009, ARCH-EXTRACT-008 and ARCH-RULES-059 gain their C/C++ obligations (ADR-0090)"
+      "hash": "dffd0f6fda54",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
     },
     "ARCH-SCAN-002": {
       "hash": "cd0e38789d12",
@@ -214,12 +214,12 @@
       "reason": "Readability: stacked clauses split, one case added to ARCH-AUDITRUN-076; no change in behaviour"
     },
     "REQ-BUGS-1116": {
-      "hash": "454d79b84dab",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "337b1c13242c",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1119": {
-      "hash": "72ec83660388",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "f20da00c9ecd",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1120": {
       "hash": "baf7043c9edc",
@@ -230,24 +230,32 @@
       "reason": "cases added after reading the Bugs family's clause-without-case questions"
     },
     "REQ-BUGS-1122": {
-      "hash": "27a32fd13ce9",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "c19b6ecd5b4b",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
     },
     "REQ-BUGS-1123": {
       "hash": "6d21854d5c70",
       "reason": "cases added after reading the Bugs family's clause-without-case questions"
     },
     "REQ-BUGS-1126": {
-      "hash": "4d2fa37260ff",
-      "reason": "REQ-BUGS-1126: cross-module duplicate warning clause and CASE-6"
+      "hash": "f82c388d507e",
+      "reason": null
     },
     "REQ-BUGS-1127": {
-      "hash": "9d0b723cf102",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "462af5c9699c",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1129": {
-      "hash": "ff2069f9e8e4",
-      "reason": "estimated-priority clause folded into CASE-1; read and confirmed by owner"
+      "hash": "c3685272cbc7",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
+    },
+    "REQ-BUGS-1150": {
+      "hash": "1ba738117d9c",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
+    },
+    "REQ-BUGS-1156": {
+      "hash": "d8cd676b2baf",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
     },
     "REQ-CANDIDATES-826": {
       "hash": "000ec6c8296f",
@@ -264,6 +272,10 @@
     "REQ-CHECK-1036": {
       "hash": "bfd8e3e1acfc",
       "reason": null
+    },
+    "REQ-CHECK-1133": {
+      "hash": "f2923a05d816",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
     },
     "REQ-CHECK-1135": {
       "hash": "37ed99e0bada",
@@ -326,8 +338,8 @@
       "reason": "ARCH-CUSTOMTRACE-077 confirmed by its owner on 2026-10-19; design revised before code: REQUIREMENT_SOURCES for text and HTML, no ID_PATTERN"
     },
     "REQ-CUSTOMTRACE-1113": {
-      "hash": "b689b86ad200",
-      "reason": "Readability: one REQ-CUSTOMTRACE-1113 clause split in two; no change in behaviour"
+      "hash": "a15efcef9728",
+      "reason": null
     },
     "REQ-DANGLINGVERIFY-1009": {
       "hash": "330e7b7c015c",
@@ -433,8 +445,12 @@
       "hash": "68f91122acaf",
       "reason": null
     },
+    "REQ-INIT-1161": {
+      "hash": "59c21e03bec3",
+      "reason": null
+    },
     "REQ-INIT-860": {
-      "hash": "bf4e002a3da1",
+      "hash": "728fc6f6234d",
       "reason": null
     },
     "REQ-INIT-861": {
@@ -513,9 +529,13 @@
       "hash": "f5c9407f0cfe",
       "reason": "fence semantics and unclosed-fence fallback amend REQ-SECTIONS-994 and REQ-MODULEFILE-056 (v8.14.0)"
     },
+    "REQ-MUTATION-1160": {
+      "hash": "a1238aace6e9",
+      "reason": null
+    },
     "REQ-NEW-881": {
       "hash": "e2419be12c70",
-      "reason": "v5.17.0: four gate-honesty bugs \u2014 one masking pass (REQ-SCAN-992), --since reads full facts, new validates its id, a crashed gate section is not a clean gate"
+      "reason": "v5.17.0: four gate-honesty bugs — one masking pass (REQ-SCAN-992), --since reads full facts, new validates its id, a crashed gate section is not a clean gate"
     },
     "REQ-NEXT-884": {
       "hash": "db9f1563f2f0",
@@ -570,8 +590,8 @@
       "reason": "feedback 2026-09-14: lint fixes and recorded exemption reasons"
     },
     "REQ-PROMOTE-894": {
-      "hash": "b9701e079e3a",
-      "reason": "readability: named the subject of three REQ-PROMOTE-894 clauses; no behaviour change"
+      "hash": "99d6c45285b2",
+      "reason": null
     },
     "REQ-PROMOTE-974": {
       "hash": "7128ca603c32",
@@ -586,7 +606,7 @@
       "reason": "Cite the decision date instead of the review tool"
     },
     "REQ-RELEASECMD-1018": {
-      "hash": "c88cd9ecc03f",
+      "hash": "e56604daa991",
       "reason": null
     },
     "REQ-RELEASEROADMAP-1023": {
@@ -594,15 +614,23 @@
       "reason": null
     },
     "REQ-RELEASEWORKFLOW-1019": {
-      "hash": "782ed4aff614",
+      "hash": "db98af23831f",
       "reason": null
     },
     "REQ-REPRO-905": {
       "hash": "4e7ab63a6818",
       "reason": "plugin/ -> plugin-full/ move for the directory submission; the full edition's statements now name plugin-full/ and requirement-manager-full"
     },
+    "REQ-RETIRE-1130": {
+      "hash": "72fbd420b197",
+      "reason": null
+    },
+    "REQ-RETIRE-961": {
+      "hash": "69e14a86d520",
+      "reason": null
+    },
     "REQ-RETIRE-962": {
-      "hash": "f718fb3af8ec",
+      "hash": "c07800982dec",
       "reason": null
     },
     "REQ-REVIEW-906": {
@@ -626,23 +654,31 @@
       "reason": "exemptions removed: cases moved to the children that own them, engine/viewer halves split, no code behaviour changed"
     },
     "REQ-RULES-947": {
-      "hash": "68dd0cb1b87c",
-      "reason": "baked fixture is JSON"
+      "hash": "81ee3d0dfc65",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
     },
     "REQ-SCAN-909": {
       "hash": "261024cbc471",
       "reason": "v8.0.1: engine upgrade keeps unchanged confirmations; ignoring reqmap.py ignores its package; marketplace versions move on release"
     },
     "REQ-SCAN-992": {
-      "hash": "fd601c9fc438",
-      "reason": "REQ-SCAN-992 gains the JS/TS masking clause and CASE-6 (ADR-0094)"
+      "hash": "92ae7b2b1d7c",
+      "reason": null
+    },
+    "REQ-SEARCH-912": {
+      "hash": "35bf884dca83",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
     },
     "REQ-SEARCH-913": {
       "hash": "c5b8550fa8c5",
       "reason": "exemptions removed: cases moved to the children that own them, engine/viewer halves split, no code behaviour changed"
     },
+    "REQ-SEARCH-965": {
+      "hash": "45641826cdb1",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
+    },
     "REQ-SECTIONS-994": {
-      "hash": "3fa12e7e45ab",
+      "hash": "2c0df9d3d18c",
       "reason": null
     },
     "REQ-SELFGATE-1011": {
@@ -761,6 +797,10 @@
       "hash": "439e34713182",
       "reason": "cases added after reading the viewer's clause-without-case questions"
     },
+    "REQ-VIEWER-1153": {
+      "hash": "ab5fd67b35f4",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
+    },
     "REQ-VIEWER-940": {
       "hash": "77e9d38ebfb9",
       "reason": null
@@ -770,16 +810,16 @@
       "reason": "the neighborhood and the four trace links close the spec"
     },
     "REQ-VIEWER-943": {
-      "hash": "716a3b7ac859",
-      "reason": "German locale: a new bundled language and its cases"
+      "hash": "400ff6e110fc",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
     },
     "REQ-VIEWER-944": {
-      "hash": "282503e05477",
-      "reason": "cases added after reading the viewer's clause-without-case questions"
+      "hash": "bff2f498aa00",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
     },
     "REQ-VIEWER-945": {
-      "hash": "f0a73a13873d",
-      "reason": "cases added after reading the viewer's clause-without-case questions"
+      "hash": "ddb3eafabb88",
+      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
     },
     "REQ-VIEWER-969": {
       "hash": "ad8abe212939",

@@ -25,7 +25,7 @@ def _py_def_spans(path):
         tree = ast.parse(text)
     except (OSError, SyntaxError, ValueError):
         return None
-    lines, out = text.splitlines(), []
+    lines, out = text.split("\n"), []   # ast counts no form feed as a line
     for n in tree.body:
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             lead = min([n.lineno] + [d.lineno for d in n.decorator_list])
