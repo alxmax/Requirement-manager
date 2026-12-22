@@ -349,7 +349,7 @@ def compute_member_hashes(code_root, members):
     C/C++ is read by a narrow reader that returns nothing on any doubt
     (ADR-0089), and the other brace languages keep the whole-file hash.
     The key says which was used, so the lock is self-describing."""
-    owners = {}   # key -> set(rid);  where -> (path, lo, hi) or None for
+    owners = {}   # key -> set(rid);  where -> {(path, lo, hi)}, empty for
                    # whole-file
     where = {}
     spans_by_file = {}
@@ -362,14 +362,15 @@ def compute_member_hashes(code_root, members):
                 spans_by_file[fp] = _def_spans(path)
             key, span = _member_span_key(spans_by_file[fp], fp, ln, path)
             owners.setdefault(key, set()).add(rid)
-            where[key] = span
+            where.setdefault(key, set()).update([span] if span else ())
     out = {}
     for key, rids in owners.items():
         if len(rids) != 1:
             continue          # shared: a change here names no single contract
-        span = where[key]
-        sha = (_span_sha(*span) if span
-               else _file_sha(os.path.join(code_root, key)))
+        shas = [_span_sha(*span) for span in sorted(where[key])]
+        if len(shas) > 1 and None not in shas:
+            shas = [hashlib.sha256("\n".join(shas).encode()).hexdigest()]
+        sha = shas[0] if shas else _file_sha(os.path.join(code_root, key))
         if sha is not None:
             out.setdefault(next(iter(rids)), {})[key] = sha
     return out

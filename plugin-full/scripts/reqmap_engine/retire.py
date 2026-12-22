@@ -174,6 +174,12 @@ def _build_retire_plans(reqs, members, order, mode, ids):
         plan["mode"] = mode
         plan["applied"] = False
         plan["blocked_by"] = _retire_blockers(reqs, plan, set(ids))
+        # implements: REQ-RETIRE-962
+        # A text, HTML, CSV or JSON source holds many requirements and no block
+        # this engine can cut. An `md` source is native blocks.
+        if mode == "delete" and cap_id in reqs and reqs[cap_id]["meta"].get(
+                "source") in ("text", "html", "csv", "json"):
+            plan["external"] = reqs[cap_id]["path"]
         plans.append(plan)
     return plans
 
@@ -195,11 +201,15 @@ def _refuse_if_blocked(plans, force, as_json):
     """True (after recording the refusal message on every plan, and
     printing it unless --json) when the batch has a blocker and
     --force was not passed."""
+    external = [p for p in plans if "external" in p]  # --force cannot help these
     blocked = [p for p in plans if p["blocked_by"]]
-    if not blocked or force:
+    if not external and (not blocked or force):
         return False
     names = sorted({b for p in blocked for b in p["blocked_by"]})
-    msg = ("refusing: {} still has {} dependent(s)/child(ren) outside "
+    msg = "refusing: --delete cannot cut a requirement out of a source file — "
+    msg += "{}. Remove it there by hand.".format(", ".join(
+        "{} is read from {}".format(p["id"], p["external"]) for p in external))
+    msg = msg if external else ("refusing: {} still has {} dependent(s)/child(ren) outside "
            "this retirement — {}. Retire or re-point them first, or "
            "pass --force once you have decided.".format(
                ", ".join(p["id"] for p in blocked), len(names),
@@ -281,10 +291,13 @@ def cmd_retire(ws, cap_ids, delete=False, do_apply=False, force=False,
         return _emit_retire_result(plans, single, mode, order, as_json, 0)
 
     if not force and _git_dirty(os.path.dirname(reqs_dir) or "."):
-        print("\nrefusing: the working tree has uncommitted changes. "
-              "Commit or stash first so this is one reviewable diff, "
-              "or pass --force.")
-        return 1
+        msg = ("refusing: the working tree has uncommitted changes. Commit or "
+               "stash first so this is one reviewable diff, or pass --force.")
+        for plan in plans:
+            plan["refused"] = msg
+        if not as_json:
+            print("\n" + msg)
+        return _emit_retire_result(plans, single, mode, order, as_json, 1)
 
     rc = 0
     for n, plan in enumerate(plans):

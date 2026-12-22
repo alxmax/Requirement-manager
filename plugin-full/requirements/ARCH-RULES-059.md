@@ -35,7 +35,7 @@ CASE-1
 CASE-2
   Given  a corpus with a dangling tag and a confirmed requirement without code
   When   `gate` and `health` run over it
-  Then   `health`'s `gate_errors` count equals the number of RM001 and RM006 findings the gate prints
+  Then   `health`'s `gate_errors` count equals the number of RM001, RM002, RM003 and RM006 findings the gate prints
 
 CASE-3
   Given  a requirement whose `gate_exempt:` names `RM013`
@@ -88,7 +88,7 @@ Every bullet below is binding.
 - `gate_rule(code, severity, strict=False)` registers a rule in `GATE_RULES`; registering a code twice raises `ValueError`.
 - `run_gate_rules(ctx, strict)` runs every rule in registry order. It returns two `Finding` lists, errors then warnings; each finding carries `rule`, `severity`, `rid`, `msg`.
 - A rule with `strict=True` has its findings promoted to errors under `--strict`, except RM012 (test-link integrity) on a requirement that is not `confirmed`, which stays a warning.
-- `_link_sync_errors`, which `health` reads, returns the messages of RM001 and RM006 taken from the registry, so `health` and `gate` cannot count link-sync errors differently.
+- `_link_sync_errors`, which `health` reads, returns the messages of RM001, RM002, RM003 and RM006 taken from the registry, so `health` and `gate` cannot count link-sync errors differently.
 - `GateContext` computes once what rules read: the id set, both reverse indexes (`satisfies`, `depends_on`), the lock with the fresh binding hashes, the coverage maps.
 
 ## Cases
@@ -110,7 +110,7 @@ CASE-3 — strict promotes a strict-flagged rule only
 CASE-4 — health and gate agree on link-sync errors
   Given  a corpus with one dangling tag and one confirmed requirement without an implements member
   When   `_link_sync_errors` runs
-  Then   it returns exactly the two messages RM001 and RM006 produce
+  Then   it returns exactly the messages RM001, RM002, RM003 and RM006 produce
 
 --------------------
 

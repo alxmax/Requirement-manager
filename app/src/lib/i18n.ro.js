@@ -465,6 +465,35 @@ export const RO = {  // implements: REQ-VIEWER-943
   "{n} questions": "{n} întrebări",
   "Design": "Design",
   "{n} findings": "{n} constatări",
+  // audit page, a missing id, a chart with no peak
+  "No audit session in this map.":
+    "Nicio sesiune de audit în această hartă.",
+  "Band":
+    "Verdict",
+  "reviewed {a} of {b}":
+    "citite {a} din {b}",
+  "{n} entries in _audit.json are not counted":
+    "{n} intrări din _audit.json nu sunt numărate",
+  "Set":
+    "Set",
+  "State":
+    "Stare",
+  "Runs":
+    "Rulări",
+  "Audit session":
+    "Sesiunea de audit",
+  "plan {d} · seed {s} · {r} ranked + {n} random":
+    "plan {d} · seed {s} · {r} după risc + {n} aleatorii",
+  "Copilot precision":
+    "Precizia Copilot",
+  "Miss rate":
+    "Rata de omisiuni",
+  "Agreement":
+    "Concordanță",
+  "not in this map":
+    "nu există în această hartă",
+  "{fixed} fixed, {open} still open.":
+    "{fixed} rezolvate, {open} încă deschise.",
 };
 
 /* The CLI's own description of itself is chrome, not an artifact under

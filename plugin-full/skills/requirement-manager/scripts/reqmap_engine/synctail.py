@@ -5,6 +5,9 @@ import os
 
 from .audittail import _audit_summary
 from .findings import cmd_findings
+from .locks import _file_sha, compute_member_hashes, save_memberlock
+from .mapcmd import cmd_map
+from .scan import scan_all
 from .similar import _redundant_groups
 from .site import _site_default_target, cmd_site
 
@@ -29,8 +32,11 @@ def after_passing_sync(a, ws):
     # and already carries an engine region.
     page = a.attach or _site_default_target(code_root)
     if page and (a.attach or os.path.isfile(page)):
+        before = _file_sha(page)
         cmd_site(ws, code_root, attach=page, regions=["nav", "stats"],
                  refresh_only=not a.attach)
+        if _file_sha(page) != before:
+            _rebaseline_page(a, ws, page)
     # Deliberately here and not in cmd_check: `gate` runs on every commit
     # via the hook, and a corpus-shape advisory there is noise on work that
     # is already correct. `sync` is the moment the corpus was just
@@ -52,3 +58,13 @@ def after_passing_sync(a, ws):
     # workspace keeps the assembled map), not a second review of the tree.
     design = ws.map_data(code_root, with_design=True).get("design")
     _audit_summary(reqs, members, reqs_dir, code_root, design)
+
+
+def _rebaseline_page(a, ws, page):
+    # implements: REQ-MEMBERDRIFT-880
+    """Take the member lock and the map again when the rewritten page is a member."""
+    rel = os.path.relpath(page, ws.code_root or ".").replace(os.sep, "/")
+    if any(fp == rel for hits in ws.members.values() for _role, fp, _ln in hits):
+        ws.members = scan_all(ws.code_root, ws.reqs_dir)[0]
+        save_memberlock(ws.reqs_dir, compute_member_hashes(ws.code_root, ws.members))
+        cmd_map(ws, ws.code_root, history=getattr(a, "history", False))

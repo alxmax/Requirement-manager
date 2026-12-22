@@ -18,6 +18,7 @@ from contextlib import redirect_stdout
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reqmap as R
 from reqmap_engine import tracecover as _tracecover
+from reqmap_engine.bracedefs import c_def_spans_text
 R.tracecover = _tracecover
 from test_reqmap_common import _ROLE, _spec, _write
 
@@ -399,6 +400,33 @@ class CppTestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1147
         src = "TEST(S, Broken) {  " + self.TAG + "REQ-A-001#CASE-1\n  run(1);\n"
         self.assertEqual([], self._read(src))
 
+
+class DigitSeparators(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-1140
+    def test_a_digit_separator_does_not_hide_a_definition(self):  # verifies: REQ-MEMBERDRIFT-1140#CASE-2
+        text = "int a() { return 1'000; }\n\nint b() {\n  return '}';\n}\n"
+        self.assertEqual([s[3] for s in c_def_spans_text(text) or []], ["a", "b"])
+
+    def test_a_character_literal_after_a_keyword_is_still_masked(self):
+        # verifies: REQ-MEMBERDRIFT-1140#CASE-2
+        text = "int a() {\n  return'{';\n}\n\nint b() { return 0xFF'FF + u8'}'; }\n"
+        self.assertEqual([s[3] for s in c_def_spans_text(text) or []], ["a", "b"])
+
+
+class SpecValueComments(unittest.TestCase):  # tested-by: REQ-RULES-1143 @unit
+    def _values(self, name, text):
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, name), text)
+            return [float(v) for v, _f, _l, _lit in R.specvalues.code_values(d, {name}, "LIM")]
+
+    def test_a_js_or_ts_comment_is_not_a_definition(self):  # verifies: REQ-RULES-1143#CASE-3
+        for name in ("c.js", "c.ts"):
+            text = ("// was: const LIM = 90;\n/* LIM = 80;\n   LIM = 70; */\n"
+                    "const u = 'http://x'; const LIM = 60; // LIM = 50\n")
+            self.assertEqual(self._values(name, text), [60.0], name)
+
+    def test_a_python_floor_division_is_not_the_value(self):  # verifies: REQ-RULES-1143#CASE-3
+        self.assertEqual(self._values("c.py", "LIM = 60 // 2\n"), [])
+        self.assertEqual(self._values("c.py", "LIM = 60  # // 2\n"), [60.0])
 
 if __name__ == "__main__":
     unittest.main()
