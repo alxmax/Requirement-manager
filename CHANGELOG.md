@@ -6,6 +6,18 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.36.6` — 2026-12-22
+
+**The viewer's Report, Problems page, exports, search and explorer say what the engine says.**
+
+- **The Report counts dangling tags.** It looked for `RM001` in lines that hold no rule code, so it read `Dangling tags 0` and `Nothing is open` while the gate failed.
+- **The Problems banner gives the gate's verdict.** The map's health record now carries the RM002 and RM003 errors beside RM001 and RM006, and the banner reads its count, so a missing `depends_on` target blocks and a `gate_exempt: [RM006]` requirement does not. `health` counts the same four.
+- **Saving a bug refuses a module file that is not UTF-8** instead of replacing its bytes. The page folds `ß` as the engine does.
+- **The XLSX export keeps identifiers** (`_config.json`, `MAX_RETRIES`, globs), and a bug's Requirement column names its requirements.
+- **Search ranks alike on both sides.** `ask --search` and the search box both index the whole intent quote, and both take the first id matches in id order. `ask --dupes` is unchanged.
+- **The explorer keeps the chip you click** after a rail tally row, says `not in this map` for an unknown id instead of opening another requirement, and draws missing ids as text.
+- **Smaller:** `**` inside a code span no longer turns bold; a printed question list counts what it prints; dismissals and duplicates leave the last 30 days' fixes; the bug chart names no peak when nothing was open; the Audit page is translated into Romanian and German. Engine `2026-12-22.2`.
+
 ## plugin `v8.36.5` — 2026-12-22
 
 **`retire --delete` no longer deletes more than it was asked to, and two fence shapes no longer hide text.**

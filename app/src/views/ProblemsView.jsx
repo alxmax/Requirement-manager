@@ -10,6 +10,7 @@ import {
 } from "../lib/data.js";
 import { Icon } from "../lib/icons.jsx";
 import { useI18n } from "../lib/i18n.jsx";
+import { danglingTags } from "../lib/gateLines.js";
 import { BugsPanel } from "./problems/BugsPanel.jsx";
 import {
   ProblemTabBar, DesignProblemsPanel, HealthPanel, ProblemRow,
@@ -84,12 +85,8 @@ export function computeProblems() {
   });
   // A tag that names no requirement has no node to hang a risk on, so it comes
   // from the gate's own lines, which the map carries even when `sync` failed.
-  const gateLines = (HEALTH && Array.isArray(HEALTH.gate_error_lines))
-    ? HEALTH.gate_error_lines : [];
-  gateLines.forEach((line) => {
-    const m = /^dangling tag: code references (\S+)/.exec(line);
-    if (!m) return;
-    out.push({ id: m[1], title: "", signal: "dangling", sev: "ERROR",
+  danglingTags(HEALTH).forEach(({ id }) => {
+    out.push({ id, title: "", signal: "dangling", sev: "ERROR",
       noSpec: true, msg: "Code is tagged with this id, but no requirement "
         + "has it.",
       fix: "Add the requirement, correct the tag, or remove it.", loc: "" });
@@ -140,11 +137,15 @@ export function ProblemsView({
     ? health.unhealthy.filter((u) => !onlyUnconfirmed(u)) : [];
   const gateRows = gateRowsForHealth(healthRows, all);
   const shown = filter === "ALL" ? all : all.filter((p) => p.sev === filter);
-  const gateMsg = (counts.ERROR || 0) > 0
+  // the gate's own count when the map carries it: a row's severity knows
+  // neither `gate_exempt:` nor the rules that have no row here
+  const errors = HEALTH && typeof HEALTH.gate_errors === "number"
+    ? HEALTH.gate_errors : counts.ERROR || 0;
+  const gateMsg = errors > 0
     ? <>
         <Icon name="triangle-alert" size={14}
               style={{ color: "var(--status-error)" }} />
-        {" "}{t("gate blocks the build — {n} error", { n: counts.ERROR })}
+        {" "}{t("gate blocks the build — {n} error", { n: errors })}
       </>
     : <>
         <Icon name="shield-check" size={14}

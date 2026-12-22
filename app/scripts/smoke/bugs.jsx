@@ -124,9 +124,16 @@ globalThis.window = realWindow;
 
 /** A folder handle over a plain object: what the File System Access API
  *  hands back, and the only way to run `saveBug` outside a browser. */
+const bytesOf = (v) => (typeof v === "string" || !v
+  ? new TextEncoder().encode(v || "") : v);
+
 function fakeFolder(files) {
   const handle = (name) => ({
-    getFile: async () => ({ text: async () => files[name] || "" }),
+    getFile: async () => ({
+      // bytes, read as `File.text()` reads them: a BOM dropped, a bad byte lost
+      text: async () => new TextDecoder().decode(bytesOf(files[name])),
+      arrayBuffer: async () => bytesOf(files[name]).slice().buffer,
+    }),
     createWritable: async () => ({
       write: async (text) => { files[name] = text; }, close: async () => {},
     }),
@@ -316,7 +323,19 @@ export async function bugFileChecks() {
     prio: "P1" }).text;
   window.showDirectoryPicker = async () => fakeFolder(disk);
   const saved = await saveBug({ module: "Core", title: "Mine", prio: "P2" });
+  // a Latin-1 byte, and a BOM, in two module files of the folder just chosen
+  const latin1 = Uint8Array.from([...new TextEncoder().encode("# Bugs — Old\n\ncaf"),
+    0xe9, 0x0a]);
+  disk["Old.md"] = latin1;
+  const spoiled = await saveBug({ module: "Old", title: "T", prio: "P2" })
+    .then(() => "", (e) => e.message);
+  disk["Bom.md"] = "\uFEFF# Bugs — Bom\n";
+  await saveBug({ module: "Bom", title: "T", prio: "P2" });
   window.showDirectoryPicker = picker;
+  // verifies: REQ-BUGS-1122#CASE-2
+  test("bugs: a file that is not UTF-8 is refused and left as it was",
+    spoiled.includes("Old.md") && spoiled.includes("UTF-8")
+      && disk["Old.md"] === latin1 && disk["Bom.md"].startsWith("# Bugs — Bom"));
   // verifies: REQ-BUGS-1122#CASE-1
   test("bugs: a save keeps what the file holds now",
     saved.ref === "B2" && disk["Core.md"].includes("| B1 | Newer | P1 |")

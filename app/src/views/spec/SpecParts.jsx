@@ -2,7 +2,7 @@
 // implements: REQ-BUGS-1131
 import { Fragment } from "react";
 import {
-  BUGS, REVISIONS, coverageDetail, exemptReason,
+  BUGS, REVISIONS, REQ_BY_ID, coverageDetail, exemptReason,
 } from "../../lib/data.js";
 import { mdInline, reqLinkProps } from "../../lib/ui.jsx";
 
@@ -120,7 +120,7 @@ export function SpecMeta({ r, t, onNav }) {
           // at the space after it: a button is an atomic inline, so a bare
           // ", " text node before it let the browser wrap with the comma
           // stranded at the start of the next line.
-          <Fragment key={d}>{i > 0 ? " " : ""}<span className="dep-item"><button className="dep-link" onClick={() => onNav && onNav(d)}>{d}</button>{i < r.deps.length - 1 ? "," : ""}</span></Fragment>
+          <Fragment key={d}>{i > 0 ? " " : ""}<span className="dep-item">{REQ_BY_ID[d] ? <button className="dep-link" onClick={() => onNav && onNav(d)}>{d}</button> : <span className="wikilink off" title="not in this map">{d}</span>}{i < r.deps.length - 1 ? "," : ""}</span></Fragment>
         ))}</span>
       </span>}
     </div>

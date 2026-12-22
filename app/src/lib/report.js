@@ -10,6 +10,7 @@ import {
 } from "./data.js";
 import { openQuestions, isAuditFinding, auditKind } from "./tree.js";
 import { isFix } from "./bugStats.js";
+import { danglingTags } from "./gateLines.js";
 import { ENFORCED } from "../views/SpecDoc.jsx";
 import {
   computeQuestions, questionTabs, priorityOf,
@@ -237,8 +238,7 @@ export function computeReport() {
       return { prio, confirmed, other: rows.length - confirmed };
     }),
     trace: traceCounts(),
-    dangling: HEALTH
-      ? (HEALTH.gate_error_lines || []).filter((l) => /RM001/.test(l)) : null,
+    dangling: HEALTH ? danglingTags(HEALTH).map((d) => d.line) : null,
     drift: HEALTH
       ? (HEALTH.unhealthy || []).filter((u) => (u.why || []).includes("drift"))
         .map((u) => u.id)

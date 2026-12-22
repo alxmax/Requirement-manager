@@ -424,6 +424,35 @@ export const DE = {
   "{n} questions": "{n} Fragen",
   "Design": "Design",
   "{n} findings": "{n} Befunde",
+  // audit page, a missing id, a chart with no peak
+  "No audit session in this map.":
+    "Keine Audit-Sitzung in dieser Karte.",
+  "Band":
+    "Einstufung",
+  "reviewed {a} of {b}":
+    "{a} von {b} gelesen",
+  "{n} entries in _audit.json are not counted":
+    "{n} Einträge in _audit.json werden nicht gezählt",
+  "Set":
+    "Auswahl",
+  "State":
+    "Stand",
+  "Runs":
+    "Läufe",
+  "Audit session":
+    "Audit-Sitzung",
+  "plan {d} · seed {s} · {r} ranked + {n} random":
+    "Plan {d} · Seed {s} · {r} nach Risiko + {n} zufällige",
+  "Copilot precision":
+    "Copilot-Präzision",
+  "Miss rate":
+    "Übersehensquote",
+  "Agreement":
+    "Übereinstimmung",
+  "not in this map":
+    "nicht in dieser Karte",
+  "{fixed} fixed, {open} still open.":
+    "{fixed} behoben, {open} noch offen.",
 };
 
 /* The CLI's description of itself, as in COMMAND_RO. Flags stay literal. */

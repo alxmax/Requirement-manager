@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-22.1",
+  "engine_version": "2026-12-22.2",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -303,7 +303,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3189"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3202"
         },
         {
           "role": "implements",
@@ -912,15 +912,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3626"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3630"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3835"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3839"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5613"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5617"
         },
         {
           "role": "implements",
@@ -1117,11 +1117,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3626"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3630"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5613"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5617"
         },
         {
           "role": "implements",
@@ -1195,7 +1195,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3626"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3630"
         },
         {
           "role": "implements",
@@ -1247,7 +1247,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3626"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3630"
         },
         {
           "role": "implements",
@@ -1293,7 +1293,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3626"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3630"
         },
         {
           "role": "implements",
@@ -1394,7 +1394,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3835"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3839"
         },
         {
           "role": "implements",
@@ -2630,7 +2630,7 @@
       "contract": [
         "The form asks for what is broken, the module, the priority, the date (today by default), where, and why it matters. The first two are required.",
         "The module field suggests every module with a bug and every non-deprecated architecture requirement's title, and accepts free text.",
-        "With the File System Access API, saving asks once per page for the requirements folder, refuses a folder with no `_map.json`, and writes through `appendBug` over the file as it is on disk at that moment.",
+        "With the File System Access API, saving asks once per page for the requirements folder, refuses a folder with no `_map.json` and a module file that is not UTF-8, and writes through `appendBug` over the file as it is on disk at that moment.",
         "A saved bug shows at once, marked as waiting for `sync`, and the tab's count includes it.",
         "Without that API, saving prints the `sync --bug` command with its values quoted, and writes nothing.",
         "Cancelling the folder picker keeps the form as it was."
@@ -2638,7 +2638,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a saved row keeps what the file already holds\n  Given  a folder handle whose module file changed after the map was built\n  When   `saveBug` runs\n  Then   the file holds the newer rows and the new one, with the next id\n\nCASE-2 — the wrong folder is refused\n  Given  a picked folder with no `_map.json`\n  When   `saveBug` runs\n  Then   it throws the message naming the folder, and no file is written\n\nCASE-3 — no API, a command\n  Given  a bug with a quote in its title\n  When   `bugCommand` runs\n  Then   the command is `sync --bug` with the quote escaped and each value flagged\n\nCASE-4 — a new repository has suggestions\n  Given  no bugs and one architecture requirement\n  When   `moduleChoices` runs\n  Then   it returns that requirement's title\n\nCASE-5 — the form renders its fields\n  Given  the form open\n  When   it renders\n  Then   it has six fields, and the module field names its suggestions\n\nCASE-6 — a saved bug shows at once\n  Given  a bug the folder accepted as `B4`, beside three known bugs\n  When   the tab renders\n  Then   the row shows, marked as waiting for `sync`, and the tab counts 4\n\nCASE-7 — cancelling the folder picker keeps the form\n  Given  a bug being saved\n  When   the folder picker is cancelled, and when the write fails\n  Then   a cancel keeps the form open with no error and adds no row, a failure keeps it\n         open with the error, and without the API the form closes on the command",
+      "accept": "CASE-1 — a saved row keeps what the file already holds\n  Given  a folder handle whose module file changed after the map was built\n  When   `saveBug` runs\n  Then   the file holds the newer rows and the new one, with the next id\n\nCASE-2 — the wrong folder or file is refused\n  Given  a picked folder with no `_map.json`\n  When   `saveBug` runs\n  Then   it throws the message naming the folder, and no file is written; a module file that\n         is not UTF-8 is refused by name and keeps its bytes\n\nCASE-3 — no API, a command\n  Given  a bug with a quote in its title\n  When   `bugCommand` runs\n  Then   the command is `sync --bug` with the quote escaped and each value flagged\n\nCASE-4 — a new repository has suggestions\n  Given  no bugs and one architecture requirement\n  When   `moduleChoices` runs\n  Then   it returns that requirement's title\n\nCASE-5 — the form renders its fields\n  Given  the form open\n  When   it renders\n  Then   it has six fields, and the module field names its suggestions\n\nCASE-6 — a saved bug shows at once\n  Given  a bug the folder accepted as `B4`, beside three known bugs\n  When   the tab renders\n  Then   the row shows, marked as waiting for `sync`, and the tab counts 4\n\nCASE-7 — cancelling the folder picker keeps the form\n  Given  a bug being saved\n  When   the folder picker is cancelled, and when the write fails\n  Then   a cancel keeps the form open with no error and adds no row, a failure keeps it\n         open with the error, and without the API the form closes on the command",
       "input": "",
       "output": "",
       "desc": "",
@@ -2738,7 +2738,7 @@
       "title": "`sync --bug` writes in the file's own shape",
       "intent": "A repository that numbers its files, or names its columns in its own language, ended up with a second file beside the first. A row belongs where a person would have put it.",
       "contract": [
-        "The row goes to the file in `requirements/bugs/` whose heading or stem, without an `NN_` prefix, names the module, compared by `module_key`. The register is never that file.",
+        "The row goes to the file in `requirements/bugs/` whose heading or stem, without an `NN_` prefix, names the module, compared by `module_key`, on the page as in the engine, `ß` matching `ss`. The register is never that file.",
         "A new module's file takes the next `NN_` when the existing files are numbered.",
         "The row uses the columns of the table it joins, and the `BUG_COLUMNS` names count.",
         "The row joins the table under the `##` section naming its priority, such as `P2` or `P3-P4`, else the file's first bug table. A section `BUG_SKIP_SECTIONS` matches is never used.",
@@ -2749,7 +2749,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — an existing numbered file with its own columns\n  Given  `04_Billing.md` with a localized header and a table under `## P2`\n  When   `sync --bug \"x\" --module Billing --prio P2` runs\n  Then   the row is in that table, in those columns, and no `Billing.md` exists\n\nCASE-2 — a new module in a numbered folder\n  Given  `04_Billing.md`\n  When   `sync --bug` names a module with no file\n  Then   the file is `05_<module>.md`\n\nCASE-3 — a section that does not match\n  Given  sections for `P0-P1` and `P2`, and a file whose `P2` section `BUG_SKIP_SECTIONS`\n         matches\n  When   a `P4` bug is added to the first, and a `P2` bug to the second\n  Then   each joins the first table\n\nCASE-4 — a likely duplicate\n  Given  a module holding a bug with nearly the same title\n  When   `sync --bug` runs without and then with `--force`\n  Then   the first exits 2 and writes nothing, and the second adds the row\n\nCASE-6 — a likely duplicate in another module\n  Given  `Billing.md` holding a bug, and `Payments.md` with no bug like it\n  When   `sync --bug` adds to Payments a row with nearly the same title, then one with a\n         different title and the same `--where`\n  Then   each run warns with the Billing row, exits 0 and adds its row to Payments\n\nCASE-5 — the engine and the viewer agree\n  Given  the shared fixture of texts, formats and file lists, and a folder holding the\n         register beside a module file\n  When   each side runs, and the files a row may go to are listed\n  Then   each returns the fixture's expected text and file, the register is not listed,\n         and `bug_format` is empty for the default format and carries a repository's own",
+      "accept": "CASE-1 — an existing numbered file with its own columns\n  Given  `04_Billing.md` with a localized header and a table under `## P2`\n  When   `sync --bug \"x\" --module Billing --prio P2` runs\n  Then   the row is in that table, in those columns, and no `Billing.md` exists\n\nCASE-2 — a new module in a numbered folder\n  Given  `04_Billing.md`\n  When   `sync --bug` names a module with no file\n  Then   the file is `05_<module>.md`\n\nCASE-3 — a section that does not match\n  Given  sections for `P0-P1` and `P2`, and a file whose `P2` section `BUG_SKIP_SECTIONS`\n         matches\n  When   a `P4` bug is added to the first, and a `P2` bug to the second\n  Then   each joins the first table\n\nCASE-4 — a likely duplicate\n  Given  a module holding a bug with nearly the same title\n  When   `sync --bug` runs without and then with `--force`\n  Then   the first exits 2 and writes nothing, and the second adds the row\n\nCASE-6 — a likely duplicate in another module\n  Given  `Billing.md` holding a bug, and `Payments.md` with no bug like it\n  When   `sync --bug` adds to Payments a row with nearly the same title, then one with a\n         different title and the same `--where`\n  Then   each run warns with the Billing row, exits 0 and adds its row to Payments\n\nCASE-5 — the engine and the viewer agree\n  Given  the shared fixture of texts, formats and file lists, and a folder holding the\n         register beside a module file\n  When   each side runs, and the files a row may go to are listed\n  Then   each returns the fixture's expected text and file, the register is not listed,\n         and `bug_format` is empty for the default format and carries a repository's own\n\nCASE-7 — a sharp s is folded\n  Given  a module named `Straße`\n  When   the page keys it and `STRASSE`\n  Then   both have the same key",
       "input": "",
       "output": "",
       "desc": "",
@@ -2763,6 +2763,10 @@
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/bugs.jsx:4"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:10"
         },
         {
           "role": "implements",
@@ -2821,19 +2825,9 @@
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
-      "clarify": [
-        {
-          "rule": "clause-without-case",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "There are 7 clauses and 6 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
-          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
-        }
-      ]
+      "clauses": 7,
+      "covered": 7,
+      "clarify": []
     },
     {
       "id": "REQ-BUGS-1127",
@@ -3096,6 +3090,7 @@
         "A row's commit links to the forge when the remote is GitHub. The forge reaches `_map.html` only, because it differs between a clone and a fork.",
         "When the register holds a row, the Bugs tab has an Open / Fixed toggle. Fixed shows found, fixed, version, commit and note.",
         "Fixed shows, by week, the bugs found, the bugs fixed and what was still open, and the median days to fix per priority.",
+        "The chart's summary names the peak of open bugs only when a week had one open.",
         "A `not a bug` row leaves the open count and counts in neither the fixes nor the median.",
         "Fixed lists its rows only for a chosen week or a search.",
         "The Bugs tab shows 25 rows of a list at a time, with pages. The export prints every row.",
@@ -3104,7 +3099,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the register reaches the map\n  Given  one closed bug, its priority estimated as `P4*`\n  When   `sync` runs\n  Then   `_map.json` carries it under `bugs_fixed` and not under `bugs`, with `prio` `P4` and `estimated` true\n\nCASE-2 — a GitHub remote\n  Given  a register row with a commit and a GitHub remote\n  When   `sync` runs\n  Then   the forge is named for the page and `_map.json` does not carry it\n\nCASE-3 — the toggle\n  Given  a map with a closed bug\n  When   the history renders\n  Then   it shows that bug's dates, version and commit\n\nCASE-4 — the numbers\n  Given  bugs found and fixed over two weeks, one dismissed\n  When   the weeks and medians are computed\n  Then   each week's counts and the median leave the dismissal out of the fixes\n\nCASE-5 — the export\n  Given  a bug fixed this month\n  When   the report renders\n  Then   it holds a section naming that bug\n\nCASE-6 — the rows wait for a choice\n  Given  a register with rows\n  When   Fixed renders with no week chosen and no search\n  Then   it shows no row and asks for a week, and a chosen week holds the rows closed in it\n\nCASE-7 — a long list\n  Given  30 open bugs in one module\n  When   the tab renders\n  Then   it shows 25 rows and says page 1 of 2, and a page past the end is the last page",
+      "accept": "CASE-1 — the register reaches the map\n  Given  one closed bug, its priority estimated as `P4*`\n  When   `sync` runs\n  Then   `_map.json` carries it under `bugs_fixed` and not under `bugs`, with `prio` `P4` and `estimated` true\n\nCASE-2 — a GitHub remote\n  Given  a register row with a commit and a GitHub remote\n  When   `sync` runs\n  Then   the forge is named for the page and `_map.json` does not carry it\n\nCASE-3 — the toggle\n  Given  a map with a closed bug\n  When   the history renders\n  Then   it shows that bug's dates, version and commit\n\nCASE-4 — the numbers\n  Given  bugs found and fixed over two weeks, one dismissed\n  When   the weeks and medians are computed\n  Then   each week's counts and the median leave the dismissal out of the fixes, and a chart\n         whose weeks never had a bug open names no peak\n\nCASE-5 — the export\n  Given  a bug fixed this month\n  When   the report renders\n  Then   it holds a section naming that bug\n\nCASE-6 — the rows wait for a choice\n  Given  a register with rows\n  When   Fixed renders with no week chosen and no search\n  Then   it shows no row and asks for a week, and a chosen week holds the rows closed in it\n\nCASE-7 — a long list\n  Given  30 open bugs in one module\n  When   the tab renders\n  Then   it shows 25 rows and says page 1 of 2, and a page past the end is the last page",
       "input": "",
       "output": "",
       "desc": "",
@@ -3118,6 +3113,10 @@
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/bugs.jsx:5"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:11"
         },
         {
           "role": "implements",
@@ -3173,7 +3172,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 9 clauses and 7 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 10 clauses and 7 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -3344,13 +3343,13 @@
         "The row's id is the module file's next `B<n>`, past every open row and every register row of that file.",
         "Its found date is `--date`, else the day of the commit `--commit` names, else today, and its note is `--note` or `fixed before it was listed`.",
         "`sync --fix ID --duplicate-of OTHER` closes the row with version `duplicate` and the note `duplicate of OTHER`, and `ask --bugs` names it under OTHER.",
-        "A duplicate, like a dismissal, counts in neither the fixes nor the time to fix.",
+        "A duplicate, like a dismissal, counts in neither the fixes nor the time to fix, and neither is listed among the last 30 days' fixes.",
         "An OTHER that is the same bug or no known bug, `--new` with `--duplicate-of`, and `--new` with no module or a bad priority exit 2 and write nothing."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a fix that was never listed\n  Given  a module file holding B1 and B2\n  When   `sync --fix \"Refund rounds down\" --new --module Billing --date 2026-10-03` runs, then\n         again with another title\n  Then   the register holds `Billing:B3` found on 2026-10-03 with the default note, then\n         `Billing:B4`, the module file is unchanged, and the next `sync --bug` gives B5\n\nCASE-2 — the found day is the commit's\n  Given  a commit dated 2026-09-14\n  When   `sync --fix TITLE --new --module Billing --commit SHA` runs, then once with no commit\n  Then   the first row is found on 2026-09-14 with that commit, and the second on the day it was\n         fixed\n\nCASE-3 — a duplicate is closed and named\n  Given  open bugs Billing:B1 and Billing:B2\n  When   `sync --fix Billing:B2 --duplicate-of \"Billing B1\"` runs\n  Then   the register row reads `duplicate`, `—` and `duplicate of Billing:B1`, and `ask --bugs`\n         prints `closed as its duplicate: Billing:B2` under B1\n\nCASE-4 — a duplicate is no fix\n  Given  a register with a duplicate and a fix closed the same week\n  When   the weeks and medians are computed\n  Then   the week counts one fix and the median counts only the fix\n\nCASE-5 — refusals write nothing\n  Given  the same module file and no register\n  When   `--duplicate-of` names an unknown bug or the bug itself, `--new` comes with\n         `--duplicate-of`, with no `--module`, or with `--prio high`\n  Then   each exits 2, the module file is unchanged and no register is written",
+      "accept": "CASE-1 — a fix that was never listed\n  Given  a module file holding B1 and B2\n  When   `sync --fix \"Refund rounds down\" --new --module Billing --date 2026-10-03` runs, then\n         again with another title\n  Then   the register holds `Billing:B3` found on 2026-10-03 with the default note, then\n         `Billing:B4`, the module file is unchanged, and the next `sync --bug` gives B5\n\nCASE-2 — the found day is the commit's\n  Given  a commit dated 2026-09-14\n  When   `sync --fix TITLE --new --module Billing --commit SHA` runs, then once with no commit\n  Then   the first row is found on 2026-09-14 with that commit, and the second on the day it was\n         fixed\n\nCASE-3 — a duplicate is closed and named\n  Given  open bugs Billing:B1 and Billing:B2\n  When   `sync --fix Billing:B2 --duplicate-of \"Billing B1\"` runs\n  Then   the register row reads `duplicate`, `—` and `duplicate of Billing:B1`, and `ask --bugs`\n         prints `closed as its duplicate: Billing:B2` under B1\n\nCASE-4 — a duplicate is no fix\n  Given  a register with a duplicate and a fix closed the same week\n  When   the weeks and medians are computed\n  Then   the week counts one fix, the median counts only the fix, and the last 30 days list\n         only the fix\n\nCASE-5 — refusals write nothing\n  Given  the same module file and no register\n  When   `--duplicate-of` names an unknown bug or the bug itself, `--new` comes with\n         `--duplicate-of`, with no `--module`, or with `--prio high`\n  Then   each exits 2, the module file is unchanged and no register is written",
       "input": "",
       "output": "",
       "desc": "",
@@ -3364,6 +3363,10 @@
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/bugs.jsx:8"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:12"
         },
         {
           "role": "implements",
@@ -4096,39 +4099,39 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1436"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1449"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2141"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2154"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2361"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2374"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2425"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2438"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2448"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2461"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2489"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2502"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2927"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2940"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3143"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3156"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3386"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3399"
         },
         {
           "role": "tested-by",
@@ -4313,7 +4316,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2927"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2940"
         },
         {
           "role": "implements",
@@ -4426,7 +4429,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3961"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3974"
         },
         {
           "role": "implements",
@@ -4486,7 +4489,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3143"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3156"
         },
         {
           "role": "implements",
@@ -4542,7 +4545,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2927"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2940"
         },
         {
           "role": "tested-by",
@@ -4686,7 +4689,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3261"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3274"
         },
         {
           "role": "implements",
@@ -4747,11 +4750,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3551"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3564"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3882"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3895"
         },
         {
           "role": "implements",
@@ -4785,7 +4788,8 @@
       "contract": [
         "`sync` writes the map whatever the gate's verdict, and exits with the gate's code.",
         "On a failing gate, `sync` writes only the map: the findings digest, the site page and the advisories wait for a passing one. It says so on stderr and names no verb that does not exist.",
-        "The map's health record carries the gate's link-sync error lines, empty when there are none.",
+        "The map's health record carries the gate's error lines (RM001, RM002, RM003, RM006), empty when there are none.",
+        "The banner's verdict and count are that record's; a map with no health record counts the page's own error rows.",
         "The map's Problems page shows a tag that names no requirement as an error, which counts toward the build-blocking banner.",
         "The map viewer opens a map that has no requirement when its gate failed, on the Problems page, instead of saying there is no map."
       ],
@@ -4794,7 +4798,7 @@
         "`lint_exempt: file-spread` — writing the map on a failing gate is one obligation met in three places: `sync` in the CLI and the engine writes the map, and the viewer opens a map whose gate failed on its Problems page."
       ],
       "current_impl": [],
-      "accept": "CASE-1 — a failing sync writes the map and keeps the exit code\n  Given  a corpus with a tag that names no requirement\n  When   `sync` runs\n  Then   it exits 1, `_map.json` exists, and the message says the map was written\n\nCASE-2 — the map carries the gate's lines\n  Given  the same corpus\n  When   `sync` runs\n  Then   the map's health record has one error and its line names the dangling id\n\nCASE-3 — only the map is rebuilt on failure\n  Given  the same corpus and `--findings`\n  When   `sync` runs\n  Then   `_map.json` exists and `_findings.md` does not\n\nCASE-4 — a clean map lists no gate error\n  Given  a corpus whose gate passes\n  When   `sync` runs\n  Then   it exits 0 and the map's error lines are empty\n\nCASE-5 — the page shows the dangling tag\n  Given  a map whose gate lines name one dangling tag and one requirement with no code\n  When   the Problems page renders\n  Then   the dangling id is one error row, the other is not repeated, and the banner says the\n         gate blocks the build\n\nCASE-6 — a first check with no requirement opens on Problems\n  Given  a map with no requirement whose gate lines name a dangling tag\n  When   the viewer loads it\n  Then   it opens on the Problems page and shows the dangling id, and a map with no\n         requirement and no gate error still reads as no map",
+      "accept": "CASE-1 — a failing sync writes the map and keeps the exit code\n  Given  a corpus with a tag that names no requirement\n  When   `sync` runs\n  Then   it exits 1, `_map.json` exists, and the message says the map was written\n\nCASE-2 — the map carries the gate's lines\n  Given  the same corpus\n  When   `sync` runs\n  Then   the map's health record has one error and its line names the dangling id\n\nCASE-3 — only the map is rebuilt on failure\n  Given  the same corpus and `--findings`\n  When   `sync` runs\n  Then   `_map.json` exists and `_findings.md` does not\n\nCASE-4 — a clean map lists no gate error\n  Given  a corpus whose gate passes\n  When   `sync` runs\n  Then   it exits 0 and the map's error lines are empty\n\nCASE-5 — the page shows the dangling tag\n  Given  a map whose gate lines name one dangling tag and one requirement with no code\n  When   the Problems page renders\n  Then   the dangling id is one error row, the other is not repeated, and the banner says the\n         gate blocks the build\n\nCASE-6 — a first check with no requirement opens on Problems\n  Given  a map with no requirement whose gate lines name a dangling tag\n  When   the viewer loads it\n  Then   it opens on the Problems page and shows the dangling id, and a map with no\n         requirement and no gate error still reads as no map\n\nCASE-7 — the banner is the gate's verdict\n  Given  a map whose record holds a missing `depends_on` error and no error row, and one whose\n         record holds no error beside a requirement with no code that `gate_exempt:` waives\n  When   the Problems page renders each\n  Then   the first says the gate blocks the build and the record carries the frontmatter and\n         `depends_on` lines, and the second says the gate passes",
       "input": "",
       "output": "",
       "desc": "",
@@ -4810,8 +4814,16 @@
           "loc": "app/scripts/smoke/explorer.jsx:522"
         },
         {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:2"
+        },
+        {
           "role": "implements",
           "loc": "app/src/App.jsx:62"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/gateLines.js:1"
         },
         {
           "role": "implements",
@@ -4835,15 +4847,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:298"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:297"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
+      "clauses": 7,
+      "covered": 7,
       "clarify": []
     },
     {
@@ -5487,23 +5499,23 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2032"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2036"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4175"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4179"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5408"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5412"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5986"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5990"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6684"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6688"
         },
         {
           "role": "implements",
@@ -5574,15 +5586,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2032"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2036"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4175"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4179"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6797"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6801"
         },
         {
           "role": "implements",
@@ -5657,7 +5669,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5408"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5412"
         },
         {
           "role": "implements",
@@ -5730,11 +5742,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3445"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3458"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3497"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3510"
         },
         {
           "role": "implements",
@@ -5801,7 +5813,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3518"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3531"
         },
         {
           "role": "implements",
@@ -5867,7 +5879,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2205"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2218"
         },
         {
           "role": "implements",
@@ -6002,11 +6014,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3368"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3372"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5986"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5990"
         },
         {
           "role": "implements",
@@ -6080,11 +6092,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3960"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3973"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3368"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3372"
         },
         {
           "role": "implements",
@@ -6169,7 +6181,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4161"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4165"
         },
         {
           "role": "implements",
@@ -6228,7 +6240,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4161"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4165"
         },
         {
           "role": "implements",
@@ -6304,11 +6316,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1703"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1707"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:315"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:314"
         },
         {
           "role": "implements",
@@ -6363,19 +6375,19 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1704"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1708"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1720"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1724"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4769"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4773"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:316"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:315"
         },
         {
           "role": "implements",
@@ -6433,11 +6445,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5647"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5651"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:72"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:71"
         },
         {
           "role": "implements",
@@ -6963,7 +6975,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5522"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5526"
         },
         {
           "role": "implements",
@@ -7365,15 +7377,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6022"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6026"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6383"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6387"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6514"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6518"
         },
         {
           "role": "implements",
@@ -7432,7 +7444,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6022"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6026"
         },
         {
           "role": "implements",
@@ -7518,7 +7530,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6022"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6026"
         },
         {
           "role": "implements",
@@ -7596,7 +7608,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6022"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6026"
         },
         {
           "role": "implements",
@@ -7660,7 +7672,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6022"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6026"
         },
         {
           "role": "implements",
@@ -7713,7 +7725,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6383"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6387"
         },
         {
           "role": "implements",
@@ -7721,7 +7733,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:332"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:331"
         },
         {
           "role": "implements",
@@ -7785,7 +7797,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6022"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6026"
         },
         {
           "role": "implements",
@@ -7852,7 +7864,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6384"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6388"
         },
         {
           "role": "implements",
@@ -8032,7 +8044,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6514"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6518"
         },
         {
           "role": "implements",
@@ -8222,7 +8234,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3296"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3309"
         },
         {
           "role": "implements",
@@ -8272,7 +8284,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3296"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3309"
         },
         {
           "role": "implements",
@@ -8363,15 +8375,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2425"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2438"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2844"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2857"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2999"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3012"
         },
         {
           "role": "tested-by",
@@ -8452,11 +8464,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2425"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2438"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2844"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2857"
         },
         {
           "role": "tested-by",
@@ -8509,7 +8521,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2844"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2857"
         },
         {
           "role": "implements",
@@ -8572,7 +8584,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2999"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3012"
         },
         {
           "role": "implements",
@@ -8758,7 +8770,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4695"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4699"
         },
         {
           "role": "implements",
@@ -8816,7 +8828,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4695"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4699"
         },
         {
           "role": "implements",
@@ -9752,11 +9764,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2399"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2403"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4238"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4242"
         },
         {
           "role": "implements",
@@ -9836,7 +9848,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/ui.jsx:68"
+          "loc": "app/src/lib/ui.jsx:71"
         },
         {
           "role": "tested-by",
@@ -9844,7 +9856,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4238"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4242"
         },
         {
           "role": "implements",
@@ -10002,7 +10014,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2399"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2403"
         },
         {
           "role": "implements",
@@ -10214,19 +10226,19 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1557"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1561"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1863"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1867"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4383"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4387"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5522"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5526"
         },
         {
           "role": "implements",
@@ -10234,31 +10246,31 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:155"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:154"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:188"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:187"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:226"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:225"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:305"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:304"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:371"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:370"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:393"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:392"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:456"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:455"
         },
         {
           "role": "implements",
@@ -10305,27 +10317,27 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1557"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1561"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4383"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4387"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:305"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:304"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:371"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:370"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:393"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:392"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:456"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:455"
         }
       ],
       "test_exempt": null,
@@ -10369,31 +10381,31 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1557"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1561"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4383"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4387"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:264"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:263"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:306"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:305"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:372"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:371"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:394"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:393"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:457"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:456"
         }
       ],
       "test_exempt": null,
@@ -10454,27 +10466,27 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1557"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1561"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4383"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4387"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:306"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:305"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:372"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:371"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:394"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:393"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:457"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:456"
         }
       ],
       "test_exempt": null,
@@ -10534,7 +10546,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1557"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1561"
         },
         {
           "role": "implements",
@@ -10542,19 +10554,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:155"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:154"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:188"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:187"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:226"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:225"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:271"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:270"
         },
         {
           "role": "implements",
@@ -10618,15 +10630,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1557"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1561"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:204"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:203"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:219"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:218"
         }
       ],
       "test_exempt": null,
@@ -10685,7 +10697,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6640"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6644"
         },
         {
           "role": "implements",
@@ -10890,11 +10902,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2252"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2256"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5522"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5526"
         },
         {
           "role": "implements",
@@ -11208,11 +11220,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2587"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2600"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2905"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2918"
         },
         {
           "role": "implements",
@@ -11277,11 +11289,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2587"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2600"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2905"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2918"
         },
         {
           "role": "implements",
@@ -11679,7 +11691,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3420"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3433"
         },
         {
           "role": "implements",
@@ -11762,7 +11774,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3420"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3433"
         },
         {
           "role": "implements",
@@ -12462,15 +12474,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2511"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2524"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3765"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3778"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3842"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3855"
         },
         {
           "role": "tested-by",
@@ -12498,31 +12510,31 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1934"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1938"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1973"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1977"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2252"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2256"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2585"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2589"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2793"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2797"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4141"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4145"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5522"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5526"
         },
         {
           "role": "tested-by",
@@ -12679,11 +12691,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1973"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1977"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6748"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6752"
         },
         {
           "role": "implements",
@@ -12778,11 +12790,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2511"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2524"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3812"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3825"
         },
         {
           "role": "tested-by",
@@ -12794,7 +12806,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6748"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6752"
         },
         {
           "role": "implements",
@@ -13001,7 +13013,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2585"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2589"
         },
         {
           "role": "implements",
@@ -13065,7 +13077,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2793"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2797"
         },
         {
           "role": "implements",
@@ -13328,11 +13340,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2542"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2546"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4719"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4723"
         },
         {
           "role": "implements",
@@ -13419,15 +13431,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2542"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2546"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4719"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4723"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6748"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6752"
         },
         {
           "role": "implements",
@@ -13517,7 +13529,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2542"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2546"
         },
         {
           "role": "implements",
@@ -13572,11 +13584,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2542"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2546"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3368"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3372"
         },
         {
           "role": "implements",
@@ -13628,11 +13640,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2542"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2546"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4719"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4723"
         },
         {
           "role": "implements",
@@ -13891,11 +13903,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3949"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3962"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5204"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5208"
         },
         {
           "role": "implements",
@@ -13957,7 +13969,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4927"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4931"
         },
         {
           "role": "implements",
@@ -14016,7 +14028,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4927"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4931"
         },
         {
           "role": "implements",
@@ -14077,7 +14089,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5136"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5140"
         },
         {
           "role": "implements",
@@ -14133,7 +14145,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5080"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5084"
         },
         {
           "role": "implements",
@@ -14411,7 +14423,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2770"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2783"
         },
         {
           "role": "implements",
@@ -14914,23 +14926,23 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2215"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2219"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2461"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2465"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2501"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2505"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3931"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3935"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5742"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5746"
         },
         {
           "role": "implements",
@@ -15030,7 +15042,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3931"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3935"
         },
         {
           "role": "implements",
@@ -15104,7 +15116,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3931"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3935"
         },
         {
           "role": "implements",
@@ -15182,7 +15194,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2502"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2506"
         },
         {
           "role": "implements",
@@ -15245,7 +15257,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3931"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3935"
         },
         {
           "role": "implements",
@@ -15314,11 +15326,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3368"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3372"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3931"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3935"
         },
         {
           "role": "implements",
@@ -15387,7 +15399,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3931"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3935"
         },
         {
           "role": "implements",
@@ -15462,11 +15474,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5742"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5746"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:356"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:355"
         },
         {
           "role": "implements",
@@ -15531,7 +15543,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5853"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5857"
         },
         {
           "role": "implements",
@@ -15613,7 +15625,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5910"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5914"
         },
         {
           "role": "implements",
@@ -15734,7 +15746,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2267"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2280"
         },
         {
           "role": "implements",
@@ -15826,7 +15838,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2953"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2966"
         },
         {
           "role": "implements",
@@ -15892,7 +15904,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2953"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2966"
         },
         {
           "role": "implements",
@@ -15984,7 +15996,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5522"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5526"
         },
         {
           "role": "tested-by",
@@ -16061,7 +16073,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3959"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3972"
         },
         {
           "role": "tested-by",
@@ -16403,7 +16415,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2566"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2579"
         }
       ],
       "test_exempt": null,
@@ -16458,7 +16470,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2566"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2579"
         }
       ],
       "test_exempt": null,
@@ -16517,7 +16529,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3073"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3077"
         },
         {
           "role": "implements",
@@ -16569,7 +16581,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3073"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3077"
         },
         {
           "role": "implements",
@@ -16680,11 +16692,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1934"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1938"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2215"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2219"
         },
         {
           "role": "implements",
@@ -17283,11 +17295,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2042"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2055"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2919"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2932"
         }
       ],
       "test_exempt": null,
@@ -17355,11 +17367,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2042"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2055"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2919"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2932"
         }
       ],
       "test_exempt": null,
@@ -17417,15 +17429,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1727"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1731"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:125"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:124"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:323"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:322"
         }
       ],
       "test_exempt": null,
@@ -17465,15 +17477,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1739"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1743"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4843"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4847"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:125"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:124"
         }
       ],
       "test_exempt": null,
@@ -17517,15 +17529,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1739"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1743"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4843"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4847"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:327"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:326"
         }
       ],
       "test_exempt": null,
@@ -17813,7 +17825,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:365"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:364"
         },
         {
           "role": "implements",
@@ -18382,7 +18394,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5522"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5526"
         },
         {
           "role": "implements",
@@ -19023,27 +19035,27 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2316"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2320"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2701"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2705"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2758"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2762"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3221"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3225"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4666"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4670"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:331"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:330"
         },
         {
           "role": "implements",
@@ -19137,11 +19149,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2316"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2320"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4666"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4670"
         },
         {
           "role": "implements",
@@ -19218,7 +19230,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2316"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2320"
         },
         {
           "role": "implements",
@@ -19301,7 +19313,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3221"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3225"
         },
         {
           "role": "implements",
@@ -19428,7 +19440,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2585"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2589"
         },
         {
           "role": "implements",
@@ -19477,7 +19489,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2701"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2705"
         },
         {
           "role": "implements",
@@ -19485,7 +19497,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/health.py:361"
+          "loc": "plugin-full/scripts/reqmap_engine/health.py:360"
         },
         {
           "role": "implements",
@@ -19544,7 +19556,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3599"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3612"
         },
         {
           "role": "implements",
@@ -19678,7 +19690,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2758"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2762"
         },
         {
           "role": "implements",
@@ -19717,7 +19729,7 @@
         "`RM000` is reserved for the `--since` fallback notice, which is not a rule."
       ],
       "current_impl": [],
-      "accept": "CASE-1\n  Given  the engine module is imported\n  When   `GATE_RULES` is read\n  Then   every rule has a distinct `RM` code and a severity of `error` or `warn`\n\nCASE-2\n  Given  a corpus with a dangling tag and a confirmed requirement without code\n  When   `gate` and `health` run over it\n  Then   `health`'s `gate_errors` count equals the number of RM001 and RM006 findings the gate prints\n\nCASE-3\n  Given  a requirement whose `gate_exempt:` names `RM013`\n  When   `gate` runs\n  Then   no RM013 line names that requirement, and every other rule still applies to it\n\nCASE-4\n  Given  a drifted confirmed requirement and no per-repo config\n  When   the rules run without `--strict`\n  Then   the drift finding is a warning\n\nCASE-5\n  Given  the same corpus, with a config raising drift to error\n  When   the rules run without `--strict`\n  Then   the drift finding is an error\n\nCASE-6\n  Given  the same config and a requirement exempting itself from the drift rule\n  When   the rules run\n  Then   that requirement produces neither an error nor a warning for it",
+      "accept": "CASE-1\n  Given  the engine module is imported\n  When   `GATE_RULES` is read\n  Then   every rule has a distinct `RM` code and a severity of `error` or `warn`\n\nCASE-2\n  Given  a corpus with a dangling tag and a confirmed requirement without code\n  When   `gate` and `health` run over it\n  Then   `health`'s `gate_errors` count equals the number of RM001, RM002, RM003 and RM006 findings the gate prints\n\nCASE-3\n  Given  a requirement whose `gate_exempt:` names `RM013`\n  When   `gate` runs\n  Then   no RM013 line names that requirement, and every other rule still applies to it\n\nCASE-4\n  Given  a drifted confirmed requirement and no per-repo config\n  When   the rules run without `--strict`\n  Then   the drift finding is a warning\n\nCASE-5\n  Given  the same corpus, with a config raising drift to error\n  When   the rules run without `--strict`\n  Then   the drift finding is an error\n\nCASE-6\n  Given  the same config and a requirement exempting itself from the drift rule\n  When   the rules run\n  Then   that requirement produces neither an error nor a warning for it",
       "input": "",
       "output": "",
       "desc": "",
@@ -19738,15 +19750,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2678"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2691"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3080"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3093"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3738"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3751"
         },
         {
           "role": "implements",
@@ -19821,13 +19833,13 @@
         "`gate_rule(code, severity, strict=False)` registers a rule in `GATE_RULES`; registering a code twice raises `ValueError`.",
         "`run_gate_rules(ctx, strict)` runs every rule in registry order. It returns two `Finding` lists, errors then warnings; each finding carries `rule`, `severity`, `rid`, `msg`.",
         "A rule with `strict=True` has its findings promoted to errors under `--strict`, except RM012 (test-link integrity) on a requirement that is not `confirmed`, which stays a warning.",
-        "`_link_sync_errors`, which `health` reads, returns the messages of RM001 and RM006 taken from the registry, so `health` and `gate` cannot count link-sync errors differently.",
+        "`_link_sync_errors`, which `health` reads, returns the messages of RM001, RM002, RM003 and RM006 taken from the registry, so `health` and `gate` cannot count link-sync errors differently.",
         "`GateContext` computes once what rules read: the id set, both reverse indexes (`satisfies`, `depends_on`), the lock with the fresh binding hashes, the coverage maps."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — codes are unique and severities valid\n  Given  the engine module\n  When   `GATE_RULES` is inspected\n  Then   no two rules share a code and each severity is `error` or `warn`\n\nCASE-2 — a duplicate code is refused\n  Given  a rule already registered as `RM001`\n  When   `gate_rule(\"RM001\", \"warn\")` decorates another function\n  Then   it raises `ValueError`\n\nCASE-3 — strict promotes a strict-flagged rule only\n  Given  a corpus with a confirmed drifted contract and a milestone typo\n  When   `run_gate_rules(ctx, strict=True)` runs\n  Then   the DRIFT finding is an error and the milestone finding stays a warning\n\nCASE-4 — health and gate agree on link-sync errors\n  Given  a corpus with one dangling tag and one confirmed requirement without an implements member\n  When   `_link_sync_errors` runs\n  Then   it returns exactly the two messages RM001 and RM006 produce",
+      "accept": "CASE-1 — codes are unique and severities valid\n  Given  the engine module\n  When   `GATE_RULES` is inspected\n  Then   no two rules share a code and each severity is `error` or `warn`\n\nCASE-2 — a duplicate code is refused\n  Given  a rule already registered as `RM001`\n  When   `gate_rule(\"RM001\", \"warn\")` decorates another function\n  Then   it raises `ValueError`\n\nCASE-3 — strict promotes a strict-flagged rule only\n  Given  a corpus with a confirmed drifted contract and a milestone typo\n  When   `run_gate_rules(ctx, strict=True)` runs\n  Then   the DRIFT finding is an error and the milestone finding stays a warning\n\nCASE-4 — health and gate agree on link-sync errors\n  Given  a corpus with one dangling tag and one confirmed requirement without an implements member\n  When   `_link_sync_errors` runs\n  Then   it returns exactly the messages RM001, RM002, RM003 and RM006 produce",
       "input": "",
       "output": "",
       "desc": "",
@@ -19840,7 +19852,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2678"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2691"
         },
         {
           "role": "implements",
@@ -19916,7 +19928,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2678"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2691"
         },
         {
           "role": "implements",
@@ -20008,7 +20020,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3080"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3093"
         },
         {
           "role": "implements",
@@ -20641,7 +20653,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3368"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3372"
         },
         {
           "role": "tested-by",
@@ -20750,11 +20762,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4253"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4257"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5443"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5447"
         },
         {
           "role": "implements",
@@ -20762,11 +20774,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/search.py:86"
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:85"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/search.py:149"
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:94"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:157"
         }
       ],
       "test_exempt": null,
@@ -20807,7 +20823,7 @@
         "`search \"<query>\"` ranks every requirement by how well its wording matches the query, then prints them most-relevant-first.",
         "`search` writes no file. It only reads and prints.",
         "`search` reuses the scoring machinery of `dupes` (ARCH-SIMILAR-016). There is never a second scoring path.",
-        "The query and each requirement both reduce to the same bag of words: title, intent line, Contract bullets.",
+        "The query and each requirement both reduce to the same bag of words: title, every line of the intent quote, Contract bullets. `dupes` reads the quote's first line only.",
         "`search` then compares those two bags by cosine over smoothed TF-IDF weights.",
         "The map viewer's search box (`app/src/lib/search.js`) ports this exact model, never a divergent one, so both surfaces agree on what matches in what order.",
         "A shared golden fixture pins the port to the engine: one fixed query scores identically in `app/scripts/ssr-smoke.jsx` and in the Python `Search` tests."
@@ -20815,7 +20831,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — search runs without creating or modifying any file\n  Given  a populated requirements corpus and a query with no output-writing flag\n  When   `search \"<query>\"` runs\n  Then   no file in the corpus changes and only stdout carries output\n\nCASE-2 — search scores a pair the same way dupes does\n  Given  a query text identical to one requirement's full bag of words\n  When   `search` and `dupes` score that same pair\n  Then   both report the identical cosine score, since both call `_tfidf` and `_cosine`\n\nCASE-3 — only title, intent line and Contract bullets feed the match\n  Given  a requirement whose Notes section mentions a word absent from its title, intent and Contract\n  When   a query using only that Notes-only word runs through `search`\n  Then   that requirement does not score above the floor on that word alone\n\nCASE-4 — a rarer shared term outweighs a common one\n  Given  two requirements matching the query on one common word and one rare word respectively\n  When   `search` runs\n  Then   the requirement sharing the rare word ranks higher, reflecting its higher TF-IDF\n         weight, and prints before the other match\n\nCASE-5 — the viewer's ported model scores identically to the engine\n  Given  the shared golden fixture used by both the Python `Search` tests and the JS SSR smoke test\n  When   the same query runs through the engine's `search` and the viewer's ported scorer\n  Then   both report the identical cosine score for the same requirement",
+      "accept": "CASE-1 — search runs without creating or modifying any file\n  Given  a populated requirements corpus and a query with no output-writing flag\n  When   `search \"<query>\"` runs\n  Then   no file in the corpus changes and only stdout carries output\n\nCASE-2 — search scores a pair the same way dupes does\n  Given  a query text identical to one requirement's full bag of words\n  When   `search` and `dupes` score that same pair\n  Then   both report the identical cosine score, since both call `_tfidf` and `_cosine`\n\nCASE-3 — only title, intent quote and Contract bullets feed the match\n  Given  a requirement whose Notes section mentions a word absent from its title, intent and Contract\n  When   a query using only that Notes-only word runs through `search`\n  Then   that requirement does not score above the floor on that word alone\n\nCASE-4 — a rarer shared term outweighs a common one\n  Given  two requirements matching the query on one common word and one rare word respectively\n  When   `search` runs\n  Then   the requirement sharing the rare word ranks higher, reflecting its higher TF-IDF\n         weight, and prints before the other match\n\nCASE-5 — the viewer's ported model scores identically to the engine\n  Given  the shared golden fixture used by both the Python `Search` tests and the JS SSR smoke test\n  When   the same query runs through the engine's `search` and the viewer's ported scorer\n  Then   both report the identical cosine score for the same requirement",
       "input": "",
       "output": "",
       "desc": "",
@@ -20828,11 +20844,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "app/scripts/smoke/views.jsx:133"
+          "loc": "app/scripts/smoke/views.jsx:137"
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/search.js:89"
+          "loc": "app/src/lib/search.js:87"
         },
         {
           "role": "tested-by",
@@ -20840,11 +20856,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4253"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4257"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/search.py:87"
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:85"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:95"
         }
       ],
       "test_exempt": null,
@@ -20903,15 +20923,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4253"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4257"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/search.py:88"
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:96"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/search.py:149"
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:157"
         }
       ],
       "test_exempt": null,
@@ -20975,11 +20995,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4253"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4257"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/search.py:89"
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:97"
         }
       ],
       "test_exempt": null,
@@ -21033,11 +21053,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4253"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4257"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/search.py:150"
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:158"
         }
       ],
       "test_exempt": null,
@@ -21066,7 +21086,7 @@
       "intent": "The bag of words a requirement is ranked on is its title, its intent and its clauses — its id is in none of them. So searching this corpus for `ARCH-CHECK-006` returned `REQ-ORPHANCODE-888` and not the requirement named, because \"arch\" and \"check\" were matched as ordinary prose. An id is the primary key here, and a phrase that appears verbatim in a requirement is stronger evidence than a partial token overlap with a different one — neither is a question about wording, and the ranking model cannot answer either.",
       "contract": [
         "A query equal to a requirement id returns that requirement, alone, ahead of every ranked result.",
-        "A query that prefixes or occurs inside ids returns those requirements ahead of the ranked results, capped so a common word cannot crowd the ranking out.",
+        "A query that prefixes or occurs inside ids returns those requirements ahead of the ranked results, capped so a common word cannot crowd the ranking out: the first ones in id order.",
         "A query that occurs literally in a requirement's title, description or cases returns that requirement ahead of the ranked results. `## Context` is excluded, exactly as it is from the ranking bag: commentary is not what a requirement is about.",
         "The literal search also reads a requirement's cached translation, so a query in the language the reader is being shown finds the requirement even though the ranking model indexes one language.",
         "The ranking model itself is unchanged by all of this: the id and literal layers select requirements, and the ranked layer fills what they leave, so the score a hit carries still means exactly what it meant before."
@@ -21074,7 +21094,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — an exact id returns its own requirement first\n  Given  a corpus holding `AREA-X-001` and requirements whose prose mentions \"area\" and \"x\"\n  When   `search \"AREA-X-001\"` runs\n  Then   `AREA-X-001` is the first result, marked as an id match\n\nCASE-2 — a partial id returns the ids it names\n  Given  a corpus holding `AREA-X-001` and `AREA-X-002`\n  When   `search \"AREA-X\"` runs\n  Then   both are returned ahead of any ranked result\n\nCASE-3 — a phrase inside a case is found\n  Given  a requirement whose only mention of \"ghost tag\" is inside one of its cases\n  When   `search \"ghost tag\"` runs\n  Then   that requirement is returned, marked as a text match\n\nCASE-6 — a phrase living only in Context is not a match\n  Given  a requirement whose only mention of a word is inside its `## Context`\n  When   `search` runs on that word\n  Then   the requirement is not returned by the literal layer\n\nCASE-4 — a query in the cached translation's language finds the requirement\n  Given  a requirement with a cached translation containing a phrase absent from its English text\n  When   `search` runs on that phrase\n  Then   the requirement is returned\n\nCASE-5 — the ranked model is untouched\n  Given  a query naming no id and appearing literally nowhere\n  When   `search` runs\n  Then   every result comes from the ranking model, with the same scores as before",
+      "accept": "CASE-1 — an exact id returns its own requirement first\n  Given  a corpus holding `AREA-X-001` and requirements whose prose mentions \"area\" and \"x\"\n  When   `search \"AREA-X-001\"` runs\n  Then   `AREA-X-001` is the first result, marked as an id match\n\nCASE-2 — a partial id returns the ids it names\n  Given  a corpus holding `AREA-X-001` and `AREA-X-002`\n  When   `search \"AREA-X\"` runs\n  Then   both are returned ahead of any ranked result\n\nCASE-3 — a phrase inside a case is found\n  Given  a requirement whose only mention of \"ghost tag\" is inside one of its cases\n  When   `search \"ghost tag\"` runs\n  Then   that requirement is returned, marked as a text match\n\nCASE-6 — a phrase living only in Context is not a match\n  Given  a requirement whose only mention of a word is inside its `## Context`\n  When   `search` runs on that word\n  Then   the requirement is not returned by the literal layer\n\nCASE-4 — a query in the cached translation's language finds the requirement\n  Given  a requirement with a cached translation containing a phrase absent from its English text\n  When   `search` runs on that phrase\n  Then   the requirement is returned\n\nCASE-5 — the ranked model is untouched\n  Given  a query naming no id and appearing literally nowhere\n  When   `search` runs\n  Then   every result comes from the ranking model, with the same scores as before\n\nCASE-7 — the capped ids are the first in id order\n  Given  four ids holding the query, listed out of order\n  When   the viewer searches\n  Then   its id matches are the first three in id order, as the engine's are",
       "input": "",
       "output": "",
       "desc": "",
@@ -21085,6 +21105,10 @@
       ],
       "satisfied_by": [],
       "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:13"
+        },
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/views.jsx:9"
@@ -21099,7 +21123,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5443"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5447"
         },
         {
           "role": "implements",
@@ -21111,24 +21135,16 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/search.py:90"
+          "loc": "plugin-full/scripts/reqmap_engine/search.py:98"
         }
       ],
       "test_exempt": null,
       "milestone": "v4.2",
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
-      "clarify": [],
-      "i18n": {
-        "ro": {
-          "title": "Găsirea unei cerințe după id-ul ei și după textul ei literal",
-          "intent": "Sacul de cuvinte după care este clasată o cerință este titlul ei, intenția ei și clauzele ei — id-ul ei nu se află în niciunul dintre acestea. Așa că o căutare în acest corpus după `ARCH-CHECK-006` a returnat `REQ-ORPHANCODE-888` și nu cerința numită, pentru că \"arch\" și \"check\" au fost potrivite ca proză obișnuită. Un id este cheia primară aici, iar o expresie care apare verbatim într-o cerință este o dovadă mai puternică decât o suprapunere parțială de tokenuri cu o alta — niciuna dintre ele nu este o chestiune de formulare, iar modelul de clasare nu poate răspunde la niciuna.",
-          "contract": "> Sacul de cuvinte după care este clasată o cerință este titlul ei, intenția ei și clauzele ei — id-ul ei nu\n> se află în niciunul dintre acestea. Așa că o căutare în acest corpus după `ARCH-CHECK-006` a returnat `REQ-ORPHANCODE-888` și\n> nu cerința numită, pentru că \"arch\" și \"check\" au fost potrivite ca proză obișnuită. Un id este\n> cheia primară aici, iar o expresie care apare verbatim într-o cerință este o dovadă mai puternică\n> decât o suprapunere parțială de tokenuri cu o alta — niciuna dintre ele nu este o chestiune de formulare, iar\n> modelul de clasare nu poate răspunde la niciuna.\n\nFiecare punct de mai jos este obligatoriu.\n- O interogare egală cu id-ul unei cerințe returnează acea cerință, singură, înaintea oricărui rezultat clasat.\n- O interogare care prefixează sau apare în interiorul id-urilor returnează acele cerințe înaintea rezultatelor\n  clasate, plafonat astfel încât un cuvânt comun să nu poată înghesui clasarea afară.\n- O interogare care apare literal în titlul, descrierea sau cazurile unei cerințe returnează acea\n  cerință înaintea rezultatelor clasate. `## Context` este exclus, exact așa cum este și din\n  sacul de clasare: comentariile nu sunt despre ce anume este o cerință.\n- Căutarea literală citește și traducerea în cache a unei cerințe, astfel încât o interogare în limba în care\n  cititorul este servit găsește cerința chiar dacă modelul de clasare indexează o singură limbă.\n- Modelul de clasare în sine rămâne neschimbat de toate acestea: straturile de id și de literal selectează\n  cerințe, iar stratul clasat completează ce lasă ele, așa că scorul purtat de un rezultat înseamnă în continuare\n  exact ce însemna înainte.",
-          "acceptance": "CASE-1 — un id exact returnează propria cerință prima\n  Given  un corpus care conține `AREA-X-001` și cerințe a căror proză menționează \"area\" și \"x\"\n  When   rulează `search \"AREA-X-001\"`\n  Then   `AREA-X-001` este primul rezultat, marcat ca potrivire de id\n\nCASE-2 — un id parțial returnează id-urile pe care le numește\n  Given  un corpus care conține `AREA-X-001` și `AREA-X-002`\n  When   rulează `search \"AREA-X\"`\n  Then   ambele sunt returnate înaintea oricărui rezultat clasat\n\nCASE-3 — o expresie din interiorul unui caz este găsită\n  Given  o cerință a cărei singură mențiune a lui \"ghost tag\" se află în interiorul unuia dintre cazurile ei\n  When   rulează `search \"ghost tag\"`\n  Then   acea cerință este returnată, marcată ca potrivire de text\n\nCASE-6 — o expresie care trăiește doar în Context nu este o potrivire\n  Given  o cerință a cărei singură mențiune a unui cuvânt se află în interiorul secțiunii ei `## Context`\n  When   `search` rulează pe acel cuvânt\n  Then   cerința nu este returnată de stratul literal\n\nCASE-4 — o interogare în limba traducerii din cache găsește cerința\n  Given  o cerință cu o traducere în cache care conține o expresie absentă din textul ei englezesc\n  When   `search` rulează pe acea expresie\n  Then   cerința este returnată\n\nCASE-5 — modelul clasat este neatins\n  Given  o interogare care nu numește niciun id și care nu apare literal nicăieri\n  When   `search` rulează\n  Then   fiecare rezultat provine din modelul de clasare, cu aceleași scoruri ca înainte"
-        }
-      }
+      "clauses": 7,
+      "covered": 7,
+      "clarify": []
     },
     {
       "id": "ARCH-SECTIONS-068",
@@ -21400,11 +21416,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5271"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5275"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5293"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5297"
         },
         {
           "role": "implements",
@@ -21754,11 +21770,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5271"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5275"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5271"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5275"
         }
       ],
       "test_exempt": null,
@@ -21970,7 +21986,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4080"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4084"
         },
         {
           "role": "tested-by",
@@ -22034,7 +22050,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4080"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4084"
         },
         {
           "role": "implements",
@@ -22139,7 +22155,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4080"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4084"
         },
         {
           "role": "implements",
@@ -22461,11 +22477,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2517"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2521"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4532"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4536"
         },
         {
           "role": "implements",
@@ -22556,7 +22572,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4532"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4536"
         },
         {
           "role": "implements",
@@ -22613,15 +22629,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:2517"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:2521"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3368"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3372"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4532"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4536"
         },
         {
           "role": "implements",
@@ -22699,7 +22715,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4532"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4536"
         },
         {
           "role": "implements",
@@ -22759,7 +22775,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4532"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4536"
         },
         {
           "role": "implements",
@@ -22807,7 +22823,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3509"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3513"
         },
         {
           "role": "implements",
@@ -22852,7 +22868,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3536"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3540"
         },
         {
           "role": "implements",
@@ -22914,7 +22930,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:3291"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:3295"
         },
         {
           "role": "implements",
@@ -23573,7 +23589,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2884"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2897"
         },
         {
           "role": "implements",
@@ -23679,7 +23695,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2884"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2897"
         },
         {
           "role": "implements",
@@ -23787,7 +23803,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2884"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2897"
         },
         {
           "role": "implements",
@@ -23863,7 +23879,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1270"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1283"
         },
         {
           "role": "implements",
@@ -23961,7 +23977,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1270"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1283"
         },
         {
           "role": "implements",
@@ -24037,7 +24053,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1270"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1283"
         },
         {
           "role": "implements",
@@ -24385,7 +24401,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6781"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6785"
         },
         {
           "role": "implements",
@@ -24945,6 +24961,10 @@
         },
         {
           "role": "implements",
+          "loc": "app/scripts/smoke/fixes.jsx:1"
+        },
+        {
+          "role": "implements",
           "loc": "app/scripts/smoke/harness.jsx:1"
         },
         {
@@ -25241,7 +25261,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the viewer defaults to English chrome\n  Given  no locale has been selected before\n  When   a requirement's spec is rendered\n  Then   its section headers appear in English\n\nCASE-2 — switching locale translates chrome section headers\n  Given  the Romanian or the German locale selected\n  When   the same spec is rendered\n  Then   its section headers appear in that language, and the English header text is gone\n\nCASE-3 — an untranslated chrome string falls back to English\n  Given  a chrome string with no entry in the active locale's dictionary\n  When   it is looked up for display\n  Then   it renders as the original English text, not blank\n\nCASE-4 — chrome translations interpolate their placeholders\n  Given  a chrome string containing a `{n}`-style placeholder\n  When   it is rendered in a non-English locale\n  Then   the placeholder's value is substituted into the translated sentence\n\nCASE-5 — requirement content stays in the author's language under any locale\n  Given  the Romanian locale selected and a requirement's spec rendered\n  Then   the requirement's own title appears exactly as authored, untranslated\n\nCASE-6 — engine vocabulary stays literal under any locale\n  Given  the Romanian locale selected and a requirement's spec rendered\n  Then   its `status` value appears as the literal engine string, not a translated word\n\nCASE-7 — every bundled language translates the same strings\n  Given  the Romanian and German dictionaries\n  When   their English keys are compared\n  Then   both name exactly the same chrome strings",
+      "accept": "CASE-1 — the viewer defaults to English chrome\n  Given  no locale has been selected before\n  When   a requirement's spec is rendered\n  Then   its section headers appear in English\n\nCASE-2 — switching locale translates chrome section headers\n  Given  the Romanian or the German locale selected\n  When   the same spec is rendered\n  Then   its section headers appear in that language, and the English header text is gone\n\nCASE-3 — an untranslated chrome string falls back to English\n  Given  a chrome string with no entry in the active locale's dictionary\n  When   it is looked up for display\n  Then   it renders as the original English text, not blank\n\nCASE-4 — chrome translations interpolate their placeholders\n  Given  a chrome string containing a `{n}`-style placeholder\n  When   it is rendered in a non-English locale\n  Then   the placeholder's value is substituted into the translated sentence\n\nCASE-5 — requirement content stays in the author's language under any locale\n  Given  the Romanian locale selected and a requirement's spec rendered\n  Then   the requirement's own title appears exactly as authored, untranslated\n\nCASE-6 — engine vocabulary stays literal under any locale\n  Given  the Romanian locale selected and a requirement's spec rendered\n  Then   its `status` value appears as the literal engine string, not a translated word\n\nCASE-7 — every bundled language translates the same strings\n  Given  the Romanian and German dictionaries\n  When   their English keys are compared\n  Then   both name exactly the same chrome strings, and both hold every string the Audit page\n         asks for",
       "input": "",
       "output": "",
       "desc": "",
@@ -25252,6 +25272,10 @@
       ],
       "satisfied_by": [],
       "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:8"
+        },
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/views.jsx:3"
@@ -25298,12 +25322,14 @@
         "When the loaded map holds that id, the reference is an activatable control that opens that requirement; keyboard activation does the same thing as a click.",
         "When the loaded map does not hold it, the id renders as marked text that navigates nowhere — a dangling reference is reported, not hidden.",
         "Requirement prose is HTML-escaped before either transform runs, so no authored text can reach the DOM as markup.",
-        "A rendered document states only header fields the export carries; a field the engine does not emit is absent rather than invented."
+        "A rendered document states only header fields the export carries; a field the engine does not emit is absent rather than invented.",
+        "Bold and `[[ID]]` apply outside code spans only.",
+        "An id the map does not hold, asked for by the page's address, shows as `not in this map`; in a requirement's header and links it is marked text. With no id asked for, the first requirement opens."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a resolvable cross-reference becomes a control\n  Given  a clause containing `[[ID]]` and a registry holding that id\n  When   the requirement's document is rendered\n  Then   the id appears as an activatable link carrying that id, the brackets are gone,\n         and Enter or Space on it opens the requirement as a click does\n\nCASE-2 — a dangling cross-reference is marked, not linked\n  Given  a clause containing `[[ID]]` and a registry that does not hold that id\n  When   the requirement's document is rendered\n  Then   the id appears as marked text with no link control\n\nCASE-3 — escaping still wins over both transforms\n  Given  a clause containing HTML markup alongside a cross-reference\n  When   the requirement's document is rendered\n  Then   the markup appears escaped and only the cross-reference is a control\n\nCASE-4 — the header invents no field\n  Given  a requirement rendered from an engine export, which carries no `owner`\n  When   its document header is rendered\n  Then   no owner is shown",
+      "accept": "CASE-1 — a resolvable cross-reference becomes a control\n  Given  a clause containing `[[ID]]` and a registry holding that id\n  When   the requirement's document is rendered\n  Then   the id appears as an activatable link carrying that id, the brackets are gone,\n         and Enter or Space on it opens the requirement as a click does\n\nCASE-2 — a dangling cross-reference is marked, not linked\n  Given  a clause containing `[[ID]]` and a registry that does not hold that id\n  When   the requirement's document is rendered\n  Then   the id appears as marked text with no link control\n\nCASE-3 — escaping still wins over both transforms\n  Given  a clause containing HTML markup alongside a cross-reference\n  When   the requirement's document is rendered\n  Then   the markup appears escaped and only the cross-reference is a control\n\nCASE-4 — the header invents no field\n  Given  a requirement rendered from an engine export, which carries no `owner`\n  When   its document header is rendered\n  Then   no owner is shown\n\nCASE-5 — an id the map does not hold opens nothing else\n  Given  a map that lacks the id asked for, and whose first requirement is not ARCH-CHECK-006\n  When   the Explorer is rendered for that id, and the app is opened with no id\n  Then   the first says the id is not in this map and shows no requirement, and the second\n         shows the first requirement\n\nCASE-6 — a missing id in the header and links is text\n  Given  a requirement that depends on and satisfies ids the map does not hold\n  When   its page is rendered\n  Then   each missing id shows as marked text, not as a button\n\nCASE-7 — a code span is left alone\n  Given  prose with `.worktrees/**` twice in code spans, and bold wrapping a code span\n  When   it is rendered\n  Then   the stars in the spans stay as text and the bold wraps its span",
       "input": "",
       "output": "",
       "desc": "",
@@ -25314,6 +25340,10 @@
       ],
       "satisfied_by": [],
       "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:7"
+        },
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/views.jsx:5"
@@ -25331,28 +25361,9 @@
       "milestone": "v4.2",
       "priority": "",
       "risks": [],
-      "clauses": 4,
-      "covered": 4,
-      "clarify": [
-        {
-          "rule": "clause-without-case",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "There are 5 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
-          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
-        },
-        {
-          "rule": "case-monoculture",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "3 of 4 Given lines open on the same word (\"clause\"). Do the cases cover the other kinds of input a caller can supply?",
-          "suggest": "Read the Givens in context: a repeated word need not be a repeated kind of input. Add a case from the caller's side only if a kind is missing."
-        }
-      ]
+      "clauses": 7,
+      "covered": 7,
+      "clarify": []
     },
     {
       "id": "REQ-VIEWER-945",
@@ -25367,12 +25378,13 @@
         "The `orphan` row scopes to the gate's own error condition — an enforced requirement with no `implements:` member — which is a computed state, not a status value.",
         "The status chips are `confirmed`, `draft`, `deprecated` and `orphan`.",
         "An applied scope is rendered as an active filter chip, and clearing that chip, or clicking the same tally row again, restores the full outline.",
+        "A chip clicked while a tally scope is applied stays as clicked, beside the scope's chips.",
         "The scope applies to the first render, not only after one — the outline is never painted unfiltered when a scope was requested."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a tally row narrows the outline\n  Given  the outline rendered with the `draft` slice requested\n  When   its rows are counted\n  Then   fewer rows are shown than with no slice requested\n\nCASE-2 — the orphan row scopes to the gate's condition, not a status\n  Given  a registry in which every enforced requirement has an `implements:` member\n  When   the outline is rendered with the `orphan` slice requested\n  Then   no row matches, and the empty state says so\n\nCASE-3 — the applied scope is visible and clearable\n  Given  the outline rendered with a slice requested\n  When   its filter row is drawn\n  Then   the chip naming that slice is drawn active\n\nCASE-4 — the same row, or the active chip, clears the slice\n  Given  the `draft` slice requested from the tally\n  When   the `draft` tally row is clicked again, and the active `draft` chip is clicked\n  Then   the row asks for no slice, the chip clears the requested slice and turns itself\n         off, and the status chips read `confirmed`, `draft`, `deprecated` and `orphan`",
+      "accept": "CASE-1 — a tally row narrows the outline\n  Given  the outline rendered with the `draft` slice requested\n  When   its rows are counted\n  Then   fewer rows are shown than with no slice requested\n\nCASE-2 — the orphan row scopes to the gate's condition, not a status\n  Given  a registry in which every enforced requirement has an `implements:` member\n  When   the outline is rendered with the `orphan` slice requested\n  Then   no row matches, and the empty state says so\n\nCASE-3 — the applied scope is visible and clearable\n  Given  the outline rendered with a slice requested\n  When   its filter row is drawn\n  Then   the chip naming that slice is drawn active\n\nCASE-4 — the same row, or the active chip, clears the slice\n  Given  the `draft` slice requested from the tally\n  When   the `draft` tally row is clicked again, and the active `draft` chip is clicked\n  Then   the row asks for no slice, the chip clears the requested slice and turns itself\n         off, and the status chips read `confirmed`, `draft`, `deprecated` and `orphan`\n\nCASE-5 — the chip clicked after a tally row stays on\n  Given  the `confirmed` slice requested from the tally\n  When   the `draft` chip is clicked, and later a tally row asks for no slice\n  Then   both chips are on after the click, and none is on after the row",
       "input": "",
       "output": "",
       "desc": "",
@@ -25383,6 +25395,10 @@
       ],
       "satisfied_by": [],
       "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:6"
+        },
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/views.jsx:6"
@@ -25396,8 +25412,8 @@
       "milestone": "v4.2",
       "priority": "",
       "risks": [],
-      "clauses": 4,
-      "covered": 4,
+      "clauses": 5,
+      "covered": 5,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -25405,7 +25421,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 5 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 6 clauses and 5 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -25444,7 +25460,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.de.js:430"
+          "loc": "app/src/lib/i18n.de.js:459"
         },
         {
           "role": "implements",
@@ -25456,7 +25472,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.ro.js:474"
+          "loc": "app/src/lib/i18n.ro.js:503"
         },
         {
           "role": "implements",
@@ -26500,6 +26516,10 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:4"
+        },
+        {
+          "role": "tested-by",
           "loc": "app/scripts/smoke/report.jsx:2"
         },
         {
@@ -26627,7 +26647,7 @@
       "contract": [
         "Summary: one paragraph built from the counts below, naming the health score, the confirmed share, and the largest open count of bugs, High questions and missing tags.",
         "How it was checked: the engine version, the branch and the time the map was written, each only when the map carries it, the number of requirements and member files read, and the checks behind the numbers (gate link sync, drift lock, test links, `clarify`, the bug files), each named once.",
-        "Problem types: every kind found, each with its count and the requirements behind it: missing implements, missing tested-by, unproven cases, each `clarify` rule, the gate's dangling tags (RM001 lines) and drift, as the map's health record gives them.",
+        "Problem types: every kind found, each with its count and the requirements behind it: missing implements, missing tested-by, unproven cases, each `clarify` rule, the gate's dangling tags (its `dangling tag:` lines) and drift, as the map's health record gives them.",
         "Deliverables: the files the report and the audit leave behind, each with its path in the repository and what it holds.",
         "Every listed requirement opens its document.",
         "`Export PDF` prints the page through the browser's print dialog, every list out in full."
@@ -26635,7 +26655,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the summary names the health, the confirmed share and the largest open count\n  Given  a map with health 80/100 over 5 requirements, one confirmed requirement with no code\n         and one open bug\n  When   the Report is rendered\n  Then   its summary paragraph says `Health 80/100`, how many live requirements are\n         confirmed, and names the largest open count\n\nCASE-2 — how it was checked names the stamp and each check once\n  Given  a map carrying its engine version, branch and write time\n  When   the Report is rendered\n  Then   the section names all three, the number of requirements and files read, and each\n         of the five checks exactly once\n\nCASE-3 — problem types carry the gate's dangling tags and drift\n  Given  a health record with one RM001 line and one drifted requirement, and a\n         `structure` `clarify` question\n  When   the problem types are computed\n  Then   there is a row for dangling tags, one for drift naming the requirement, and one for\n         the `clarify` rule, each with its count\n\nCASE-4 — deliverables are paths with what they hold\n  Given  a map with open bugs\n  When   the Report is rendered\n  Then   the Deliverables table lists `report.md`, `_map.json` and `bugs/`, each with what it\n         holds\n\nCASE-5 — a listed requirement opens its document\n  Given  a requirement listed under a problem type\n  When   its entry is used\n  Then   that requirement opens\n\nCASE-6 — the PDF prints every list out in full\n  Given  the Report\n  When   it is rendered, and rendered for print\n  Then   the page offers `Export PDF`, and the printed body holds every list open, with no\n         folded chip",
+      "accept": "CASE-1 — the summary names the health, the confirmed share and the largest open count\n  Given  a map with health 80/100 over 5 requirements, one confirmed requirement with no code\n         and one open bug\n  When   the Report is rendered\n  Then   its summary paragraph says `Health 80/100`, how many live requirements are\n         confirmed, and names the largest open count\n\nCASE-2 — how it was checked names the stamp and each check once\n  Given  a map carrying its engine version, branch and write time\n  When   the Report is rendered\n  Then   the section names all three, the number of requirements and files read, and each\n         of the five checks exactly once\n\nCASE-3 — problem types carry the gate's dangling tags and drift\n  Given  a health record with one `dangling tag:` line and one drifted requirement, and a\n         `structure` `clarify` question\n  When   the problem types are computed\n  Then   there is a row for dangling tags, one for drift naming the requirement, and one for\n         the `clarify` rule, each with its count\n\nCASE-4 — deliverables are paths with what they hold\n  Given  a map with open bugs\n  When   the Report is rendered\n  Then   the Deliverables table lists `report.md`, `_map.json` and `bugs/`, each with what it\n         holds\n\nCASE-5 — a listed requirement opens its document\n  Given  a requirement listed under a problem type\n  When   its entry is used\n  Then   that requirement opens\n\nCASE-6 — the PDF prints every list out in full\n  Given  the Report\n  When   it is rendered, and rendered for print\n  Then   the page offers `Export PDF`, and the printed body holds every list open, with no\n         folded chip",
       "input": "",
       "output": "",
       "desc": "",
@@ -26648,7 +26668,15 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:3"
+        },
+        {
+          "role": "tested-by",
           "loc": "app/scripts/smoke/report.jsx:4"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/gateLines.js:2"
         },
         {
           "role": "implements",
@@ -26680,12 +26708,13 @@
         "An export prints the components the page shows, in the viewer's own styles, under a header naming the tool, the repository, the page and the date; the buttons are left out.",
         "The Bugs tab and the Report print the same way: a bug is a card with its priority badge.",
         "A dark or high-contrast screen prints on the paper theme, and closing the print dialog puts the screen's theme back.",
-        "A row, a card or a table line is kept on one sheet."
+        "A row, a card or a table line is kept on one sheet.",
+        "A printed question list's header counts the questions it prints, a rule filter included."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — every list page and every requirement has the button\n  Given  the map export with an audit session\n  When   the Questions, Audit, Health and Design pages and a requirement's page are rendered\n  Then   each holds an `Export PDF` button, the requirement's beside its badges\n\nCASE-2 — the printed sheet names what it is\n  Given  a printed sheet titled `Open questions` with the facts `All` and `3 questions`\n  When   it is rendered for a repository `acme/pay`\n  Then   it shows the tool, `acme/pay`, the title, today's date and both facts, in that order\n\nCASE-3 — a printed bug is a card with its badge\n  Given  a P1 bug in the module Payments\n  When   the bug report is printed\n  Then   the bug is a card with the `P1` badge in the colour the tab gives it\n\nCASE-4 — a dark screen prints on paper\n  Given  the page in the dark theme\n  When   printing starts, then the print dialog closes\n  Then   the page has no theme while printing, and the dark theme again after\n\nCASE-5 — a row, a card or a table line is not split across sheets\n  Given  the print styles and a printed bug report\n  When   the page is printed\n  Then   a problem row, a bug card, an audit card, a table line and a list item each avoid a\n         break inside them, and the printed bug carries the class that rule names",
+      "accept": "CASE-1 — every list page and every requirement has the button\n  Given  the map export with an audit session\n  When   the Questions, Audit, Health and Design pages and a requirement's page are rendered\n  Then   each holds an `Export PDF` button, the requirement's beside its badges\n\nCASE-2 — the printed sheet names what it is\n  Given  a printed sheet titled `Open questions` with the facts `All` and `3 questions`\n  When   it is rendered for a repository `acme/pay`\n  Then   it shows the tool, `acme/pay`, the title, today's date and both facts, in that order\n\nCASE-3 — a printed bug is a card with its badge\n  Given  a P1 bug in the module Payments\n  When   the bug report is printed\n  Then   the bug is a card with the `P1` badge in the colour the tab gives it\n\nCASE-4 — a dark screen prints on paper\n  Given  the page in the dark theme\n  When   printing starts, then the print dialog closes\n  Then   the page has no theme while printing, and the dark theme again after\n\nCASE-5 — a row, a card or a table line is not split across sheets\n  Given  the print styles and a printed bug report\n  When   the page is printed\n  Then   a problem row, a bug card, an audit card, a table line and a list item each avoid a\n         break inside them, and the printed bug carries the class that rule names\n\nCASE-6 — the printed count follows the filter\n  Given  the Low tab filtered to one rule holding two of its three questions\n  When   the printed header counts them\n  Then   it says 2",
       "input": "",
       "output": "",
       "desc": "",
@@ -26699,6 +26728,10 @@
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/exports.jsx:1"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:9"
         },
         {
           "role": "implements",
@@ -26726,6 +26759,10 @@
         },
         {
           "role": "implements",
+          "loc": "app/src/views/QuestionsView.jsx:102"
+        },
+        {
+          "role": "implements",
           "loc": "app/src/views/problems/BugsPanel.jsx:6"
         }
       ],
@@ -26738,8 +26775,8 @@
           "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
-      "clauses": 5,
-      "covered": 5,
+      "clauses": 6,
+      "covered": 6,
       "clarify": []
     },
     {
@@ -26755,12 +26792,14 @@
         "A bug sheet has the columns Priority, Requirement and Description, one row per bug the tab lists, highest priority first; the Priority names its level after the code (`P2 - Medium`), and the Description is the title, then the why on its own line.",
         "A question sheet has the columns Priority, Requirement, Question and Answer options, one row per question the tab shows: a person's question is High, an observed one Medium, and a `clarify` question keeps its own priority, with its suggestion as the answer options.",
         "A question that lists options after `Options:`, `Choices:` or `Answer options:`, or as `(a) … (b) …`, has them as its answer options; any other has none.",
+        "A cell drops paired Markdown only: a code span's text is kept as written, and a `*` or `_` inside a word or with no partner stays.",
+        "A bug's Requirement is the ids its row names, else its source.",
         "The file is a valid `.xlsx` with a bold, frozen header row and a filter on every column, written in the browser with no library and nothing fetched."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — bugs come out highest priority first\n  Given  a P2 bug with a why and a P1 bug, each naming a requirement\n  When   the bug rows are built\n  Then   the P1 row comes first, each row holds priority, requirement and description, the\n         priorities read `P1 - High` and `P2 - Medium`, and the P2 description is its title,\n         a line break, then its why\n\nCASE-2 — each question keeps the priority its page gives it\n  Given  a person's question, an observed question and a `clarify` question of basis\n         `wording` with a suggestion\n  When   the question rows are built\n  Then   they are High, Medium and Low in that order, and the `clarify` row's answer options\n         are its suggestion\n\nCASE-3 — answer options are read only where the question writes them\n  Given  a question ending `Options: 100 ms / 300 ms`, one written `(a) lock (b) unlock`, and\n         one with neither\n  When   their answer options are read\n  Then   they are `100 ms / 300 ms`, `(a) lock (b) unlock` and empty\n\nCASE-4 — the workbook is a valid zip of a one-sheet spreadsheet\n  Given  a header and two rows, one holding `&` and `<`\n  When   the workbook is written\n  Then   it starts with the zip signature, its CRC of `123456789` is `cbf43926`, the sheet\n         holds the header bold and frozen with a filter, and the text is escaped\n\nCASE-5 — the buttons are there, and idle when nothing is listed\n  Given  the Bugs tab with and without bugs, and the Questions page\n  When   they are rendered\n  Then   each holds `Export XLSX`, disabled on the empty Bugs tab",
+      "accept": "CASE-1 — bugs come out highest priority first\n  Given  a P2 bug with a why and a P1 bug, each naming a requirement\n  When   the bug rows are built\n  Then   the P1 row comes first, each row holds priority, requirement and description, the\n         priorities read `P1 - High` and `P2 - Medium`, and the P2 description is its title,\n         a line break, then its why\n\nCASE-2 — each question keeps the priority its page gives it\n  Given  a person's question, an observed question and a `clarify` question of basis\n         `wording` with a suggestion\n  When   the question rows are built\n  Then   they are High, Medium and Low in that order, and the `clarify` row's answer options\n         are its suggestion\n\nCASE-3 — answer options are read only where the question writes them\n  Given  a question ending `Options: 100 ms / 300 ms`, one written `(a) lock (b) unlock`, and\n         one with neither\n  When   their answer options are read\n  Then   they are `100 ms / 300 ms`, `(a) lock (b) unlock` and empty\n\nCASE-4 — the workbook is a valid zip of a one-sheet spreadsheet\n  Given  a header and two rows, one holding `&` and `<`\n  When   the workbook is written\n  Then   it starts with the zip signature, its CRC of `123456789` is `cbf43926`, the sheet\n         holds the header bold and frozen with a filter, and the text is escaped\n\nCASE-5 — the buttons are there, and idle when nothing is listed\n  Given  the Bugs tab with and without bugs, and the Questions page\n  When   they are rendered\n  Then   each holds `Export XLSX`, disabled on the empty Bugs tab\n\nCASE-6 — identifiers survive the export\n  Given  text holding `_config.json`, MAX_RETRIES, `__init__.py`, a glob ending `/**` and paired\n         bold and italic\n  When   it is made plain\n  Then   the identifiers and the glob are unchanged and only the paired marks are gone\n\nCASE-7 — a bug row names its requirements\n  Given  a bug naming two requirements and a source, and a bug with a source only\n  When   the bug rows are built\n  Then   the first reads both ids and the second its source",
       "input": "",
       "output": "",
       "desc": "",
@@ -26774,6 +26813,10 @@
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/exports.jsx:2"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/fixes.jsx:5"
         },
         {
           "role": "implements",
@@ -26801,8 +26844,8 @@
           "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
-      "clauses": 5,
-      "covered": 5,
+      "clauses": 7,
+      "covered": 7,
       "clarify": []
     },
     {
@@ -26840,7 +26883,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/report.js:233"
+          "loc": "app/src/lib/report.js:234"
         },
         {
           "role": "implements",
@@ -26916,11 +26959,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1991"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1995"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4451"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4455"
         },
         {
           "role": "implements",
@@ -26981,7 +27024,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4451"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4455"
         },
         {
           "role": "implements",
@@ -27050,11 +27093,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:1973"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:1977"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4451"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4455"
         },
         {
           "role": "implements",
@@ -27352,7 +27395,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2963"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2976"
         },
         {
           "role": "implements",
@@ -27415,7 +27458,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2630"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2643"
         },
         {
           "role": "implements",
@@ -32475,7 +32518,7 @@
     },
     {
       "month": "2026-12",
-      "count": 20,
+      "count": 21,
       "first": "2026-12-03",
       "last": "2026-12-22",
       "versions": [
@@ -32498,11 +32541,20 @@
         "v8.36.2",
         "v8.36.3",
         "v8.36.4",
-        "v8.36.5"
+        "v8.36.5",
+        "v8.36.6"
       ],
       "landmark": "v8.36.0",
       "headline": "Ask about missing boundary examples and overwritten Python keys. Keep a removed implementation visible in review",
       "entries": [
+        {
+          "version": "v8.36.6",
+          "date": "2026-12-22",
+          "headline": "The viewer's Report, Problems page, exports, search and explorer say what the engine says",
+          "body": "**The viewer's Report, Problems page, exports, search and explorer say what the engine says.**\n\n- **The Report counts dangling tags.** It looked for `RM001` in lines that hold no rule code, so it read `Dangling tags 0` and `Nothing is open` while the gate failed.\n- **The Problems banner gives the gate's verdict.** The map's health record now carries the RM002 and RM003 errors beside RM001 and RM006, and the banner reads its count, so a missing `depends_on` target blocks and a `gate_exempt: [RM006]` requirement does not. `health` counts the same four.\n- **Saving a bug refuses a module file that is not UTF-8** instead of replacing its bytes. The page folds `ß` as the engine does.\n- **The XLSX export keeps identifiers** (`_config.json`, `MAX_RETRIES`, globs), and a bug's Requirement column names its requirements.\n- **Search ranks alike on both sides.** `ask --search` and the search box both index the whole intent quote, and both take the first id matches in id order. `ask --dupes` is unchanged.\n- **The explorer keeps the chip you click** after a rail tally row, says `not in this map` for an unknown id instead of opening another requirement, and draws missing ids as text.\n- **Smaller:** `**` inside a code span no longer turns bold; a printed question list counts what it prints; dismissals and duplicates leave the last 30 days' fixes; the bug chart names no peak when nothing was open; the Audit page is translated into Romanian and German. Engine `2026-12-22.2`.",
+          "first_commit": "2026-12-22",
+          "last_commit": "2026-12-22"
+        },
         {
           "version": "v8.36.5",
           "date": "2026-12-22",
@@ -32997,17 +33049,33 @@
     }
   ],
   "design": {
-    "files": 159,
-    "clean_files": 155,
-    "score": 97,
+    "files": 160,
+    "clean_files": 154,
+    "score": 96,
     "candidates": {
-      "encapsulation": 1,
-      "abstraction": 4,
+      "encapsulation": 2,
+      "abstraction": 5,
       "inheritance": 0,
       "polymorphism": 0,
       "standards": 0
     },
     "findings": [
+      {
+        "pillar": "abstraction",
+        "kind": "long-function",
+        "file": "app/src/views/ProblemsView.jsx",
+        "line": 115,
+        "name": "ProblemsView",
+        "detail": "`ProblemsView` is 82 lines (over 80)"
+      },
+      {
+        "pillar": "encapsulation",
+        "kind": "data-clump",
+        "file": "app/src/views/QuestionsView.jsx",
+        "line": 103,
+        "name": "countKept",
+        "detail": "keep, qs, tab travel together through 3 functions: QuestionList, countKept, questionSheet"
+      },
       {
         "pillar": "abstraction",
         "kind": "long-function",
@@ -33273,9 +33341,9 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 215,
-      "tagged_files": 208,
-      "production_files": 174,
+      "code_files": 217,
+      "tagged_files": 210,
+      "production_files": 175,
       "drift_files": 111
     },
     "suggestions": {},
