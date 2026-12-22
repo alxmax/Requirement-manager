@@ -18326,7 +18326,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:301"
+          "loc": "scripts/test_pipeline_wiring.py:315"
         }
       ],
       "test_exempt": null,
@@ -18380,11 +18380,11 @@
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:431"
+          "loc": ".github/workflows/ci.yml:450"
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:301"
+          "loc": "scripts/test_pipeline_wiring.py:315"
         }
       ],
       "test_exempt": null,
@@ -21705,7 +21705,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:133"
+          "loc": "scripts/test_pipeline_wiring.py:147"
         }
       ],
       "test_exempt": null,
@@ -21760,7 +21760,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:172"
+          "loc": "scripts/test_pipeline_wiring.py:186"
         }
       ],
       "test_exempt": null,
@@ -21808,7 +21808,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:215"
+          "loc": "scripts/test_pipeline_wiring.py:229"
         }
       ],
       "test_exempt": null,

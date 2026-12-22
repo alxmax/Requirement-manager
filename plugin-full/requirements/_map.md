@@ -906,8 +906,8 @@ graph LR
   ARCH_REPRO_041["Committed build artifacts stay re-derivable<br><small>ARCH-REPRO-041</small>"]
   f__github_workflows_ci_yml_4[".github/workflows/ci.yml:4"]
   ARCH_REPRO_041 -->|implements| f__github_workflows_ci_yml_4
-  f_scripts_test_pipeline_wiring_py_301["scripts/test_pipeline_wiring.py:301"]
-  ARCH_REPRO_041 -->|tested-by| f_scripts_test_pipeline_wiring_py_301
+  f_scripts_test_pipeline_wiring_py_315["scripts/test_pipeline_wiring.py:315"]
+  ARCH_REPRO_041 -->|tested-by| f_scripts_test_pipeline_wiring_py_315
   ARCH_RETIRE_064["Taking a requirement out of service<br><small>ARCH-RETIRE-064</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_2285_3931["plugin-full/scripts/test_reqmap_author.py:2285-3931"]
   ARCH_RETIRE_064 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_2285_3931

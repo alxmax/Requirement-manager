@@ -369,6 +369,7 @@ jobs:
       contents: read   # read the tree
       pages: write     # publish to Pages
       id-token: write  # mint the OIDC id-token consumed by deploy-pages
+      actions: read    # list this run's artifacts before deploying
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -407,9 +408,27 @@ jobs:
           [ "$bytes" -ge 10000 ] || { echo "::error::docs/map.html is only $bytes bytes — refusing to publish a blank map"; exit 1; }
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
+          # One name per attempt: a re-run keeps the earlier attempt's artifact, and
+          # deploy-pages refuses a run that holds two of the same name.
+          name: github-pages-${{ github.run_attempt }}
           path: docs
+      # deploy-pages asks for the artifact once and fails when the list does not show
+      # it yet, which happened a second after a successful upload. Wait until it does.
+      - name: Wait for the artifact to be listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACTS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages-${{ github.run_attempt }}
+        run: |
+          for _ in $(seq 1 24); do
+            [ "$(gh api "$ARTIFACTS" --jq .total_count)" = "1" ] && exit 0
+            sleep 5
+          done
+          echo "::error::the uploaded site is still not listed after 2 minutes"
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # Cut a GitHub release when plugin.json's version has no tag yet. plugin.json is
   # the single source of truth (check_versions.py enforces it across the three
