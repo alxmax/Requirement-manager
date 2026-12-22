@@ -111,7 +111,7 @@ for (const [label, ok] of checks) test(label, ok);
 // ranked-search parity (ARCH-SEARCH-036): the viewer's search must rank by
 // the SAME TF-IDF model as the engine `search` CLI. This golden fixture is
 // asserted identically in the Python `Search` tests (class SearchParity) —
-// the query scores 0.4112 on REQ-DRIFT-001 in BOTH runtimes, and a
+// the query scores 0.501 on REQ-LOCK-004 and 0.395 on REQ-DRIFT-001 in BOTH runtimes, and a
 // no-overlap query floors out to nothing. If either runtime drifts from
 // the model, one of these fails.
 const SEARCH_FIXTURE = [
@@ -125,17 +125,22 @@ const SEARCH_FIXTURE = [
     contract: [
       "walk the code and find implements and tested-by tags in source files",
     ] },
+  // a two-line intent, joined with a space as the map carries it
+  { id: "REQ-LOCK-004", title: "Lock",
+    intent: "keep the baseline so a changed contract is noticed",
+    contract: ["write the hash of every confirmed contract"] },
 ];
 const ranked = rankRequirements(
   SEARCH_FIXTURE, "contract changed against the lock hash");
 const nomatch = rankRequirements(
   SEARCH_FIXTURE, "banana photosynthesis wombat");
 const searchChecks = [  // tested-by: REQ-SEARCH-912
-  ["ranked search returns the drift requirement first",
-    ranked[0]?.req.id === "REQ-DRIFT-001"],
+  ["ranked search ranks on the whole intent",
+    ranked[0]?.req.id === "REQ-LOCK-004" && ranked[1]?.req.id === "REQ-DRIFT-001"],
   // verifies: REQ-SEARCH-912#CASE-5
-  ["ranked search score matches the engine (0.4112)",
-    ranked[0] && Math.abs(ranked[0].score - 0.4112) < 1e-4],
+  ["ranked search scores match the engine (0.501, 0.395)",
+    ranked[1] && Math.abs(ranked[0].score - 0.501) < 5e-4
+      && Math.abs(ranked[1].score - 0.395) < 5e-4],
   ["ranked search shows a score per hit", typeof ranked[0]?.score === "number"],
   ["ranked search floors out a no-overlap query", nomatch.length === 0],
 ];

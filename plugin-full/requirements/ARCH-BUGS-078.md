@@ -524,7 +524,7 @@ satisfies: [ARCH-BUGS-078]
 Every bullet below is binding.
 - The form asks for what is broken, the module, the priority, the date (today by default), where, and why it matters. The first two are required.
 - The module field suggests every module with a bug and every non-deprecated architecture requirement's title, and accepts free text.
-- With the File System Access API, saving asks once per page for the requirements folder, refuses a folder with no `_map.json`, and writes through `appendBug` over the file as it is on disk at that moment.
+- With the File System Access API, saving asks once per page for the requirements folder, refuses a folder with no `_map.json` and a module file that is not UTF-8, and writes through `appendBug` over the file as it is on disk at that moment.
 - A saved bug shows at once, marked as waiting for `sync`, and the tab's count includes it.
 - Without that API, saving prints the `sync --bug` command with its values quoted, and writes nothing.
 - Cancelling the folder picker keeps the form as it was.
@@ -535,10 +535,11 @@ CASE-1 — a saved row keeps what the file already holds
   When   `saveBug` runs
   Then   the file holds the newer rows and the new one, with the next id
 
-CASE-2 — the wrong folder is refused
+CASE-2 — the wrong folder or file is refused
   Given  a picked folder with no `_map.json`
   When   `saveBug` runs
-  Then   it throws the message naming the folder, and no file is written
+  Then   it throws the message naming the folder, and no file is written; a module file that
+         is not UTF-8 is refused by name and keeps its bytes
 
 CASE-3 — no API, a command
   Given  a bug with a quote in its title
@@ -625,7 +626,7 @@ satisfies: [ARCH-BUGS-078]
 > a second file beside the first. A row belongs where a person would have put it.
 
 Every bullet below is binding.
-- The row goes to the file in `requirements/bugs/` whose heading or stem, without an `NN_` prefix, names the module, compared by `module_key`. The register is never that file.
+- The row goes to the file in `requirements/bugs/` whose heading or stem, without an `NN_` prefix, names the module, compared by `module_key`, on the page as in the engine, `ß` matching `ss`. The register is never that file.
 - A new module's file takes the next `NN_` when the existing files are numbered.
 - The row uses the columns of the table it joins, and the `BUG_COLUMNS` names count.
 - The row joins the table under the `##` section naming its priority, such as `P2` or `P3-P4`, else the file's first bug table. A section `BUG_SKIP_SECTIONS` matches is never used.
@@ -667,6 +668,11 @@ CASE-5 — the engine and the viewer agree
   When   each side runs, and the files a row may go to are listed
   Then   each returns the fixture's expected text and file, the register is not listed,
          and `bug_format` is empty for the default format and carries a repository's own
+
+CASE-7 — a sharp s is folded
+  Given  a module named `Straße`
+  When   the page keys it and `STRASSE`
+  Then   both have the same key
 
 --------------------
 
@@ -840,6 +846,7 @@ Every bullet below is binding.
 - A row's commit links to the forge when the remote is GitHub. The forge reaches `_map.html` only, because it differs between a clone and a fork.
 - When the register holds a row, the Bugs tab has an Open / Fixed toggle. Fixed shows found, fixed, version, commit and note.
 - Fixed shows, by week, the bugs found, the bugs fixed and what was still open, and the median days to fix per priority.
+- The chart's summary names the peak of open bugs only when a week had one open.
 - A `not a bug` row leaves the open count and counts in neither the fixes nor the median.
 - Fixed lists its rows only for a chosen week or a search.
 - The Bugs tab shows 25 rows of a list at a time, with pages. The export prints every row.
@@ -864,7 +871,8 @@ CASE-3 — the toggle
 CASE-4 — the numbers
   Given  bugs found and fixed over two weeks, one dismissed
   When   the weeks and medians are computed
-  Then   each week's counts and the median leave the dismissal out of the fixes
+  Then   each week's counts and the median leave the dismissal out of the fixes, and a chart
+         whose weeks never had a bug open names no peak
 
 CASE-5 — the export
   Given  a bug fixed this month
@@ -1018,7 +1026,8 @@ Every bullet below is binding.
 - The row's id is the module file's next `B<n>`, past every open row and every register row of that file.
 - Its found date is `--date`, else the day of the commit `--commit` names, else today, and its note is `--note` or `fixed before it was listed`.
 - `sync --fix ID --duplicate-of OTHER` closes the row with version `duplicate` and the note `duplicate of OTHER`, and `ask --bugs` names it under OTHER.
-- A duplicate, like a dismissal, counts in neither the fixes nor the time to fix.
+- A duplicate, like a dismissal, counts in neither the fixes nor the time to fix, and
+  neither is listed among the last 30 days' fixes.
 - An OTHER that is the same bug or no known bug, `--new` with `--duplicate-of`, and `--new` with no module or a bad priority exit 2 and write nothing.
 
 ## Cases
@@ -1044,7 +1053,8 @@ CASE-3 — a duplicate is closed and named
 CASE-4 — a duplicate is no fix
   Given  a register with a duplicate and a fix closed the same week
   When   the weeks and medians are computed
-  Then   the week counts one fix and the median counts only the fix
+  Then   the week counts one fix, the median counts only the fix, and the last 30 days list
+         only the fix
 
 CASE-5 — refusals write nothing
   Given  the same module file and no register

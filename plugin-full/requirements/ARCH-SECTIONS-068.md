@@ -82,7 +82,9 @@ Every bullet below is binding.
   the boundary is shared.
 - `binding_hash` reads the body through `_body_lines`, so a fenced heading neither opens a
   normative span nor closes one.
-- A fence opens on a run of three or more backticks or tildes.
+- A fence opens on a run of three or more backticks or tildes, after a list marker (`-`, `*`,
+  `+`, `1.`, `1)`) too. A backtick run whose info string holds a backtick is inline code and
+  opens nothing.
 - A fence closes on a bare line of the same character at least as long as the opener; a
   closing line that carries an info string, or a shorter run, stays inside the fence.
 - `_atomic_spans` reads through `_body_lines`, so a fenced line is neither the statement
@@ -116,12 +118,13 @@ CASE-5 — a fenced heading changes no hash
   When   `binding_hash` runs
   Then   the fenced lines are absent from the hashed span
 
-CASE-6 — a fence closes only on a bare run of its own character
-  Given  a four-backtick fence holding a three-backtick line, and a fence whose closing
-         line carries an info string
+CASE-6 — only a real fence line opens or closes a fence
+  Given  a four-backtick fence holding a three-backtick line, a fence whose closing line
+         carries an info string, a line reading ```` ```done``` ````, and a fence opened as
+         `- ```text`
   When   `_body_lines` runs
-  Then   neither line closes its fence, so a `## ` after it is still code until the real
-         closer
+  Then   the first two lines close nothing, the third opens nothing, and the fourth is
+         closed by its bare closing line
 
 CASE-7 — a fenced line is no part of an atomic body
   Given  an atomic body with a fenced example holding a `>` line and a `Scenario:` line

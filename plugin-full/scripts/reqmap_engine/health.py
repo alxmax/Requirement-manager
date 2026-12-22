@@ -26,10 +26,9 @@ def _exempt_note(data):  # implements: REQ-HEALTH-968
 
 def _link_sync_errors(reqs, members):
     # implements: ARCH-HEALTH-017  # implements: REQ-RULES-947
-    """`gate`'s ERROR-level link-sync problems (dangling tags, enforced
-    requirements with no `implements:` member) as message strings, for
-    `health` — the same two rules the gate runs (RM001, RM006), read from
-    the registry so the two commands cannot drift apart again (RM-6)."""
+    """`gate`'s ERROR-level problems (RM001, RM002, RM003, RM006) as message
+    strings, for `health` and the map — the rules the gate runs, read from the
+    registry so the two commands cannot drift apart again (RM-6)."""
     # Imported here, not at the top: the gate's map-freshness rule embeds this
     # record (mapcmd -> health), and health runs two gate rules — mutual
     # by design.
@@ -41,7 +40,7 @@ def _link_sync_errors(reqs, members):
     # honour `gate_exempt:` exactly as run_gate_rules does, or a requirement
     # the gate passes still counts as a link-sync error in `health` and the
     # committed map
-    return [msg for rule_id in ("RM001", "RM006")
+    return [msg for rule_id in ("RM001", "RM002", "RM003", "RM006")
             for rid, msg in gate_rule_by_id(rule_id).fn(ctx)
             if rid is None or not ctx.req(rid).exempt_from(rule_id)]
 
@@ -437,7 +436,7 @@ def _print_health_report(data, design, untagged, lag, headline_only):
     if drifted:
         print("  drift (contract changed vs lock): {}".format(drifted))
     if gate_errors:
-        print("  gate link-sync errors (not clean):{}".format(gate_errors))
+        print("  gate errors (not clean):          {}".format(gate_errors))
     if untagged:
         print("  untagged code (no requirement):   {}".format(
             len(untagged)))

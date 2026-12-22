@@ -41,12 +41,14 @@ export function statusKind(s) {
 const WIKI_RE = /\[\[([A-Za-z][A-Za-z0-9_.-]{0,63})\]\]/g;
 
 export function mdInline(s) {
+  // Code spans come out first and go back last, so a `**` inside one is text,
+  // while bold may still wrap a whole span.
+  const code = [];
   return String(s)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/`([^`]+)`/g, (_m, span) => `\u0000${code.push(span) - 1}\u0000`)
     // `**bold**` is authored prose here — the Context sub-group labels are
-    // written that way — and printed its own asterisks until now. After the
-    // code spans, so a backticked `**literal**` keeps them.
+    // written that way — and printed its own asterisks until now.
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(WIKI_RE, (_m, id) => (
       REQ_BY_ID[id]
@@ -56,7 +58,8 @@ export function mdInline(s) {
         // not an error to hide: show the id, marked, rather than a dead
         // bracket pair.
         : `<span class="wikilink off" title="not in this map">${id}</span>`
-    ));
+    ))
+    .replace(/\u0000(\d+)\u0000/g, (_m, i) => `<code>${code[i]}</code>`);
 }
 
 /* A verify-intent question asked as a decision is one string: the question,

@@ -156,6 +156,7 @@ Every bullet below is binding.
 - A source file is not reported as untagged code.
 - A source that matches no file, and a duplicate id, are `INPUT:requirements` errors, as for `requirements/`.
 - The lock, the map and every generated file stay in `requirements/`.
+- A requirement read from an `md` source is rewritten in its own block, text before the first block included.
 
 ## Cases
 CASE-1 — text in two module folders is read
@@ -182,6 +183,11 @@ CASE-5 — the generated files stay put, and a source is not untagged code
   Given  an HTML source and a code tree
   When   `sync` and `gate --risk` run
   Then   `_reqlock.json` and `_map.json` are written in `requirements/` only, and the HTML file is not listed as untagged
+
+CASE-6 — prose above the first block shifts no write
+  Given  an `md` source of a heading, a paragraph and the blocks A, B and C
+  When   `retire --delete --apply` runs on B
+  Then   A and C are still in the file and B is gone
 
 --------------------
 
