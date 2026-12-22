@@ -4070,7 +4070,7 @@ class MemberKeyEdges(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-982
         self.assertEqual(h["REQ-A-001"], {"src/mod.py#alpha": want})
 
 
-class SyncSitePageHash(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-880 @integration
+class SyncSitePageHash(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-880
     def test_sync_leaves_no_drift_on_the_page_it_refreshed(self):  # verifies: REQ-MEMBERDRIFT-880#CASE-5
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "requirements", "A-001.md"),
@@ -4097,7 +4097,7 @@ class SyncSitePageHash(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-880 @in
             self.assertIn('"docs/architecture.html:{}"'.format(line), json.dumps(mapped))
 
 
-class SinceUtf16(unittest.TestCase):  # tested-by: REQ-CHECK-828 @integration
+class SinceUtf16(unittest.TestCase):  # tested-by: REQ-CHECK-828
     def test_since_sees_a_tag_removed_from_a_utf16_file(self):  # verifies: REQ-CHECK-828#CASE-4
         with tempfile.TemporaryDirectory() as d:
             def git(*args):
