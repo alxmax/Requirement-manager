@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-21.1",
+  "engine_version": "2026-12-22.4",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -1991,11 +1991,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:276"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:282"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:345"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:352"
         },
         {
           "role": "implements",
@@ -2003,15 +2003,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:226"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:232"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:410"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:428"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:477"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:500"
         }
       ],
       "test_exempt": null,
@@ -2047,12 +2047,13 @@
         "A priority is the first `P0` to `P4` in its cell. `*` in the priority or id cell marks it estimated.",
         "A bug's id is `<file stem>:<row id>`, so two modules can each have a `B1`. Renaming the file changes the id.",
         "A bug records its file and the line of its row.",
+        "A table row may be indented by up to three spaces and may leave out its trailing `|`.",
         "A row with no id, title or priority, an unreal date, a repeated id or an unreadable file is a problem line, and the rows around it are still read."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a canonical file reads back whole\n  Given  a file `# Bugs — Payments` with one row in every canonical column, and a file\n         `# Bugs — Billing` whose headers are in other letter case, also holding a `B1`\n  When   the files are read\n  Then   the bug has module `Payments` and every field, with id `Payments:B1`, and the\n         other reads as `Billing:B1` with its title and priority\n\nCASE-2 — a repository's own columns are read\n  Given  a table headed `#`, `Issue`, `Sev`, with `BUG_COLUMNS` naming the last two\n  When   the file is read\n  Then   its rows are bugs, and a canonical table in another file still reads\n\nCASE-3 — another table is not a bug table\n  Given  a file with a contents table and a bug table\n  When   the file is read\n  Then   only the bug table's rows are bugs, and no problem is reported\n\nCASE-4 — a bad row does not cost the others\n  Given  a table with a row with no priority, a repeated id and a date of `31.13.2026`\n  When   the file is read\n  Then   each gives one problem line naming its file and line, and the good rows are bugs\n\nCASE-5 — an estimated priority is kept apart\n  Given  a row whose id is `B2*` and a row whose priority is `P2 (audit), P1`\n  When   the file is read\n  Then   the first is `B2`, estimated, and the second is `P2`\n\nCASE-6 — a row says where it came from\n  Given  a bug on line 5 of a file\n  When   the file is read\n  Then   the bug carries that file and line",
+      "accept": "CASE-1 — a canonical file reads back whole\n  Given  a file `# Bugs — Payments` with one row in every canonical column, and a file\n         `# Bugs — Billing` whose headers are in other letter case, also holding a `B1`\n  When   the files are read\n  Then   the bug has module `Payments` and every field, with id `Payments:B1`, and the\n         other reads as `Billing:B1` with its title and priority\n\nCASE-2 — a repository's own columns are read\n  Given  a table headed `#`, `Issue`, `Sev`, with `BUG_COLUMNS` naming the last two\n  When   the file is read\n  Then   its rows are bugs, and a canonical table in another file still reads\n\nCASE-3 — another table is not a bug table\n  Given  a file with a contents table and a bug table\n  When   the file is read\n  Then   only the bug table's rows are bugs, and no problem is reported\n\nCASE-4 — a bad row does not cost the others\n  Given  a table with a row with no priority, a repeated id and a date of `31.13.2026`\n  When   the file is read\n  Then   each gives one problem line naming its file and line, and the good rows are bugs\n\nCASE-5 — an estimated priority is kept apart\n  Given  a row whose id is `B2*` and a row whose priority is `P2 (audit), P1`\n  When   the file is read\n  Then   the first is `B2`, estimated, and the second is `P2`\n\nCASE-6 — a row says where it came from\n  Given  a bug on line 5 of a file\n  When   the file is read\n  Then   the bug carries that file and line\n\nCASE-7 — a table without trailing pipes\n  Given  a bug table with no trailing `|`, once indented by three spaces\n  When   the file is read and `sync --bug` adds to it\n  Then   every column is read, and the new row joins that table with the next id",
       "input": "",
       "output": "",
       "desc": "",
@@ -2073,7 +2074,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:37"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:38"
         },
         {
           "role": "implements",
@@ -2081,43 +2082,47 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:60"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:49"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:70"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:66"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:85"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:76"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:99"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:91"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:125"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:105"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:145"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:131"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:167"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:151"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:206"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:173"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:212"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
+      "clauses": 7,
+      "covered": 7,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -2125,7 +2130,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 7 clauses and 6 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 8 clauses and 7 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -2163,19 +2168,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:69"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:75"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:84"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:90"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:145"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:151"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:205"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:211"
         }
       ],
       "test_exempt": null,
@@ -2230,19 +2235,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:189"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:195"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:217"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:223"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:226"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:232"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:244"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:250"
         },
         {
           "role": "implements",
@@ -2298,7 +2303,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:157"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:158"
         },
         {
           "role": "tested-by",
@@ -2310,7 +2315,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:252"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:258"
         }
       ],
       "test_exempt": null,
@@ -2331,7 +2336,8 @@
       "intent": "Adding a bug is a write, and `sync` is where writes live. Like `--release` and `--audit-plan` it runs instead of syncing, so one call changes one file.",
       "contract": [
         "`sync --bug TITLE --module M` adds a row to the module's file under `requirements/bugs/`, creating the folder and the file with its heading, and prints the id and the file.",
-        "The id is the next `B<n>`, one past the highest in that file and in the register.",
+        "The id is the next `B<n>`, one past the highest in that file, in the register and among the ids a commit's fix trailer names.",
+        "A file keeps its byte order mark and its line endings.",
         "`--prio` defaults to `P2`, `--date` to today, and `--where`, `--why` and `--source` fill their columns.",
         "`--prio P2*` writes the `*`, so a priority an assistant chose reads back as an estimate until a person edits the row.",
         "A `|` in a value is escaped and a line break becomes a space, so the row stays one row.",
@@ -2340,7 +2346,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the first bug creates the file\n  Given  a repository with no bug folder\n  When   `sync --bug \"Refund is applied twice\" --module \"Payments API\" --prio P1` runs\n  Then   `requirements/bugs/Payments-API.md` holds its heading and a row with id `B1`\n\nCASE-2 — the next bug takes the next id\n  Given  a file holding `B1` and `B7`\n  When   `sync --bug` adds to that module\n  Then   the new row is the last of the table, with id `B8`, and no other line changes\n\nCASE-3 — a value cannot break the row\n  Given  a why of `a|b` over two lines\n  When   the bug is added\n  Then   it reads back with that text on one line and the row has seven cells\n\nCASE-4 — the engine and the viewer write the same bytes\n  Given  the shared fixture of a text and a bug\n  When   `append_bug` and `appendBug` each run\n  Then   each returns the fixture's expected text\n\nCASE-5 — an estimate stays an estimate\n  Given  a bug added with `--prio P2*`\n  When   it is read back\n  Then   its priority is `P2` and it is marked estimated\n\nCASE-6 — the defaults, and the columns the flags name\n  Given  a bug added with no `--prio` and no `--date`, and with `--where`, `--why` and\n         `--source`\n  When   it is added and read back\n  Then   the command prints the file it wrote, and the bug is `P2`, not estimated, dated\n         today, with those three values in their columns",
+      "accept": "CASE-1 — the first bug creates the file\n  Given  a repository with no bug folder\n  When   `sync --bug \"Refund is applied twice\" --module \"Payments API\" --prio P1` runs\n  Then   `requirements/bugs/Payments-API.md` holds its heading and a row with id `B1`\n\nCASE-2 — the next bug takes the next id\n  Given  a file holding `B1` and `B7`\n  When   `sync --bug` adds to that module\n  Then   the new row is the last of the table, with id `B8`, and no other line changes\n\nCASE-3 — a value cannot break the row\n  Given  a why of `a|b` over two lines\n  When   the bug is added\n  Then   it reads back with that text on one line and the row has seven cells\n\nCASE-4 — the engine and the viewer write the same bytes\n  Given  the shared fixture of a text and a bug\n  When   `append_bug` and `appendBug` each run\n  Then   each returns the fixture's expected text\n\nCASE-5 — an estimate stays an estimate\n  Given  a bug added with `--prio P2*`\n  When   it is read back\n  Then   its priority is `P2` and it is marked estimated\n\nCASE-6 — the defaults, and the columns the flags name\n  Given  a bug added with no `--prio` and no `--date`, and with `--where`, `--why` and\n         `--source`\n  When   it is added and read back\n  Then   the command prints the file it wrote, and the bug is `P2`, not estimated, dated\n         today, with those three values in their columns\n\nCASE-7 — a number a commit names is taken\n  Given  a commit with `Fixes-bug: Billing:B3` in a file whose highest row is `B2`\n  When   `sync --bug` adds to that file and `sync` runs\n  Then   the new row is `B4` and stays open",
       "input": "",
       "output": "",
       "desc": "",
@@ -2373,23 +2379,27 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:258"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:264"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:263"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:269"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:316"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:322"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:331"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:337"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:410"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:404"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:428"
         },
         {
           "role": "implements",
@@ -2400,8 +2410,8 @@
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
+      "clauses": 7,
+      "covered": 7,
       "clarify": []
     },
     {
@@ -2433,7 +2443,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:182"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:183"
         },
         {
           "role": "tested-by",
@@ -2445,11 +2455,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:262"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:268"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:409"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:427"
         }
       ],
       "test_exempt": null,
@@ -2503,15 +2513,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:463"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:486"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:469"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:492"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:477"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:500"
         },
         {
           "role": "implements",
@@ -2739,6 +2749,7 @@
       "intent": "A repository that numbers its files, or names its columns in its own language, ended up with a second file beside the first. A row belongs where a person would have put it.",
       "contract": [
         "The row goes to the file in `requirements/bugs/` whose heading or stem, without an `NN_` prefix, names the module, compared by `module_key`. The register is never that file.",
+        "A module whose file name is the register's, ignoring case, or an existing file the bug list does not include, exits 2 and writes nothing.",
         "A new module's file takes the next `NN_` when the existing files are numbered.",
         "The row uses the columns of the table it joins, and the `BUG_COLUMNS` names count.",
         "The row joins the table under the `##` section naming its priority, such as `P2` or `P3-P4`, else the file's first bug table. A section `BUG_SKIP_SECTIONS` matches is never used.",
@@ -2749,7 +2760,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — an existing numbered file with its own columns\n  Given  `04_Billing.md` with a localized header and a table under `## P2`\n  When   `sync --bug \"x\" --module Billing --prio P2` runs\n  Then   the row is in that table, in those columns, and no `Billing.md` exists\n\nCASE-2 — a new module in a numbered folder\n  Given  `04_Billing.md`\n  When   `sync --bug` names a module with no file\n  Then   the file is `05_<module>.md`\n\nCASE-3 — a section that does not match\n  Given  sections for `P0-P1` and `P2`, and a file whose `P2` section `BUG_SKIP_SECTIONS`\n         matches\n  When   a `P4` bug is added to the first, and a `P2` bug to the second\n  Then   each joins the first table\n\nCASE-4 — a likely duplicate\n  Given  a module holding a bug with nearly the same title\n  When   `sync --bug` runs without and then with `--force`\n  Then   the first exits 2 and writes nothing, and the second adds the row\n\nCASE-6 — a likely duplicate in another module\n  Given  `Billing.md` holding a bug, and `Payments.md` with no bug like it\n  When   `sync --bug` adds to Payments a row with nearly the same title, then one with a\n         different title and the same `--where`\n  Then   each run warns with the Billing row, exits 0 and adds its row to Payments\n\nCASE-5 — the engine and the viewer agree\n  Given  the shared fixture of texts, formats and file lists, and a folder holding the\n         register beside a module file\n  When   each side runs, and the files a row may go to are listed\n  Then   each returns the fixture's expected text and file, the register is not listed,\n         and `bug_format` is empty for the default format and carries a repository's own",
+      "accept": "CASE-1 — an existing numbered file with its own columns\n  Given  `04_Billing.md` with a localized header and a table under `## P2`\n  When   `sync --bug \"x\" --module Billing --prio P2` runs\n  Then   the row is in that table, in those columns, and no `Billing.md` exists\n\nCASE-2 — a new module in a numbered folder\n  Given  `04_Billing.md`\n  When   `sync --bug` names a module with no file\n  Then   the file is `05_<module>.md`\n\nCASE-3 — a section that does not match\n  Given  sections for `P0-P1` and `P2`, and a file whose `P2` section `BUG_SKIP_SECTIONS`\n         matches\n  When   a `P4` bug is added to the first, and a `P2` bug to the second\n  Then   each joins the first table\n\nCASE-4 — a likely duplicate\n  Given  a module holding a bug with nearly the same title\n  When   `sync --bug` runs without and then with `--force`\n  Then   the first exits 2 and writes nothing, and the second adds the row\n\nCASE-6 — a likely duplicate in another module\n  Given  `Billing.md` holding a bug, and `Payments.md` with no bug like it\n  When   `sync --bug` adds to Payments a row with nearly the same title, then one with a\n         different title and the same `--where`\n  Then   each run warns with the Billing row, exits 0 and adds its row to Payments\n\nCASE-5 — the engine and the viewer agree\n  Given  the shared fixture of texts, formats and file lists, and a folder holding the\n         register beside a module file\n  When   each side runs, and the files a row may go to are listed\n  Then   each returns the fixture's expected text and file, the register is not listed,\n         and `bug_format` is empty for the default format and carries a repository's own\n\nCASE-7 — the register is never overwritten\n  Given  a register, and a module spelled like its file name\n  When   `sync --bug` runs\n  Then   it exits 2 and the register is byte-identical",
       "input": "",
       "output": "",
       "desc": "",
@@ -2770,59 +2781,63 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:60"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:61"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:85"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:86"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:134"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:135"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:534"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:271"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:277"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:282"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:288"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:292"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:298"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:331"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:337"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:364"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:370"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:385"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:391"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:398"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:416"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:411"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:429"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:445"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:469"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
+      "clauses": 7,
+      "covered": 7,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -2830,7 +2845,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 7 clauses and 6 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 8 clauses and 7 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -2845,6 +2860,8 @@
       "intent": "A row deleted by hand took its dates with it. The register keeps what the list no longer needs: when a bug was found, when it left, and in which version or commit.",
       "contract": [
         "`sync --fix ID` takes `FILE:REF` or `FILE REF`, removes the row and adds one to `requirements/bugs/_fixed.md`, instead of syncing.",
+        "An id written as `ask --bugs --json` lists it, a space included, is that bug, in `--fix` and in a commit's trailer.",
+        "The register keeps its byte order mark and its line endings.",
         "The register row holds the id, the title, the module, the priority, the found date, today, the version and the commit.",
         "The version is `--version`, else the repository's version file, else `—`. The commit is `--commit`, else the short `HEAD`, else `—`.",
         "`--note TEXT` closes without a fix: the version is `not a bug`, the commit `—`, and the note is kept.",
@@ -2854,7 +2871,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a fix moves the row\n  Given  an open bug and a version file\n  When   `sync --fix` runs, then with `--version` and `--commit`, then in a repository\n         with neither a version file nor git\n  Then   `ask --bugs` no longer lists it and the register row has every field; the flags'\n         values win, and with neither the version and the commit read `—`\n\nCASE-2 — a number is never given twice\n  Given  the highest bug closed\n  When   `sync --bug` adds to that file\n  Then   the new row takes the next number\n\nCASE-3 — a dismissal\n  Given  an open bug\n  When   `sync --fix ID --note \"works as designed\"` runs\n  Then   the register says `not a bug` and keeps the note\n\nCASE-4 — a repository's own register\n  Given  a register with localized columns and no module column\n  When   a bug is closed\n  Then   the row fits those columns\n\nCASE-5 — a glob over the folder\n  Given  `BUG_SOURCES` matching the bugs folder\n  When   the list is read\n  Then   the register's rows are not listed",
+      "accept": "CASE-1 — a fix moves the row\n  Given  an open bug and a version file\n  When   `sync --fix` runs, then with `--version` and `--commit`, then in a repository\n         with neither a version file nor git\n  Then   `ask --bugs` no longer lists it and the register row has every field; the flags'\n         values win, and with neither the version and the commit read `—`\n\nCASE-2 — a number is never given twice\n  Given  the highest bug closed\n  When   `sync --bug` adds to that file\n  Then   the new row takes the next number\n\nCASE-3 — a dismissal\n  Given  an open bug\n  When   `sync --fix ID --note \"works as designed\"` runs\n  Then   the register says `not a bug` and keeps the note\n\nCASE-4 — a repository's own register\n  Given  a register with localized columns and no module column\n  When   a bug is closed\n  Then   the row fits those columns\n\nCASE-5 — a glob over the folder\n  Given  `BUG_SOURCES` matching the bugs folder\n  When   the list is read\n  Then   the register's rows are not listed\n\nCASE-6 — an id with a space\n  Given  open bugs `pay:BUG 12` and `pay:BUG 13`\n  When   `sync --fix` names the first, and a commit's trailer the second\n  Then   both reach the register\n\nCASE-7 — the register's bytes\n  Given  a register with a byte order mark and CRLF line endings\n  When   `sync --fix` closes a bug, with and without `--new`\n  Then   both remain",
       "input": "",
       "output": "",
       "desc": "",
@@ -2871,15 +2888,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:192"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:193"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:287"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:288"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:292"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:293"
         },
         {
           "role": "implements",
@@ -2891,51 +2908,59 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:41"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:43"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:57"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:48"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:73"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:64"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:81"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:80"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:91"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:88"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:104"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:98"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:119"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:112"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:138"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:127"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:159"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:146"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:168"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:167"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:276"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:176"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:183"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:282"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:189"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:404"
         },
         {
           "role": "implements",
@@ -2946,8 +2971,8 @@
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 5,
-      "covered": 5,
+      "clauses": 7,
+      "covered": 7,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -2955,7 +2980,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 6 clauses and 5 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 8 clauses and 7 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -2970,12 +2995,13 @@
       "intent": "Closing a bug rewrites two files. When the id, the row or the register is not exactly what was read, nothing is written, so a refused close never costs a row.",
       "contract": [
         "An unknown id, a closed id, or a bug in a file only `BUG_SOURCES` names exits 2 and writes nothing.",
-        "A row that is not on the line it was read from, or a register that cannot be read, exits 2 and writes nothing."
+        "A row that is not on the line it was read from, or a register that cannot be read, exits 2 and writes nothing.",
+        "A module file that cannot be written exits 2 before the register is written."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — refused closes write nothing\n  Given  an unknown id, a closed id and a bug in a declared source\n  When   `sync --fix` runs on each\n  Then   each exits 2 and every file is byte-identical\n\nCASE-2 — the right row or none\n  Given  a stray carriage return above the table, and a row that moved\n  When   a bug is closed\n  Then   the first closes the named row and the second is refused\n\nCASE-3 — a broken register survives\n  Given  a register that is not UTF-8\n  When   `sync --fix` runs\n  Then   it exits 2 and both files are byte-identical",
+      "accept": "CASE-1 — refused closes write nothing\n  Given  an unknown id, a closed id and a bug in a declared source\n  When   `sync --fix` runs on each\n  Then   each exits 2 and every file is byte-identical\n\nCASE-2 — the right row or none\n  Given  a stray carriage return above the table, and a row that moved\n  When   a bug is closed\n  Then   the first closes the named row and the second is refused\n\nCASE-3 — a broken register survives\n  Given  a register that is not UTF-8\n  When   `sync --fix` runs\n  Then   it exits 2 and both files are byte-identical\n\nCASE-4 — a read-only module file\n  Given  a module file that cannot be opened for writing\n  When   `sync --fix` runs\n  Then   it exits 2 and no register is written",
       "input": "",
       "output": "",
       "desc": "",
@@ -2988,35 +3014,35 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:236"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:237"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:263"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:264"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:72"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:79"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:103"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:111"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:158"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:166"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:275"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:281"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 3,
-      "covered": 3,
+      "clauses": 4,
+      "covered": 4,
       "clarify": []
     },
     {
@@ -3055,23 +3081,23 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:383"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:384"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:495"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:496"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:138"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:146"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:324"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:331"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:345"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:352"
         }
       ],
       "test_exempt": null,
@@ -3133,19 +3159,19 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:446"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:447"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:495"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:496"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:381"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:390"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:396"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:405"
         },
         {
           "role": "implements",
@@ -3242,7 +3268,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:244"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:250"
         },
         {
           "role": "implements",
@@ -3371,47 +3397,47 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:316"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:317"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:496"
+          "loc": "plugin-full/scripts/test_reqmap_bugclose.py:497"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:119"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:127"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:182"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:190"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:193"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:201"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:203"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:211"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:216"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:224"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:263"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:269"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:281"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:287"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:305"
+          "loc": "plugin-full/scripts/reqmap_engine/bugclose.py:312"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:498"
+          "loc": "plugin-full/scripts/reqmap_engine/bugs.py:521"
         },
         {
           "role": "implements",
@@ -32387,7 +32413,7 @@
           "date": "2026-11-25",
           "headline": "Release v8.29.2",
           "body": "**Release v8.29.2.**\n\n**`sync --accept-drift` no longer reports the drift it has just accepted.**\n\n- The gate rules ran against the old lock, so after `accepted drift on N confirmed contract(s)` and `lock updated.` the same run still printed RM018 for those requirements. A contract the run re-baselined (accepted, or re-baselined because only the engine's hash changed) is now dropped from that run's RM018 findings. REQ-PROMOTE-974 CASE-3 says so and its test fails without the fix. Engine change: `MAP_ENGINE_VERSION` is `2026-11-25.1`.\n- The same run printed RM019 for every member drift the member lock it was writing had just cleared. That sync now prints `member drift re-baselined: ID (file)` instead, so the change stays visible to someone who runs only `sync`, and a gate after it is quiet. REQ-MEMBERDRIFT-880 CASE-5.\n\n**A release waits for the published-action smoke test.**\n\n- The Action smoke test (`published-action`, running this repository's gate through `./check`) moves from its own `dogfood.yml` workflow into `ci.yml`, and `release` now needs it: a workflow cannot wait on a job in another workflow, so a red smoke test could still be tagged. REQ-SELFGATE-916 CASE-4.\n\n**The words about `sync` match what it does.**\n\n- `docs/commands.md` and the `reqmap_sync` MCP description said `sync` refuses an edited confirmed contract; it demotes it to draft. `app/scripts/sync-data.mjs` pointed at `reqmap.py export`, which no longer exists; it now names `sync --code ..`.",
-          "first_commit": "2026-11-23",
+          "first_commit": "2026-11-25",
           "last_commit": "2026-11-25"
         },
         {
@@ -32458,9 +32484,9 @@
     },
     {
       "month": "2026-12",
-      "count": 18,
+      "count": 19,
       "first": "2026-12-03",
-      "last": "2026-12-21",
+      "last": "2026-12-22",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -32479,11 +32505,20 @@
         "v8.36.0",
         "v8.36.1",
         "v8.36.2",
-        "v8.36.3"
+        "v8.36.3",
+        "v8.36.8"
       ],
       "landmark": "v8.36.0",
       "headline": "Ask about missing boundary examples and overwritten Python keys. Keep a removed implementation visible in review",
       "entries": [
+        {
+          "version": "v8.36.8",
+          "date": "2026-12-22",
+          "headline": "The bug register no longer loses history, rows or numbers",
+          "body": "**The bug register no longer loses history, rows or numbers.**\n\n- **The register is never overwritten.** `sync --bug --module _fixed`, or a module named like `BUG_REGISTER` in any case, replaced every closed bug with one new row. It now exits 2, as it does for any existing file the bug list does not include.\n- **A commit's old `Fixes-bug:` trailer no longer closes a new bug.** A number a trailer names is taken, so it is not given again after its row was deleted by hand.\n- **A table without trailing pipes is read in full**, and so is one indented by up to three spaces. It lost its last column, so `ask --bugs` reported no bugs and `sync --bug` added a second table.\n- **`sync --fix` on a read-only module file writes nothing.** The register was written first, leaving the bug both closed and open.\n- **A byte order mark and CRLF line endings survive** `sync --bug` in a bug file and `sync --fix` in the register.\n- **An id with a space, such as `pay:BUG 12`, can be closed**, by `--fix` and by a commit's trailer.\n- The viewer's `Add bug` refuses the register's name and reads a table without trailing pipes. Engine `2026-12-22.4`.",
+          "first_commit": "2026-12-22",
+          "last_commit": "2026-12-22"
+        },
         {
           "version": "v8.36.3",
           "date": "2026-12-21",

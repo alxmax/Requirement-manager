@@ -214,12 +214,12 @@
       "reason": "Readability: stacked clauses split, one case added to ARCH-AUDITRUN-076; no change in behaviour"
     },
     "REQ-BUGS-1116": {
-      "hash": "454d79b84dab",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "337b1c13242c",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1119": {
-      "hash": "72ec83660388",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "f20da00c9ecd",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1120": {
       "hash": "baf7043c9edc",
@@ -238,16 +238,20 @@
       "reason": "cases added after reading the Bugs family's clause-without-case questions"
     },
     "REQ-BUGS-1126": {
-      "hash": "4d2fa37260ff",
-      "reason": "REQ-BUGS-1126: cross-module duplicate warning clause and CASE-6"
+      "hash": "89df182b38ff",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1127": {
-      "hash": "9d0b723cf102",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "462af5c9699c",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1129": {
       "hash": "ff2069f9e8e4",
       "reason": "estimated-priority clause folded into CASE-1; read and confirmed by owner"
+    },
+    "REQ-BUGS-1150": {
+      "hash": "1ba738117d9c",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-CANDIDATES-826": {
       "hash": "000ec6c8296f",

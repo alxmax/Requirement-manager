@@ -6,6 +6,18 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.36.8` — 2026-12-22
+
+**The bug register no longer loses history, rows or numbers.**
+
+- **The register is never overwritten.** `sync --bug --module _fixed`, or a module named like `BUG_REGISTER` in any case, replaced every closed bug with one new row. It now exits 2, as it does for any existing file the bug list does not include.
+- **A commit's old `Fixes-bug:` trailer no longer closes a new bug.** A number a trailer names is taken, so it is not given again after its row was deleted by hand.
+- **A table without trailing pipes is read in full**, and so is one indented by up to three spaces. It lost its last column, so `ask --bugs` reported no bugs and `sync --bug` added a second table.
+- **`sync --fix` on a read-only module file writes nothing.** The register was written first, leaving the bug both closed and open.
+- **A byte order mark and CRLF line endings survive** `sync --bug` in a bug file and `sync --fix` in the register.
+- **An id with a space, such as `pay:BUG 12`, can be closed**, by `--fix` and by a commit's trailer.
+- The viewer's `Add bug` refuses the register's name and reads a table without trailing pipes. Engine `2026-12-22.4`.
+
 ## plugin `v8.36.3` — 2026-12-21
 
 **A release tag no longer makes the committed map stale.**

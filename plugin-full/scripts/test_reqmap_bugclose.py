@@ -1,5 +1,6 @@
 """The life of a known bug after it is listed (ADR-0082): written in the file's
 own shape, closed by hand or by a commit, kept in the register."""
+import argparse
 import json
 import os
 import subprocess
@@ -528,3 +529,117 @@ class BugCloseInIsolation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Safety(unittest.TestCase):  # tested-by: REQ-BUGS-1126 @integration
+    def test_a_module_named_as_the_register_is_refused(self):
+        # verifies: REQ-BUGS-1126#CASE-7
+        for name, module in (("_fixed.md", "_fixed"), ("_fixed.md", "_FIXED"),
+                             ("archive.md", "Archive")):
+            d = _repo(self)
+            _write(os.path.join(d, "requirements", "_config.json"),
+                   json.dumps({"BUG_REGISTER": name}))
+            path = _bug_file(d, name, "# Fixed bugs\n\nhistory\n")
+            before = _bytes(path)
+            done = _run(d, "sync", "--bug", "Boom", "--module", module)
+            self.assertEqual(2, done.returncode, done.stdout)
+            self.assertIn("register", done.stdout)
+            self.assertEqual(before, _bytes(path))
+            self.assertEqual([name], os.listdir(os.path.dirname(path)))
+
+    def test_an_unlisted_file_is_never_overwritten(self):
+        # verifies: REQ-BUGS-1126#CASE-7
+        d = _repo(self)
+        path = _bug_file(d, "pay.md", "history\n")
+        with mock.patch.object(B, "_folder_files", return_value=[]), \
+                mock.patch("sys.stdout"):
+            rc = B.cmd_bug_add(os.path.join(d, "requirements"), "Boom",
+                               _args(module="pay"))
+        self.assertEqual(2, rc)
+        self.assertEqual(b"history\n", _bytes(path))
+
+    def test_a_number_a_trailer_names_is_taken(self):
+        # verifies: REQ-BUGS-1119#CASE-7
+        d = _gitrepo(self)
+        _commit(d, "drop by hand\n\nFixes-bug: Billing:B3")
+        self.assertEqual(0, _run(d, "sync", "--bug", "New crash", "--module",
+                                 "Billing", "--prio", "P0").returncode)
+        _run(d, "sync")
+        self.assertIn("Billing:B4", _listed(d))
+
+    def test_a_table_without_trailing_pipes_or_indented(self):
+        # verifies: REQ-BUGS-1116#CASE-7
+        for pad in ("", "   "):
+            d = _repo(self)
+            path = _bug_file(d, "pay.md", "# Bugs — pay\n\n" + "".join(
+                pad + line + "\n" for line in
+                ("| ID | Bug | Priority", "|---|---|---", "| B1 | one | P1")))
+            self.assertEqual(["pay:B1"], _listed(d))
+            self.assertEqual(0, _run(d, "sync", "--bug", "Another thing",
+                                     "--module", "pay").returncode)
+            self.assertEqual(["pay:B1", "pay:B2"], _listed(d))
+            self.assertEqual(1, _bytes(path).count(b"Priority"))
+
+    def test_a_read_only_module_file_leaves_the_register_alone(self):
+        # verifies: REQ-BUGS-1150#CASE-4
+        d = _repo(self)
+        path = _bug_file(d, "Billing.md", OPEN)
+
+        def deny(name, mode="r", *args, **kwargs):
+            if os.path.abspath(name) == path and set(mode) & set("wa+"):
+                raise PermissionError(13, "Permission denied", name)
+            return open(name, mode, *args, **kwargs)
+
+        with mock.patch.object(C, "open", deny, create=True), \
+                mock.patch("sys.stdout"):
+            rc = C.cmd_bug_fix(d, os.path.join(d, "requirements"),
+                               "Billing:B1", _args())
+        self.assertEqual(2, rc)
+        self.assertEqual(["Billing.md"], os.listdir(os.path.dirname(path)))
+
+    def test_bom_and_crlf_survive_a_bug_and_a_fix(self):
+        # verifies: REQ-BUGS-1119#CASE-2
+        # verifies: REQ-BUGS-1127#CASE-7
+        def crlf(text):
+            return b"\xef\xbb\xbf" + text.replace("\n", "\r\n").encode("utf-8")
+
+        d = _repo(self)
+        path = _bug_file(d, "Billing.md", "")
+        register = _bug_file(d, "_fixed.md", "")
+        head = ("# Fixed bugs\n\n| ID | Bug | Fixed |\n|---|---|---|\n")
+        for name, text in ((path, OPEN), (register, head)):
+            with open(name, "wb") as f:
+                f.write(crlf(text))
+        self.assertEqual(0, _run(d, "sync", "--bug", "Another thing",
+                                 "--module", "Billing").returncode)
+        added = "| B3 | Another thing | P2 |"
+        got = _bytes(path)
+        self.assertTrue(got.startswith(crlf(OPEN) + added.encode()), got)
+        self.assertEqual(got.count(b"\n"), got.count(b"\r\n"))
+        for args in (("Billing:B1",), ("Never listed", "--new", "--module",
+                                       "Billing")):
+            self.assertEqual(0, _run(d, "sync", "--fix", *args).returncode)
+            got = _bytes(register)
+            self.assertTrue(got.startswith(crlf(head)), got)
+            self.assertEqual(got.count(b"\n"), got.count(b"\r\n"))
+
+    def test_an_id_with_a_space_closes_as_listed(self):
+        # verifies: REQ-BUGS-1127#CASE-6
+        d = _gitrepo(self)
+        _bug_file(d, "pay.md", "# Bugs — pay\n\n" + HEAD
+                  + "| BUG 12 | one | P1 |  |  |  |  |\n"
+                  + "| BUG 13 | two | P1 |  |  |  |  |\n")
+        self.assertEqual(0, _run(d, "sync", "--fix", "pay:BUG 12").returncode)
+        again = _run(d, "sync", "--fix", "pay:BUG 12")
+        self.assertIn("already in the register", again.stdout)
+        _commit(d, "fix\n\nFixes-bug: pay:BUG 13")
+        self.assertIn("closed by commit", _run(d, "sync").stdout)
+        self.assertNotIn("INPUT:bugs", _run(d, "sync").stdout)
+        self.assertEqual(["Billing:B1", "Billing:B2"], _listed(d))
+
+
+def _args(**over):
+    base = dict(module=None, prio=None, date=None, where=None, why=None,
+                source=None, force=False, commit=None, bug_version=None,
+                note=None, fix_new=False, duplicate_of=None)
+    return argparse.Namespace(**dict(base, **over))
