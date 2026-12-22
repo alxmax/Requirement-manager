@@ -2568,6 +2568,13 @@ class EngineVersionFreshness(unittest.TestCase):  # tested-by: ARCH-MAP-007  # t
                 self.assertEqual(R.cmd_map(ws, d, True), 1, buf.getvalue())
             self.assertIn("_map.json", buf.getvalue())
 
+    def test_a_history_of_the_wrong_shape_is_compared_not_a_crash(self):  # verifies: REQ-MAP-871#CASE-3
+        for history in (5, True, None, "x", {"a": 1}, [5, None], [{"entries": 5}],
+                        [{"entries": [5, None]}]):
+            with self.subTest(history=history):
+                text = json.dumps({"nodes": [], "history": history})
+                self.assertEqual(history, json.loads(R._strip_generated(text))["history"])
+
 
 class ClosedPipe(unittest.TestCase):  # tested-by: ARCH-PIPE-046  # tested-by: REQ-PIPE-893
     def test_broken_pipe_and_windows_einval_exit_zero(self):  # verifies: REQ-PIPE-893#CASE-1  # verifies: ARCH-PIPE-046#CASE-1

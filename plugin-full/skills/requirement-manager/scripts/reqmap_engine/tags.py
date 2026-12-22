@@ -229,8 +229,7 @@ def _visible_lines(fp, lines):
     """
     ext = os.path.splitext(fp)[1].lower()
     if ext in PROSE_EXTS:
-        # None = not fenced; else the opening fence string e.g. "```"
-        fence = None
+        fence = None   # not fenced; else the state `_fence_transition` returned
         for i, raw in enumerate(lines, 1):
             s = raw.rstrip("\n\r")
             # Markdown indented code block (>=4 spaces / tab): treat as code so
@@ -239,13 +238,12 @@ def _visible_lines(fp, lines):
             # Checked BEFORE fence detection. HTML has no indented-code concept,
             # so the guard is Markdown-only — an indented tag comment in HTML
             # stays valid.
-            if ext == ".md" and (s.startswith("    ") or s.startswith("\t")):
+            if (ext == ".md" and s.startswith(("    ", "\t"))
+                    and not (fence and fence[1] >= 0
+                             and re.match(r" {0,%d}\S" % (fence[2] + 3), s.expandtabs(4)))):
                 continue
-            stripped = s.lstrip()
-            fence, is_marker = _fence_transition(stripped, fence)
-            if is_marker:
-                continue
-            if fence is None:
+            fence, is_marker = _fence_transition(s, fence)
+            if fence is None and not is_marker:
                 yield i, s
 
     elif ext == ".py":

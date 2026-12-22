@@ -18,6 +18,24 @@
 - **The explorer keeps the chip you click** after a rail tally row, says `not in this map` for an unknown id instead of opening another requirement, and draws missing ids as text.
 - **Smaller:** `**` inside a code span no longer turns bold; a printed question list counts what it prints; dismissals and duplicates leave the last 30 days' fixes; the bug chart names no peak when nothing was open; the Audit page is translated into Romanian and German. Engine `2026-12-22.2`.
 
+## plugin `v8.36.5` — 2026-12-22
+
+**`retire --delete` no longer deletes more than it was asked to, and two fence shapes no longer hide text.**
+
+- **A source file is never deleted for one requirement.** `sync --retire ID --delete` on a requirement read from a `text`, `html`, `csv` or `json` source removed the whole file. It now refuses, names the file, and says so in the plan too; `--force` does not override it.
+- **An `md` source with text above its first block is written in the right block.** Deleting one requirement removed its neighbour, and a drift demotion set `draft` on the wrong one.
+- **Inline code written with three backticks no longer opens a fence, and a fence opened on a list item does.** Either one hid everything after it from the drift hash, the cases, the map and the tag scan. A requirement with such a line may report drift once: text that was hidden is now read, or a list-item example is now left out. A list-item fence that is never closed ends with its item.
+- **`retire --delete` rewrites a member file that is not UTF-8** with its other bytes unchanged, instead of crashing after it had stripped earlier files.
+- **A status change keeps U+2028, U+0085, `\x0b` and `\x0c`.** Retiring and demoting deleted them.
+- **`sync --retire --apply --json` writes one JSON document to stdout**, the dirty-tree refusal included. Engine `2026-12-22.1`.
+
+## plugin `v8.36.4` — 2026-12-22
+
+**The published map shows each release's span again.**
+
+- The job that publishes the map cloned the repository without tags, so all 219 releases were drawn as points, including the 23 worked on for more than a day. It now clones the full history. The newest release stays a point until the next push to `main`, because its tag can arrive after the map is published. The `v8.36.3` entry said the published map already had the tags; it did not.
+- `gate` no longer crashes on a `_map.json` whose `history` or `entries` is not a list. It reports the map stale, as before `v8.36.3`. Engine `2026-12-22`.
+
 ## plugin `v8.36.3` — 2026-12-21
 
 **A release tag no longer makes the committed map stale.**
