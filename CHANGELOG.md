@@ -12,7 +12,7 @@
 
 - **A source file is never deleted for one requirement.** `sync --retire ID --delete` on a requirement read from a `text`, `html`, `csv` or `json` source removed the whole file. It now refuses, names the file, and says so in the plan too; `--force` does not override it.
 - **An `md` source with text above its first block is written in the right block.** Deleting one requirement removed its neighbour, and a drift demotion set `draft` on the wrong one.
-- **Inline code written with three backticks no longer opens a fence, and a fence opened on a list item does.** Either one hid everything after it from the drift hash, the cases, the map and the tag scan. A requirement with such a line may report drift once: text that was hidden is now read, or a list-item example is now left out.
+- **Inline code written with three backticks no longer opens a fence, and a fence opened on a list item does.** Either one hid everything after it from the drift hash, the cases, the map and the tag scan. A requirement with such a line may report drift once: text that was hidden is now read, or a list-item example is now left out. A list-item fence that is never closed ends with its item.
 - **`retire --delete` rewrites a member file that is not UTF-8** with its other bytes unchanged, instead of crashing after it had stripped earlier files.
 - **A status change keeps U+2028, U+0085, `\x0b` and `\x0c`.** Retiring and demoting deleted them.
 - **`sync --retire --apply --json` writes one JSON document to stdout**, the dirty-tree refusal included. Engine `2026-12-22.1`.
