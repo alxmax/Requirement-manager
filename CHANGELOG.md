@@ -6,6 +6,18 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.36.7` — 2026-12-22
+
+**Ten fixes in the scan cache, member drift, the site page and the value check.**
+
+- `gate --cache` re-reads a file after `TRACE_TAGS`, `TEST_FILE_PATTERNS` or the engine changes. It kept the tags the old settings had found, so it could fail a passing repository or pass a failing one.
+- `sync` takes the member hashes and the map again when it rewrites a site page that is itself a member, so the next `gate --strict` no longer reports the page as drifted.
+- `sync` no longer crashes on a `docs/architecture.html` that is not UTF-8, and no longer changes the page's line endings.
+- Member drift works again for a Python file holding a form feed and for a C++ file holding a digit separator (`1'000`). Two definitions with one name (`def _` under `singledispatch`, C++ `const` overloads) are both hashed; a file without such a pair keeps its hashes.
+- `gate --since` sees a last tag removed from a UTF-16 file.
+- An escaped `\"""` inside a Python docstring no longer closes the string and hides the tags after it.
+- `RM038` no longer reads a JS or TS comment as a definition, or `60 // 2` in Python as 60. Engine `2026-12-22.3`.
+
 ## plugin `v8.36.6` — 2026-12-22
 
 **The viewer's Report, Problems page, exports, search and explorer say what the engine says.**

@@ -19,8 +19,6 @@ import re
 from bisect import bisect_left
 from collections import Counter
 
-from .design_brace import _design_mask
-
 C_EXTS = (".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".inl")
 
 _TRANSPARENT_RE = re.compile(r"(?:\bnamespace\b[\w\s:]*|\bextern\s*)$")
@@ -43,13 +41,14 @@ _C_TOKENS = re.compile(
     r'(?P<comment>//[^\n]*|/\*[\s\S]*?(?:\*/|\Z))'
     r'|R"(?P<delim>[^\s()\\]{0,16})\([\s\S]*?(?:\)(?P=delim)"|\Z)'
     r'|"(?:\\[\s\S]|[^"\\\n])*(?:"|$)'
-    r"|(?<!\w)(?:u8|[LuU])?'(?:\\[\s\S]|[^'\\\n])*(?:'|$)", re.M)
+    r"|(?P<number>(?<!\w)\d(?:'?\w)*)"   # first, so 1'000 opens no literal
+    r"|(?:u8|[LuU])?'(?:\\[\s\S]|[^'\\\n])*(?:'|$)", re.M)
 
 
 def c_visible(text, comments=True):  # implements: REQ-SCAN-992
     """Blank literals in place. Keep comments for tags, hide them for RM038."""
     def mask(m):
-        if comments and m.group("comment"):
+        if m.group("number") or comments and m.group("comment"):
             return m.group()
         return re.sub(r"[^\n]", " ", m.group())
     return _C_TOKENS.sub(mask, text)
@@ -193,7 +192,7 @@ def mask_c(text):
     """`text` with preprocessor lines, comments and literals blanked, the
     newlines kept, so line numbers still hold."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    return _design_mask(_mask_preprocessor(text))
+    return c_visible(_mask_preprocessor(text), comments=False)
 
 
 def c_def_spans_text(text):  # implements: REQ-MEMBERDRIFT-1140

@@ -5274,3 +5274,31 @@ class MinimalInit(unittest.TestCase):
                 self.assertEqual(f.read(), '# Existing roadmap\n')
             args = R._build_parser().parse_args(['init', '--minimal'])
             self.assertTrue(args.minimal)
+
+
+class SiteBytes(unittest.TestCase):  # tested-by: REQ-SITE-924
+    def _site(self, raw, refresh_only=False):
+        with tempfile.TemporaryDirectory() as d:
+            page = os.path.join(d, "page.html")
+            with open(page, "wb") as f:
+                f.write(raw)
+            out = io.StringIO()
+            with redirect_stdout(out):
+                rc = R.cmd_site(R.Workspace({}, {}), d, attach=page, regions=["nav", "stats"],
+                                refresh_only=refresh_only)
+            with open(page, "rb") as f:
+                return rc, f.read(), out.getvalue()
+
+    def test_a_page_that_is_not_utf8_is_left_alone(self):  # verifies: REQ-SITE-924#CASE-7
+        raw = b"<body>\xe9</body>\n"
+        self.assertEqual(self._site(raw, refresh_only=True), (0, raw, ""))
+        rc, after, out = self._site(raw)
+        self.assertEqual((rc, after, len(out.splitlines())), (0, raw, 1))
+
+    def test_the_page_keeps_its_line_endings(self):  # verifies: REQ-SITE-924#CASE-1
+        for nl in (b"\n", b"\r\n"):
+            raw = nl.join([b"<body>", b"<h1>Mine</h1>", b"</body>", b""])
+            after = self._site(raw)[1]
+            self.assertEqual(after.count(b"\n"), after.count(nl), nl)
+            self.assertIn(b"<h1>Mine</h1>" + nl + b"</body>" + nl, after)
+            self.assertEqual(self._site(after)[1], after)

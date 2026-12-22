@@ -166,7 +166,7 @@ def _strip_py_strings(s):
             q = s[i:i+3]
             out.append('   ')    # mask the opening delimiter
             i += 3
-            j = s.find(q, i)
+            j = _triple_end(s, q, i)
             if j == -1:
                 out.append(' ' * (n - i))
                 return ''.join(out), q
@@ -185,6 +185,12 @@ def _strip_py_strings(s):
 
 
 JS_EXTS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
+_TRIPLE_END_RE = {q: re.compile(r"\\.|" + q) for q in ('"""', "'''")}
+
+
+def _triple_end(s, q, i):  # implements: REQ-SCAN-992
+    """Index of the closing `q` from `i`, or -1; escaped quotes never close, raw or not."""
+    return next((m.start() for m in _TRIPLE_END_RE[q].finditer(s, i) if m.group() == q), -1)
 
 
 def _close_triple_quote(s, in_triple):
@@ -193,7 +199,7 @@ def _close_triple_quote(s, in_triple):
     """(remaining_text, still_open) for a line continuing a triple-quoted string
     opened on a previous line: None remaining when `in_triple` does not close
     here."""
-    idx = s.find(in_triple)
+    idx = _triple_end(s, in_triple, 0)
     if idx == -1:
         return None, in_triple
     return s[idx + len(in_triple):], None

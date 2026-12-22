@@ -20,7 +20,7 @@ from . import wikilinks  # noqa: F401 - RM038 registers after RM037
 from . import planinput  # noqa: F401
 from .model import gate_rule
 from .sections import CONTRACT_LABELS, _from_any
-from .tags import _C_SOURCE_EXTS, _visible_lines
+from .tags import JS_EXTS, _C_SOURCE_EXTS, _visible_lines
 from .text import _bullets
 
 _NUM = r"-?(?:0[xX][0-9a-fA-F]+|\d+(?:_\d+)*(?:,\d{3})*(?:\.\d+)?)"
@@ -52,7 +52,7 @@ def spec_claims(body):  # implements: REQ-RULES-1143
     return out
 
 
-def _def_patterns(name):
+def _def_patterns(name, ends=r"|//|/\*"):
     n = re.escape(name)
     num = r"(" + _NUM + r")[uUlLfF]*"
     # A macro expression such as (1 << 4) does not define the value 1.
@@ -60,14 +60,15 @@ def _def_patterns(name):
              + num + r"[ \t]*\)?[ \t]*$")
     return (re.compile(macro, re.M),
             re.compile(r"(?<![\w.>])" + n + r"\s*(?::[^=\n;]+)?=(?!=)\s*\(?\s*"
-                       + num + r"\s*\)?(?=[ \t]*(?:[;,)\n}#]|//|/\*|$))"),
+                       + num + r"\s*\)?(?=[ \t]*(?:[;,)\n}#]" + ends + r"|$))"),
             re.compile(r"(?<![\w.>])" + n + r"\s*\{\s*" + num + r"\s*\}"))
 
 
 def code_values(code_root, files, name):  # implements: REQ-RULES-1143
     """[(value, relfile, line, literal)] for each definition of `name`."""
-    pats, out = _def_patterns(name), []
+    out = []
     for fp in sorted(files):
+        py = fp.lower().endswith(".py")     # where `//` divides
         path = os.path.join(code_root, fp)
         try:
             if os.path.getsize(path) > _MAX_FILE:
@@ -81,12 +82,15 @@ def code_values(code_root, files, name):  # implements: REQ-RULES-1143
         if fp.lower().endswith(_C_SOURCE_EXTS + (".inl",)):
             from .bracedefs import c_visible
             text = c_visible(text, comments=False)
-        elif fp.lower().endswith(".py"):
+        elif py or fp.lower().endswith(JS_EXTS):
             lines = text.split("\n")
-            visible = dict(_visible_lines(fp, lines))
-            text = "\n".join(visible.get(i, "").partition("#")[0]
-                             for i in range(1, len(lines) + 1))
-        for rx in pats:
+            visible = dict(_visible_lines(fp, lines))   # strings blanked first
+            text = "\n".join(visible.get(i, "").partition("#")[0] if py else
+                             visible.get(i, "") for i in range(1, len(lines) + 1))
+            if not py:
+                from .bracedefs import c_visible
+                text = c_visible(text, comments=False)
+        for rx in _def_patterns(name, "" if py else r"|//|/\*"):
             for m in rx.finditer(text):
                 v = _value(m.group(1))
                 if v is not None:
