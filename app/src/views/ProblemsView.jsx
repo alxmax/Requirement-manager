@@ -4,6 +4,7 @@
 // implements: REQ-BUGS-1121
 // implements: REQ-CHECK-1133
 // implements: REQ-VIEWER-1151
+// implements: REQ-VIEWER-1167
 import { useState } from "react";
 import {
   REQUIREMENTS, coverageOf, DESIGN, HEALTH, BUGS,
@@ -16,6 +17,7 @@ import {
   ProblemTabBar, DesignProblemsPanel, HealthPanel, ProblemRow,
   ProblemsEmpty, onlyUnconfirmed, gateRowsForHealth,
 } from "./problems/ProblemsPanels.jsx";
+import { ModuleGroups } from "./problems/ModuleGroups.jsx";
 import { PrintDoc, usePrinting } from "../lib/exportDoc.jsx";
 
 /** The Export PDF line above the Health and Design panels. */
@@ -172,9 +174,12 @@ export function ProblemsView({
                           gateRows={gateRows} />}
         {filter === "BUGS"
           && <BugsPanel added={addedBugs} setAdded={setAddedBugs} />}
-        {!PANELS.has(filter) && shown.map((p, i) => (
-          <ProblemRow key={i} p={p} openSpec={openSpec} t={t} />
-        ))}
+        {!PANELS.has(filter) && (
+          <ModuleGroups order={["ERROR", "WARN", "REVIEW"]}
+            rows={shown.map((p, i) => ({
+              key: i, id: p.id, marks: { [p.sev]: 1 }, urgent: p.sev === "ERROR",
+              node: <ProblemRow p={p} openSpec={openSpec} t={t} /> }))} />
+        )}
         {!PANELS.has(filter) && shown.length === 0
           && <ProblemsEmpty filter={filter} t={t} />}
       </div>

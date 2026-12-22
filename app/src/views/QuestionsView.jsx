@@ -4,6 +4,7 @@
 // implements: REQ-VIEWER-1145
 // implements: REQ-VIEWER-1151
 // implements: REQ-VIEWER-1152
+// implements: REQ-VIEWER-1167
 import { useState } from "react";
 import { REQUIREMENTS } from "../lib/data.js";
 import { Icon } from "../lib/icons.jsx";
@@ -15,6 +16,7 @@ import {
   openQuestions, isObserved, isAuditFinding, clarifyQuestions,
 } from "../lib/tree.js";
 import { ChipRow, ProblemRow } from "./problems/ProblemsPanels.jsx";
+import { ModuleGroups } from "./problems/ModuleGroups.jsx";
 import {
   PrintDoc, usePrinting, downloadXlsx, exportName,
 } from "../lib/exportDoc.jsx";
@@ -197,22 +199,26 @@ export function QuestionPanel({ id, questions, openSpec, close, t }) {
   );
 }
 
-/** The rows of one tab: the person's and the code's questions it shows,
- * then each requirement's `clarify` questions it keeps. */
-function QuestionList({ qs, tab, keep, openSpec, pick, setPick }) {
+/** The rows of one tab by module: the person's and the code's questions it
+ * shows, then each requirement's `clarify` questions it keeps. */
+function QuestionList({ qs, tab, keep, openSpec, pick, setPick, print }) {
   const { t } = useI18n();
-  return (
-    <>
-      {(tab.verify || []).flatMap((o) => qs[o].map((p) => (
-        <ProblemRow key={o + p.id} p={p} openSpec={openSpec} t={t}
-          onPick={setPick} picked={pick === p.id} />
-      )))}
-      {qs.clarify.map((r) => (
-        <ClarifyRow key={r.id} row={r} keep={keep} pick={setPick}
-          picked={pick === r.id} />
-      ))}
-    </>
-  );
+  const asked = (tab.verify || []).flatMap((o) => qs[o].map((p) => ({
+    key: o + p.id, id: p.id,
+    marks: { [o === "person" ? "high" : "medium"]: p.questions.length },
+    node: <ProblemRow p={p} openSpec={openSpec} t={t}
+      onPick={setPick} picked={pick === p.id} /> })));
+  const clarify = qs.clarify.filter((r) => r.questions.some(keep)).map((r) => {
+    const marks = {};
+    r.questions.filter(keep).forEach((q) => {
+      marks[priorityOf(q)] = (marks[priorityOf(q)] || 0) + 1;
+    });
+    return { key: r.id, id: r.id, marks,
+      node: <ClarifyRow row={r} keep={keep} pick={setPick}
+        picked={pick === r.id} /> };
+  });
+  return <ModuleGroups rows={[...asked, ...clarify]} print={print}
+    order={["high", "medium", "low"]} />;
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -324,7 +330,7 @@ export function QuestionsView({ openSpec, initialTab = "all",
           meta={[t(tab.label), rule, t("{n} questions", { n: countKept(qs, tab, keep) })]}>
           <div className="problems">
             <QuestionList qs={qs} tab={tab} keep={keep} openSpec={() => {}}
-              pick={() => {}} setPick={() => {}} />
+              pick={() => {}} setPick={() => {}} print />
           </div>
         </PrintDoc>
       )}

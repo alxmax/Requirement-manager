@@ -31,6 +31,7 @@ Every bullet below is binding.
 - A Report page gives in one place the counts of open bugs, open questions by priority and missing trace tags, with the requirements behind each, and prints as a PDF. [[REQ-VIEWER-1139]]
 - Each Report section between the counts and the recommendations holds what its title says: the summary, how the map was checked, the problem types and the deliverables. [[REQ-VIEWER-1153]]
 - The Report's numbers carry a bug chart and a questions chart, each filtered by priority. [[REQ-VIEWER-1155]]
+- Problems and questions are listed under the module they belong to, when the map names modules. [[REQ-VIEWER-1167]]
 - The Report page also reads an audit: its session, its findings by kind apart from the questions, the trace's reach and test suggestions, the corpus's defects, and downloads as Markdown. [[REQ-VIEWER-1145]]
 - The viewer shows the engine's health and design readings as two rings in the rail, displaying the numbers it was given rather than computing its own. [[REQ-VIEWER-969]]
 - Each rail reading opens the rows behind its number in Problems, filterable by the reason each row is there. [[REQ-VIEWER-1084]]
@@ -1633,7 +1634,7 @@ CASE-6 — the PDF prints every list out in full
 
 ---
 id: REQ-VIEWER-1151
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -1692,7 +1693,7 @@ CASE-6 — the printed count follows the filter
 
 ---
 id: REQ-VIEWER-1152
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -1816,3 +1817,75 @@ CASE-4 — translated
   When   the charts render in Romanian
   Then   the title, the priorities and the filter labels are Romanian and no English string
          of the charts shows
+
+
+--------------------
+
+
+---
+id: REQ-VIEWER-1167
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-VIEWER-007]
+---
+
+# Problems and questions are grouped by module
+
+## Description
+> The Bugs tab lists bugs under their module, while problems and questions ran as one flat
+> list, so a reader who owns one part of the system had to pick its rows out by id. The three
+> lists now read the same way.
+
+Every bullet below is binding.
+- The Problems tabs All, Errors, Warnings and Review, and every Questions tab, list their rows
+  under the module each requirement belongs to.
+- A requirement's module is the `architecture` requirement it is or sits under. In a map with no
+  `code` requirement below an `architecture` one, the areas are the modules.
+- A map with no such level and fewer than two areas names no modules, and its rows stay one
+  plain list.
+- A row that belongs to no module is under `No module`.
+- A group's heading names the module and counts its rows: problems by severity, questions by
+  priority.
+- Groups are in natural order of the module's name, `No module` last. A group holding an `ERROR`
+  comes before every other.
+- A group holding an `ERROR`, and a group that is the only one, start open; the others start
+  closed. One button opens every group, then closes every group.
+- Inside a group the rows keep the order the page gave them.
+- A printed page has every group open.
+
+## Cases
+CASE-1 — a problem sits under the architecture requirement above it
+  Given  problems on two `code` requirements under different `architecture` requirements, on
+         an `architecture` requirement and on a `system` one
+  When   the Problems page is rendered
+  Then   each is under its own `architecture` requirement's title, the `system` one is under
+         `No module` at the end, and each heading counts its problems by severity
+
+CASE-2 — the group with an error is first and open
+  Given  four groups, one of which holds an `ERROR`
+  When   the page is rendered, then every group is opened and closed by the button
+  Then   that group is first and is the only open one; the button first opens all four and
+         then closes all four
+
+CASE-3 — questions of every origin are grouped and counted by priority
+  Given  a person's question on one module and `clarify` questions on two others
+  When   the All tab and then the Low tab are rendered
+  Then   All has three groups, each counting its questions by priority, and Low has only the
+         module with a Low question
+
+CASE-4 — without levels, areas are the modules
+  Given  a map with no levels whose requirements are in two areas
+  When   both pages are rendered
+  Then   the rows are under the two areas
+
+CASE-5 — a map that names no modules keeps the plain list
+  Given  a map with no levels and one area
+  When   both pages are rendered
+  Then   every row is shown, with no group and no button
+
+CASE-6 — printed, every group is open
+  Given  two groups
+  When   the page is printed
+  Then   both are open

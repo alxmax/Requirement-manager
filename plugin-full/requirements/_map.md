@@ -1,9 +1,9 @@
 ---
 generated: 2026-12-22
 engine: 2026-12-22.6
-nodes: 393
+nodes: 394
 edges: 132
-design pass-rate: 96% (154/160 source files without a design candidate)
+design pass-rate: 96% (156/162 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -394,6 +394,7 @@ graph LR
     REQ_VIEWER_1151["A PDF of a page looks like the page<br><small>REQ-VIEWER-1151</small>"]
     REQ_VIEWER_1152["Bugs and questions export as a spreadsheet<br><small>REQ-VIEWER-1152</small>"]
     REQ_VIEWER_1155["The Report draws bugs and questions<br><small>REQ-VIEWER-1155</small>"]
+    REQ_VIEWER_1167["Problems and questions are grouped by module<br><small>REQ-VIEWER-1167</small>"]
     REQ_VIEWER_940["Writing _map.html from the vendored template<br><small>REQ-VIEWER-940</small>"]
     REQ_VIEWER_941["Escaping the inlined graph for embedded ‹script›<br><small>REQ-VIEWER-941</small>"]
     REQ_VLEVEL_944["A tested-by tag may carry a level suffix<br><small>REQ-VLEVEL-944</small>"]
@@ -1124,6 +1125,8 @@ graph LR
   ARCH_VIEWER_007 -->|implements| f_app_scripts_smoke_harness_jsx_1
   f_app_scripts_smoke_history_jsx_1["app/scripts/smoke/history.jsx:1"]
   ARCH_VIEWER_007 -->|tested-by| f_app_scripts_smoke_history_jsx_1
+  f_app_scripts_smoke_modules_jsx_1["app/scripts/smoke/modules.jsx:1"]
+  ARCH_VIEWER_007 -->|implements| f_app_scripts_smoke_modules_jsx_1
   f_app_scripts_smoke_rail_jsx_1["app/scripts/smoke/rail.jsx:1"]
   ARCH_VIEWER_007 -->|tested-by| f_app_scripts_smoke_rail_jsx_1
   f_app_scripts_smoke_report_jsx_1["app/scripts/smoke/report.jsx:1"]
@@ -1156,6 +1159,8 @@ graph LR
   ARCH_VIEWER_007 -->|implements| f_app_src_lib_layout_js_1
   f_app_src_lib_loadData_js_1["app/src/lib/loadData.js:1"]
   ARCH_VIEWER_007 -->|implements| f_app_src_lib_loadData_js_1
+  f_app_src_lib_modules_js_1["app/src/lib/modules.js:1"]
+  ARCH_VIEWER_007 -->|implements| f_app_src_lib_modules_js_1
   f_app_src_lib_planBars_js_1["app/src/lib/planBars.js:1"]
   ARCH_VIEWER_007 -->|implements| f_app_src_lib_planBars_js_1
   f_app_src_lib_report_js_1["app/src/lib/report.js:1"]
@@ -1196,6 +1201,8 @@ graph LR
   ARCH_VIEWER_007 -->|implements| f_app_src_views_explorer_ExplorerFilters_jsx_1
   f_app_src_views_explorer_Neighborhood_jsx_1["app/src/views/explorer/Neighborhood.jsx:1"]
   ARCH_VIEWER_007 -->|implements| f_app_src_views_explorer_Neighborhood_jsx_1
+  f_app_src_views_problems_ModuleGroups_jsx_1["app/src/views/problems/ModuleGroups.jsx:1"]
+  ARCH_VIEWER_007 -->|implements| f_app_src_views_problems_ModuleGroups_jsx_1
   f_app_src_views_problems_ProblemsPanels_jsx_1["app/src/views/problems/ProblemsPanels.jsx:1"]
   ARCH_VIEWER_007 -->|implements| f_app_src_views_problems_ProblemsPanels_jsx_1
   f_app_src_views_report_ReportSections_jsx_1["app/src/views/report/ReportSections.jsx:1"]
@@ -1265,7 +1272,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>73 caps</small>"]
-  a_REQ["REQ<br><small>310 caps</small>"]
+  a_REQ["REQ<br><small>311 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1279,32 +1286,5 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  subgraph sg_REQ["REQ"]
-    REQ_CLARIFY_1164["Ask for the exact threshold between two examples<br><small>REQ-CLARIFY-1164</small><br>unreviewed"]
-    REQ_EXTRACT_1165["Ask which value a repeated Python dictionary key should have<br><small>REQ-EXTRACT-1165</small><br>unreviewed"]
-    REQ_REVISION_1157["A revision is a contract change, read from git<br><small>REQ-REVISION-1157</small><br>unreviewed"]
-    REQ_REVISION_1158["The history says where git cannot answer<br><small>REQ-REVISION-1158</small><br>unreviewed"]
-    REQ_REVISION_1159["The map shows the history when asked<br><small>REQ-REVISION-1159</small><br>unreviewed"]
-    REQ_VIEWER_1151["A PDF of a page looks like the page<br><small>REQ-VIEWER-1151</small><br>unreviewed"]
-    REQ_VIEWER_1152["Bugs and questions export as a spreadsheet<br><small>REQ-VIEWER-1152</small><br>unreviewed"]
-  end
-  style REQ_CLARIFY_1164 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_EXTRACT_1165 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVISION_1157 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVISION_1158 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVISION_1159 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_VIEWER_1151 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_VIEWER_1152 fill:#fff3cd,stroke:#a66,color:#630
+  ok["No risk signals detected"]
 ```
-
-### Risk Table
-
-| ID | status | members | dependents | risks | recommendation |
-| --- | --- | --- | --- | --- | --- |
-| REQ-CLARIFY-1164 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-EXTRACT-1165 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVISION-1157 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVISION-1158 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVISION-1159 | draft | 11 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-VIEWER-1151 | draft | 10 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-VIEWER-1152 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |

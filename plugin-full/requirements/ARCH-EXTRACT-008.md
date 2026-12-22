@@ -552,9 +552,10 @@ CASE-3 — unbalanced braces are reported as not read
 
 ---
 id: REQ-EXTRACT-1165
-status: draft
+status: confirmed
 level: code
 layer: feature
+owner: Alex
 satisfies: [ARCH-EXTRACT-008]
 ---
 

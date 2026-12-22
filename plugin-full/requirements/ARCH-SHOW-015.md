@@ -263,7 +263,7 @@ CASE-4 — --json carries the dossier and the file
 
 ---
 id: REQ-REVISION-1157
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -319,7 +319,7 @@ CASE-5 — reading the history writes nothing
 
 ---
 id: REQ-REVISION-1158
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -380,7 +380,7 @@ CASE-5 — the JSON form carries the history and keeps the exit code
 
 ---
 id: REQ-REVISION-1159
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

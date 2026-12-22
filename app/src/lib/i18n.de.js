@@ -42,6 +42,7 @@ export const DE = {
   "Add bug": "Bug hinzufügen",
   "Export PDF": "Als PDF exportieren",
   "Expand all": "Alle aufklappen",
+  "No module": "Ohne Modul",
   "Collapse all": "Alle zuklappen",
   "Open": "Offen",
   "Fixed": "Behoben",
