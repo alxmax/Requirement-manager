@@ -18,7 +18,9 @@ from .tags import PROSE_EXTS, TAG_LIST_RE, _BACKTICK_RE, _findall_tags, _visible
 from .workspace import Workspace
 
 
-_OPEN = re.compile(r"(<!--|/\*|#+|/{2,}|--|;)[ \t]*$")
+_OPENERS = r"(<!--|/\*|#+|/{2,}|--|;)"
+_OPEN = re.compile(_OPENERS + r"[ \t]*$")
+_JOIN = re.compile(r"(\s*@\w+)?[\s,;]*")     # what may sit between two tags
 
 
 def _strip_line_tag(line, visible=None):  # implements: REQ-INIT-1161
@@ -30,12 +32,19 @@ def _strip_line_tag(line, visible=None):  # implements: REQ-INIT-1161
         return line
     result = raw
     tail = raw
-    for hit in reversed(list(TAG_LIST_RE.finditer(visible))):
-        opening = _OPEN.search(raw, 0, hit.start())
-        if not opening:
+    spans = []
+    for hit in TAG_LIST_RE.finditer(visible):
+        if spans and _JOIN.fullmatch(raw, spans[-1][1], hit.start()):
+            spans[-1][1] = hit.end()
+        else:
+            spans.append([hit.start(), hit.end()])
+    for first, end in reversed(spans):
+        opening = _OPEN.search(raw, 0, first)
+        # No opener anywhere before it: an inner line of a block comment.
+        if not opening and re.search(_OPENERS, raw[:first]):
             continue
-        start, end = opening.start(), hit.end()
-        closer = {"<!--": "-->", "/*": "*/"}.get(opening.group(1))
+        start = opening.start() if opening else first
+        closer = opening and {"<!--": "-->", "/*": "*/"}.get(opening.group(1))
         tail = result[end:]
         if closer and tail.lstrip().startswith(closer):
             tail = tail.lstrip()[len(closer):]
@@ -44,7 +53,7 @@ def _strip_line_tag(line, visible=None):  # implements: REQ-INIT-1161
                     and not tail[0].isspace()):
                 tail = " " + tail
         elif closer or tail.strip():
-            start = hit.start()  # retain prose or an open multiline comment
+            start = first  # retain prose or an open multiline comment
         result = result[:start] + tail
     if result == raw:
         return line
@@ -262,8 +271,11 @@ def _ignore_rendered_map(code_root, reqs_dir):
     path = os.path.join(code_root, ".gitignore")
     text = ""
     if os.path.exists(path):
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8", errors="surrogateescape") as f:
             text = f.read()
+    if "\0" in text or text.startswith(("\udcff\udcfe", "\udcfe\udcff")):
+        print("note: .gitignore is UTF-16, left as it is - add " + entry)
+        return False
     if {entry, "/" + entry} & {ln.strip() for ln in text.splitlines()}:
         return False
     with open(path, "a", encoding="utf-8") as f:

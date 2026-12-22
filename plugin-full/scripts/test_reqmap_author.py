@@ -754,6 +754,24 @@ class StripLineTag(unittest.TestCase):  # tested-by: ARCH-INIT-012
                     with open(os.path.join(d, name), encoding="utf-8") as f:
                         self.assertEqual(f.read(), (source if preview else expected) + "\n", name)
 
+    def test_wipe_strips_inner_comment_lines_and_paired_tags(self):
+        # verifies: REQ-INIT-1161#CASE-6
+        impl, test = tag("X-1").lstrip("# "), tb_tag("Y-2").lstrip("# ")
+        cases = {
+            "a.js": ("/**\n * {}\n */\nf();\n".format(impl), "/**\n *\n */\nf();\n"),
+            "b.c": ("/*\n   {}\n*/\nint x;\n".format(impl), "/*\n*/\nint x;\n"),
+            "c.html": ("<!--\n{}\n-->\n<p/>\n".format(impl), "<!--\n-->\n<p/>\n"),
+            "d.py": ("# {} {}\nx = 1\n".format(impl, test), "x = 1\n"),
+            "e.py": ("x = 1  # {}, {}\n".format(impl, test), "x = 1\n"),
+        }
+        with tempfile.TemporaryDirectory() as d:
+            for name, (source, _) in cases.items():
+                _write(os.path.join(d, name), source)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(R._wipe(os.path.join(d, "requirements"), d), 0)
+            for name, (_, expected) in cases.items():
+                self.assertEqual(expected, _text(d, name), name)
+
     def test_strips_trailing_code_comment(self):
         self.assertEqual(R._strip_line_tag(self._line("def f():  # ") + "\n"),
                          "def f():\n")
@@ -2644,6 +2662,22 @@ class CasesInit012(unittest.TestCase):  # tested-by: REQ-INIT-860  # tested-by: 
                      if ln.strip() and not ln.strip().startswith("#")]
         self.assertIn("scripts/reqmap.py", globs)
 
+    def test_a_gitignore_that_is_not_utf8_is_not_damaged(self):  # verifies: REQ-INIT-860#CASE-7
+        for before, appended in ((b"caf\xe9/\r\n", True),
+                                 ("node_modules/\n".encode("utf-16"), False)):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, ".gitignore")
+                with open(path, "wb") as f:
+                    f.write(before)
+                code, out, _ = self._init(d)
+                self.assertEqual(0, code)
+                with open(path, "rb") as f:
+                    after = f.read()
+                self.assertTrue(after.startswith(before))
+                self.assertEqual(appended, b"requirements/_map.html" in after[len(before):])
+                self.assertEqual(not appended, after == before)
+                self.assertEqual(0 if appended else 1, out.count("UTF-16"))
+
     def test_lock_carries_hash_for_the_newly_drafted_requirement(self):  # verifies: REQ-INIT-861#CASE-1
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "app.py"), "x = 1\n")
@@ -4478,6 +4512,21 @@ class VersionFiles(unittest.TestCase):  # tested-by: REQ-VERSIONFILES-1014 @unit
                              _text(d, ".claude-plugin", "marketplace.json"))
 
 
+    def test_a_bump_moves_the_declared_version_not_a_nested_one(self):  # verifies: REQ-VERSIONFILES-1014#CASE-3
+        nested = '{"name":"x","config":{"version":"9.9.9"},"version":"1.4.0"}'
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in (("package.json", nested), ("market/marketplace.json", nested),
+                               ("VERSION", "v1.4.0\r\n# keep in step\r\nbuild 77\r\n")):
+                path = os.path.join(d, name)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    f.write(text)
+                self.assertTrue(R.write_version_file(path, "1.5.0"), name)
+                with open(path, encoding="utf-8", newline="") as f:
+                    self.assertEqual(text.replace("1.4.0", "1.5.0"), f.read(), name)
+                self.assertFalse(R.write_version_file(path, "1.5.0"), name)
+
+
 class ChangelogForms(unittest.TestCase):  # tested-by: REQ-CHANGELOGFORMS-1015 @unit
     """A CHANGELOG is read in the convention its ecosystem writes it in."""
 
@@ -4703,6 +4752,36 @@ class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit
                              "- CSV writer for every export (REQ-CSV-001)\n- Docs",
                              R.history.entry_body(_text(d, "CHANGELOG.md"), "v1.5.0"))
 
+    def test_a_changelog_that_is_not_utf8_refuses_and_writes_nothing(self):  # verifies: REQ-RELEASECMD-1018#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            reqs = _release_repo(d, "1.4.0", self.PLAN, self.BARS)
+            log = os.path.join(d, "CHANGELOG.md")
+            with open(log, "wb") as f:
+                f.write(b"# Changelog\n\nR\xe9sum\xe9\n")
+
+            def snapshot():
+                out = []
+                for path in (log, os.path.join(d, "package.json"),
+                             os.path.join(reqs, "_planning.json")):
+                    with open(path, "rb") as f:
+                        out.append(f.read())
+                return out
+            before = snapshot()
+            self.assertEqual(0, _release(d, reqs, as_json=True)[0])
+            rc, out = _release(d, reqs, apply_it=True)
+            self.assertEqual(2, rc)
+            self.assertIn("CHANGELOG.md is not UTF-8", out)
+            self.assertEqual(before, snapshot())
+
+    def test_a_bar_named_by_its_aliases_keeps_its_text(self):  # verifies: REQ-RELEASECMD-1018#CASE-2
+        bars = [{"name": "CSV writer", "reqId": "REQ-CSV-001", "start": "2026-09-28",
+                 "milestone": "v1.5.0"}]
+        with tempfile.TemporaryDirectory() as d:
+            reqs = _release_repo(d, "1.4.0", self.PLAN, bars, changelog="# Changelog\n")
+            self.assertEqual(0, _release(d, reqs, apply_it=True)[0])
+            self.assertEqual("**Export to CSV.**\n\n- CSV writer (REQ-CSV-001)",
+                             R.history.entry_body(_text(d, "CHANGELOG.md"), "v1.5.0"))
+
     def test_the_plan_drops_the_released_version_and_keeps_the_rest(self):  # verifies: REQ-PLANADVANCE-1020#CASE-1
         with tempfile.TemporaryDirectory() as d:
             reqs = _release_repo(d, "1.4.0", self.PLAN, self.BARS, changelog="# Changelog\n")
@@ -4741,6 +4820,17 @@ class ReleaseWorkflow(unittest.TestCase):  # tested-by: REQ-RELEASEWORKFLOW-1019
                 with redirect_stdout(io.StringIO()):
                     R.cmd_init(os.path.join(d, "requirements"), d)
             self.assertEqual("name: release\nsync --release --json\n", _text(d, self.WORKFLOW))
+
+    def test_a_subdirectory_of_a_repository_gets_no_workflow(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(["git", "init", "-q", d], check=True)
+            sub = os.path.join(d, "packages", "a")
+            os.makedirs(os.path.join(sub, ".github"))
+            with mock.patch.object(R.release, "release_workflow", return_value="name: release\n"):
+                created, notes = R.seed_release_files(sub, os.path.join(sub, "requirements"))
+            self.assertNotIn(".github/workflows/reqmap-release.yml", created)
+            self.assertFalse(os.path.exists(os.path.join(sub, self.WORKFLOW)))
+            self.assertIn("not the git root", " ".join(notes))
 
     def test_an_existing_workflow_is_never_overwritten(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-2
         with tempfile.TemporaryDirectory() as d:

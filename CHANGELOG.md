@@ -6,6 +6,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.36.9` — 2026-12-22
+
+**A release bumps the version it reads, a wipe leaves no tag behind, and four crashes are gone.**
+
+- `sync --release --apply` moves the top-level JSON `version`, not a nested one that comes first. In a `VERSION` file only the number changes: a `v`, the line endings and the other lines stay.
+- `init --wipe` cuts tags on inner lines of multi-line comments and several tags sharing one comment, which the next gate reported as dangling.
+- `ask --mutation` lists a member git does not track yet as skipped. `init` no longer crashes on a `.gitignore` that is not UTF-8, and `sync --release --apply` refuses a CHANGELOG that is not UTF-8 without writing.
+- A plan bar written with `name` and `reqId` keeps its text in the CHANGELOG. `init` in a subdirectory of a repository writes no release workflow, which GitHub would never run, and says so. Engine `2026-12-22.5`.
+
 ## plugin `v8.36.8` — 2026-12-22
 
 **The bug register no longer loses history, rows or numbers.**

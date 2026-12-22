@@ -445,8 +445,12 @@
       "hash": "68f91122acaf",
       "reason": null
     },
+    "REQ-INIT-1161": {
+      "hash": "59c21e03bec3",
+      "reason": null
+    },
     "REQ-INIT-860": {
-      "hash": "bf4e002a3da1",
+      "hash": "728fc6f6234d",
       "reason": null
     },
     "REQ-INIT-861": {
@@ -525,6 +529,10 @@
       "hash": "f5c9407f0cfe",
       "reason": "fence semantics and unclosed-fence fallback amend REQ-SECTIONS-994 and REQ-MODULEFILE-056 (v8.14.0)"
     },
+    "REQ-MUTATION-1160": {
+      "hash": "a1238aace6e9",
+      "reason": null
+    },
     "REQ-NEW-881": {
       "hash": "e2419be12c70",
       "reason": "v5.17.0: four gate-honesty bugs — one masking pass (REQ-SCAN-992), --since reads full facts, new validates its id, a crashed gate section is not a clean gate"
@@ -598,7 +606,7 @@
       "reason": "Cite the decision date instead of the review tool"
     },
     "REQ-RELEASECMD-1018": {
-      "hash": "c88cd9ecc03f",
+      "hash": "e56604daa991",
       "reason": null
     },
     "REQ-RELEASEROADMAP-1023": {
@@ -606,7 +614,7 @@
       "reason": null
     },
     "REQ-RELEASEWORKFLOW-1019": {
-      "hash": "782ed4aff614",
+      "hash": "db98af23831f",
       "reason": null
     },
     "REQ-REPRO-905": {
