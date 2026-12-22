@@ -129,6 +129,20 @@ class CiWorkflow(unittest.TestCase):  # tested-by: REQ-SELFGATE-916 @unit
         steps = _ci_steps("deploy-map")
         self.assertIn("fetch-depth: 0", steps[_find(steps, "actions/checkout@")])
 
+    def test_the_published_artifact_is_named_per_attempt_and_waited_for(self):
+        # A re-run keeps the first attempt's artifact, and the list can lag a
+        # second behind the upload: both failed a deploy of a good map.
+        steps = _ci_steps("deploy-map")
+        name = "github-pages-${{ github.run_attempt }}"
+        upload = _find(steps, "actions/upload-pages-artifact@")
+        wait = _find(steps, "Wait for the artifact to be listed")
+        deploy = _find(steps, "actions/deploy-pages@")
+        self.assertLess(upload, wait)
+        self.assertLess(wait, deploy)
+        self.assertIn("name: " + name, steps[upload])
+        self.assertIn("artifacts?name=" + name, steps[wait])
+        self.assertIn("artifact_name: " + name, steps[deploy])
+
 
 class DevHooks(unittest.TestCase):  # tested-by: REQ-SELFGATE-1070 @unit
     CHECKS = ("check_versions.py", "check_engine_bump.py",
