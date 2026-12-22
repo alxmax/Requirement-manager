@@ -103,8 +103,9 @@ CORE_LOGICAL_BUDGET = 8000
 # An alarm, not a target (ADR-0053): the maintainer's line in the sand for
 # the whole vendored engine, in physical lines. It moves only by decision.
 # Moved to 21,000 by the maintainer's decision, recorded in ADR-0086.
-# Moved to 23,000 by the maintainer's decision, recorded in ADR-0094.
-TOTAL_LINE_CEILING = 23000
+# Moved to 23,000 by the maintainer's decision, recorded in ADR-0094, and to
+# 23,500 by ADR-0106, to leave room until the refactoring that lowers it.
+TOTAL_LINE_CEILING = 23500
 
 # Run in a fresh interpreter: argv[1] is the scripts dir, argv[2] the
 # fixture repository. Prints the loaded engine modules as one JSON line.

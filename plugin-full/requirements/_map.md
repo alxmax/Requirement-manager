@@ -1285,7 +1285,6 @@ graph LR
     REQ_REVISION_1157["A revision is a contract change, read from git<br><small>REQ-REVISION-1157</small><br>unreviewed"]
     REQ_REVISION_1158["The history says where git cannot answer<br><small>REQ-REVISION-1158</small><br>unreviewed"]
     REQ_REVISION_1159["The map shows the history when asked<br><small>REQ-REVISION-1159</small><br>unreviewed"]
-    REQ_TESTLINK_1166["Recognizing Kotlin, Java, C#, Swift and Scala tests<br><small>REQ-TESTLINK-1166</small><br>unreviewed"]
     REQ_VIEWER_1151["A PDF of a page looks like the page<br><small>REQ-VIEWER-1151</small><br>unreviewed"]
     REQ_VIEWER_1152["Bugs and questions export as a spreadsheet<br><small>REQ-VIEWER-1152</small><br>unreviewed"]
   end
@@ -1294,7 +1293,6 @@ graph LR
   style REQ_REVISION_1157 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVISION_1158 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVISION_1159 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_TESTLINK_1166 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_VIEWER_1151 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_VIEWER_1152 fill:#fff3cd,stroke:#a66,color:#630
 ```
@@ -1308,6 +1306,5 @@ graph LR
 | REQ-REVISION-1157 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVISION-1158 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVISION-1159 | draft | 11 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-TESTLINK-1166 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-VIEWER-1151 | draft | 10 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-VIEWER-1152 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |

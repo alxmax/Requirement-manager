@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The engine's physical line ceiling moves from 23,000 to 23,500 (ADR-0106). REQ-TESTLINK-1166 is confirmed.
 - The presentation page's quickstart starts with the two commands that install the plugin in Claude Code; the local example follows. A sentence under the headline says what the tool does, and a shared link shows a title, a description and an image. The page has the project's favicon.
 - The presentation page no longer crashes phones on load. Each of the sculpture's three planes stacked 11 rim layers, a shadow and a face in `preserve-3d`, so iOS Safari composited 39 layers of 720×440 at the phone's pixel ratio and ran out of GPU memory. Touch and narrow viewports now draw each plane flat (one layer each), with the rims' depth kept by an in-plane offset that follows each plane's tilt and roll (a fixed offset inverted the depth cue on a vertical drag: plates turned face-on grew thicker, plates laid flat went paper-thin); a landing test pins both.
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
