@@ -84,6 +84,18 @@ def _load_json(path: Path) -> dict:
         raise SystemExit(2)
 
 
+def _read_raw(path) -> str:
+    """The file's text with its own line endings, for a rewrite."""
+    with open(path, encoding="utf-8", newline="") as fh:
+        return fh.read()
+
+
+def _write_raw(path, text: str) -> None:
+    """Write `text` as it stands: Windows must not turn LF into CRLF."""
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+
+
 def _pyproject_version() -> str:
     """`[project].version` from pyproject.toml. Exits 2 when the file or the
     key is missing: a checkout that installs with pip must not drift silently."""
@@ -111,7 +123,7 @@ def _pyproject_version() -> str:
 def _fix_pyproject(canonical: str) -> None:
     """Rewrite `[project].version` to `canonical`. Leaves every other line."""
     path = REPO_ROOT / "pyproject.toml"
-    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    lines = _read_raw(path).splitlines(keepends=True)
     in_project = False
     found = False
     rewritten = False
@@ -131,7 +143,7 @@ def _fix_pyproject(canonical: str) -> None:
                 rewritten = True
         out.append(line)
     if rewritten:
-        path.write_text("".join(out), encoding="utf-8")
+        _write_raw(path, "".join(out))
         print(f"fixed  pyproject.toml synced to {canonical!r}.")
 
 
@@ -155,10 +167,10 @@ def _apm_version() -> str:
 def _fix_apm(canonical: str) -> None:
     """Rewrite `version:` in plugin-full/apm.yml to `canonical`; every other byte
     of the file is kept."""
-    text = APM_YML.read_text(encoding="utf-8")
+    text = _read_raw(APM_YML)
     new = APM_VERSION_RE.sub(lambda m: m.group(1) + canonical, text, count=1)
     if new != text:
-        APM_YML.write_text(new, encoding="utf-8")
+        _write_raw(APM_YML, new)
         print(f"fixed  apm.yml synced to {canonical!r}.")
 
 
@@ -168,11 +180,11 @@ DIRECTORY_VERSION_RE = re.compile(r'("version"\s*:\s*")([^"]*)(")')
 def _fix_directory_plugin(canonical: str) -> None:
     """Rewrite `version` in the directory edition's plugin.json; every other
     byte of the file is kept."""
-    text = DIRECTORY_PLUGIN_JSON.read_text(encoding="utf-8")
+    text = _read_raw(DIRECTORY_PLUGIN_JSON)
     new = DIRECTORY_VERSION_RE.sub(lambda m: m.group(1) + canonical + m.group(3),
                                    text, count=1)
     if new != text:
-        DIRECTORY_PLUGIN_JSON.write_text(new, encoding="utf-8")
+        _write_raw(DIRECTORY_PLUGIN_JSON, new)
         print(f"fixed  directory-edition plugin/.claude-plugin/plugin.json synced to {canonical!r}.")
 
 
@@ -194,8 +206,8 @@ def _fix(canonical: str) -> int:
         print(f"OK  marketplace.json already at {canonical!r} — nothing to "
               f"fix.")
         return 0
-    MARKETPLACE_JSON.write_text(json.dumps(market, indent=2) + "\n",
-                                encoding="utf-8")
+    eol = "\r\n" if "\r\n" in _read_raw(MARKETPLACE_JSON) else "\n"
+    _write_raw(MARKETPLACE_JSON, (json.dumps(market, indent=2) + "\n").replace("\n", eol))
     print(f"fixed  marketplace.json synced to {canonical!r}.")
     return 0
 

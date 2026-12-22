@@ -27,7 +27,7 @@ update the vendored viewer. Only `build:viewer` does.
   to one model by a shared golden fixture asserted in the Python `Search` tests and
   in the SSR smoke — change one side and you must change both.
 
-`app/` is inside the widened reqmap scan (`--code ..`). Every file under `src/` starts with a
+`app/` is inside the widened scan (`--code ..`). Every file under `src/` starts with a
 `// implements: <ID>` line (`/* ... */` in CSS) — add one to any new file, or the gate
 warns once it passes 150 lines. `scripts/ssr-smoke.jsx` is the entry: it imports the parts under
 `scripts/smoke/` in order (several swap the adopted dataset and put it back, so the order is

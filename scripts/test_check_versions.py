@@ -214,6 +214,26 @@ class CheckVersions(unittest.TestCase):
                                 .read_text(encoding="utf-8"))
             self.assertEqual([p["version"] for p in market["plugins"]], ["2.7.5", "2.7.5"])
 
+    def test_fix_keeps_line_endings(self):  # verifies: ARCH-SELFGATE-039#CASE-4
+        for eol in (b"\n", b"\r\n"):
+            with tempfile.TemporaryDirectory() as d:
+                _setup(d, plugins=[dict(TWO_ENTRIES[0], version="2.7.4")],
+                       dir_ver="2.7.4", apm_ver="2.7.4")
+                files = [Path(d, *rel.split("/")) for rel in (
+                    ".claude-plugin/marketplace.json", "pyproject.toml",
+                    "plugin-full/apm.yml", "plugin/.claude-plugin/plugin.json")]
+                for path in files:
+                    text = path.read_bytes().replace(b"\r\n", b"\n")
+                    text = text.rstrip(b"\n") + b"\n"
+                    path.write_bytes(text.replace(b"2.7.5", b"2.7.4").replace(b"\n", eol))
+                self.assertEqual(self._run(d, ["--fix"]), 0)
+                for path in files:
+                    data = path.read_bytes()
+                    self.assertIn(b"2.7.5", data, path.name)
+                    self.assertEqual(data.count(eol), data.count(b"\n"), path.name)
+                    if eol == b"\n":
+                        self.assertNotIn(b"\r", data, path.name)
+
     def test_engine_version_revision_suffix(self):
         for engine, expected in [("2026-06-03.2", 0),   # valid same-day revision
                                  ("2026-06-03.0", 1),   # .0 invalid (>= 1 required)

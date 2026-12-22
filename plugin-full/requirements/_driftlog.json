@@ -26,8 +26,8 @@
       "reason": "ARCH-CANDIDATES-009, ARCH-EXTRACT-008 and ARCH-RULES-059 gain their C/C++ obligations (ADR-0090)"
     },
     "ARCH-CHECK-006": {
-      "hash": "cd206331cc24",
-      "reason": "ADR-0085: drift holds on an existing corpus (REQ-MEMBERDRIFT-1134, REQ-CHECK-1135)"
+      "hash": "24a3b1803a5e",
+      "reason": "hook, release, cache-sync and docs fixes add clauses and cases"
     },
     "ARCH-CLARIFY-062": {
       "hash": "21b462b80dad",
@@ -146,8 +146,8 @@
       "reason": null
     },
     "ARCH-SELFGATE-039": {
-      "hash": "00da6c8b64e2",
-      "reason": "REQ-SELFGATE-1072: newer engine is skipped, CASE-5; ARCH-SELFGATE-039 obligation"
+      "hash": "8f7cbf6654eb",
+      "reason": "hook, release, cache-sync and docs fixes add clauses and cases"
     },
     "ARCH-SHOW-015": {
       "hash": "d43624de40a5",
@@ -682,28 +682,32 @@
       "reason": null
     },
     "REQ-SELFGATE-1011": {
-      "hash": "97bfdaf25dcc",
-      "reason": "cases added after reading clause-without-case questions; REQ-SELFGATE-1011 clause aligned with the bare-invocation check"
+      "hash": "00e59871e9b4",
+      "reason": "hook, release, cache-sync and docs fixes add clauses and cases"
+    },
+    "REQ-SELFGATE-1070": {
+      "hash": "747a192d58cd",
+      "reason": "hook, release, cache-sync and docs fixes add clauses and cases"
     },
     "REQ-SELFGATE-1071": {
       "hash": "fd0724ff7b10",
       "reason": "Action code input"
     },
     "REQ-SELFGATE-1072": {
-      "hash": "dfbe293f20ea",
-      "reason": "REQ-SELFGATE-1072: sync_reqmap.sh never accepts a consumer's drift, CASE-6"
+      "hash": "fb0bbefdcfc7",
+      "reason": "hook, release, cache-sync and docs fixes add clauses and cases"
     },
     "REQ-SELFGATE-1130": {
       "hash": "0af7dc5ef741",
       "reason": "cases added after reading clause-without-case questions; REQ-SELFGATE-1011 clause aligned with the bare-invocation check"
     },
     "REQ-SELFGATE-916": {
-      "hash": "c94e09a4bd93",
-      "reason": "release waits for the published-action smoke test"
+      "hash": "a5e1e256246a",
+      "reason": "hook, release, cache-sync and docs fixes add clauses and cases"
     },
     "REQ-SELFGATE-990": {
-      "hash": "abcdf5486407",
-      "reason": "design thresholds moved by ADR-0097; smoke/ is test code; engine shape checked by the suite"
+      "hash": "c0a080a5a6af",
+      "reason": "hook, release, cache-sync and docs fixes add clauses and cases"
     },
     "REQ-SHOW-918": {
       "hash": "b7130bc1c8dd",

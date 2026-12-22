@@ -13,7 +13,8 @@
 #
 # Enable once (from the repo root):  git config core.hooksPath .githooks
 # Bypass once:  git commit --no-verify
-if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
+# Run it, not `command -v`: the Windows Store alias is on PATH and exits 49.
+if python3 -c "" >/dev/null 2>&1; then PY=python3; else PY=python; fi
 
 if ! "$PY" scripts/check_versions.py; then
   echo "" >&2

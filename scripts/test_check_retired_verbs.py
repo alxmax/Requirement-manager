@@ -47,6 +47,14 @@ class LiveSurface(unittest.TestCase):
         self.assertEqual(scan("`reqmap.py gate --nope`", flags=set()), [])
 
 
+class ScannedFiles(unittest.TestCase):
+    def test_app_and_docs_pages_are_read(self):  # verifies: REQ-SELFGATE-1011#CASE-2
+        rels = {rel.replace(os.sep, "/") for rel, _path in C.candidate_files()}
+        self.assertIn("app/README.md", rels)
+        self.assertIn("docs/integrations.md", rels)
+        self.assertFalse([r for r in rels if r.startswith("docs/adr/")])
+
+
 class RetiredVerbs(unittest.TestCase):
     def test_bare_undelimited_invocation_is_caught(self):  # verifies: REQ-SELFGATE-1011#CASE-2
         """The line that slipped through: .githooks/pre-commit wrote its own repair

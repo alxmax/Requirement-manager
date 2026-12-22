@@ -108,6 +108,8 @@ jobs:
         run: python -X utf8 scripts/check_directory_edition.py
       - name: Directory-edition sync tests
         run: python -X utf8 scripts/test_sync_directory_edition.py
+      - name: Hook, cache-sync and release-step tests
+        run: python -X utf8 scripts/test_hooks_release.py
       - name: Directory edition copies equal plugin-full's
         run: python -X utf8 scripts/sync_directory_edition.py --check
       # This repo runs the gate directly (not via check/action.yml) to avoid
@@ -177,6 +179,14 @@ jobs:
       - name: Release-notes extraction tests
         working-directory: scripts
         run: python -X utf8 test_changelog_notes.py
+      - name: Directory-edition file rules tests
+        run: python -X utf8 scripts/test_check_directory_edition.py
+      - name: Directory-edition sync tests
+        run: python -X utf8 scripts/test_sync_directory_edition.py
+      - name: Retired-name guard tests
+        run: python -X utf8 scripts/test_check_retired_verbs.py
+      - name: Hook, cache-sync and release-step tests
+        run: python -X utf8 scripts/test_hooks_release.py
       - name: Cross-tool falsification (seed engine -> sync -> gate -> map)
         run: python -X utf8 scripts/test_cross_tool.py
       # The Pages landing page's offline checks. The runner's preinstalled Node is
@@ -421,6 +431,10 @@ jobs:
     needs: [gate-and-tests, tests, artifacts, published-action]  # implements: REQ-REPRO-905
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # One release run at a time, so two runs never race for the tags or the alias.
+    concurrency:
+      group: release
+      cancel-in-progress: false
     permissions:
       contents: write   # create the tag + GitHub release
     steps:
@@ -431,6 +445,8 @@ jobs:
         with:
           python-version: "3.x"
       - name: Release plugin.json version if untagged
+        # `shell: bash` adds pipefail: without it tee's exit code hides a failed budget.
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -459,8 +475,9 @@ jobs:
       # halfway (or a tag moved by hand) self-heals on the next push instead of staying
       # silently wrong until someone reads the README and notices.
       - name: Move the action's major-alias tag onto the released commit
+        shell: bash
         run: |
-          # `|| true`: under the runner's `-eo pipefail` a no-match grep would exit the
+          # `|| true`: under `shell: bash` (`-eo pipefail`) a no-match grep would exit the
           # step before the `case` below could print its diagnostic.
           ALIAS=$(grep -oE 'requirement-manager/check@v[0-9]+' check/action.yml | head -n1 | sed 's/.*@//' || true)
           case "$ALIAS" in
@@ -474,6 +491,17 @@ jobs:
           # to its commit, so the alias always names a commit whatever the tag's type.
           git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
           TARGET=$(git rev-list -n 1 "$TAG")
+          # An older run that finishes last, or is re-run, must not move the alias back.
+          git fetch --force --tags origin
+          CURRENT=$(git rev-list -n 1 "refs/tags/$ALIAS" 2>/dev/null || true)
+          if [ -n "$CURRENT" ]; then
+            HIGHEST=$(git tag --points-at "$CURRENT" | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -n1)
+            if [ -n "$HIGHEST" ] && [ "$HIGHEST" != "$TAG" ] &&
+               [ "$(printf '%s\n%s\n' "$TAG" "$HIGHEST" | sort -V | tail -n1)" = "$HIGHEST" ]; then
+              echo "action alias $ALIAS stays on $HIGHEST, newer than $TAG" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
           git tag -f "$ALIAS" "$TARGET"
           git push --force origin "refs/tags/$ALIAS"
           echo "action alias $ALIAS -> $TAG ($TARGET)" >> "$GITHUB_STEP_SUMMARY"

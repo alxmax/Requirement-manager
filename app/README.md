@@ -27,7 +27,7 @@ npm run build:viewer # → one self-contained file, installed into the plugin (s
 
 `npm run build:viewer` builds `viewer.html` into **one file** (JS + CSS inlined via
 `vite-plugin-singlefile`) and copies it to `plugin-full/scripts/_map_viewer.html`. That
-file carries a `<!--REQMAP_DATA-->` marker. The stdlib engine (`reqmap.py map`) swaps
+file carries a `<!--REQMAP_DATA-->` marker. The stdlib engine (`reqmap.py sync`) swaps
 the marker for `<script>window.__REQMAP_DATA__ = {…this repo's graph…}</script>` and
 writes `requirements/_map.html` — the **same app** as `npm run dev`, but a single file
 you open by double-click, no server, no npm. `loadData()` reads the inlined data first,
@@ -35,7 +35,7 @@ then a fetched `_map.json`; with neither, the app says there is no map and names
 command that writes one.
 
 Re-run `npm run build:viewer` only when the **app UI** changes (it re-bakes the
-template). Day-to-day, `reqmap.py map` refreshes the **data** in `_map.html`.
+template). Day-to-day, `reqmap.py sync` refreshes the **data** in `_map.html`.
 
 ## Data: fed by the engine
 
@@ -46,13 +46,13 @@ To drive it with live registry data:
 
 ```bash
 # 1. emit the registry graph from the engine
-python ../plugin-full/scripts/reqmap.py export      # writes requirements/_map.json
+python ../plugin-full/scripts/reqmap.py sync        # writes requirements/_map.json
 
 # 2. copy it into the app
 npm run sync                                    # → public/data.json
 ```
 
-`reqmap.py export` emits the same `{nodes, edges}` graph that drives the
+`reqmap.py sync` emits the same `{nodes, edges}` graph that drives the
 engine's `_map.html`; `src/lib/loadData.js` adapts each node to the app's
 requirement shape. Coverage and git dates are *derived in the viewer* (as the
 design specifies) — they are never stored.
