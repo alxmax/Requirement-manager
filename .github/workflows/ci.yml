@@ -405,7 +405,7 @@ jobs:
           bytes=$(wc -c < docs/map.html)
           echo "docs/map.html is $bytes bytes"
           [ "$bytes" -ge 10000 ] || { echo "::error::docs/map.html is only $bytes bytes — refusing to publish a blank map"; exit 1; }
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: docs
       - id: deployment
