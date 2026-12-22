@@ -304,7 +304,7 @@ CASE-4 — a valid tested-by link produces no test-link warning
 
 ---
 id: REQ-TESTLINK-1166
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

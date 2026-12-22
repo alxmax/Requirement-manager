@@ -23953,7 +23953,7 @@
       "id": "REQ-TESTLINK-1166",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Recognizing Kotlin, Java, C#, Swift and Scala tests",
       "intent": "The scan reads tags in these languages, so a `tested-by:` tag there becomes a link. While the check did not know how they declare a test, every such link warned on every gate, and a warning that is always there hides the next real one. Each marker is tied to its own file extension, because `test(` or `@Test` in prose or in another language says nothing.",
@@ -23995,12 +23995,7 @@
       "test_exempt": null,
       "milestone": "v8.36",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -33345,13 +33340,13 @@
     "score": 98,
     "total": 393,
     "scored": 371,
-    "healthy": 363,
+    "healthy": 364,
     "exempt": 5,
     "deprecated": 22,
-    "confirmed": 363,
+    "confirmed": 364,
     "implemented": 361,
     "tested": 362,
-    "drafts": 8,
+    "drafts": 7,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -33359,7 +33354,7 @@
     "gate_errors": 0,
     "gate_link_sync_clean": true,
     "reviewed_score": 100,
-    "reviewed_total": 363,
+    "reviewed_total": 364,
     "unhealthy": [
       {
         "id": "REQ-CLARIFY-1164",
@@ -33391,13 +33386,6 @@
       },
       {
         "id": "REQ-REVISION-1159",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-TESTLINK-1166",
         "status": "draft",
         "why": [
           "not confirmed"
