@@ -1,8 +1,12 @@
 // implements: ARCH-VIEWER-007
 // tested-by: REQ-VIEWER-1167
-/* Render smoke test, part: problems and questions grouped by module. Each
+// tested-by: REQ-VIEWER-1168
+/* Render smoke test, part: problems and questions grouped by module, and the
+ * layout that fits a phone. Each
  * check adopts its own fixture and the real export is put back at the end. */
 import { renderToString } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 import { adoptMapExport } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
@@ -12,6 +16,7 @@ import { DE } from "../../src/lib/i18n.de.js";
 import { ProblemsView } from "../../src/views/ProblemsView.jsx";
 import { QuestionsView } from "../../src/views/QuestionsView.jsx";
 import { ModuleGroups } from "../../src/views/problems/ModuleGroups.jsx";
+import { QuestionChart } from "../../src/views/report/QuestionChart.jsx";
 import { json, noop, test } from "./harness.jsx";
 
 const Q = (basis) => ({ rule: "r-" + basis, severity: "advisory", basis,
@@ -116,3 +121,30 @@ test("modules: a satisfies cycle or an unknown id does not break the grouping", 
 })());
 test("modules: the new words are translated", Boolean(RO["No module"] && DE["No module"]));
 adoptMapExport({ nodes: json.nodes.map(adaptNode), health: null });
+
+// ---- every page fits a phone's width ---------------------------------------
+const css = readFileSync(resolve(process.cwd(), "src/styles/app.css"), "utf8");
+/** The rules inside every `@media (max-width: Npx)` block, joined. */
+const upTo = (px) => css.split(`@media (max-width: ${px}px) {`).slice(1).map((b) => {
+  let depth = 1;
+  let i = 0;
+  while (depth && i < b.length) { depth += { "{": 1, "}": -1 }[b[i]] || 0; i++; }
+  return b.slice(0, i - 1);
+}).join("\n");
+const [narrow, phone] = [upTo(820), upTo(600)];
+// verifies: REQ-VIEWER-1168#CASE-1
+test("phone: the shell and the Explorer are one column no wider than the screen",
+  [".app", ".body", ".explorer"].every((c) => narrow.includes(
+    `${c} { grid-template-columns: minmax(0, 1fr);`)));
+// verifies: REQ-VIEWER-1168#CASE-2
+test("phone: the tab bar wraps and the top bar gives way",
+  narrow.includes(".tabbar, .tab-legend { flex-wrap: wrap; }")
+    && /\.search \{[^}]*min-width: 0/.test(narrow)
+    && phone.includes(".brand .wm, .repo { display: none; }"));
+const drawn = renderToString(<QuestionChart
+  split={[{ prio: "low", confirmed: 151, other: 23 }]} />);
+const bars = [...drawn.matchAll(/<rect x="([\d.]+)" y="\d+" width="([\d.]+)"/g)]
+  .map((m) => Number(m[1]) + Number(m[2]));
+// verifies: REQ-VIEWER-1168#CASE-3
+test("phone: the questions chart leaves its end label room",
+  drawn.includes('<svg width="560"') && Math.round(Math.max(...bars)) === 560 - 136);

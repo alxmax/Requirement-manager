@@ -2588,7 +2588,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:475"
+          "loc": "app/src/styles/app.css:484"
         },
         {
           "role": "implements",
@@ -2714,7 +2714,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:533"
+          "loc": "app/src/styles/app.css:542"
         },
         {
           "role": "implements",
@@ -22083,7 +22083,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_revisions.py:64"
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:68"
         },
         {
           "role": "implements",
@@ -22298,7 +22298,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_revisions.py:64"
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:68"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:211"
         },
         {
           "role": "implements",
@@ -22375,7 +22379,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_revisions.py:132"
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:136"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:235"
         },
         {
           "role": "implements",
@@ -22454,7 +22462,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:589"
+          "loc": "app/src/styles/app.css:599"
         },
         {
           "role": "implements",
@@ -22462,11 +22470,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_revisions.py:197"
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:273"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_revisions.py:217"
+          "loc": "plugin-full/scripts/test_reqmap_revisions.py:293"
         },
         {
           "role": "implements",
@@ -25003,6 +25011,7 @@
         "Each Report section between the counts and the recommendations holds what its title says: the summary, how the map was checked, the problem types and the deliverables. [[REQ-VIEWER-1153]]",
         "The Report's numbers carry a bug chart and a questions chart, each filtered by priority. [[REQ-VIEWER-1155]]",
         "Problems and questions are listed under the module they belong to, when the map names modules. [[REQ-VIEWER-1167]]",
+        "On a phone every page fits the width of the screen. [[REQ-VIEWER-1168]]",
         "The Report page also reads an audit: its session, its findings by kind apart from the questions, the trace's reach and test suggestions, the corpus's defects, and downloads as Markdown. [[REQ-VIEWER-1145]]",
         "The viewer shows the engine's health and design readings as two rings in the rail, displaying the numbers it was given rather than computing its own. [[REQ-VIEWER-969]]",
         "Each rail reading opens the rows behind its number in Problems, filterable by the reason each row is there. [[REQ-VIEWER-1084]]",
@@ -25081,7 +25090,8 @@
         "REQ-VIEWER-1151",
         "REQ-VIEWER-1152",
         "REQ-VIEWER-1155",
-        "REQ-VIEWER-1167"
+        "REQ-VIEWER-1167",
+        "REQ-VIEWER-1168"
       ],
       "members": [
         {
@@ -26685,7 +26695,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:535"
+          "loc": "app/src/styles/app.css:544"
         },
         {
           "role": "implements",
@@ -26756,7 +26766,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/styles/app.css:579"
+          "loc": "app/src/styles/app.css:588"
         },
         {
           "role": "implements",
@@ -27124,6 +27134,78 @@
           "quote": "",
           "question": "There are 9 clauses and 6 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-VIEWER-1168",
+      "layer": "feature",
+      "level": "code",
+      "status": "confirmed",
+      "area": "REQ",
+      "title": "Every page fits a phone's width",
+      "intent": "On a phone the top bar needed 607 pixels, so the browser made every page that wide and the reader had to scroll sideways to read a line. Reading a map on a phone is reading text, and text should wrap at the edge of the screen.",
+      "contract": [
+        "From 360px of width up, no page is wider than the screen. Only the Roadmap's plan scrolls sideways, inside its own frame.",
+        "At 820px or less a tab bar wraps onto more lines, and the repository's name is cut before the search box is.",
+        "At 600px or less the top bar shows the logo, the search box, the language and the theme.",
+        "The Report's charts are as wide as the space they are given, down to 260px, and the questions chart is at most 560px."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — the shell's column stops at the screen\n  Given  the viewer's stylesheet\n  When   its rules for 820px or less are read\n  Then   the app, its body and the Explorer each have one `minmax(0, 1fr)` column\n\nCASE-2 — the bars give way\n  Given  the same rules\n  When   the rules for 820px and for 600px are read\n  Then   the tab bar wraps, the search box may shrink, and at 600px the product's and the\n         repository's names are hidden\n\nCASE-3 — the charts follow their space\n  Given  a questions chart whose longest bar is labelled `174 (151 on confirmed)`\n  When   it is drawn before its space is measured\n  Then   it is 560px wide, and the bar leaves 136px for the label",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-VIEWER-007"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/modules.jsx:3"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/styles/app.css:463"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/views/problems/BugChart.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/views/report/QuestionChart.jsx:2"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [],
+      "clauses": 3,
+      "covered": 3,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 4 clauses and 3 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        },
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
         }
       ]
     },
@@ -30216,6 +30298,10 @@
       "ARCH-VIEWER-007"
     ],
     [
+      "REQ-VIEWER-1168",
+      "ARCH-VIEWER-007"
+    ],
+    [
       "ARCH-VIEWERFILE-074",
       "SYS-VISUAL-106"
     ],
@@ -32741,7 +32827,7 @@
     },
     {
       "month": "2026-12",
-      "count": 27,
+      "count": 28,
       "first": "2026-12-03",
       "last": "2026-12-22",
       "versions": [
@@ -32771,11 +32857,20 @@
         "v8.36.7",
         "v8.36.8",
         "v8.36.9",
-        "v8.37.0"
+        "v8.37.0",
+        "v8.37.1"
       ],
       "landmark": "v8.37.0",
       "headline": "Problems and questions are listed by module, as bugs already were",
       "entries": [
+        {
+          "version": "v8.37.1",
+          "date": "2026-12-22",
+          "headline": "Every page of the viewer fits a phone's width",
+          "body": "**Every page of the viewer fits a phone's width.**\n\n- The top bar needed 607 pixels and widened every page. On a narrow screen it now shrinks, tab bars wrap, and the Report's charts follow the space they have. From 360 pixels up, only the Roadmap's plan scrolls sideways, inside its frame.\n- The contract history (`gate --show ID --history`) has unit tests beside its git ones.",
+          "first_commit": "2026-12-22",
+          "last_commit": "2026-12-22"
+        },
         {
           "version": "v8.37.0",
           "date": "2026-12-22",
@@ -33402,14 +33497,14 @@
   },
   "health": {
     "score": 100,
-    "total": 394,
-    "scored": 372,
-    "healthy": 372,
+    "total": 395,
+    "scored": 373,
+    "healthy": 373,
     "exempt": 5,
     "deprecated": 22,
-    "confirmed": 372,
-    "implemented": 362,
-    "tested": 363,
+    "confirmed": 373,
+    "implemented": 363,
+    "tested": 364,
     "drafts": 0,
     "orphans": 0,
     "untested": 0,
@@ -33569,7 +33664,7 @@
       "code_files": 221,
       "tagged_files": 214,
       "production_files": 177,
-      "drift_files": 113
+      "drift_files": 111
     },
     "suggestions": {},
     "hygiene": {

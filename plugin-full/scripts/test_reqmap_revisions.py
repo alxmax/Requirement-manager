@@ -5,6 +5,7 @@ Part of the `test_reqmap` suite — run it through the aggregator
 (`python scripts/test_reqmap.py`), or on its own with
 `python -m unittest test_reqmap_revisions`.
 """
+import io
 import json
 import os
 import shutil
@@ -12,8 +13,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from reqmap_engine import revisions  # noqa: E402
 from reqmap_engine.revisions import _blob_texts, requirement_history
 
 ENGINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reqmap.py")
@@ -192,6 +196,78 @@ class TheHistorySaysWhereGitCannotAnswer(unittest.TestCase):  # tested-by: REQ-R
         bad = _run(d, "gate", "--show", "NOPE-000", "--history", "--json")
         self.assertEqual(bad.returncode, 1)
         self.assertIn("error", json.loads(bad.stdout))
+
+
+def _history(rid, *texts, current=None, deleted=""):
+    """The history of `rid` over one file's texts, oldest first, with no
+    repository: `deleted` stands for git's answer about the first commit."""
+    commits = [("c{}".format(i), "2026-01-0{}".format(i), "edit {}".format(i), REL)
+               for i in range(1, len(texts) + 1)]
+    blobs = {"{}:{}".format(c[0], REL): t for c, t in zip(commits, texts)}
+    with mock.patch.object(revisions, "_git", return_value=deleted):
+        return revisions._history_in("top", commits, blobs, rid, current)
+
+
+class RevisionsFromTexts(unittest.TestCase):  # tested-by: REQ-REVISION-1157 @unit
+
+    def test_a_unit_is_a_clause_a_label_or_a_case_with_its_continuation(self):
+        body = ("## Description\n> why, not a unit\n\n- first clause\n  goes on\n"
+                "**Limits**\n- second\n\n## Cases\nCASE-1 — it holds\n  Given  a\n\n"
+                "## Context\n- not a clause\n")
+        self.assertEqual(revisions.contract_units(body), [
+            "first clause goes on", "**Limits**", "second", "CASE-1 — it holds Given  a"])
+
+    def test_only_a_contract_change_is_a_revision(self):
+        # verifies: REQ-REVISION-1157#CASE-1
+        one = _block(RID, "A.")
+        hist = _history(RID, one, _block(RID, "A.", intent="A better why."),
+                        one + "\n" + _block("REQ-X-002", "B."))
+        self.assertEqual((len(hist["revisions"]), hist["commits"]), (1, 3))
+
+    def test_an_earlier_wording_that_returns_is_a_new_revision(self):
+        # verifies: REQ-REVISION-1157#CASE-2  # verifies: REQ-REVISION-1157#CASE-3
+        revs = _history(RID, *(_block(RID, c) for c in ("A.", "A.", "B.", "A.")))["revisions"]
+        self.assertEqual([(r["rev"], r["commit"]) for r in revs],
+                         [(1, "c1"), (2, "c3"), (3, "c4")])
+        self.assertEqual((revs[1]["removed"], revs[1]["added"]), (["A."], ["B."]))
+
+
+class TrailEndsFromTexts(unittest.TestCase):  # tested-by: REQ-REVISION-1158 @unit
+
+    def _printed(self, hist, rid):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            revisions.print_history(hist, rid)
+        return out.getvalue()
+
+    def test_an_unavailable_history_numbers_no_revision(self):
+        # verifies: REQ-REVISION-1158#CASE-1
+        out = self._printed(revisions._unavailable("shallow clone"), RID)
+        self.assertEqual(out.strip(), "History: unavailable (shallow clone)")
+
+    def test_an_id_that_appears_late_ends_the_trail_there(self):
+        # verifies: REQ-REVISION-1158#CASE-2
+        hist = _history("ARCH-X-001", _block(RID, "A."), _block("ARCH-X-001", "A."))
+        self.assertEqual(hist["trail_end"], {
+            "commit": "c2", "file_created": False, "gone_in_same_commit": [RID]})
+        self.assertIn("trail ends at c2: ARCH-X-001 is not in this file before it; "
+                      "deleted in the same commit: " + RID,
+                      self._printed(hist, "ARCH-X-001"))
+
+    def test_files_deleted_at_birth_are_named_same_number_first(self):
+        # verifies: REQ-REVISION-1158#CASE-3
+        hist = _history(RID, _block(RID, "A."), deleted=(
+            "D\trequirements/REQ-A-009.md\nA\t{}\nD\trequirements/OLD-Z-001.md\n".format(REL)))
+        self.assertTrue(hist["trail_end"]["file_created"])
+        self.assertEqual(hist["trail_end"]["gone_in_same_commit"], ["OLD-Z-001", "REQ-A-009"])
+
+    def test_an_uncommitted_edit_is_said_and_newest_comes_first(self):
+        # verifies: REQ-REVISION-1158#CASE-4
+        edited = _block(RID, "C.").split("---\n", 2)[2]
+        hist = _history(RID, _block(RID, "A."), _block(RID, "B."), current=edited)
+        out = self._printed(hist, RID)
+        self.assertIn("the contract differs from r2 (uncommitted)", out)
+        self.assertLess(out.index("  r2 "), out.index("  r1 "))
 
 
 class BlobTextsWithSpaces(unittest.TestCase):  # tested-by: REQ-REVISION-1159 @unit
