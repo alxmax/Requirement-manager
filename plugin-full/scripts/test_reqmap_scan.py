@@ -2042,7 +2042,7 @@ class FenceOpeners(unittest.TestCase):  # tested-by: REQ-SCAN-992 @unit
                                "    ```", tag_line.format(2), ""]))
         self.assertEqual([["implements", "AB-CD-002", 6]], R.tags._scan_file_tags(fp))
 
-    def test_an_unclosed_list_fence_ends_with_its_item(self):  # verifies: REQ-SCAN-992#CASE-8
+    def test_an_unclosed_list_fence_ends_with_its_item(self):  # verifies: REQ-SCAN-992#CASE-7
         for item, after in (("- ~~~text\n  ## x\n\n  y", "- b"), ("- a\n  - ```\n    x", "  - b"),
                             ("-\t```\n\tx", "- b"), ("- - ```\n    x", "  - b"),
                             ("- ~~~\n  x", "- ~~~\n  x\n  ~~~\n- b")):

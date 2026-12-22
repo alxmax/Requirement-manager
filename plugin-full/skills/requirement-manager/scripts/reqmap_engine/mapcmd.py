@@ -166,7 +166,8 @@ def _strip_generated(text):
     A release's `first_commit` / `last_commit` go too. They are read from git
     tags, and the release job pushes a tag with no commit, so a map committed
     before the tag went stale on `main` after every release worked on for
-    more than a day. The published map is rebuilt with the tags."""
+    more than a day. The published map is rebuilt with every tag pushed by then;
+    the newest release gets its span on the next push to `main`."""
     try:
         payload = json.loads(text)
     except ValueError:
@@ -174,8 +175,10 @@ def _strip_generated(text):
     if isinstance(payload, dict) and "nodes" in payload:
         for key in ("engine_version", "repo", "branch", "design", "trace"):
             payload.pop(key, None)
-        for month in payload.get("history") or []:
-            for entry in (month.get("entries") or []) if isinstance(month, dict) else []:
+        months = payload.get("history")
+        for month in months if isinstance(months, list) else []:
+            entries = month.get("entries") if isinstance(month, dict) else None
+            for entry in entries if isinstance(entries, list) else []:
                 if isinstance(entry, dict):
                     entry.pop("first_commit", None)
                     entry.pop("last_commit", None)

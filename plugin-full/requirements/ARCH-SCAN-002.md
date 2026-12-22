@@ -324,15 +324,9 @@ CASE-6 — a JS or TS string is masked, a comment is not
 
 CASE-7 — inline code and a list-item fence hide no later tag
   Given  a `.md` file with a line reading ```` ```done``` ````, then a fence opened as `- ```text`
-         and closed by an indented line, then a tag
+         and closed by an indented line or by the end of its item, then a tag
   When   the member scan runs
   Then   the tag after both is a member and a tag inside the fence is not
-
-CASE-8 — an unclosed list-item fence ends with its item
-  Given  a fence opened as `- ```text` with an indented example and no closing line, then an
-         unindented line
-  When   the file is read
-  Then   the unindented line is read, and the example is not
 
 --------------------
 

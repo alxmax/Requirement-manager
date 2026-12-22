@@ -480,8 +480,8 @@
       "plugin-full/scripts/reqmap_engine/memberspans.py#_span_sha": "2201c9b41fbdeaa1c45487e171c048fb336e6bce56883b21b5aed5ee9416570b"
     },
     "REQ-MODULEFILE-056": {
-      "plugin-full/scripts/reqmap_engine/parse.py": "7a80b1ea0cab2659ad3944750ce9630440d3759f3743331d99bc86178dcc4998",
-      "plugin-full/scripts/reqmap_engine/parse.py#split_requirement_blocks": "2a04d6f568df2af1bce0d00f6d875a5e99fc596d391a1fbe43cdef3e2223ecdd",
+      "plugin-full/scripts/reqmap_engine/parse.py": "e26b68fed04a8949777791ef86471c5ba4777def091de04d734f05c015834ec2",
+      "plugin-full/scripts/reqmap_engine/parse.py#split_requirement_blocks": "174a11ca7fc253da9815091139114fc16fafd1a3323094065244fdd07800e6c9",
       "plugin-full/scripts/reqmap_engine/text.py#_req_file": "1a19ea5daf75024dece666f55bc42bc0794ecb00fb270d72ea59753a332df216"
     },
     "REQ-MUTATION-1160": {
