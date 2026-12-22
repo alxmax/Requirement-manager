@@ -183,6 +183,8 @@ def _run(groups, root, timeout):
     each test file's own directory, where their dotted ids import."""
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
     for d in sorted(groups):
+        if not os.path.isdir(os.path.join(root, d)):
+            return "fail"           # the test's folder is not in git
         try:
             r = subprocess.run(
                 [sys.executable, "-X", "utf8", "-B", "-m", "unittest",
@@ -270,6 +272,13 @@ def mutation_report(ws, rid, max_mutants=None):  # implements: REQ-MUTATION-1160
         rec["guard"] = "not a git work tree: nothing to copy"
         return _tally(rec, sites, {})
     try:
+        for fp in sorted(sources):
+            if not os.path.isfile(os.path.join(root, fp)):
+                del sources[fp]
+                rec["skipped"].append({"file": fp, "line": 0,
+                                       "reason": "not in git"})
+        sites = [s for s in sites if s[0] in sources]
+        rec["generated"] = len(sites)
         timeout = _guards(rec, groups, sources, root)
         outcomes = {} if timeout is None else _score(
             sites[:rec["max"]], sources, groups, root, timeout)
