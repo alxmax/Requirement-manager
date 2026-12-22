@@ -32,6 +32,7 @@ Every bullet below is binding.
 - Each Report section between the counts and the recommendations holds what its title says: the summary, how the map was checked, the problem types and the deliverables. [[REQ-VIEWER-1153]]
 - The Report's numbers carry a bug chart and a questions chart, each filtered by priority. [[REQ-VIEWER-1155]]
 - Problems and questions are listed under the module they belong to, when the map names modules. [[REQ-VIEWER-1167]]
+- On a phone every page fits the width of the screen. [[REQ-VIEWER-1168]]
 - The Report page also reads an audit: its session, its findings by kind apart from the questions, the trace's reach and test suggestions, the corpus's defects, and downloads as Markdown. [[REQ-VIEWER-1145]]
 - The viewer shows the engine's health and design readings as two rings in the rail, displaying the numbers it was given rather than computing its own. [[REQ-VIEWER-969]]
 - Each rail reading opens the rows behind its number in Problems, filterable by the reason each row is there. [[REQ-VIEWER-1084]]
@@ -1889,3 +1890,49 @@ CASE-6 — printed, every group is open
   Given  two groups
   When   the page is printed
   Then   both are open
+
+
+--------------------
+
+
+---
+id: REQ-VIEWER-1168
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-VIEWER-007]
+---
+
+# Every page fits a phone's width
+
+## Description
+> On a phone the top bar needed 607 pixels, so the browser made every page that wide and the
+> reader had to scroll sideways to read a line. Reading a map on a phone is reading text, and
+> text should wrap at the edge of the screen.
+
+Every bullet below is binding.
+- From 360px of width up, no page is wider than the screen. Only the Roadmap's plan scrolls
+  sideways, inside its own frame.
+- At 820px or less a tab bar wraps onto more lines, and the repository's name is cut before
+  the search box is.
+- At 600px or less the top bar shows the logo, the search box, the language and the theme.
+- The Report's charts are as wide as the space they are given, down to 260px, and the
+  questions chart is at most 560px.
+
+## Cases
+CASE-1 — the shell's column stops at the screen
+  Given  the viewer's stylesheet
+  When   its rules for 820px or less are read
+  Then   the app, its body and the Explorer each have one `minmax(0, 1fr)` column
+
+CASE-2 — the bars give way
+  Given  the same rules
+  When   the rules for 820px and for 600px are read
+  Then   the tab bar wraps, the search box may shrink, and at 600px the product's and the
+         repository's names are hidden
+
+CASE-3 — the charts follow their space
+  Given  a questions chart whose longest bar is labelled `174 (151 on confirmed)`
+  When   it is drawn before its space is measured
+  Then   it is 560px wide, and the bar leaves 136px for the label

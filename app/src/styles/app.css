@@ -456,19 +456,28 @@ h1 .i18n-badge { font-size: 12px; }
 [data-shape="crisp"] .topbar, [data-shape="crisp"] .node { border-radius: 0; }
 
 @media (max-width: 820px) {
-  .body { grid-template-columns: 1fr; }
   .rail { display: none; }
   .map-wrap.with-panel { grid-template-columns: 1fr; }
   .panel { position: fixed; inset: 52px 0 0 auto; width: min(400px,92vw); z-index: 50; box-shadow: var(--shadow-pop); }
-  .search { width: 180px; }
+  /* No page is wider than the screen: the shell's column stops at it, the top
+     bar's parts shrink, and a tab bar wraps.  implements: REQ-VIEWER-1168 */
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .body { grid-template-columns: minmax(0, 1fr); }
+  .repo { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .search { flex: 1 1 180px; width: auto; min-width: 0; }
+  .topbar .spacer { display: none; }
+  .tabbar, .tab-legend { flex-wrap: wrap; }
   .spec { padding: 16px 14px 48px; }
   .spec-sheet { padding: 24px 20px 28px; border-radius: var(--radius-2); }
   /* Narrow: the outline and the document stack, each scrolling on its own. */
-  .explorer { grid-template-columns: 1fr; grid-template-rows: minmax(160px, 38%) minmax(0, 1fr); overflow: auto; }
+  .explorer { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(160px, 38%) minmax(0, 1fr); overflow: auto; }
   .ex-pane { border-right: none; border-bottom: 1px solid var(--border-soft); }
-  .ex-link-group { grid-template-columns: 1fr; gap: 2px; }
+  .ex-link-group { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .prob-row { grid-template-columns: 72px 1fr; }
   .prob-loc { display: none; }
+}
+@media (max-width: 600px) {
+  .brand .wm, .repo { display: none; }
 }
 
 /* ---- Known bugs, by module ----------------------------------------------- */
@@ -554,7 +563,7 @@ h1 .i18n-badge { font-size: 12px; }
 .rep-concl { margin: 0; padding-left: 22px; }
 .rep-concl li { margin: 0 0 12px; }
 .rep-concl b { color: var(--fg); }
-.rep-charts { display: grid; gap: 22px; margin-top: 18px; }
+.rep-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 18px; }
 .rep-chart { margin: 0; font: var(--text-small); color: var(--fg); }
 .rep-chart svg { display: block; overflow: visible; margin-top: 6px; }
 .rep-chart-label { fill: var(--fg-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -585,6 +594,7 @@ h1 .i18n-badge { font-size: 12px; }
 .rep-chip[open] { flex-basis: 100%; }
 .rep-chip[open] > .rep-ids { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 8px; }
 @media (max-width: 1000px) { .rep-toc { display: none; } .rep-page.problems { padding: 28px 24px; } }
+@media (max-width: 600px) { .rep-layout { padding: 12px 12px 40px; } .rep-page.problems { padding: 20px 12px; } .rep-page .bug-chart { padding: 14px 10px 10px; } }
 @media (max-width: 820px) { .bug-form { grid-template-columns: minmax(0, 1fr); } .bug-mix { margin-left: 0; width: 100%; } }
 /* implements: REQ-REVISION-1159 — a requirement's contract revisions */
 .spec .history-sec .rev { margin: 4px 0; }

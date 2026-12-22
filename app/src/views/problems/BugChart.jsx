@@ -1,4 +1,5 @@
 // implements: REQ-BUGS-1154
+// implements: REQ-VIEWER-1168
 /* The weekly table as a trend: what was fixed so far against what is still
  * open, on one axis from 0. The table above stays the data view; the chart
  * never names a line by colour alone (legend, end labels, tooltip). */
@@ -28,7 +29,7 @@ export function niceTicks(max, count = 4) {
 }
 
 /** The rendered content width of `ref`, `fallback` until it is measured. */
-function useWidth(ref, fallback) {
+export function useWidth(ref, fallback) {
   const [width, setWidth] = useState(fallback);
   useEffect(() => {
     const el = ref.current;

@@ -1,7 +1,7 @@
 ---
 generated: 2026-12-22
 engine: 2026-12-22.6
-nodes: 394
+nodes: 395
 edges: 132
 design pass-rate: 96% (156/162 source files without a design candidate)
 ---
@@ -395,6 +395,7 @@ graph LR
     REQ_VIEWER_1152["Bugs and questions export as a spreadsheet<br><small>REQ-VIEWER-1152</small>"]
     REQ_VIEWER_1155["The Report draws bugs and questions<br><small>REQ-VIEWER-1155</small>"]
     REQ_VIEWER_1167["Problems and questions are grouped by module<br><small>REQ-VIEWER-1167</small>"]
+    REQ_VIEWER_1168["Every page fits a phone's width<br><small>REQ-VIEWER-1168</small>"]
     REQ_VIEWER_940["Writing _map.html from the vendored template<br><small>REQ-VIEWER-940</small>"]
     REQ_VIEWER_941["Escaping the inlined graph for embedded ‹script›<br><small>REQ-VIEWER-941</small>"]
     REQ_VLEVEL_944["A tested-by tag may carry a level suffix<br><small>REQ-VLEVEL-944</small>"]
@@ -1025,8 +1026,8 @@ graph LR
   ARCH_SHOW_015["Single-requirement dossier<br><small>ARCH-SHOW-015</small>"]
   f_plugin_full_scripts_test_reqmap_report_py_1253_4084["plugin-full/scripts/test_reqmap_report.py:1253-4084"]
   ARCH_SHOW_015 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_1253_4084
-  f_plugin_full_scripts_test_reqmap_revisions_py_64["plugin-full/scripts/test_reqmap_revisions.py:64"]
-  ARCH_SHOW_015 -->|tested-by| f_plugin_full_scripts_test_reqmap_revisions_py_64
+  f_plugin_full_scripts_test_reqmap_revisions_py_68["plugin-full/scripts/test_reqmap_revisions.py:68"]
+  ARCH_SHOW_015 -->|tested-by| f_plugin_full_scripts_test_reqmap_revisions_py_68
   f_plugin_full_scripts_reqmap_engine_revisions_py_154["plugin-full/scripts/reqmap_engine/revisions.py:154"]
   ARCH_SHOW_015 -->|implements| f_plugin_full_scripts_reqmap_engine_revisions_py_154
   f_plugin_full_scripts_reqmap_engine_show_py_11_109["plugin-full/scripts/reqmap_engine/show.py:11-109"]
@@ -1272,7 +1273,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>73 caps</small>"]
-  a_REQ["REQ<br><small>311 caps</small>"]
+  a_REQ["REQ<br><small>312 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH

@@ -170,8 +170,8 @@
       "reason": "exemptions removed: cases moved to the children that own them, engine/viewer halves split, no code behaviour changed"
     },
     "ARCH-VIEWER-007": {
-      "hash": "b7ade0abc7b9",
-      "reason": "Problems and questions are grouped by module: one new obligation, REQ-VIEWER-1167"
+      "hash": "d88b22a34595",
+      "reason": "On a phone every page fits the screen: one new obligation, REQ-VIEWER-1168"
     },
     "ARCH-VLEVEL-037": {
       "hash": "808bb64c07a9",
