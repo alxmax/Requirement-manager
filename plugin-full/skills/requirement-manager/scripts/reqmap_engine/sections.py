@@ -54,27 +54,41 @@ _NORMATIVE_HEADING_RE = re.compile(
 # CommonMark fence opener/closer, shared by the tag scanner, the requirement-block
 # split and the section reader
 _FENCE_RE = re.compile(r'^(`{3,}|~{3,})')
+# A fence may open on a list item (`- ```text`), never close on one.
+_LIST_MARKER_RE = re.compile(r"^(?:([-*+]|\d{1,9}[.)])[ \t]+)+")
 # A line of dashes: the `--------------------` that separates two requirements
 # in a module file rides along on the block BEFORE it. `_body_lines` drops it,
 # so no section reader sees it as text.
 _BLOCK_SEP_RE = re.compile(r"^-{3,}$")
 
 
-def _fence_transition(stripped, fence):
+def _fence_transition(line, fence):
     # implements: ARCH-SCAN-002  # implements: REQ-SCAN-908
     # implements: REQ-SCAN-992
     """(new_fence, is_marker) for one prose line: `is_marker` is True when
-    `stripped` is a fence opener/closer line itself (so the caller skips
+    `line` is a fence opener/closer line itself (so the caller skips
     yielding it), and `new_fence` is the fence state to carry into the next
-    line."""
-    fm = _FENCE_RE.match(stripped)
+    line: None, or (marker, column of its list marker or -1, column of the
+    fence). Text no deeper than the list marker is outside the item, so it
+    ends a fence that was never closed. `line` keeps its indentation."""
+    line = line.expandtabs(4)
+    stripped = line.lstrip()
+    indent = len(line) - len(stripped)
+    if fence and stripped and indent <= fence[1]:
+        fence = None
+    item = None if fence else _LIST_MARKER_RE.match(stripped)
+    fm = _FENCE_RE.match(stripped[item.end():] if item else stripped)
     if not fm:
         return fence, False
     marker = fm.group(1)
-    rest = stripped[len(marker):].strip()
+    rest = fm.string[len(marker):].strip()
     if fence is None:
-        return marker, True
-    if marker[0] == fence[0] and len(marker) >= len(fence) and not rest:
+        if marker[0] == "`" and "`" in rest:
+            return None, False   # ```inline``` code, not an opener
+        if not item:
+            return (marker, -1, indent), True
+        return (marker, indent + item.start(1), indent + item.end()), True
+    if marker[0] == fence[0][0] and len(marker) >= len(fence[0]) and not rest:
         return None, True   # closer must be bare (no info string)
     return fence, False
 
@@ -112,7 +126,7 @@ def _walk_body(body):
     fence = None
     for line in body.splitlines():
         s = line.strip()
-        fence, marker = _fence_transition(s, fence)
+        fence, marker = _fence_transition(line, fence)
         if fence or marker or _BLOCK_SEP_RE.match(s):
             continue
         yield s.startswith("## "), line

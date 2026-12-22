@@ -166,7 +166,7 @@ def _strip_py_strings(s):
             q = s[i:i+3]
             out.append('   ')    # mask the opening delimiter
             i += 3
-            j = s.find(q, i)
+            j = _triple_end(s, q, i)
             if j == -1:
                 out.append(' ' * (n - i))
                 return ''.join(out), q
@@ -185,6 +185,12 @@ def _strip_py_strings(s):
 
 
 JS_EXTS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
+_TRIPLE_END_RE = {q: re.compile(r"\\.|" + q) for q in ('"""', "'''")}
+
+
+def _triple_end(s, q, i):  # implements: REQ-SCAN-992
+    """Index of the closing `q` from `i`, or -1; escaped quotes never close, raw or not."""
+    return next((m.start() for m in _TRIPLE_END_RE[q].finditer(s, i) if m.group() == q), -1)
 
 
 def _close_triple_quote(s, in_triple):
@@ -193,7 +199,7 @@ def _close_triple_quote(s, in_triple):
     """(remaining_text, still_open) for a line continuing a triple-quoted string
     opened on a previous line: None remaining when `in_triple` does not close
     here."""
-    idx = s.find(in_triple)
+    idx = _triple_end(s, in_triple, 0)
     if idx == -1:
         return None, in_triple
     return s[idx + len(in_triple):], None
@@ -229,8 +235,7 @@ def _visible_lines(fp, lines):
     """
     ext = os.path.splitext(fp)[1].lower()
     if ext in PROSE_EXTS:
-        # None = not fenced; else the opening fence string e.g. "```"
-        fence = None
+        fence = None   # not fenced; else the state `_fence_transition` returned
         for i, raw in enumerate(lines, 1):
             s = raw.rstrip("\n\r")
             # Markdown indented code block (>=4 spaces / tab): treat as code so
@@ -239,13 +244,12 @@ def _visible_lines(fp, lines):
             # Checked BEFORE fence detection. HTML has no indented-code concept,
             # so the guard is Markdown-only — an indented tag comment in HTML
             # stays valid.
-            if ext == ".md" and (s.startswith("    ") or s.startswith("\t")):
+            if (ext == ".md" and s.startswith(("    ", "\t"))
+                    and not (fence and fence[1] >= 0
+                             and re.match(r" {0,%d}\S" % (fence[2] + 3), s.expandtabs(4)))):
                 continue
-            stripped = s.lstrip()
-            fence, is_marker = _fence_transition(stripped, fence)
-            if is_marker:
-                continue
-            if fence is None:
+            fence, is_marker = _fence_transition(s, fence)
+            if fence is None and not is_marker:
                 yield i, s
 
     elif ext == ".py":

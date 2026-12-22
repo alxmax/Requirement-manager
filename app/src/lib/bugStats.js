@@ -97,4 +97,4 @@ export function pageOf(items, page, size) {
 
 /** The rows closed in the last `days` days up to `today`. */
 export const fixedSince = (fixed, today, days = 30) => fixed.filter(
-  (b) => b.fixed && stamp(today) - stamp(b.fixed) <= days * DAY);
+  (b) => isFix(b) && b.fixed && stamp(today) - stamp(b.fixed) <= days * DAY);

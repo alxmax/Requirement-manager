@@ -108,8 +108,8 @@ Every bullet below is binding.
 - `search` writes no file. It only reads and prints.
 - `search` reuses the scoring machinery of `dupes` (ARCH-SIMILAR-016). There is never a second
   scoring path.
-- The query and each requirement both reduce to the same bag of words: title, intent line,
-  Contract bullets.
+- The query and each requirement both reduce to the same bag of words: title, every line of
+  the intent quote, Contract bullets. `dupes` reads the quote's first line only.
 - `search` then compares those two bags by cosine over smoothed TF-IDF weights.
 - The map viewer's search box (`app/src/lib/search.js`) ports this exact model, never a
   divergent one, so both surfaces agree on what matches in what order.
@@ -127,7 +127,7 @@ CASE-2 — search scores a pair the same way dupes does
   When   `search` and `dupes` score that same pair
   Then   both report the identical cosine score, since both call `_tfidf` and `_cosine`
 
-CASE-3 — only title, intent line and Contract bullets feed the match
+CASE-3 — only title, intent quote and Contract bullets feed the match
   Given  a requirement whose Notes section mentions a word absent from its title, intent and Contract
   When   a query using only that Notes-only word runs through `search`
   Then   that requirement does not score above the floor on that word alone
@@ -326,7 +326,7 @@ satisfies: [ARCH-SEARCH-036]
 Every bullet below is binding.
 - A query equal to a requirement id returns that requirement, alone, ahead of every ranked result.
 - A query that prefixes or occurs inside ids returns those requirements ahead of the ranked
-  results, capped so a common word cannot crowd the ranking out.
+  results, capped so a common word cannot crowd the ranking out: the first ones in id order.
 - A query that occurs literally in a requirement's title, description or cases returns that
   requirement ahead of the ranked results. `## Context` is excluded, exactly as it is from
   the ranking bag: commentary is not what a requirement is about.
@@ -366,3 +366,8 @@ CASE-5 — the ranked model is untouched
   Given  a query naming no id and appearing literally nowhere
   When   `search` runs
   Then   every result comes from the ranking model, with the same scores as before
+
+CASE-7 — the capped ids are the first in id order
+  Given  four ids holding the query, listed out of order
+  When   the viewer searches
+  Then   its id matches are the first three in id order, as the engine's are

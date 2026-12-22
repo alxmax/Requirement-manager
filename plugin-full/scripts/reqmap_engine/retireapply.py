@@ -1,7 +1,7 @@
 """`sync --retire --apply`: the writes — status, tags, blocks, locks."""
 import os, re, sys
 
-from .author import _set_frontmatter_status
+from .author import _keep_eols, _set_frontmatter_status
 from .locks import load_lock, load_memberlock, save_lock, save_memberlock
 from .parse import load_requirements, split_requirement_blocks
 from .tags import _BACKTICK_RE, TAG_LIST_RE, PROSE_EXTS, _visible_lines
@@ -22,11 +22,13 @@ def _apply_one_retirement(plan, ws, single, delete, as_json):
     # cannot change here.
     live = reqs if single else load_requirements(reqs_dir)
     if cap_id not in live:
-        print("\n{}: already gone, skipped.".format(cap_id))
+        print("\n{}: already gone, skipped.".format(cap_id),
+              file=sys.stderr if as_json else sys.stdout)
         return 0
     if not delete:
         ok, msg = _apply_status(live[cap_id], "deprecated")
-        print("\n" + msg)
+        if not (ok and as_json):  # --json keeps stdout one document
+            print("\n" + msg, file=sys.stderr if as_json else sys.stdout)
         if not ok:
             return 1
         plan["applied"] = True
@@ -116,11 +118,13 @@ def _strip_member_tags(code_root, mem, cap_id, failed=None):
     for rel in sorted(by_file):
         path = os.path.join(code_root or ".", rel.replace("/", os.sep))
         try:
-            with open(path, encoding="utf-8", newline="") as f:
+            # surrogateescape: a byte that is not UTF-8 is written back as is
+            with open(path, encoding="utf-8", errors="surrogateescape",
+                      newline="") as f:
                 text = f.read()
         except OSError as e:
             print("  WARN  cannot read {} to strip its tag(s): {}".format(
-                rel, e))
+                rel, e), file=sys.stderr)
             if failed is not None:
                 failed.append(rel)
             continue
@@ -146,11 +150,12 @@ def _strip_member_tags(code_root, mem, cap_id, failed=None):
         if out == lines:
             continue
         try:
-            with open(path, "w", encoding="utf-8", newline="") as f:
+            with open(path, "w", encoding="utf-8", errors="surrogateescape",
+                      newline="") as f:
                 f.write("".join(out))
         except OSError as e:
             print("  WARN  cannot write {} to strip its tag(s): {}".format(
-                rel, e))
+                rel, e), file=sys.stderr)
             if failed is not None:
                 failed.append(rel)
     return removed
@@ -255,10 +260,7 @@ def _apply_status(r, status):
             r["meta"].get("id", "?"), status)
     with open(r["path"], encoding="utf-8-sig", newline="") as f:
         raw = f.read()
-    orig_lines = raw.splitlines(keepends=True)
-    line_eols = [ln[len(ln.rstrip("\r\n")):] for ln in orig_lines]
-    eol = "\r\n" if "\r\n" in raw else "\n"
-    text = raw.replace("\r\n", "\n") if eol == "\r\n" else raw
+    text = raw.replace("\r\n", "\n")
     blocks = split_requirement_blocks(text)
     if len(blocks) > 1:
         idx = r.get("block", 0)
@@ -268,12 +270,7 @@ def _apply_status(r, status):
         new_text, n = _set_frontmatter_status(text, status)
     if n == 0:
         return False, "could not find a `status:` line in {}".format(r["path"])
-    new_lines = new_text.splitlines()
-    if len(new_lines) == len(line_eols):
-        new_text = "".join(nl + le for nl, le in zip(new_lines, line_eols))
-    elif eol == "\r\n":
-        new_text = new_text.replace("\n", "\r\n")
     with open(r["path"], "w", encoding="utf-8", newline="") as f:
-        f.write(new_text)
+        f.write(_keep_eols(raw, new_text))
     return True, "{}: {} -> {}".format(
         r["meta"].get("id", "?"), cur or "(unset)", status)

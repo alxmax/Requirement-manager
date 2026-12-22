@@ -61,7 +61,8 @@ export default function App() {
   // With no requirement there is nothing to explore yet: open on the problems
   // a first check found.  implements: REQ-CHECK-1133
   const [view, setView] = useState(REQUIREMENTS.length ? "explorer" : "problems");
-  const [selId, setSelId] = useState(() => readHashId() || "ARCH-CHECK-006");
+  const [selId, setSelId] = useState(
+    () => readHashId() || (REQUIREMENTS[0] || {}).id || null);
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("light");
   const [focus, setFocus] = useState(null);

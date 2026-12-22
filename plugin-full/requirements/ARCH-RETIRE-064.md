@@ -125,6 +125,7 @@ Every bullet below is binding.
 - `--apply` refuses on a working tree with uncommitted changes unless `--force`, so the
   retirement is one reviewable diff.
 - An unknown id exits 1.
+- With `--json`, stdout is one JSON document, a refusal included.
 
 ## Cases
 CASE-1 — the default run writes nothing
@@ -146,6 +147,11 @@ CASE-4 — a deprecated dependent does not block
   Given  a requirement whose only dependent already reads `status: deprecated`
   When   `retire --apply` runs without `--force`
   Then   the retirement proceeds
+
+CASE-5 — `--json` keeps stdout one document
+  Given  a confirmed requirement, then the same repository with uncommitted changes
+  When   `retire --apply --json` runs on each
+  Then   stdout parses as JSON both times, the second naming the refusal under `refused`
 
 ---
 id: REQ-RETIRE-962
@@ -175,6 +181,9 @@ Every bullet below is binding.
   the tag keeps the other ids, read with the scanner's own grammar.
 - No function body, class or file of source code is removed on the strength of a tag.
 - The files where the tag was exclusive are reported as code nothing points at any more.
+- `--delete` refuses a requirement read from a `text`, `html`, `csv` or `json` source, naming
+  the file, before any tag is stripped, in the plan-only run too; `--force` does not override
+  it. An `md` source holds native blocks and is cut like any other.
 
 ## Cases
 CASE-1 — a module file keeps its other requirements
@@ -201,6 +210,11 @@ CASE-5 — a tag naming several ids keeps the others
   Given  a line carrying `# implements: W, A, Y`
   When   A is deleted, or W, or Y
   Then   the line keeps the tag with the two other ids, and no id but the deleted one is lost
+
+CASE-6 — a source file is never deleted for one requirement
+  Given  a CSV source of three requirements, each tagged in code
+  When   `retire --delete` runs on one, with and without `--apply`, and with `--force`
+  Then   it exits 1 naming the CSV file, and the file and every tag are unchanged
 
 
 ---
@@ -281,6 +295,7 @@ Every bullet below is binding.
 - A block that cannot be removed makes the retirement fail; its lock entries stay.
 - `applied` is true only when the tags, the block and the lock entries are all gone.
 - A failed step exits 1 and stops the batch: no later requirement is retired.
+- Stripping a tag rewrites a member file that is not UTF-8 with every other byte unchanged.
 
 ## Cases
 CASE-1 — a string literal survives
@@ -308,3 +323,8 @@ CASE-5 — an HTML-comment tag is still cut
   Given  a Markdown member carrying `<!-- implements: X -->` on its own line
   When   `retire --delete --apply` retires X
   Then   the line is gone and the next gate reports no dangling tag
+
+CASE-6 — a member file that is not UTF-8 keeps its bytes
+  Given  a tagged member holding the byte `0xE9`
+  When   `retire --delete --apply` retires the requirement
+  Then   it exits 0, the tag is gone and the byte is still there

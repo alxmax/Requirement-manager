@@ -2017,3 +2017,74 @@ class VendoredEngineIsNotScanned(unittest.TestCase):  # tested-by: REQ-SCAN-1136
         root = os.path.dirname(os.path.dirname(self.ENGINE))
         self.assertTrue(R.scan._is_source_repo(root))
         self.assertFalse(R.scan._is_source_repo(self._repo()))
+
+
+class ScanCacheConfig(unittest.TestCase):  # tested-by: REQ-SCANCACHE-911
+    def test_a_config_change_re_reads_a_cached_file(self):  # verifies: REQ-SCANCACHE-911#CASE-4
+        entry = [{"pattern": r"@req\s+([A-Z][A-Z0-9-]+)", "role": "implements"}]
+        with tempfile.TemporaryDirectory() as d:
+            rq = os.path.join(d, "requirements")
+            os.makedirs(rq)
+            _write(os.path.join(d, "a.c"), "/* @req AAA-B-001 */\n")
+            for tags in ([], entry, []):
+                with mock.patch.object(R.cfg, "TRACE_TAGS", tags):
+                    self.assertEqual(R.scan_members(d, rq, cache=True),
+                                     R.scan_members(d, rq), tags)
+
+    def test_new_test_file_patterns_re_read_a_cached_file(self):  # verifies: REQ-SCANCACHE-911#CASE-4
+        entry = [{"pattern": r"@req\s+([A-Z][A-Z0-9-]+)", "role": "auto"}]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(R.cfg, "TRACE_TAGS", entry):
+            rq = os.path.join(d, "requirements")
+            os.makedirs(rq)
+            _write(os.path.join(d, "BrakeTest.c"), "/* @req AAA-B-001 */\n")
+            R.scan_members(d, rq, cache=True)
+            with mock.patch.object(R.cfg, "TEST_FILE_PATTERNS", ["*Test.c"]):
+                self.assertEqual(R.scan_members(d, rq, cache=True), R.scan_members(d, rq))
+
+
+class EscapedTripleQuote(unittest.TestCase):  # tested-by: REQ-SCAN-992
+    def test_an_escaped_quote_run_does_not_close_the_docstring(self):  # verifies: REQ-SCAN-992#CASE-3
+        q = chr(34) * 3
+        for prefix in ("", "r"):
+            for body in ("say \\" + q + " here\n", "\nsay \\" + q + " here\n"):
+                src = "x = " + prefix + q + body + q + "\n" + tag("REQ-CODE-001") + "\n"
+                compile(src, "m.py", "exec")
+                with tempfile.TemporaryDirectory() as d:
+                    _write(os.path.join(d, "m.py"), src)
+                    self.assertIn("REQ-CODE-001", R.scan_members(d), src)
+
+
+class FenceOpeners(unittest.TestCase):  # tested-by: REQ-SCAN-992 @unit
+    INLINE, LIST = "```done```", "- ```text"
+
+    def test_inline_backticks_hide_no_clause(self):  # verifies: REQ-SECTIONS-994#CASE-6
+        body = "## Description\n- a {}\n{}\n- b\n".format(self.INLINE, self.INLINE)
+        self.assertNotEqual(R.binding_hash(body), R.binding_hash(body.replace("- b", "- c")))
+        for opener in (self.LIST, "* ~~~", "1. ```", "2) ```"):
+            body = "## Description\n{}\n  ## x\n  {}\n- b\n".format(opener, opener[-3:]
+                                                                   if opener[-1] != "t"
+                                                                   else "```")
+            self.assertEqual(["## Description", "- b"],
+                             [line for _h, line in R.sections._body_lines(body)], opener)
+
+    def test_a_list_fence_closes_in_markdown(self):  # verifies: REQ-SCAN-992#CASE-7
+        tag_line = "<!-- {}: AB-CD-00{{}} -->".format("implements")
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        fp = os.path.join(d, "a.md")
+        with open(fp, "w", encoding="utf-8") as f:
+            f.write("\n".join([self.INLINE, "- item", "  - ```text", "    " + tag_line.format(1),
+                               "    ```", tag_line.format(2), ""]))
+        self.assertEqual([["implements", "AB-CD-002", 6]], R.tags._scan_file_tags(fp))
+
+    def test_an_unclosed_list_fence_ends_with_its_item(self):  # verifies: REQ-SCAN-992#CASE-7
+        for item, after in (("- ~~~text\n  ## x\n\n  y", "- b"), ("- a\n  - ```\n    x", "  - b"),
+                            ("-\t```\n\tx", "- b"), ("- - ```\n    x", "  - b"),
+                            ("- ~~~\n  x", "- ~~~\n  x\n  ~~~\n- b")):
+            body = "## Description\n{}\n{}\n".format(item, after)
+            self.assertNotEqual(R.binding_hash(body), R.binding_hash(body.replace("- b", "- c")),
+                                body)
+            self.assertNotIn("x", [ln.strip() for _h, ln in R.sections._body_lines(body)])
+        tag_line = "<!-- {}: AB-CD-00{{}} -->".format("implements")
+        self.assertEqual([tag_line.format(2)], [s for _i, s in R.tags._visible_lines(
+            "a.md", ["- ```text", "  " + tag_line.format(1), tag_line.format(2)])])
