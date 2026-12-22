@@ -14542,11 +14542,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:176"
+          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:177"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:197"
+          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:198"
         },
         {
           "role": "implements",
@@ -20069,7 +20069,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:410"
+          "loc": "plugin-full/scripts/test_reqmap_cfamily.py:415"
         },
         {
           "role": "implements",
@@ -20461,7 +20461,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:47"
+          "loc": "plugin-full/scripts/reqmap_engine/bracedefs.py:48"
         },
         {
           "role": "implements",

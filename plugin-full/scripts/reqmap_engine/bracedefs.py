@@ -41,13 +41,14 @@ _C_TOKENS = re.compile(
     r'(?P<comment>//[^\n]*|/\*[\s\S]*?(?:\*/|\Z))'
     r'|R"(?P<delim>[^\s()\\]{0,16})\([\s\S]*?(?:\)(?P=delim)"|\Z)'
     r'|"(?:\\[\s\S]|[^"\\\n])*(?:"|$)'
-    r"|(?<!\w)(?:u8|[LuU])?'(?:\\[\s\S]|[^'\\\n])*(?:'|$)", re.M)
+    r"|(?P<number>(?<!\w)\d(?:'?\w)*)"   # first, so 1'000 opens no literal
+    r"|(?:u8|[LuU])?'(?:\\[\s\S]|[^'\\\n])*(?:'|$)", re.M)
 
 
 def c_visible(text, comments=True):  # implements: REQ-SCAN-992
     """Blank literals in place. Keep comments for tags, hide them for RM038."""
     def mask(m):
-        if comments and m.group("comment"):
+        if m.group("number") or comments and m.group("comment"):
             return m.group()
         return re.sub(r"[^\n]", " ", m.group())
     return _C_TOKENS.sub(mask, text)

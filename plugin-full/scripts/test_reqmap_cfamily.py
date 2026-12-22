@@ -406,6 +406,11 @@ class DigitSeparators(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-1140
         text = "int a() { return 1'000; }\n\nint b() {\n  return '}';\n}\n"
         self.assertEqual([s[3] for s in c_def_spans_text(text) or []], ["a", "b"])
 
+    def test_a_character_literal_after_a_keyword_is_still_masked(self):
+        # verifies: REQ-MEMBERDRIFT-1140#CASE-2
+        text = "int a() {\n  return'{';\n}\n\nint b() { return 0xFF'FF + u8'}'; }\n"
+        self.assertEqual([s[3] for s in c_def_spans_text(text) or []], ["a", "b"])
+
 
 class SpecValueComments(unittest.TestCase):  # tested-by: REQ-RULES-1143 @unit
     def _values(self, name, text):
