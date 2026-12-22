@@ -158,8 +158,8 @@
       "reason": "distinct_from; CHECK-831 fold"
     },
     "ARCH-TESTLINK-018": {
-      "hash": "9da9f9f0aae8",
-      "reason": null
+      "hash": "09390dde4151",
+      "reason": "RM012 recognises Kotlin, Java, C#, Swift and Scala tests: one new obligation, REQ-TESTLINK-1166"
     },
     "ARCH-TRACE-020": {
       "hash": "fb4530000681",
@@ -535,7 +535,7 @@
     },
     "REQ-NEW-881": {
       "hash": "e2419be12c70",
-      "reason": "v5.17.0: four gate-honesty bugs — one masking pass (REQ-SCAN-992), --since reads full facts, new validates its id, a crashed gate section is not a clean gate"
+      "reason": "v5.17.0: four gate-honesty bugs \u2014 one masking pass (REQ-SCAN-992), --since reads full facts, new validates its id, a crashed gate section is not a clean gate"
     },
     "REQ-NEXT-884": {
       "hash": "db9f1563f2f0",

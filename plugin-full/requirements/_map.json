@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-22.5",
+  "engine_version": "2026-12-22.6",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -48,11 +48,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:740"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:741"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:847"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:848"
         },
         {
           "role": "tested-by",
@@ -141,7 +141,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:740"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:741"
         },
         {
           "role": "implements",
@@ -185,7 +185,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:740"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:741"
         },
         {
           "role": "implements",
@@ -234,7 +234,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:847"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:848"
         },
         {
           "role": "implements",
@@ -303,7 +303,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3203"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3291"
         },
         {
           "role": "implements",
@@ -4096,79 +4096,79 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:45"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:46"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:109"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:110"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:116"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:117"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:134"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:135"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:149"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:150"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:163"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:164"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:526"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:527"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:584"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:585"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1081"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1169"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1190"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1278"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1450"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1538"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2155"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2243"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2375"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2463"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2439"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2527"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2462"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2550"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2503"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2591"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2941"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3029"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3157"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3245"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3400"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3488"
         },
         {
           "role": "tested-by",
@@ -4288,11 +4288,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:584"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:585"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4120"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4208"
         },
         {
           "role": "implements",
@@ -4357,11 +4357,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:584"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:585"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2941"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3029"
         },
         {
           "role": "implements",
@@ -4421,7 +4421,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:134"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:135"
         },
         {
           "role": "implements",
@@ -4470,11 +4470,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:584"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:585"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3975"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4063"
         },
         {
           "role": "implements",
@@ -4530,11 +4530,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1081"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1169"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3157"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3245"
         },
         {
           "role": "implements",
@@ -4590,7 +4590,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2941"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3029"
         },
         {
           "role": "tested-by",
@@ -4660,7 +4660,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:584"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:585"
         },
         {
           "role": "implements",
@@ -4734,7 +4734,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3275"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3363"
         },
         {
           "role": "implements",
@@ -4795,11 +4795,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3565"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3653"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3896"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3984"
         },
         {
           "role": "implements",
@@ -4888,7 +4888,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1190"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1278"
         },
         {
           "role": "implements",
@@ -5787,11 +5787,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3459"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3547"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3511"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3599"
         },
         {
           "role": "implements",
@@ -5858,7 +5858,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3532"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3620"
         },
         {
           "role": "implements",
@@ -5924,7 +5924,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2219"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2307"
         },
         {
           "role": "implements",
@@ -5989,7 +5989,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1149"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1237"
         }
       ],
       "test_exempt": null,
@@ -6137,7 +6137,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3974"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4062"
         },
         {
           "role": "tested-by",
@@ -6786,7 +6786,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:152"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:174"
         }
       ],
       "test_exempt": null,
@@ -8151,7 +8151,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:273"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:274"
         },
         {
           "role": "implements",
@@ -8213,7 +8213,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:273"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:274"
         },
         {
           "role": "implements",
@@ -8279,7 +8279,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3310"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3398"
         },
         {
           "role": "implements",
@@ -8329,7 +8329,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3310"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3398"
         },
         {
           "role": "implements",
@@ -8408,27 +8408,27 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:55"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:56"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:80"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:81"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:97"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:98"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2439"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2527"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2858"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2946"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3013"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3101"
         },
         {
           "role": "tested-by",
@@ -8505,15 +8505,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:33"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:34"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2439"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2527"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2858"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2946"
         },
         {
           "role": "tested-by",
@@ -8562,11 +8562,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:33"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:34"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2858"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2946"
         },
         {
           "role": "implements",
@@ -8629,7 +8629,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3013"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3101"
         },
         {
           "role": "implements",
@@ -8811,7 +8811,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:488"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:489"
         },
         {
           "role": "tested-by",
@@ -8869,7 +8869,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:488"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:489"
         },
         {
           "role": "tested-by",
@@ -11277,11 +11277,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2601"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2689"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2919"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3007"
         },
         {
           "role": "implements",
@@ -11346,11 +11346,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2601"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2689"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2919"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3007"
         },
         {
           "role": "implements",
@@ -11748,7 +11748,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3434"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3522"
         },
         {
           "role": "implements",
@@ -11831,7 +11831,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3434"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3522"
         },
         {
           "role": "implements",
@@ -12527,19 +12527,19 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1031"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1119"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2525"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2613"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3779"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3867"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3856"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3944"
         },
         {
           "role": "tested-by",
@@ -12843,15 +12843,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1031"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1119"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2525"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2613"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3826"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3914"
         },
         {
           "role": "tested-by",
@@ -13960,7 +13960,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3963"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4051"
         },
         {
           "role": "tested-by",
@@ -14278,7 +14278,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:328"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:329"
         },
         {
           "role": "implements",
@@ -14363,7 +14363,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:328"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:329"
         },
         {
           "role": "implements",
@@ -14425,11 +14425,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:328"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:329"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4093"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4181"
         },
         {
           "role": "implements",
@@ -14488,11 +14488,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2784"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2872"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4057"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4145"
         },
         {
           "role": "implements",
@@ -15820,7 +15820,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2281"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2369"
         },
         {
           "role": "implements",
@@ -15908,11 +15908,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:428"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:429"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2967"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3055"
         },
         {
           "role": "implements",
@@ -15974,11 +15974,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:428"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:429"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2967"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3055"
         },
         {
           "role": "implements",
@@ -16147,7 +16147,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3973"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4061"
         },
         {
           "role": "tested-by",
@@ -16489,7 +16489,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2580"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2668"
         }
       ],
       "test_exempt": null,
@@ -16544,7 +16544,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2580"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2668"
         }
       ],
       "test_exempt": null,
@@ -16762,7 +16762,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:885"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:886"
         },
         {
           "role": "tested-by",
@@ -17369,11 +17369,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2056"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2144"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2933"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3021"
         }
       ],
       "test_exempt": null,
@@ -17441,11 +17441,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2056"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2144"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2933"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3021"
         }
       ],
       "test_exempt": null,
@@ -19631,7 +19631,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3613"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3701"
         },
         {
           "role": "implements",
@@ -19825,15 +19825,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2692"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2780"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3094"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3182"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3752"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3840"
         },
         {
           "role": "implements",
@@ -19881,11 +19881,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:98"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:120"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:167"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:189"
         }
       ],
       "test_exempt": null,
@@ -19927,7 +19927,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2692"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2780"
         },
         {
           "role": "implements",
@@ -19951,7 +19951,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:167"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:189"
         }
       ],
       "test_exempt": null,
@@ -20003,7 +20003,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2692"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2780"
         },
         {
           "role": "implements",
@@ -20095,7 +20095,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3094"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3182"
         },
         {
           "role": "implements",
@@ -23648,6 +23648,7 @@
         "The gate checks every `tested-by` link, at every status, as the deterministic half of behavior-sync. [[REQ-TESTLINK-930]]",
         "The gate recognizes a test function lexically, by language-specific patterns such as Python `def test...(` or a Jest `it(`/`test(` call. [[REQ-TESTLINK-931]]",
         "The gate also recognizes a Rust `#[test]`, a GoogleTest `TEST(` macro in C++, a shell `test_x()`/bats `@test`, and a stdlib-style Python `run`/`main` entry point under `if __name__ == \"__main__\"`. [[REQ-TESTLINK-932]]",
+        "The gate also recognizes the test annotations, attributes and calls of Kotlin, Java, C#, Swift and Scala, each only in files of its own language. [[REQ-TESTLINK-1166]]",
         "When a `tested-by` file is missing, unreadable, or holds no test function, the gate adds one warning naming the requirement and the file. [[REQ-TESTLINK-933]]"
       ],
       "verify": [],
@@ -23675,28 +23676,33 @@
         "REQ-TESTLINK-930",
         "REQ-TESTLINK-931",
         "REQ-TESTLINK-932",
-        "REQ-TESTLINK-933"
+        "REQ-TESTLINK-933",
+        "REQ-TESTLINK-1166"
       ],
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:676"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:677"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:927"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:928"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:962"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:963"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:992"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:993"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2898"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1080"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2986"
         },
         {
           "role": "implements",
@@ -23704,11 +23710,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:63"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:80"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:88"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:106"
         }
       ],
       "test_exempt": null,
@@ -23748,15 +23754,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:676"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:677"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:992"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1080"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:63"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:80"
         }
       ],
       "test_exempt": null,
@@ -23798,15 +23804,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:676"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:677"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2898"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2986"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:64"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:81"
         }
       ],
       "test_exempt": null,
@@ -23848,23 +23854,23 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:676"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:677"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:927"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:928"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:962"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:963"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:64"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:81"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:88"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:106"
         }
       ],
       "test_exempt": null,
@@ -23906,11 +23912,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:992"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1080"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2898"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2986"
         },
         {
           "role": "implements",
@@ -23942,6 +23948,62 @@
           "acceptance": "CASE-1 — o legătură tested-by ruptă produce exact un avertisment de gate\n  Given  o cerință confirmată al cărei `tested-by` numește `tests/missing_test.py`, o cale care nu există\n  When   `cmd_check` rulează\n  Then   ieșirea lui poartă exact o linie de avertisment numind acea legătură ruptă, fără să adauge nicio\n         eroare — trecerea/eșuarea gate-ului rămâne neafectată\n\nCASE-2 — textul avertismentului numește atât id-ul cerinței, cât și fișierul\n  Given  `REQ-A-001` al cărui `tested-by` numește `tests/missing_test.py`, o cale care nu există\n  When   `cmd_check` rulează\n  Then   ieșirea lui conține atât \"REQ-A-001\" cât și \"tests/missing_test.py\" pe aceeași linie\n\nCASE-3 — promovarea strict se aplică la confirmed, nu la draft\n  Given  o cerință `draft` și una `confirmed`, fiecare cu o legătură `tested-by` la un fișier care nu este de test\n  When   `cmd_check` rulează cu `strict=True` pe fiecare\n  Then   gate-ul draft-ului iese totuși cu 0, în timp ce cel confirmat iese cu 1\n\nCASE-4 — o legătură tested-by validă nu produce niciun avertisment de test-link\n  Given  o cerință confirmată al cărei fișier `tested-by` există și conține `def test_it(): pass`\n  When   `cmd_check` rulează\n  Then   ieșirea lui nu conține nicio linie de avertisment \"tested-by\" pentru acea cerință"
         }
       }
+    },
+    {
+      "id": "REQ-TESTLINK-1166",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "Recognizing Kotlin, Java, C#, Swift and Scala tests",
+      "intent": "The scan reads tags in these languages, so a `tested-by:` tag there becomes a link. While the check did not know how they declare a test, every such link warned on every gate, and a warning that is always there hides the next real one. Each marker is tied to its own file extension, because `test(` or `@Test` in prose or in another language says nothing.",
+      "contract": [
+        "In a `.kt`, `.kts` or `.java` file, a `@Test`, `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory` or `@TestTemplate` annotation counts.",
+        "In a `.cs` file, a `[Fact]`, `[Theory]`, `[Test]`, `[TestCase]`, `[TestCaseSource]`, `[TestMethod]` or `[DataTestMethod]` attribute counts.",
+        "In a `.swift` file, a `func test...()` with no parameters or a `@Test` attribute counts.",
+        "In a `.scala` file, a `test(`, `it(` or `property(` call or a `@Test` annotation counts.",
+        "A marker counts only where it opens a line, after nothing but other annotations, attributes or Swift modifiers.",
+        "A marker in a file with any other extension does not count."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — a JUnit annotation in Kotlin or Java passes the check\n  Given  a `.kt` file with `@Test` above a function and a `.java` file with `@ParameterizedTest`\n  When   `_test_link_problem` runs on each file\n  Then   both return \"\"\n\nCASE-2 — an xUnit, NUnit or MSTest attribute passes the check\n  Given  three `.cs` files, one with `[Fact]`, one with `[TestCase(1)]` and one with `[TestMethod]`\n  When   `_test_link_problem` runs on each file\n  Then   all three return \"\"\n\nCASE-3 — a Swift test function passes, a helper with parameters does not\n  Given  a `.swift` file with `func testEmptyCart()` and another with only `func testCart(items: Int)`\n  When   `_test_link_problem` runs on each file\n  Then   the first returns \"\" and the second a string containing \"no test function\"\n\nCASE-4 — a Scala test call passes the check\n  Given  a `.scala` file containing `test(\"empty\") { assert(true) }`\n  When   `_test_link_problem` runs on that file\n  Then   it returns \"\"\n\nCASE-5 — an import, a line comment or a similar name is not a test\n  Given  a `.kt` file that imports `org.junit.Test`, names `@Test` in a comment and uses `@TestOnly`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-6 — a marker in another kind of file is not a test\n  Given  a `.md` file with a line `@Test`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-7 — the gate is silent on a tagged JUnit file\n  Given  a confirmed requirement whose `tested-by` file is a `.kt` file with a `@Test` function\n  When   the gate runs\n  Then   its output has no \"contains no test function\" warning",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-TESTLINK-018"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:993"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:68"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:82"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": "v8.36",
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 7,
+      "covered": 7,
+      "clarify": []
     },
     {
       "id": "ARCH-TRACE-020",
@@ -23982,11 +24044,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:885"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:886"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1284"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1372"
         },
         {
           "role": "implements",
@@ -24084,7 +24146,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1284"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1372"
         },
         {
           "role": "implements",
@@ -24156,11 +24218,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:885"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:886"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1284"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1372"
         },
         {
           "role": "implements",
@@ -27282,27 +27344,27 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:178"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:179"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:192"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:193"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:202"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:203"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:212"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:213"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:223"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:224"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:234"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:235"
         },
         {
           "role": "tested-by",
@@ -27498,11 +27560,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:178"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:179"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2977"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3065"
         },
         {
           "role": "implements",
@@ -27565,7 +27627,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2644"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2732"
         },
         {
           "role": "implements",
@@ -29925,6 +29987,10 @@
     ],
     [
       "REQ-TESTLINK-933",
+      "ARCH-TESTLINK-018"
+    ],
+    [
+      "REQ-TESTLINK-1166",
       "ARCH-TESTLINK-018"
     ],
     [
@@ -32554,7 +32620,7 @@
           "date": "2026-11-25",
           "headline": "Release v8.29.2",
           "body": "**Release v8.29.2.**\n\n**`sync --accept-drift` no longer reports the drift it has just accepted.**\n\n- The gate rules ran against the old lock, so after `accepted drift on N confirmed contract(s)` and `lock updated.` the same run still printed RM018 for those requirements. A contract the run re-baselined (accepted, or re-baselined because only the engine's hash changed) is now dropped from that run's RM018 findings. REQ-PROMOTE-974 CASE-3 says so and its test fails without the fix. Engine change: `MAP_ENGINE_VERSION` is `2026-11-25.1`.\n- The same run printed RM019 for every member drift the member lock it was writing had just cleared. That sync now prints `member drift re-baselined: ID (file)` instead, so the change stays visible to someone who runs only `sync`, and a gate after it is quiet. REQ-MEMBERDRIFT-880 CASE-5.\n\n**A release waits for the published-action smoke test.**\n\n- The Action smoke test (`published-action`, running this repository's gate through `./check`) moves from its own `dogfood.yml` workflow into `ci.yml`, and `release` now needs it: a workflow cannot wait on a job in another workflow, so a red smoke test could still be tagged. REQ-SELFGATE-916 CASE-4.\n\n**The words about `sync` match what it does.**\n\n- `docs/commands.md` and the `reqmap_sync` MCP description said `sync` refuses an edited confirmed contract; it demotes it to draft. `app/scripts/sync-data.mjs` pointed at `reqmap.py export`, which no longer exists; it now names `sync --code ..`.",
-          "first_commit": "2026-11-25",
+          "first_commit": "2026-11-23",
           "last_commit": "2026-11-25"
         },
         {
@@ -32625,7 +32691,7 @@
     },
     {
       "month": "2026-12",
-      "count": 25,
+      "count": 26,
       "first": "2026-12-03",
       "last": "2026-12-22",
       "versions": [
@@ -32648,6 +32714,7 @@
         "v8.36.2",
         "v8.36.3",
         "v8.36.10",
+        "v8.36.11",
         "v8.36.4",
         "v8.36.5",
         "v8.36.6",
@@ -32703,6 +32770,14 @@
           "date": "2026-12-22",
           "headline": "The published map shows each release's span again",
           "body": "**The published map shows each release's span again.**\n\n- The job that publishes the map cloned the repository without tags, so all 219 releases were drawn as points, including the 23 worked on for more than a day. It now clones the full history. The newest release stays a point until the next push to `main`, because its tag can arrive after the map is published. The `v8.36.3` entry said the published map already had the tags; it did not.\n- `gate` no longer crashes on a `_map.json` whose `history` or `entries` is not a list. It reports the map stale, as before `v8.36.3`. Engine `2026-12-22`.",
+          "first_commit": "2026-12-22",
+          "last_commit": "2026-12-22"
+        },
+        {
+          "version": "v8.36.11",
+          "date": "2026-12-22",
+          "headline": "Real Kotlin, Java, C#, Swift and Scala tests no longer read as \"contains no test function\"",
+          "body": "**Real Kotlin, Java, C#, Swift and Scala tests no longer read as \"contains no test function\".**\n\n- The test-link check (RM012) knows JUnit annotations, xUnit, NUnit and MSTest attributes, Swift `func testX()` and `@Test`, and Scala `test(`, `it(` and `property(`. Each counts only in files of its own language and at the start of a line, so an import, a line comment or `@TestOnly` is still no test. Kotest, Spek and ScalaTest's `should … in` form are not recognised yet.\n- The warning names the new forms. Engine `2026-12-22.6`.",
           "first_commit": "2026-12-22",
           "last_commit": "2026-12-22"
         },
@@ -33268,15 +33343,15 @@
   },
   "health": {
     "score": 98,
-    "total": 392,
-    "scored": 370,
+    "total": 393,
+    "scored": 371,
     "healthy": 363,
     "exempt": 5,
     "deprecated": 22,
     "confirmed": 363,
-    "implemented": 360,
-    "tested": 361,
-    "drafts": 7,
+    "implemented": 361,
+    "tested": 362,
+    "drafts": 8,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -33316,6 +33391,13 @@
       },
       {
         "id": "REQ-REVISION-1159",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-TESTLINK-1166",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -33487,7 +33569,7 @@
       "code_files": 218,
       "tagged_files": 211,
       "production_files": 175,
-      "drift_files": 112
+      "drift_files": 113
     },
     "suggestions": {},
     "hygiene": {

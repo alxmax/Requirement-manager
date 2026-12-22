@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
@@ -987,6 +988,93 @@ class GoogleTestTestedBy(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # 
             p = os.path.join(d, "widget.cpp")
             _write(p, "int run() { return self_test(1) + MY_TEST(2); }\n")
             self.assertIn("no test function", R._test_link_problem(p))
+
+
+class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by: REQ-TESTLINK-1166
+    """Tags are read in Kotlin, Java, C#, Swift and Scala files, but no pattern knew
+    how those languages declare a test, so every such tested-by link warned."""
+
+    def _problems(self, name, bodies):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, name)
+            for body in bodies:
+                _write(p, body)
+                yield body, R._test_link_problem(p)
+
+    def _accepts(self, name, *bodies):
+        for body, problem in self._problems(name, bodies):
+            self.assertEqual(problem, "", body)
+
+    def _refuses(self, name, *bodies):
+        for body, problem in self._problems(name, bodies):
+            self.assertIn("no test function", problem, body)
+
+    def test_jvm_annotations(self):  # verifies: REQ-TESTLINK-1166#CASE-1
+        kotlin = ("class CartTest {\n    @Test\n    fun an_empty_cart_costs_nothing() {}\n}\n",
+                  "class CartTest {\n    @Test fun `an empty cart costs nothing`() {}\n}\n",
+                  "    @DisplayName(\"empty\") @org.junit.jupiter.api.Test\n    fun empty() {}\n")
+        self._accepts("CartTest.kt", *kotlin)
+        self._accepts("CartTest.kts", *kotlin)
+        self._accepts("CartTest.java", *(
+            "class CartTest {\r\n  @" + a + "\r\n  void empty() {}\r\n}\r\n" for a in (
+                "Test", "Test(timeout = 5)", "ParameterizedTest", "RepeatedTest(3)",
+                "TestFactory", "TestTemplate")))
+
+    def test_dotnet_attributes(self):  # verifies: REQ-TESTLINK-1166#CASE-2
+        self._accepts("CartTests.cs", *(
+            "public class CartTests {\n    [" + a + "]\n    public void Empty() {}\n}\n" for a in (
+                "Fact", "Fact(Skip = \"slow\")", "Theory, InlineData(1)", "Trait(\"a\", \"b\"), Fact",
+                "Xunit.Fact", "Test", "TestCase(1)", "TestCaseSource(nameof(Rows))",
+                "TestMethod", "DataTestMethod")))
+
+    def test_swift_functions_and_attribute(self):  # verifies: REQ-TESTLINK-1166#CASE-3
+        self._accepts("CartTests.swift",
+                      "final class CartTests: XCTestCase {\n    func testEmptyCart() {}\n}\n",
+                      "    @MainActor override func testEmptyCart() async throws {}\n",
+                      "@Test(\"empty cart\") func emptyCart() {}\n")
+        self._refuses("CartTests.swift", "func testCart(items: Int) -> Cart { Cart() }\n",
+                      "func makeCart() {}\n")
+
+    def test_scala_calls_and_annotation(self):  # verifies: REQ-TESTLINK-1166#CASE-4
+        self._accepts("CartTest.scala", "  test(\"empty\") { assert(true) }\n",
+                      "  it(\"is empty\") { assert(true) }\n",
+                      "  property(\"sum\") = forAll { (n: Int) => n == n }\n",
+                      "  @Test\n  def emptyCart(): Unit = ()\n")
+
+    def test_a_mention_is_not_a_test(self):  # verifies: REQ-TESTLINK-1166#CASE-5
+        jvm = ("import org.junit.Test\n\n// @Test goes here\n/**\n * @Test\n */\n"
+               "class Cart {\n    @TestOnly fun reset() {}\n}\n")
+        self._refuses("Cart.kt", jvm, "class Cart {\n    fun total() = 0\n}\n")
+        self._refuses("Cart.java", jvm)
+        self._refuses("Cart.cs", "using Xunit;\n// [Fact]\n[Testable]\npublic class Cart {\n"
+                                 "    int First() => rows[Test];\n}\n")
+        self._refuses("Cart.scala", "class Cart { val latest = 1 } // test(x)\n")
+
+    def test_markers_count_only_under_their_extension(self):  # verifies: REQ-TESTLINK-1166#CASE-6
+        for name in ("notes.md", "cart.py"):
+            self._refuses(name, "@Test\n[Fact]\nfunc testCart()\ntest(\"empty\")\n")
+
+    def test_a_long_file_without_a_test_is_read_quickly(self):
+        bodies = {"a.kt": "@A " * 60000, "b.cs": "[A, " * 50000 + "\n" + "[" + "a.b, " * 40000,
+                  "c.swift": "word " * 40000 + "\n" * 40000, "d.scala": " " * 200000}
+        start = time.perf_counter()
+        for name, body in bodies.items():
+            self._refuses(name, body)
+        self.assertLess(time.perf_counter() - start, 5.0)
+
+    def test_the_gate_is_silent_on_a_tagged_junit_file(self):  # verifies: REQ-TESTLINK-1166#CASE-7
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "A-FOO-001.md"),
+                   "---\nid: A-FOO-001\nstatus: confirmed\nlayer: bus\n---\n\n" + _ac_body())
+            _write(os.path.join(d, "Cart.kt"), tag("A-FOO-001").replace("#", "//") + "\nclass Cart\n")
+            _write(os.path.join(d, "CartTest.kt"), tb_tag("A-FOO-001").replace("#", "//")
+                   + "\nclass CartTest {\n    @Test\n    fun empty() {}\n}\n")
+            members = R.scan_members(d, d)
+            self.assertTrue(any("CartTest.kt" in str(m) for m in members["A-FOO-001"]), members)
+            buf = io.StringIO()
+            with redirect_stdout(buf), redirect_stderr(io.StringIO()):
+                R.cmd_check(R.Workspace(R.load_requirements(d), members, d, d), False, False)
+            self.assertNotIn("contains no test function", buf.getvalue())
 
 
 class TestLinkOnDraft(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by: REQ-TESTLINK-930  # tested-by: REQ-TESTLINK-933

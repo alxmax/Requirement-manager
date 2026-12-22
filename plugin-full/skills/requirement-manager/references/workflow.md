@@ -286,7 +286,9 @@ strict mode. An absent initial baseline is valid.
 - **behavior sync** — deterministic half is **test-link integrity** (warn-only): a
   `tested-by` file must exist and contain a test function (`def test…(`,
   `function test…(`, `it(`/`test(`, `func TestX(`, `#[test]`, a bash `test_x()` or
-  bats `@test`, or a `*.test.sh` name), else the link asserts coverage it lacks.
+  bats `@test`, a `*.test.sh` name, or, in files of that language, a Kotlin/Java `@Test`,
+  a C# `[Fact]`/`[Test]`, a Swift `func testX()` or a Scala `test(`), else the link
+  asserts coverage it lacks.
   Checked at every status — a link pointing at a component instead of its spec is
   wrong the day it is written — but promoted to an error under `--strict` only for a
   `confirmed` requirement. Silent on a well-formed corpus.
