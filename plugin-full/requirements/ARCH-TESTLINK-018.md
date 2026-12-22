@@ -22,6 +22,7 @@ Every bullet below is binding.
 - The gate checks every `tested-by` link, at every status, as the deterministic half of behavior-sync. [[REQ-TESTLINK-930]]
 - The gate recognizes a test function lexically, by language-specific patterns such as Python `def test...(` or a Jest `it(`/`test(` call. [[REQ-TESTLINK-931]]
 - The gate also recognizes a Rust `#[test]`, a GoogleTest `TEST(` macro in C++, a shell `test_x()`/bats `@test`, and a stdlib-style Python `run`/`main` entry point under `if __name__ == "__main__"`. [[REQ-TESTLINK-932]]
+- The gate also recognizes the test annotations, attributes and calls of Kotlin, Java, C#, Swift and Scala, each only in files of its own language. [[REQ-TESTLINK-1166]]
 - When a `tested-by` file is missing, unreadable, or holds no test function, the gate adds one warning naming the requirement and the file. [[REQ-TESTLINK-933]]
 
 ## Cases
@@ -298,3 +299,70 @@ CASE-4 — a valid tested-by link produces no test-link warning
   When   `cmd_check` runs
   Then   its output contains no "tested-by" warning line for that requirement
 
+--------------------
+
+
+---
+id: REQ-TESTLINK-1166
+status: draft
+level: code
+layer: feature
+owner: Alex
+milestone: v8.36
+satisfies: [ARCH-TESTLINK-018]
+---
+
+# Recognizing Kotlin, Java, C#, Swift and Scala tests
+
+## Description
+> The scan reads tags in these languages, so a `tested-by:` tag there becomes a link. While the
+> check did not know how they declare a test, every such link warned on every gate, and a warning
+> that is always there hides the next real one. Each marker is tied to its own file extension,
+> because `test(` or `@Test` in prose or in another language says nothing.
+
+Every bullet below is binding.
+- In a `.kt`, `.kts` or `.java` file, a `@Test`, `@ParameterizedTest`, `@RepeatedTest`,
+  `@TestFactory` or `@TestTemplate` annotation counts.
+- In a `.cs` file, a `[Fact]`, `[Theory]`, `[Test]`, `[TestCase]`, `[TestCaseSource]`,
+  `[TestMethod]` or `[DataTestMethod]` attribute counts.
+- In a `.swift` file, a `func test...()` with no parameters or a `@Test` attribute counts.
+- In a `.scala` file, a `test(`, `it(` or `property(` call or a `@Test` annotation counts.
+- A marker counts only where it opens a line, after nothing but other annotations, attributes or
+  Swift modifiers.
+- A marker in a file with any other extension does not count.
+
+## Cases
+CASE-1 — a JUnit annotation in Kotlin or Java passes the check
+  Given  a `.kt` file with `@Test` above a function and a `.java` file with `@ParameterizedTest`
+  When   `_test_link_problem` runs on each file
+  Then   both return ""
+
+CASE-2 — an xUnit, NUnit or MSTest attribute passes the check
+  Given  three `.cs` files, one with `[Fact]`, one with `[TestCase(1)]` and one with `[TestMethod]`
+  When   `_test_link_problem` runs on each file
+  Then   all three return ""
+
+CASE-3 — a Swift test function passes, a helper with parameters does not
+  Given  a `.swift` file with `func testEmptyCart()` and another with only `func testCart(items: Int)`
+  When   `_test_link_problem` runs on each file
+  Then   the first returns "" and the second a string containing "no test function"
+
+CASE-4 — a Scala test call passes the check
+  Given  a `.scala` file containing `test("empty") { assert(true) }`
+  When   `_test_link_problem` runs on that file
+  Then   it returns ""
+
+CASE-5 — an import, a line comment or a similar name is not a test
+  Given  a `.kt` file that imports `org.junit.Test`, names `@Test` in a comment and uses `@TestOnly`
+  When   `_test_link_problem` runs on that file
+  Then   it returns a string containing "no test function"
+
+CASE-6 — a marker in another kind of file is not a test
+  Given  a `.md` file with a line `@Test`
+  When   `_test_link_problem` runs on that file
+  Then   it returns a string containing "no test function"
+
+CASE-7 — the gate is silent on a tagged JUnit file
+  Given  a confirmed requirement whose `tested-by` file is a `.kt` file with a `@Test` function
+  When   the gate runs
+  Then   its output has no "contains no test function" warning
