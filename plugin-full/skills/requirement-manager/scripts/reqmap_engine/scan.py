@@ -1,8 +1,9 @@
 """The code walk: .reqmapignore, pruning, the cached scan of every tag,
 `verifies:` coverage and test levels.
 """
-import fnmatch, io, json, os
+import fnmatch, hashlib, io, json, os
 
+from . import MAP_ENGINE_VERSION
 from . import config as cfg
 from .tags import (
     AC_VERIFY_RE, TEST_LEVEL_RE, _BACKTICK_RE, _ID_RE, _is_code_file,
@@ -299,6 +300,8 @@ def scan_all(code_root, reqs_dir=None, cache=False):
     use_cache = bool(cache and reqs_dir)
     old = _load_scancache(reqs_dir) if use_cache else {}
     new = {}
+    sig = hashlib.sha256(json.dumps(
+        [MAP_ENGINE_VERSION, cfg.TRACE_TAGS, cfg.TEST_FILE_PATTERNS]).encode()).hexdigest()
     for fp, rel in _walk_code(code_root, reqs_dir):
         ent, st = None, None
         if use_cache:
@@ -309,7 +312,7 @@ def scan_all(code_root, reqs_dir=None, cache=False):
             e = old.get(rel)
             if (e and e.get("mtime_ns") == st.st_mtime_ns
                     and e.get("size") == st.st_size
-                    and "ac" in e and "lv" in e and e.get("mask") == 2):
+                    and "ac" in e and "lv" in e and e.get("sig") == sig):
                 ent = e
         if ent is None:
             lines, _problem = read_source_lines(fp)
@@ -328,7 +331,7 @@ def scan_all(code_root, reqs_dir=None, cache=False):
                    "lv": [[cap, l, ln] for cap, d in lv.items()
                           for l, locs in d.items() for (_r, ln) in locs]}
             if use_cache:
-                ent["mask"] = 2  # C/C++ strings no longer count as trace tags
+                ent["sig"] = sig
                 ent["mtime_ns"], ent["size"] = st.st_mtime_ns, st.st_size
         if use_cache:
             new[rel] = ent

@@ -5,6 +5,7 @@ Part of the `test_reqmap` suite — run it through the aggregator (`python
 scripts/test_reqmap.py`), or on its own with `python -m unittest test_reqmap_gate`."""
 import ast
 import errno
+import hashlib
 import io
 import json
 import os
@@ -4031,3 +4032,84 @@ class InputIntegrity(unittest.TestCase):
             self.assertNotIn("DESIGN_RFC_MAX", plain.stderr)
             self.assertNotIn("INPUT:config", plain.stdout)
             self.assertEqual((0, 0), (plain.returncode, strict.returncode), strict.stdout)
+
+
+class MemberKeyEdges(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-982
+    def _hashes(self, d, src, name="mod.py"):
+        _write(os.path.join(d, "src", name), src)
+        members = R.scan_members(d, os.path.join(d, "requirements"))
+        return R.compute_member_hashes(d, members)
+
+    def test_a_form_feed_does_not_shift_the_lead_comment(self):  # verifies: REQ-MEMBERDRIFT-982#CASE-1
+        src = ("X = 1\n\x0c\n" + tag("REQ-A-001") + "\ndef alpha():\n    return 1\n\n\n"
+               + tag("REQ-B-001") + "\ndef beta():\n    return 2\n")
+        with tempfile.TemporaryDirectory() as d:
+            h = self._hashes(d, src)
+        self.assertEqual(sorted(h), ["REQ-A-001", "REQ-B-001"])
+        self.assertEqual(list(h["REQ-A-001"]), ["src/mod.py#alpha"])
+
+    def test_every_definition_of_one_key_is_hashed(self):  # verifies: REQ-MEMBERDRIFT-982#CASE-2
+        one = tag("REQ-A-001") + "\ndef _(x):\n    return {}\n"
+        cpp = ("struct S;\n// {0}\nint S::get() {{ return {1}; }}\n\n"
+               "// {0}\nint S::get() const {{ return 2; }}\n")
+        role = tag("REQ-A-001")[2:]
+        for name, a, b in (
+                ("mod.py", one.format(1) + "\n\n" + one.format(2),
+                 one.format(9) + "\n\n" + one.format(2)),
+                ("m.cpp", cpp.format(role, 1), cpp.format(role, 9))):
+            with tempfile.TemporaryDirectory() as d:
+                before = self._hashes(d, a, name)
+                after = self._hashes(d, b, name)
+            self.assertNotEqual(before, after, name)
+
+    def test_a_key_with_one_definition_keeps_its_span_hash(self):  # verifies: REQ-MEMBERDRIFT-982#CASE-1
+        src = tag("REQ-A-001") + "\ndef alpha():\n    return 1\n"
+        with tempfile.TemporaryDirectory() as d:
+            h = self._hashes(d, src)
+        want = hashlib.sha256(b"def alpha():\n    return 1").hexdigest()
+        self.assertEqual(h["REQ-A-001"], {"src/mod.py#alpha": want})
+
+
+class SyncSitePageHash(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-880 @integration
+    def test_sync_leaves_no_drift_on_the_page_it_refreshed(self):  # verifies: REQ-MEMBERDRIFT-880#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "A-001.md"),
+                   _spec("A-001", ["Greet the user."]))
+            _write(os.path.join(d, "a.py"), tag("A-001") + "\n")
+            page = os.path.join(d, "docs", "architecture.html")
+            _write(page, "<body>\n" + gtag_html("A-001")
+                   + "\n<!--##REQMAP:STATS##-->\nold\n<!--##/REQMAP:STATS##-->\n</body>\n")
+
+            def run(*args):
+                return subprocess.run(
+                    [sys.executable, "-X", "utf8", os.path.abspath(R.__file__), *args],
+                    cwd=d, encoding="utf-8", capture_output=True)
+
+            first = run("sync")
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+            gate = run("gate", "--strict")
+            self.assertNotIn("RM019", gate.stdout)
+            self.assertNotIn("RM027", gate.stdout)
+            members = R.scan_members(d, os.path.join(d, "requirements"))
+            with open(os.path.join(d, "requirements", "_map.json"), encoding="utf-8") as f:
+                mapped = json.load(f)
+            line = [ln for _r, fp, ln in members["A-001"] if fp.endswith(".html")][0]
+            self.assertIn('"docs/architecture.html:{}"'.format(line), json.dumps(mapped))
+
+
+class SinceUtf16(unittest.TestCase):  # tested-by: REQ-CHECK-828 @integration
+    def test_since_sees_a_tag_removed_from_a_utf16_file(self):  # verifies: REQ-CHECK-828#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            def git(*args):
+                subprocess.run(["git", "-C", d, "-c", "user.email=t@t", "-c", "user.name=t",
+                                *args], check=True, capture_output=True)
+            git("init")
+            source = os.path.join(d, "a.py")
+            _write(source, tag("A-001") + "\npass\n", encoding="utf-16")
+            git("add", "-A")
+            git("commit", "-m", "one")
+            _write(source, "pass\n", encoding="utf-16")
+            git("commit", "-am", "two")
+            previous = set()
+            R.mapjson._since_changed_files("HEAD~1", d, previous)
+            self.assertEqual(previous, {"A-001"})

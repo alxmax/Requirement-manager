@@ -19,8 +19,6 @@ import re
 from bisect import bisect_left
 from collections import Counter
 
-from .design_brace import _design_mask
-
 C_EXTS = (".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".inl")
 
 _TRANSPARENT_RE = re.compile(r"(?:\bnamespace\b[\w\s:]*|\bextern\s*)$")
@@ -193,7 +191,7 @@ def mask_c(text):
     """`text` with preprocessor lines, comments and literals blanked, the
     newlines kept, so line numbers still hold."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    return _design_mask(_mask_preprocessor(text))
+    return c_visible(_mask_preprocessor(text), comments=False)
 
 
 def c_def_spans_text(text):  # implements: REQ-MEMBERDRIFT-1140

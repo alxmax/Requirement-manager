@@ -2017,3 +2017,38 @@ class VendoredEngineIsNotScanned(unittest.TestCase):  # tested-by: REQ-SCAN-1136
         root = os.path.dirname(os.path.dirname(self.ENGINE))
         self.assertTrue(R.scan._is_source_repo(root))
         self.assertFalse(R.scan._is_source_repo(self._repo()))
+
+
+class ScanCacheConfig(unittest.TestCase):  # tested-by: REQ-SCANCACHE-911
+    def test_a_config_change_re_reads_a_cached_file(self):  # verifies: REQ-SCANCACHE-911#CASE-4
+        entry = [{"pattern": r"@req\s+([A-Z][A-Z0-9-]+)", "role": "implements"}]
+        with tempfile.TemporaryDirectory() as d:
+            rq = os.path.join(d, "requirements")
+            os.makedirs(rq)
+            _write(os.path.join(d, "a.c"), "/* @req AAA-B-001 */\n")
+            for tags in ([], entry, []):
+                with mock.patch.object(R.cfg, "TRACE_TAGS", tags):
+                    self.assertEqual(R.scan_members(d, rq, cache=True),
+                                     R.scan_members(d, rq), tags)
+
+    def test_new_test_file_patterns_re_read_a_cached_file(self):  # verifies: REQ-SCANCACHE-911#CASE-4
+        entry = [{"pattern": r"@req\s+([A-Z][A-Z0-9-]+)", "role": "auto"}]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(R.cfg, "TRACE_TAGS", entry):
+            rq = os.path.join(d, "requirements")
+            os.makedirs(rq)
+            _write(os.path.join(d, "BrakeTest.c"), "/* @req AAA-B-001 */\n")
+            R.scan_members(d, rq, cache=True)
+            with mock.patch.object(R.cfg, "TEST_FILE_PATTERNS", ["*Test.c"]):
+                self.assertEqual(R.scan_members(d, rq, cache=True), R.scan_members(d, rq))
+
+
+class EscapedTripleQuote(unittest.TestCase):  # tested-by: REQ-SCAN-992
+    def test_an_escaped_quote_run_does_not_close_the_docstring(self):  # verifies: REQ-SCAN-992#CASE-3
+        q = chr(34) * 3
+        for prefix in ("", "r"):
+            for body in ("say \\" + q + " here\n", "\nsay \\" + q + " here\n"):
+                src = "x = " + prefix + q + body + q + "\n" + tag("REQ-CODE-001") + "\n"
+                compile(src, "m.py", "exec")
+                with tempfile.TemporaryDirectory() as d:
+                    _write(os.path.join(d, "m.py"), src)
+                    self.assertIn("REQ-CODE-001", R.scan_members(d), src)
