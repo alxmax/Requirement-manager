@@ -134,6 +134,8 @@ fi
 # ── 3. push to consumer repos (optional args) ────────────────────────────────
 for REPO in "$@"; do
   [[ "$REPO" == --force ]] && continue
+  # find_engine strips "$repo/", which a trailing slash would turn into "//".
+  REPO="${REPO%/}"
   if [[ ! -d "$REPO" ]]; then
     echo "  WARN: repo not found: $REPO — skipping"; continue
   fi
@@ -147,7 +149,8 @@ for REPO in "$@"; do
     echo "  WARN: $REPO has engine $OLD, newer than $VERSION — skipping (--force copies)"
     continue
   fi
-  PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
+  # Run it, not `command -v`: the Windows Store alias is on PATH and exits 49.
+  if python3 -c "" >/dev/null 2>&1; then PY=python3; else PY=python; fi
   # Read the drift BEFORE the copy, with the engine that wrote this repo's lock: there
   # RM018 means a confirmed contract's text changed. After the copy a new engine's
   # hash change would raise RM018 on unchanged text too, which plain `sync` already

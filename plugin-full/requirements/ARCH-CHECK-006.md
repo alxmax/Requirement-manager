@@ -28,6 +28,7 @@ Every bullet below is binding.
 - A changed requirement that `sync` cannot set back to draft keeps its baseline, so its drift stays reported until it is accepted. [[REQ-CHECK-1135]] details the behaviour.
 - `gate` warns on a Description link `[[ID]]` whose target no requirement defines, without affecting the exit code. [[REQ-CHECK-1035]] details the behaviour.
 - A bare `gate` runs only the rules that say a link, the drift baseline or the committed map is broken, and prints readability errors only; `gate --full` runs everything. [[REQ-CHECK-1036]] details the behaviour.
+- The shipped pre-commit hook runs `gate` with a Python it has run, not one it only found on `PATH`, and before the gate it names on stderr the tracked files with unstaged changes, generated files under `requirements/` first, without blocking the commit or touching the index.
 
 ## Cases
 CASE-1
@@ -59,6 +60,14 @@ CASE-6
   Given  two requirements whose `depends_on` fields point at each other
   When   the gate runs
   Then   it warns once, naming the chain, and the exit code stays 0
+
+CASE-7 — the shipped hook runs a working Python and names unstaged changes
+  Given  a `python3` on `PATH` that exits non-zero, such as the Windows Store alias, or
+         tracked files with unstaged changes
+  When   the shipped pre-commit hook runs
+  Then   it runs the gate with `python`; it warns on stderr that the gate read the working
+         tree, naming the generated files first, and leaves the index as it was; a tree
+         with no unstaged change draws no warning
 
 ## Context
 **Terms**

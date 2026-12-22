@@ -24,6 +24,7 @@ Every bullet below is binding.
 - The cache-sync script refreshes the engine in the full edition's local plugin cache and in every consumer repo that already vendors one, and never replaces a newer engine with an older one. [[REQ-SELFGATE-1072]]
 - The directory edition in `plugin/` holds only files the plugin directory accepts from an organization that is not Verified. [[REQ-SELFGATE-1130]]
 - The Action's `check@vN` alias is named identically in every file that documents it and equals the full edition's major; `scripts/check_versions.py` refuses a tree where either is untrue.
+- `scripts/check_versions.py --fix` keeps each rewritten file's own line endings.
 - The repo's own documentation is checked against the code it describes, because a drift detector whose own front page has drifted is an argument against itself. [[REQ-SELFGATE-990]]
 - A live instruction that tells a reader to type a CLI name the engine no longer has is found at merge time, read from the engine's own surface rather than from a list kept beside it. [[REQ-SELFGATE-1011]]
 
@@ -45,6 +46,11 @@ CASE-3 — the alias tracks the full edition's major
   When   `scripts/check_versions.py` runs in the `gate-and-tests` job
   Then   it exits 1 and says the alias must track the plugin's major, so `v4.0.0` cannot
          ship advertised as `@v3`
+
+CASE-4 — a version fix keeps line endings
+  Given  version files with LF, or CRLF, line endings and a stale version
+  When   `scripts/check_versions.py --fix` rewrites them
+  Then   each holds the new version with the line endings it had
 
 ## Context
 **Notes**
@@ -97,6 +103,9 @@ Every bullet below is binding.
   is tagged at, on every push to `main`.
 - Its `published-action` job runs this repository's gate through `./check`, the Action at
   this commit, and the `release` job needs it, so a red smoke test never becomes a tag.
+- The release step runs with `pipefail`, so an engine over its line budget cuts no release.
+- The alias step leaves the alias alone when it points at a commit tagged with a higher
+  version, and `release` runs one at a time without cancelling a run in progress.
 
 ## Cases
 CASE-1 — the CI job runs the one verdict on both triggers
@@ -123,6 +132,16 @@ CASE-4 — a red published-action smoke test holds the release
   When   the `release` job's `needs:` list is read
   Then   it names `published-action`, so `release` does not run while that job is red
 
+CASE-5 — an over-budget engine cuts no release
+  Given  an untagged version and `check_engine_budget.py` exiting non-zero
+  When   the release step runs, its output piped to the job summary
+  Then   the step fails and no release is created
+
+CASE-6 — an older run never moves the alias back
+  Given  the alias on a commit tagged with a higher version than this run's
+  When   the alias step runs
+  Then   it exits 0 and the alias stays where it was
+
 
 ---
 id: REQ-SELFGATE-1070
@@ -145,6 +164,7 @@ Every bullet below is binding.
   `check_retired_verbs.py` and `reqmap.py gate --full` over the repo root, in the order
   `ci.yml`'s `gate-and-tests` job runs them.
 - The first check that fails stops the hook with exit 1, so the commit is not created.
+- The hook uses `python3` only when it runs, else `python`.
 - `.githooks/pre-push` refuses a push whose target is `main` or `master`, and lets every
   other push through.
 
@@ -166,6 +186,11 @@ CASE-3 — the pre-push hook blocks a direct push to main
   When   `git push` runs
   Then   the hook exits 1 before the push reaches the remote; a push to any other branch
          exits 0
+
+CASE-4 — a `python3` that does not run is not used
+  Given  a `python3` on `PATH` that exits non-zero
+  When   `.githooks/pre-commit` runs
+  Then   its checks run with `python`
 
 
 ---
@@ -249,6 +274,8 @@ Every bullet below is binding.
 - After the copy it runs `sync` without `--accept-drift`, and only in a consumer whose gate,
   read with its previous engine, reports no RM018; otherwise it names the drifted ids and leaves
   the sync to that repo.
+- It uses `python3` only when it runs, else `python`, and reads a repo argument with a
+  trailing slash as the same repo.
 
 ## Cases
 CASE-1 — the full edition's plugin cache gets the whole engine
@@ -287,6 +314,11 @@ CASE-6 — unreviewed drift is never accepted for a consumer
   Then   the drift is read before the copy, `sync` is not run there, and the warning
          names the drifted id; no `sync --accept-drift` appears in the script
 
+CASE-7 — a `python3` that does not run is not used
+  Given  a `python3` on `PATH` that exits non-zero and a consumer repo with an engine
+  When   the script refreshes it
+  Then   the consumer's gate and `sync` run with `python`, and the run finishes
+
 
 ---
 id: REQ-SELFGATE-990
@@ -318,6 +350,7 @@ Every bullet below is binding.
 - The engine shape `CLAUDE.md` states — the most lines in a file and columns in a line of
   `reqmap.py` and `reqmap_engine/` — is read from that sentence and asserted, and a file or a
   line past it fails the suite naming it.
+- The copy commands under "Plain CLI" in `docs/integrations.md` leave an engine that runs.
 - These checks are skipped, not failed, when the suite runs from a seeded copy that has no
   repo root to read.
 
@@ -352,6 +385,11 @@ CASE-6 — the engine shape CLAUDE.md states holds
   When   the suite runs in the source repo
   Then   every file of `reqmap.py` and `reqmap_engine/` is within both, or the suite fails
          naming each file or `file:line` past them
+
+CASE-7 — the documented plain-CLI copy runs
+  Given  an empty repo and the copy commands under "Plain CLI" in `docs/integrations.md`
+  When   they are run and then `python scripts/reqmap.py --help`
+  Then   both exit 0
 
 --------------------
 
@@ -401,6 +439,8 @@ Every bullet below is binding.
   root that does not exist ends the run with exit 2 rather than a pass.
 - A finding ends the run with exit 1 and names the file, the line number, whether it was a
   verb, a flag or a moved flag, and the line itself.
+- The top-level Markdown pages of `app/` and `docs/` are scanned; `docs/adr/` is history
+  and is not.
 
 ## Cases
 CASE-1 — the live surface comes from the engine, both halves
@@ -415,7 +455,8 @@ CASE-2 — an instruction to type a retired name is reported
          invocation forms
   When   the guard scans it
   Then   it reports the name with its file, line number, kind and the line itself, and the
-         run exits 1
+         run exits 1; the top-level pages of `app/` and `docs/` are among the files read,
+         the records under `docs/adr/` are not
 
 CASE-3 — a live name, an unrelated word and a prose mention are not findings
   Given  a line naming a verb the engine still has, another naming a word that was never

@@ -3990,7 +3990,8 @@
         "`sync` writes the map whatever the gate's verdict, with the gate's errors in it, and keeps the gate's exit code. [[REQ-CHECK-1133]] details the behaviour.",
         "A changed requirement that `sync` cannot set back to draft keeps its baseline, so its drift stays reported until it is accepted. [[REQ-CHECK-1135]] details the behaviour.",
         "`gate` warns on a Description link `[[ID]]` whose target no requirement defines, without affecting the exit code. [[REQ-CHECK-1035]] details the behaviour.",
-        "A bare `gate` runs only the rules that say a link, the drift baseline or the committed map is broken, and prints readability errors only; `gate --full` runs everything. [[REQ-CHECK-1036]] details the behaviour."
+        "A bare `gate` runs only the rules that say a link, the drift baseline or the committed map is broken, and prints readability errors only; `gate --full` runs everything. [[REQ-CHECK-1036]] details the behaviour.",
+        "The shipped pre-commit hook runs `gate` with a Python it has run, not one it only found on `PATH`, and before the gate it names on stderr the tracked files with unstaged changes, generated files under `requirements/` first, without blocking the commit or touching the index."
       ],
       "verify": [],
       "notes": [
@@ -4002,7 +4003,7 @@
       "current_impl": [
         "`cmd_check`, `warn_if_stale` in `reqmap.py`."
       ],
-      "accept": "CASE-1\n  Given  a tag referencing a non-existent capability\n  When   `gate` runs\n  Then   it produces an `ERROR` and exit 1\n\nCASE-2\n  Given  a `confirmed` requirement with no `implements` member\n  When   `gate` runs\n  Then   it produces an `ERROR`\n\nCASE-3\n  Given  an invalid status or layer, or a `depends_on` pointing at a missing id\n  When   `gate` runs\n  Then   each produces an `ERROR`\n\nCASE-4\n  Given  a `confirmed` requirement whose binding hash differs from the lock\n  When   `gate` runs\n  Then   it produces a `WARN` (not an error) naming the member `file:line` locations\n\nCASE-5\n  Given  a present-but-corrupt lock file\n  When   `gate` runs\n  Then   it produces a `WARN`; `--strict` promotes it to an error\n\nCASE-6\n  Given  two requirements whose `depends_on` fields point at each other\n  When   the gate runs\n  Then   it warns once, naming the chain, and the exit code stays 0",
+      "accept": "CASE-1\n  Given  a tag referencing a non-existent capability\n  When   `gate` runs\n  Then   it produces an `ERROR` and exit 1\n\nCASE-2\n  Given  a `confirmed` requirement with no `implements` member\n  When   `gate` runs\n  Then   it produces an `ERROR`\n\nCASE-3\n  Given  an invalid status or layer, or a `depends_on` pointing at a missing id\n  When   `gate` runs\n  Then   each produces an `ERROR`\n\nCASE-4\n  Given  a `confirmed` requirement whose binding hash differs from the lock\n  When   `gate` runs\n  Then   it produces a `WARN` (not an error) naming the member `file:line` locations\n\nCASE-5\n  Given  a present-but-corrupt lock file\n  When   `gate` runs\n  Then   it produces a `WARN`; `--strict` promotes it to an error\n\nCASE-6\n  Given  two requirements whose `depends_on` fields point at each other\n  When   the gate runs\n  Then   it warns once, naming the chain, and the exit code stays 0\n\nCASE-7 — the shipped hook runs a working Python and names unstaged changes\n  Given  a `python3` on `PATH` that exits non-zero, such as the Windows Store alias, or\n         tracked files with unstaged changes\n  When   the shipped pre-commit hook runs\n  Then   it runs the gate with `python`; it warns on stderr that the gate read the working\n         tree, naming the generated files first, and leaves the index as it was; a tree\n         with no unstaged change draws no warning",
       "input": "",
       "output": "",
       "desc": "",
@@ -4201,14 +4202,18 @@
         {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/sections.py:304"
+        },
+        {
+          "role": "tested-by",
+          "loc": "scripts/test_hooks_release.py:9"
         }
       ],
       "test_exempt": null,
       "milestone": "v1.02",
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
+      "clauses": 7,
+      "covered": 7,
       "clarify": []
     },
     {
@@ -5813,7 +5818,7 @@
         },
         {
           "role": "implements",
-          "loc": "scripts/check_retired_verbs.py:155"
+          "loc": "scripts/check_retired_verbs.py:157"
         }
       ],
       "test_exempt": null,
@@ -17338,7 +17343,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:143"
+          "loc": ".github/workflows/ci.yml:145"
         },
         {
           "role": "implements",
@@ -18248,7 +18253,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:289"
+          "loc": "scripts/test_pipeline_wiring.py:295"
         }
       ],
       "test_exempt": null,
@@ -18290,23 +18295,23 @@
       "members": [
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:230"
+          "loc": ".github/workflows/ci.yml:240"
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:233"
+          "loc": ".github/workflows/ci.yml:243"
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:237"
+          "loc": ".github/workflows/ci.yml:247"
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:416"
+          "loc": ".github/workflows/ci.yml:426"
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:289"
+          "loc": "scripts/test_pipeline_wiring.py:295"
         }
       ],
       "test_exempt": null,
@@ -21345,6 +21350,7 @@
         "The cache-sync script refreshes the engine in the full edition's local plugin cache and in every consumer repo that already vendors one, and never replaces a newer engine with an older one. [[REQ-SELFGATE-1072]]",
         "The directory edition in `plugin/` holds only files the plugin directory accepts from an organization that is not Verified. [[REQ-SELFGATE-1130]]",
         "The Action's `check@vN` alias is named identically in every file that documents it and equals the full edition's major; `scripts/check_versions.py` refuses a tree where either is untrue.",
+        "`scripts/check_versions.py --fix` keeps each rewritten file's own line endings.",
         "The repo's own documentation is checked against the code it describes, because a drift detector whose own front page has drifted is an argument against itself. [[REQ-SELFGATE-990]]",
         "A live instruction that tells a reader to type a CLI name the engine no longer has is found at merge time, read from the engine's own surface rather than from a list kept beside it. [[REQ-SELFGATE-1011]]"
       ],
@@ -21357,7 +21363,7 @@
         "The directory edition's file rules: `scripts/check_directory_edition.py` ([[REQ-SELFGATE-1130]]), run in `gate-and-tests`.",
         "The alias axis is asserted by `scripts/check_versions.py` (`ACTION_REF_FILES`), covered by `scripts/test_check_versions.py`."
       ],
-      "accept": "CASE-1 — one verdict at every entry point\n  Given  `ci.yml`'s `gate-and-tests` job, the dev `.githooks/pre-commit` and the published\n         `check/action.yml`\n  When   each one's gate invocation is read\n  Then   all three run `reqmap.py gate`, the one verdict, with no second copy of its logic\n\nCASE-2 — a documented alias that disagrees is refused\n  Given  `check/action.yml`, `README.md` and `CLAUDE.md` do not all name the same `check@vN`\n  When   `scripts/check_versions.py` runs in the `gate-and-tests` job\n  Then   it exits 1 and names the file that disagrees, before the alias can be published\n\nCASE-3 — the alias tracks the full edition's major\n  Given  every documented `check@vN` agrees, but names a major other than the one in\n         `plugin-full/.claude-plugin/plugin.json`\n  When   `scripts/check_versions.py` runs in the `gate-and-tests` job\n  Then   it exits 1 and says the alias must track the plugin's major, so `v4.0.0` cannot\n         ship advertised as `@v3`",
+      "accept": "CASE-1 — one verdict at every entry point\n  Given  `ci.yml`'s `gate-and-tests` job, the dev `.githooks/pre-commit` and the published\n         `check/action.yml`\n  When   each one's gate invocation is read\n  Then   all three run `reqmap.py gate`, the one verdict, with no second copy of its logic\n\nCASE-2 — a documented alias that disagrees is refused\n  Given  `check/action.yml`, `README.md` and `CLAUDE.md` do not all name the same `check@vN`\n  When   `scripts/check_versions.py` runs in the `gate-and-tests` job\n  Then   it exits 1 and names the file that disagrees, before the alias can be published\n\nCASE-3 — the alias tracks the full edition's major\n  Given  every documented `check@vN` agrees, but names a major other than the one in\n         `plugin-full/.claude-plugin/plugin.json`\n  When   `scripts/check_versions.py` runs in the `gate-and-tests` job\n  Then   it exits 1 and says the alias must track the plugin's major, so `v4.0.0` cannot\n         ship advertised as `@v3`\n\nCASE-4 — a version fix keeps line endings\n  Given  version files with LF, or CRLF, line endings and a stale version\n  When   `scripts/check_versions.py --fix` rewrites them\n  Then   each holds the new version with the line endings it had",
       "input": "",
       "output": "",
       "desc": "",
@@ -21419,7 +21425,7 @@
         },
         {
           "role": "implements",
-          "loc": "scripts/check_retired_verbs.py:224"
+          "loc": "scripts/check_retired_verbs.py:226"
         },
         {
           "role": "implements",
@@ -21471,6 +21477,10 @@
         },
         {
           "role": "tested-by",
+          "loc": "scripts/test_hooks_release.py:9"
+        },
+        {
+          "role": "tested-by",
           "loc": "scripts/test_pipeline_wiring.py:66"
         },
         {
@@ -21482,8 +21492,8 @@
       "milestone": "v2.17",
       "priority": "",
       "risks": [],
-      "clauses": 3,
-      "covered": 3,
+      "clauses": 4,
+      "covered": 4,
       "clarify": []
     },
     {
@@ -21499,12 +21509,14 @@
         "Its `gate-and-tests` job runs `reqmap.py gate --full --code ..` from `plugin-full/`, the one verdict that since `v4.0.0` carries the lint and the map-freshness check itself.",
         "The same job runs `check_versions.py`, `check_engine_bump.py` and `check_retired_verbs.py` before that verdict, in that order.",
         "Its `release` job force-moves the action's major-alias tag — the `@vN` named by the `uses:` reference in `check/action.yml` — onto the commit the current `plugin.json` version is tagged at, on every push to `main`.",
-        "Its `published-action` job runs this repository's gate through `./check`, the Action at this commit, and the `release` job needs it, so a red smoke test never becomes a tag."
+        "Its `published-action` job runs this repository's gate through `./check`, the Action at this commit, and the `release` job needs it, so a red smoke test never becomes a tag.",
+        "The release step runs with `pipefail`, so an engine over its line budget cuts no release.",
+        "The alias step leaves the alias alone when it points at a commit tagged with a higher version, and `release` runs one at a time without cancelling a run in progress."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the CI job runs the one verdict on both triggers\n  Given  `.github/workflows/ci.yml`\n  When   its triggers and its `gate-and-tests` job are read\n  Then   the workflow triggers on both push and pull_request, and the job runs\n         `reqmap.py gate --full --code ..` from `plugin-full/`\n\nCASE-2 — the version and engine checks run before the verdict\n  Given  `ci.yml`'s `gate-and-tests` job\n  When   its steps are read top to bottom\n  Then   `check_versions.py`, `check_engine_bump.py --base HEAD~1` and\n         `check_retired_verbs.py` run in that order, all before the gate\n\nCASE-3 — the release job moves the action's major-alias tag on every push to main\n  Given  a push to `main`, whether or not `plugin-full/.claude-plugin/plugin.json`'s version\n         changed\n  When   `ci.yml`'s `release` job's alias step runs\n  Then   the `@vN` tag named in `check/action.yml`'s `uses:` reference is force-moved onto the\n         commit tagged with that file's current version\n\nCASE-4 — a red published-action smoke test holds the release\n  Given  `ci.yml`'s `published-action` job, which runs the gate through `./check`\n  When   the `release` job's `needs:` list is read\n  Then   it names `published-action`, so `release` does not run while that job is red",
+      "accept": "CASE-1 — the CI job runs the one verdict on both triggers\n  Given  `.github/workflows/ci.yml`\n  When   its triggers and its `gate-and-tests` job are read\n  Then   the workflow triggers on both push and pull_request, and the job runs\n         `reqmap.py gate --full --code ..` from `plugin-full/`\n\nCASE-2 — the version and engine checks run before the verdict\n  Given  `ci.yml`'s `gate-and-tests` job\n  When   its steps are read top to bottom\n  Then   `check_versions.py`, `check_engine_bump.py --base HEAD~1` and\n         `check_retired_verbs.py` run in that order, all before the gate\n\nCASE-3 — the release job moves the action's major-alias tag on every push to main\n  Given  a push to `main`, whether or not `plugin-full/.claude-plugin/plugin.json`'s version\n         changed\n  When   `ci.yml`'s `release` job's alias step runs\n  Then   the `@vN` tag named in `check/action.yml`'s `uses:` reference is force-moved onto the\n         commit tagged with that file's current version\n\nCASE-4 — a red published-action smoke test holds the release\n  Given  `ci.yml`'s `published-action` job, which runs the gate through `./check`\n  When   the `release` job's `needs:` list is read\n  Then   it names `published-action`, so `release` does not run while that job is red\n\nCASE-5 — an over-budget engine cuts no release\n  Given  an untagged version and `check_engine_budget.py` exiting non-zero\n  When   the release step runs, its output piped to the job summary\n  Then   the step fails and no release is created\n\nCASE-6 — an older run never moves the alias back\n  Given  the alias on a commit tagged with a higher version than this run's\n  When   the alias step runs\n  Then   it exits 0 and the alias stays where it was",
       "input": "",
       "output": "",
       "desc": "",
@@ -21521,7 +21533,7 @@
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:268"
+          "loc": ".github/workflows/ci.yml:278"
         },
         {
           "role": "tested-by",
@@ -21532,8 +21544,8 @@
       "milestone": "v3.2",
       "priority": "",
       "risks": [],
-      "clauses": 4,
-      "covered": 4,
+      "clauses": 6,
+      "covered": 6,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -21541,17 +21553,8 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 5 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 7 clauses and 6 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
-        },
-        {
-          "rule": "no-failure-case",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
-          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
         }
       ]
     },
@@ -21566,12 +21569,13 @@
       "contract": [
         "`.githooks/pre-commit` runs `check_versions.py`, `check_engine_bump.py --staged`, `check_retired_verbs.py` and `reqmap.py gate --full` over the repo root, in the order `ci.yml`'s `gate-and-tests` job runs them.",
         "The first check that fails stops the hook with exit 1, so the commit is not created.",
+        "The hook uses `python3` only when it runs, else `python`.",
         "`.githooks/pre-push` refuses a push whose target is `main` or `master`, and lets every other push through."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the pre-commit hook runs CI's checks in CI's order\n  Given  `.githooks/pre-commit` and `ci.yml`'s `gate-and-tests` job\n  When   both are read top to bottom\n  Then   the hook runs `check_versions.py`, `check_engine_bump.py --staged`,\n         `check_retired_verbs.py` and `reqmap.py gate --full` in the same relative order\n         as the job\n\nCASE-2 — a failing check refuses the commit\n  Given  `.githooks/pre-commit`\n  When   any one of its checks exits non-zero\n  Then   the hook exits 1 at that check, before the commit is created\n\nCASE-3 — the pre-push hook blocks a direct push to main\n  Given  `.githooks/pre-push` enabled and a local push whose target branch is `main`\n  When   `git push` runs\n  Then   the hook exits 1 before the push reaches the remote; a push to any other branch\n         exits 0",
+      "accept": "CASE-1 — the pre-commit hook runs CI's checks in CI's order\n  Given  `.githooks/pre-commit` and `ci.yml`'s `gate-and-tests` job\n  When   both are read top to bottom\n  Then   the hook runs `check_versions.py`, `check_engine_bump.py --staged`,\n         `check_retired_verbs.py` and `reqmap.py gate --full` in the same relative order\n         as the job\n\nCASE-2 — a failing check refuses the commit\n  Given  `.githooks/pre-commit`\n  When   any one of its checks exits non-zero\n  Then   the hook exits 1 at that check, before the commit is created\n\nCASE-3 — the pre-push hook blocks a direct push to main\n  Given  `.githooks/pre-push` enabled and a local push whose target branch is `main`\n  When   `git push` runs\n  Then   the hook exits 1 before the push reaches the remote; a push to any other branch\n         exits 0\n\nCASE-4 — a `python3` that does not run is not used\n  Given  a `python3` on `PATH` that exits non-zero\n  When   `.githooks/pre-commit` runs\n  Then   its checks run with `python`",
       "input": "",
       "output": "",
       "desc": "",
@@ -21592,15 +21596,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:121"
+          "loc": "scripts/test_pipeline_wiring.py:127"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 3,
-      "covered": 3,
+      "clauses": 4,
+      "covered": 4,
       "clarify": [
         {
           "rule": "case-monoculture",
@@ -21608,7 +21612,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "3 of 3 Given lines open on the same word (\".githooks\"). Do the cases cover the other kinds of input a caller can supply?",
+          "question": "3 of 4 Given lines open on the same word (\".githooks\"). Do the cases cover the other kinds of input a caller can supply?",
           "suggest": "Read the Givens in context: a repeated word need not be a repeated kind of input. Add a case from the caller's side only if a kind is missing."
         }
       ]
@@ -21647,7 +21651,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:160"
+          "loc": "scripts/test_pipeline_wiring.py:166"
         }
       ],
       "test_exempt": null,
@@ -21672,12 +21676,13 @@
         "For each consumer repo passed as an argument it refreshes an engine already vendored there, wherever it is located, and skips a repo that has none rather than seeding one.",
         "`sync_reqmap.sh` refreshes a consumer's viewer template only where that repo already has one.",
         "A cache or consumer whose engine is newer than this checkout's (`MAP_ENGINE_VERSION`: the date, then the `.N` suffix as a number) is skipped with a warning and left untouched; `--force` copies anyway.",
-        "After the copy it runs `sync` without `--accept-drift`, and only in a consumer whose gate, read with its previous engine, reports no RM018; otherwise it names the drifted ids and leaves the sync to that repo."
+        "After the copy it runs `sync` without `--accept-drift`, and only in a consumer whose gate, read with its previous engine, reports no RM018; otherwise it names the drifted ids and leaves the sync to that repo.",
+        "It uses `python3` only when it runs, else `python`, and reads a repo argument with a trailing slash as the same repo."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the full edition's plugin cache gets the whole engine\n  Given  `sync_reqmap.sh`\n  When   its cache step is read\n  Then   the cache directory is `requirement-manager-full` at the version in\n         `plugin-full/.claude-plugin/plugin.json`, and `reqmap.py`, the\n         `reqmap_engine/` package without `__pycache__` and the viewer template are copied\n         into it\n\nCASE-2 — a consumer with no engine is skipped, not seeded\n  Given  a consumer-repo argument where no vendored `reqmap.py` is found\n  When   the consumer loop reaches it\n  Then   the script warns and moves to the next repo before anything is copied\n\nCASE-3 — a viewer template is refreshed only where one exists\n  Given  a consumer repo whose vendored engine has no `_map_viewer.html` beside it\n  When   the script refreshes that repo\n  Then   no viewer template is copied into it\n\nCASE-4 — an engine vendored off the documented path is found and refreshed in place\n  Given  a consumer repo whose `reqmap.py` is not at `scripts/reqmap.py`\n  When   the consumer loop locates it\n  Then   the known layouts are tried first and a bounded search after them, and\n         `reqmap.py` and the `reqmap_engine/` package without `__pycache__` are copied\n         into the directory where it was found\n\nCASE-5 — a newer engine is skipped, not downgraded\n  Given  a plugin cache or a consumer repo whose engine is newer than this checkout's\n  When   the script reaches it without `--force`\n  Then   it warns, names both versions and copies nothing into it\n\nCASE-6 — unreviewed drift is never accepted for a consumer\n  Given  a consumer whose confirmed contract was edited since its lock\n  When   the script refreshes its engine\n  Then   the drift is read before the copy, `sync` is not run there, and the warning\n         names the drifted id; no `sync --accept-drift` appears in the script",
+      "accept": "CASE-1 — the full edition's plugin cache gets the whole engine\n  Given  `sync_reqmap.sh`\n  When   its cache step is read\n  Then   the cache directory is `requirement-manager-full` at the version in\n         `plugin-full/.claude-plugin/plugin.json`, and `reqmap.py`, the\n         `reqmap_engine/` package without `__pycache__` and the viewer template are copied\n         into it\n\nCASE-2 — a consumer with no engine is skipped, not seeded\n  Given  a consumer-repo argument where no vendored `reqmap.py` is found\n  When   the consumer loop reaches it\n  Then   the script warns and moves to the next repo before anything is copied\n\nCASE-3 — a viewer template is refreshed only where one exists\n  Given  a consumer repo whose vendored engine has no `_map_viewer.html` beside it\n  When   the script refreshes that repo\n  Then   no viewer template is copied into it\n\nCASE-4 — an engine vendored off the documented path is found and refreshed in place\n  Given  a consumer repo whose `reqmap.py` is not at `scripts/reqmap.py`\n  When   the consumer loop locates it\n  Then   the known layouts are tried first and a bounded search after them, and\n         `reqmap.py` and the `reqmap_engine/` package without `__pycache__` are copied\n         into the directory where it was found\n\nCASE-5 — a newer engine is skipped, not downgraded\n  Given  a plugin cache or a consumer repo whose engine is newer than this checkout's\n  When   the script reaches it without `--force`\n  Then   it warns, names both versions and copies nothing into it\n\nCASE-6 — unreviewed drift is never accepted for a consumer\n  Given  a consumer whose confirmed contract was edited since its lock\n  When   the script refreshes its engine\n  Then   the drift is read before the copy, `sync` is not run there, and the warning\n         names the drifted id; no `sync --accept-drift` appears in the script\n\nCASE-7 — a `python3` that does not run is not used\n  Given  a `python3` on `PATH` that exits non-zero and a consumer repo with an engine\n  When   the script refreshes it\n  Then   the consumer's gate and `sync` run with `python`, and the run finishes",
       "input": "",
       "output": "",
       "desc": "",
@@ -21694,16 +21699,26 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_pipeline_wiring.py:203"
+          "loc": "scripts/test_pipeline_wiring.py:209"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
-      "clarify": []
+      "clauses": 7,
+      "covered": 7,
+      "clarify": [
+        {
+          "rule": "ambiguous-actor",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "clause 7",
+          "quote": "It uses `python3` only when it runs, else `python`, and reads a repo argument with a trailing slash as the same repo.",
+          "question": "Who performs this -- which command or component?",
+          "suggest": "Name the subject the title names, so the clause reads on its own."
+        }
+      ]
     },
     {
       "id": "REQ-SELFGATE-990",
@@ -21719,12 +21734,13 @@
         "The ADR index states no decision count, because a hand-maintained total is one more claim to keep true; the index itself is the count.",
         "The engine module count and the marked corpus counts `CLAUDE.md` states are asserted against the package and the corpus, and a mismatch fails the suite naming both numbers.",
         "The engine shape `CLAUDE.md` states — the most lines in a file and columns in a line of `reqmap.py` and `reqmap_engine/` — is read from that sentence and asserted, and a file or a line past it fails the suite naming it.",
+        "The copy commands under \"Plain CLI\" in `docs/integrations.md` leave an engine that runs.",
         "These checks are skipped, not failed, when the suite runs from a seeded copy that has no repo root to read."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a stale line count fails\n  Given  a README whose stated engine line count differs from the file\n  When   the suite runs in the source repo\n  Then   it fails and names both numbers\n\nCASE-2 — an unindexed ADR fails\n  Given  an ADR file with no row in the index\n  When   the suite runs in the source repo\n  Then   it fails and names the file\n\nCASE-3 — the index carries no count to maintain\n  Given  the ADR index\n  When   its prose above the table is read\n  Then   it states no number of decisions\n\nCASE-4 — a stale count in CLAUDE.md fails\n  Given  `CLAUDE.md` stating a module count or a marked corpus count the repo no longer has\n  When   the suite runs in the source repo\n  Then   it fails and names both numbers\n\nCASE-5 — a seeded copy skips the checks\n  Given  the suite running where no repo root with `docs/adr/` and `README.md` is found\n  When   these checks run\n  Then   each one is skipped, and none fails or errors\n\nCASE-6 — the engine shape CLAUDE.md states holds\n  Given  `CLAUDE.md` stating no file over N lines and no line over M columns\n  When   the suite runs in the source repo\n  Then   every file of `reqmap.py` and `reqmap_engine/` is within both, or the suite fails\n         naming each file or `file:line` past them",
+      "accept": "CASE-1 — a stale line count fails\n  Given  a README whose stated engine line count differs from the file\n  When   the suite runs in the source repo\n  Then   it fails and names both numbers\n\nCASE-2 — an unindexed ADR fails\n  Given  an ADR file with no row in the index\n  When   the suite runs in the source repo\n  Then   it fails and names the file\n\nCASE-3 — the index carries no count to maintain\n  Given  the ADR index\n  When   its prose above the table is read\n  Then   it states no number of decisions\n\nCASE-4 — a stale count in CLAUDE.md fails\n  Given  `CLAUDE.md` stating a module count or a marked corpus count the repo no longer has\n  When   the suite runs in the source repo\n  Then   it fails and names both numbers\n\nCASE-5 — a seeded copy skips the checks\n  Given  the suite running where no repo root with `docs/adr/` and `README.md` is found\n  When   these checks run\n  Then   each one is skipped, and none fails or errors\n\nCASE-6 — the engine shape CLAUDE.md states holds\n  Given  `CLAUDE.md` stating no file over N lines and no line over M columns\n  When   the suite runs in the source repo\n  Then   every file of `reqmap.py` and `reqmap_engine/` is within both, or the suite fails\n         naming each file or `file:line` past them\n\nCASE-7 — the documented plain-CLI copy runs\n  Given  an empty repo and the copy commands under \"Plain CLI\" in `docs/integrations.md`\n  When   they are run and then `python scripts/reqmap.py --help`\n  Then   both exit 0",
       "input": "",
       "output": "",
       "desc": "",
@@ -21748,8 +21764,8 @@
       "milestone": "v6.3",
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
+      "clauses": 7,
+      "covered": 7,
       "clarify": []
     },
     {
@@ -21768,12 +21784,13 @@
         "A flag belongs to the call it follows and to nothing after a backtick, a quote, `&&`, `||` or `;`, so a second command on the same line never hands its flags to `reqmap`.",
         "When the engine's flags cannot be read the flag half is skipped rather than reported, so a guard that cannot read the engine fails open instead of accusing every flag at once.",
         "Positional arguments are extra consumer roots, scanned against THIS repo's live surface; a root that does not exist ends the run with exit 2 rather than a pass.",
-        "A finding ends the run with exit 1 and names the file, the line number, whether it was a verb, a flag or a moved flag, and the line itself."
+        "A finding ends the run with exit 1 and names the file, the line number, whether it was a verb, a flag or a moved flag, and the line itself.",
+        "The top-level Markdown pages of `app/` and `docs/` are scanned; `docs/adr/` is history and is not."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the live surface comes from the engine, both halves\n  Given  the engine's `COMMANDS` registry and the `add_argument` calls of its parser\n  When   the guard reads its live surface\n  Then   it holds every registered verb and every long flag the parser accepts, including\n         flags the registry itself omits\n\nCASE-2 — an instruction to type a retired name is reported\n  Given  a line instructing a reader to run a retired verb, to pass a flag the parser does\n         not accept, or to pass a moved flag to its old verb, in any of the delimited or bare\n         invocation forms\n  When   the guard scans it\n  Then   it reports the name with its file, line number, kind and the line itself, and the\n         run exits 1\n\nCASE-3 — a live name, an unrelated word and a prose mention are not findings\n  Given  a line naming a verb the engine still has, another naming a word that was never\n         a verb, and a third mentioning an unknown flag after `reqmap.py gate` with no\n         backtick, quote or `python` before the call\n  When   the guard scans them\n  Then   none is reported\n\nCASE-4 — a removal note retracts the instruction it describes\n  Given  a line saying the name was folded, renamed or removed, written in English or in\n         Romanian\n  When   the guard scans it\n  Then   the whole line is skipped and nothing is reported\n\nCASE-5 — a neighbour command keeps its own flags\n  Given  a line carrying a `reqmap` call followed by a second command with its own flags,\n         separated by a backtick, a quote or a shell operator\n  When   the guard attributes flags\n  Then   only the flags before that separator are read against the engine\n\nCASE-6 — a guard that cannot read fails open, a missing root does not\n  Given  an engine whose flags cannot be read, and separately an extra root that is not a\n         directory\n  When   the guard runs\n  Then   the first reports no flag at all, and the second exits 2 rather than reporting a pass\n\nCASE-7 — an extra root is read against this repo's engine\n  Given  a consumer root whose instructions name a retired verb and a flag this engine's\n         parser does not accept, beside a vendored `scripts/reqmap.py` that still has both\n  When   the guard runs with that root as a positional argument\n  Then   both are reported under the consumer's path, and the vendored copy is not read",
+      "accept": "CASE-1 — the live surface comes from the engine, both halves\n  Given  the engine's `COMMANDS` registry and the `add_argument` calls of its parser\n  When   the guard reads its live surface\n  Then   it holds every registered verb and every long flag the parser accepts, including\n         flags the registry itself omits\n\nCASE-2 — an instruction to type a retired name is reported\n  Given  a line instructing a reader to run a retired verb, to pass a flag the parser does\n         not accept, or to pass a moved flag to its old verb, in any of the delimited or bare\n         invocation forms\n  When   the guard scans it\n  Then   it reports the name with its file, line number, kind and the line itself, and the\n         run exits 1; the top-level pages of `app/` and `docs/` are among the files read,\n         the records under `docs/adr/` are not\n\nCASE-3 — a live name, an unrelated word and a prose mention are not findings\n  Given  a line naming a verb the engine still has, another naming a word that was never\n         a verb, and a third mentioning an unknown flag after `reqmap.py gate` with no\n         backtick, quote or `python` before the call\n  When   the guard scans them\n  Then   none is reported\n\nCASE-4 — a removal note retracts the instruction it describes\n  Given  a line saying the name was folded, renamed or removed, written in English or in\n         Romanian\n  When   the guard scans it\n  Then   the whole line is skipped and nothing is reported\n\nCASE-5 — a neighbour command keeps its own flags\n  Given  a line carrying a `reqmap` call followed by a second command with its own flags,\n         separated by a backtick, a quote or a shell operator\n  When   the guard attributes flags\n  Then   only the flags before that separator are read against the engine\n\nCASE-6 — a guard that cannot read fails open, a missing root does not\n  Given  an engine whose flags cannot be read, and separately an extra root that is not a\n         directory\n  When   the guard runs\n  Then   the first reports no flag at all, and the second exits 2 rather than reporting a pass\n\nCASE-7 — an extra root is read against this repo's engine\n  Given  a consumer root whose instructions name a retired verb and a flag this engine's\n         parser does not accept, beside a vendored `scripts/reqmap.py` that still has both\n  When   the guard runs with that root as a positional argument\n  Then   both are reported under the consumer's path, and the vendored copy is not read",
       "input": "",
       "output": "",
       "desc": "",
@@ -21790,7 +21807,7 @@
         },
         {
           "role": "implements",
-          "loc": "scripts/check_retired_verbs.py:224"
+          "loc": "scripts/check_retired_verbs.py:226"
         },
         {
           "role": "tested-by",
@@ -21810,7 +21827,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 8 clauses and 7 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 9 clauses and 7 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -32387,7 +32404,7 @@
           "date": "2026-11-25",
           "headline": "Release v8.29.2",
           "body": "**Release v8.29.2.**\n\n**`sync --accept-drift` no longer reports the drift it has just accepted.**\n\n- The gate rules ran against the old lock, so after `accepted drift on N confirmed contract(s)` and `lock updated.` the same run still printed RM018 for those requirements. A contract the run re-baselined (accepted, or re-baselined because only the engine's hash changed) is now dropped from that run's RM018 findings. REQ-PROMOTE-974 CASE-3 says so and its test fails without the fix. Engine change: `MAP_ENGINE_VERSION` is `2026-11-25.1`.\n- The same run printed RM019 for every member drift the member lock it was writing had just cleared. That sync now prints `member drift re-baselined: ID (file)` instead, so the change stays visible to someone who runs only `sync`, and a gate after it is quiet. REQ-MEMBERDRIFT-880 CASE-5.\n\n**A release waits for the published-action smoke test.**\n\n- The Action smoke test (`published-action`, running this repository's gate through `./check`) moves from its own `dogfood.yml` workflow into `ci.yml`, and `release` now needs it: a workflow cannot wait on a job in another workflow, so a red smoke test could still be tagged. REQ-SELFGATE-916 CASE-4.\n\n**The words about `sync` match what it does.**\n\n- `docs/commands.md` and the `reqmap_sync` MCP description said `sync` refuses an edited confirmed contract; it demotes it to draft. `app/scripts/sync-data.mjs` pointed at `reqmap.py export`, which no longer exists; it now names `sync --code ..`.",
-          "first_commit": "2026-11-23",
+          "first_commit": "2026-11-25",
           "last_commit": "2026-11-25"
         },
         {
@@ -32458,9 +32475,9 @@
     },
     {
       "month": "2026-12",
-      "count": 18,
+      "count": 19,
       "first": "2026-12-03",
-      "last": "2026-12-21",
+      "last": "2026-12-22",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -32479,11 +32496,20 @@
         "v8.36.0",
         "v8.36.1",
         "v8.36.2",
-        "v8.36.3"
+        "v8.36.3",
+        "v8.36.10"
       ],
       "landmark": "v8.36.0",
       "headline": "Ask about missing boundary examples and overwritten Python keys. Keep a removed implementation visible in review",
       "entries": [
+        {
+          "version": "v8.36.10",
+          "date": "2026-12-22",
+          "headline": "Fixes to the hooks, the release job, the cache sync and the docs",
+          "body": "**Fixes to the hooks, the release job, the cache sync and the docs.**\n\n- The shipped and dev pre-commit hooks and `sync_reqmap.sh` use `python3` only when it runs. The Windows Store alias is on `PATH` but exits 49, which blocked every commit.\n- The shipped hook still reads the working tree, and now says so: it names tracked files with unstaged changes before the gate runs. It does not block or stash.\n- An engine over its line budget now stops a release: the step runs with `pipefail`. The `check@v8` alias no longer moves back when an older run finishes last, and release runs are serialised.\n- `sync_reqmap.sh` accepts a repository path ending in a slash.\n- `scripts/check_versions.py --fix` keeps LF files LF on Windows.\n- The plain-CLI install steps copy `reqmap_engine/`, and `app/README.md` names `sync` where it named retired verbs. The retired-name guard now reads `app/*.md` and `docs/*.md`.",
+          "first_commit": "2026-12-22",
+          "last_commit": "2026-12-22"
+        },
         {
           "version": "v8.36.3",
           "date": "2026-12-21",
@@ -33238,8 +33264,8 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 215,
-      "tagged_files": 208,
+      "code_files": 216,
+      "tagged_files": 209,
       "production_files": 174,
       "drift_files": 111
     },

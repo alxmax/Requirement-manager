@@ -14,12 +14,24 @@
 #   mkdir -p .githooks && cp <this file> .githooks/pre-commit
 #   git config core.hooksPath .githooks
 # Bypass once:  git commit --no-verify
-if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
+#
+# Limitation: the gate reads the WORKING TREE, not the commit. With unstaged changes
+# in tracked files it can pass a commit that fails in a clean clone, or the reverse;
+# the hook names those files and goes on. It does not see untracked files.
+# Run it, not `command -v`: the Windows Store alias is on PATH and exits 49.
+if python3 -c "" >/dev/null 2>&1; then PY=python3; else PY=python; fi
 # -X utf8 belt-and-suspenders: the engine self-reconfigures stdout to UTF-8, but the
 # flag guarantees the WARN/info lines (em-dashes) print on legacy Windows codepages.
 # One verdict since v4.0.0: link sync + drift + test links, then requirement
 # readability, then committed-map freshness. `--no-lint` / `--no-map-check` opt out
 # of the last two; a repo that tracks no map passes that half silently.
+UNSTAGED=$(git -c core.quotePath=false diff --name-only 2>/dev/null)
+if [ -n "$UNSTAGED" ]; then
+  echo "reqmap: WARNING - unstaged changes; the gate read the working tree, not the commit:" >&2
+  { printf '%s\n' "$UNSTAGED" | grep -E '(^|/)requirements/_'
+    printf '%s\n' "$UNSTAGED" | grep -Ev '(^|/)requirements/_'
+  } | sed 's/^/          /' >&2
+fi
 if ! "$PY" -X utf8 scripts/reqmap.py gate; then
   echo "" >&2
   echo "reqmap: the gate failed — fix the ERRORs above (or run 'reqmap.py sync' if the" >&2

@@ -11,14 +11,21 @@ checkout of this repository, `pip install .` is the same engine on `PATH`; the c
 stays the offline install ([docs/stability.md](stability.md)).
 
 ```bash
-# one-time copy
+# one-time copy, from your repo root
+mkdir -p scripts
 cp /path/to/plugin-full/scripts/reqmap.py scripts/reqmap.py
+cp -r /path/to/plugin-full/scripts/reqmap_engine scripts/
 
 # then from your repo root:
 python scripts/reqmap.py init
 python scripts/reqmap.py gate
 python scripts/reqmap.py sync
 ```
+
+**The pre-commit hook.** `plugin-full/hooks/pre-commit` runs `gate` before each commit.
+It reads the working tree, not the commit: with unstaged changes in tracked files, such as
+a regenerated map you did not `git add`, it can pass a commit that fails in a clean clone.
+It names those files in a warning and does not block on them. CI is the verdict.
 
 ### Claude Code plugin (most integrated)
 

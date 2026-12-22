@@ -109,6 +109,12 @@ class CiWorkflow(unittest.TestCase):  # tested-by: REQ-SELFGATE-916 @unit
         self.assertIn('git tag -f "$ALIAS" "$TARGET"', alias)
         self.assertIn('git push --force origin "refs/tags/$ALIAS"', alias)
 
+    def test_release_pipes_keep_exit_code(self):  # verifies: REQ-SELFGATE-916#CASE-5
+        steps = _steps(_jobs(_read(CI))["release"], 6)
+        release = steps[_find(steps, "check_engine_budget.py | tee")]
+        # Without `shell: bash` GitHub runs `bash -e`, and tee's exit code wins.
+        self.assertRegex(release, r"(?m)^        shell: bash$")
+
     def test_release_waits_for_action(self):  # verifies: REQ-SELFGATE-916#CASE-4
         jobs = _jobs(_read(CI))
         steps = _steps(jobs["published-action"], 6)

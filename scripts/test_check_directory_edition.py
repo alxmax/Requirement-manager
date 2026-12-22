@@ -105,10 +105,10 @@ class DirectoryEdition(unittest.TestCase):
         self.assertEqual([], found)
 
     def test_an_unsafe_path_character_fails(self):  # verifies: REQ-SELFGATE-1130#CASE-7
-        found = C.check(_edition({"notes:draft.md": b"x\n"}))
+        # Judged by path alone: NTFS would turn the colon into an alternate stream.
+        found = C.file_problems("notes:draft.md", b"x\n")
         self.assertEqual(1, len(found))
-        self.assertEqual("notes:draft.md", found[0][0])
-        self.assertIn("path holds a character", found[0][1])
+        self.assertIn("path holds a character", found[0])
 
     def test_an_oversized_text_file_fails(self):  # verifies: REQ-SELFGATE-1130#CASE-7
         found = C.check(_edition({"references/big.md": b"a" * (100 * 1024 + 1),

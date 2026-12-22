@@ -1,5 +1,5 @@
 ---
-generated: 2026-12-21
+generated: 2026-12-22
 engine: 2026-12-21.1
 nodes: 392
 edges: 132
@@ -566,6 +566,8 @@ graph LR
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_186
   f_plugin_full_scripts_reqmap_engine_sections_py_159_304["plugin-full/scripts/reqmap_engine/sections.py:159-304"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_159_304
+  f_scripts_test_hooks_release_py_9["scripts/test_hooks_release.py:9"]
+  ARCH_CHECK_006 -->|tested-by| f_scripts_test_hooks_release_py_9
   ARCH_CLARIFY_062["Questions a requirement has not answered<br><small>ARCH-CLARIFY-062</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_2661_3722["plugin-full/scripts/test_reqmap_author.py:2661-3722"]
   ARCH_CLARIFY_062 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_2661_3722
@@ -901,8 +903,8 @@ graph LR
   ARCH_REPRO_041["Committed build artifacts stay re-derivable<br><small>ARCH-REPRO-041</small>"]
   f__github_workflows_ci_yml_4[".github/workflows/ci.yml:4"]
   ARCH_REPRO_041 -->|implements| f__github_workflows_ci_yml_4
-  f_scripts_test_pipeline_wiring_py_289["scripts/test_pipeline_wiring.py:289"]
-  ARCH_REPRO_041 -->|tested-by| f_scripts_test_pipeline_wiring_py_289
+  f_scripts_test_pipeline_wiring_py_295["scripts/test_pipeline_wiring.py:295"]
+  ARCH_REPRO_041 -->|tested-by| f_scripts_test_pipeline_wiring_py_295
   ARCH_RETIRE_064["Taking a requirement out of service<br><small>ARCH-RETIRE-064</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_2267_3848["plugin-full/scripts/test_reqmap_author.py:2267-3848"]
   ARCH_RETIRE_064 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_2267_3848
@@ -988,8 +990,8 @@ graph LR
   ARCH_SELFGATE_039 -->|implements| f_scripts_check_engine_bump_py_2
   f_scripts_check_engine_perf_py_2["scripts/check_engine_perf.py:2"]
   ARCH_SELFGATE_039 -->|implements| f_scripts_check_engine_perf_py_2
-  f_scripts_check_retired_verbs_py_2_224["scripts/check_retired_verbs.py:2-224"]
-  ARCH_SELFGATE_039 -->|implements| f_scripts_check_retired_verbs_py_2_224
+  f_scripts_check_retired_verbs_py_2_226["scripts/check_retired_verbs.py:2-226"]
+  ARCH_SELFGATE_039 -->|implements| f_scripts_check_retired_verbs_py_2_226
   f_scripts_check_versions_py_2["scripts/check_versions.py:2"]
   ARCH_SELFGATE_039 -->|implements| f_scripts_check_versions_py_2
   f_scripts_gen_tokens_py_2["scripts/gen_tokens.py:2"]
@@ -1012,6 +1014,8 @@ graph LR
   ARCH_SELFGATE_039 -->|tested-by| f_scripts_test_check_retired_verbs_py_12
   f_scripts_test_check_versions_py_124_131["scripts/test_check_versions.py:124-131"]
   ARCH_SELFGATE_039 -->|tested-by| f_scripts_test_check_versions_py_124_131
+  f_scripts_test_hooks_release_py_9["scripts/test_hooks_release.py:9"]
+  ARCH_SELFGATE_039 -->|tested-by| f_scripts_test_hooks_release_py_9
   f_scripts_test_pipeline_wiring_py_66["scripts/test_pipeline_wiring.py:66"]
   ARCH_SELFGATE_039 -->|tested-by| f_scripts_test_pipeline_wiring_py_66
   f_scripts_test_sync_directory_edition_py_25["scripts/test_sync_directory_edition.py:25"]

@@ -131,7 +131,9 @@ INSTRUCTION_FILES = [
 # The engine package prints instructions too (audit sections, decompose, next
 # steps).
 INSTRUCTION_GLOBS = [("plugin-full/requirements", ".md"), ("check", ".yml"),
-                     ("plugin-full/scripts/reqmap_engine", ".py")]
+                     ("plugin-full/scripts/reqmap_engine", ".py"),
+                     # Top level only, so the history under docs/adr/ is left alone.
+                     ("app", ".md"), ("docs", ".md")]
 # Every skill the plugin ships, at any depth, and the `references/` pages a
 # SKILL.md links to: each one instructs a reader to run the engine, and each
 # goes stale the same way.
