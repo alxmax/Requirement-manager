@@ -5418,7 +5418,7 @@
       "id": "REQ-CLARIFY-1164",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Ask for the exact threshold between two examples",
       "intent": "The examples on either side of a threshold cannot distinguish a strict comparison from an inclusive one. The author can decide what equality should do.",
@@ -5458,12 +5458,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -9566,7 +9561,7 @@
       "id": "REQ-EXTRACT-1165",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Ask which value a repeated Python dictionary key should have",
       "intent": "A later value silently replaces an earlier entry. A draft can point to that line while leaving the intended result to the author.",
@@ -9605,12 +9600,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": []
@@ -22281,7 +22271,7 @@
       "id": "REQ-REVISION-1157",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A revision is a contract change, read from git",
       "intent": "Today you edit a requirement, tomorrow someone asks what it used to say. The answer is already in git; what is missing is a way to read it as the requirement's own history rather than as the file's. Counting only contract changes keeps a reworded explanation or a neighbour's edit from looking like a new version.",
@@ -22334,12 +22324,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": [
@@ -22358,7 +22343,7 @@
       "id": "REQ-REVISION-1158",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The history says where git cannot answer",
       "intent": "A history that silently starts late is worse than none: the reader takes the first entry as the requirement's birth. A shallow CI clone, an id renamed inside a file and a file born while its predecessors were deleted all look like a short, complete list unless the tool says otherwise.",
@@ -22416,12 +22401,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": [
@@ -22440,7 +22420,7 @@
       "id": "REQ-REVISION-1159",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The map shows the history when asked",
       "intent": "A reader who browses the map should not need a terminal to see how a requirement changed. But a history in the committed map would make it stale on every commit that touches a contract, and walking git for every id on every `sync` costs half a minute. So it is asked for, and it lands only in the page that is never committed.",
@@ -22512,12 +22492,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": []
@@ -25027,6 +25002,7 @@
         "A Report page gives in one place the counts of open bugs, open questions by priority and missing trace tags, with the requirements behind each, and prints as a PDF. [[REQ-VIEWER-1139]]",
         "Each Report section between the counts and the recommendations holds what its title says: the summary, how the map was checked, the problem types and the deliverables. [[REQ-VIEWER-1153]]",
         "The Report's numbers carry a bug chart and a questions chart, each filtered by priority. [[REQ-VIEWER-1155]]",
+        "Problems and questions are listed under the module they belong to, when the map names modules. [[REQ-VIEWER-1167]]",
         "The Report page also reads an audit: its session, its findings by kind apart from the questions, the trace's reach and test suggestions, the corpus's defects, and downloads as Markdown. [[REQ-VIEWER-1145]]",
         "The viewer shows the engine's health and design readings as two rings in the rail, displaying the numbers it was given rather than computing its own. [[REQ-VIEWER-969]]",
         "Each rail reading opens the rows behind its number in Problems, filterable by the reason each row is there. [[REQ-VIEWER-1084]]",
@@ -25104,7 +25080,8 @@
         "REQ-VIEWER-1153",
         "REQ-VIEWER-1151",
         "REQ-VIEWER-1152",
-        "REQ-VIEWER-1155"
+        "REQ-VIEWER-1155",
+        "REQ-VIEWER-1167"
       ],
       "members": [
         {
@@ -25134,6 +25111,10 @@
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/history.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/scripts/smoke/modules.jsx:1"
         },
         {
           "role": "tested-by",
@@ -25198,6 +25179,10 @@
         {
           "role": "implements",
           "loc": "app/src/lib/loadData.js:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/modules.js:1"
         },
         {
           "role": "implements",
@@ -25278,6 +25263,10 @@
         {
           "role": "implements",
           "loc": "app/src/views/explorer/Neighborhood.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/views/problems/ModuleGroups.jsx:1"
         },
         {
           "role": "implements",
@@ -25624,7 +25613,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.de.js:459"
+          "loc": "app/src/lib/i18n.de.js:460"
         },
         {
           "role": "implements",
@@ -25636,7 +25625,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.ro.js:503"
+          "loc": "app/src/lib/i18n.ro.js:504"
         },
         {
           "role": "implements",
@@ -26863,7 +26852,7 @@
       "id": "REQ-VIEWER-1151",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A PDF of a page looks like the page",
       "intent": "A list printed as plain black text loses what the page uses to say what matters: the priority badges, the cards, the colour of a state. A reviewer who gets a PDF should read the same page the author saw, so the export prints the page's own components, on paper.",
@@ -26923,7 +26912,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/views/QuestionsView.jsx:102"
+          "loc": "app/src/views/QuestionsView.jsx:104"
         },
         {
           "role": "implements",
@@ -26933,12 +26922,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -26947,7 +26931,7 @@
       "id": "REQ-VIEWER-1152",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Bugs and questions export as a spreadsheet",
       "intent": "A PDF is for reading. Someone who triages, assigns or tracks wants the list in a spreadsheet: one row each, columns to sort and filter, and room for their own columns. The viewer is one HTML file that fetches nothing, so it writes the workbook itself.",
@@ -27002,12 +26986,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -27072,6 +27051,78 @@
           "where": "Cases",
           "quote": "",
           "question": "There are 5 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-VIEWER-1167",
+      "layer": "feature",
+      "level": "code",
+      "status": "confirmed",
+      "area": "REQ",
+      "title": "Problems and questions are grouped by module",
+      "intent": "The Bugs tab lists bugs under their module, while problems and questions ran as one flat list, so a reader who owns one part of the system had to pick its rows out by id. The three lists now read the same way.",
+      "contract": [
+        "The Problems tabs All, Errors, Warnings and Review, and every Questions tab, list their rows under the module each requirement belongs to.",
+        "A requirement's module is the `architecture` requirement it is or sits under. In a map with no `code` requirement below an `architecture` one, the areas are the modules.",
+        "A map with no such level and fewer than two areas names no modules, and its rows stay one plain list.",
+        "A row that belongs to no module is under `No module`.",
+        "A group's heading names the module and counts its rows: problems by severity, questions by priority.",
+        "Groups are in natural order of the module's name, `No module` last. A group holding an `ERROR` comes before every other.",
+        "A group holding an `ERROR`, and a group that is the only one, start open; the others start closed. One button opens every group, then closes every group.",
+        "Inside a group the rows keep the order the page gave them.",
+        "A printed page has every group open."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — a problem sits under the architecture requirement above it\n  Given  problems on two `code` requirements under different `architecture` requirements, on\n         an `architecture` requirement and on a `system` one\n  When   the Problems page is rendered\n  Then   each is under its own `architecture` requirement's title, the `system` one is under\n         `No module` at the end, and each heading counts its problems by severity\n\nCASE-2 — the group with an error is first and open\n  Given  four groups, one of which holds an `ERROR`\n  When   the page is rendered, then every group is opened and closed by the button\n  Then   that group is first and is the only open one; the button first opens all four and\n         then closes all four\n\nCASE-3 — questions of every origin are grouped and counted by priority\n  Given  a person's question on one module and `clarify` questions on two others\n  When   the All tab and then the Low tab are rendered\n  Then   All has three groups, each counting its questions by priority, and Low has only the\n         module with a Low question\n\nCASE-4 — without levels, areas are the modules\n  Given  a map with no levels whose requirements are in two areas\n  When   both pages are rendered\n  Then   the rows are under the two areas\n\nCASE-5 — a map that names no modules keeps the plain list\n  Given  a map with no levels and one area\n  When   both pages are rendered\n  Then   every row is shown, with no group and no button\n\nCASE-6 — printed, every group is open\n  Given  two groups\n  When   the page is printed\n  Then   both are open",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-VIEWER-007"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/modules.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/modules.js:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/views/ProblemsView.jsx:7"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/views/QuestionsView.jsx:7"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/views/problems/ModuleGroups.jsx:2"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [],
+      "clauses": 6,
+      "covered": 6,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 9 clauses and 6 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -30161,6 +30212,10 @@
       "ARCH-VIEWER-007"
     ],
     [
+      "REQ-VIEWER-1167",
+      "ARCH-VIEWER-007"
+    ],
+    [
       "ARCH-VIEWERFILE-074",
       "SYS-VISUAL-106"
     ],
@@ -32686,7 +32741,7 @@
     },
     {
       "month": "2026-12",
-      "count": 26,
+      "count": 27,
       "first": "2026-12-03",
       "last": "2026-12-22",
       "versions": [
@@ -32715,11 +32770,20 @@
         "v8.36.6",
         "v8.36.7",
         "v8.36.8",
-        "v8.36.9"
+        "v8.36.9",
+        "v8.37.0"
       ],
-      "landmark": "v8.36.0",
-      "headline": "Ask about missing boundary examples and overwritten Python keys. Keep a removed implementation visible in review",
+      "landmark": "v8.37.0",
+      "headline": "Problems and questions are listed by module, as bugs already were",
       "entries": [
+        {
+          "version": "v8.37.0",
+          "date": "2026-12-22",
+          "headline": "Problems and questions are listed by module, as bugs already were",
+          "body": "**Problems and questions are listed by module, as bugs already were.**\n\n- The Problems and Questions pages put each row under its module: the architecture requirement it sits under or, in a map without levels, its area. Each heading counts its rows by severity or priority. A group with an ERROR comes first and starts open, and one button opens or closes them all. A map that names no modules keeps the plain list.",
+          "first_commit": "2026-12-22",
+          "last_commit": "2026-12-22"
+        },
         {
           "version": "v8.36.9",
           "date": "2026-12-22",
@@ -33262,8 +33326,8 @@
     }
   ],
   "design": {
-    "files": 160,
-    "clean_files": 154,
+    "files": 162,
+    "clean_files": 156,
     "score": 96,
     "candidates": {
       "encapsulation": 2,
@@ -33277,15 +33341,15 @@
         "pillar": "abstraction",
         "kind": "long-function",
         "file": "app/src/views/ProblemsView.jsx",
-        "line": 115,
+        "line": 117,
         "name": "ProblemsView",
-        "detail": "`ProblemsView` is 82 lines (over 80)"
+        "detail": "`ProblemsView` is 85 lines (over 80)"
       },
       {
         "pillar": "encapsulation",
         "kind": "data-clump",
         "file": "app/src/views/QuestionsView.jsx",
-        "line": 103,
+        "line": 105,
         "name": "countKept",
         "detail": "keep, qs, tab travel together through 3 functions: QuestionList, countKept, questionSheet"
       },
@@ -33337,75 +33401,23 @@
     }
   },
   "health": {
-    "score": 98,
-    "total": 393,
-    "scored": 371,
-    "healthy": 364,
+    "score": 100,
+    "total": 394,
+    "scored": 372,
+    "healthy": 372,
     "exempt": 5,
     "deprecated": 22,
-    "confirmed": 364,
-    "implemented": 361,
-    "tested": 362,
-    "drafts": 7,
+    "confirmed": 372,
+    "implemented": 362,
+    "tested": 363,
+    "drafts": 0,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "reviewed_score": 100,
-    "reviewed_total": 364,
-    "unhealthy": [
-      {
-        "id": "REQ-CLARIFY-1164",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-EXTRACT-1165",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVISION-1157",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVISION-1158",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVISION-1159",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-VIEWER-1151",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-VIEWER-1152",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      }
-    ],
+    "unhealthy": [],
     "exempt_ids": [
       {
         "id": "ARCH-BUGS-078",
@@ -33554,9 +33566,9 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 218,
-      "tagged_files": 211,
-      "production_files": 175,
+      "code_files": 221,
+      "tagged_files": 214,
+      "production_files": 177,
       "drift_files": 113
     },
     "suggestions": {},

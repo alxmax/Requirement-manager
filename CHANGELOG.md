@@ -8,6 +8,12 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.37.0` — 2026-12-22
+
+**Problems and questions are listed by module, as bugs already were.**
+
+- The Problems and Questions pages put each row under its module: the architecture requirement it sits under or, in a map without levels, its area. Each heading counts its rows by severity or priority. A group with an ERROR comes first and starts open, and one button opens or closes them all. A map that names no modules keeps the plain list.
+
 ## plugin `v8.36.11` — 2026-12-22
 
 **Real Kotlin, Java, C#, Swift and Scala tests no longer read as "contains no test function".**

@@ -454,9 +454,10 @@ CASE-4 — a list of the wrong type is refused
 
 ---
 id: REQ-CLARIFY-1164
-status: draft
+status: confirmed
 level: code
 layer: feature
+owner: Alex
 satisfies: [ARCH-CLARIFY-062]
 ---
 

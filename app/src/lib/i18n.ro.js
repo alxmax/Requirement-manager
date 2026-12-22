@@ -45,6 +45,7 @@ export const RO = {  // implements: REQ-VIEWER-943
   "Add bug": "Adaugă bug",
   "Export PDF": "Exportă PDF",
   "Expand all": "Deschide tot",
+  "No module": "Fără modul",
   "Collapse all": "Închide tot",
   "Open": "Deschise",
   "Fixed": "Rezolvate",
