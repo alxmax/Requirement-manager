@@ -29,7 +29,7 @@ export function moduleFile(module) {
   return stem ? `${stem}.md` : "";
 }
 
-const cells = (line) => line.trim().split(/(?<!\\)\|/).slice(1, -1)
+const cells = (line) => line.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/)
   .map((c) => c.trim().replace(/\\\|/g, "|"));
 const isSeparator = (line) => line.startsWith("|")
   && /^[\s|:-]+$/.test(line) && line.includes("-");
@@ -228,6 +228,8 @@ export async function saveBug(bug) {
   const dir = await bugsFolder();
   const files = await folderFiles(dir);
   const name = bugFile(files, bug.module);
+  const taken = name.toLowerCase() === (BUG_FORMAT.register || "_fixed.md").toLowerCase();
+  if (taken) throw new Error(`${name} is the register of fixed bugs; pick another module.`);
   const handle = await dir.getFileHandle(name, { create: true });
   const current = await utf8Text(handle, name);
   const format = { ...DEFAULT_FORMAT, ...BUG_FORMAT };

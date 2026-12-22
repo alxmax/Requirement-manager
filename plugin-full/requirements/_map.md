@@ -1,6 +1,6 @@
 ---
 generated: 2026-12-22
-engine: 2026-12-22.3
+engine: 2026-12-22.4
 nodes: 392
 edges: 132
 design pass-rate: 96% (154/160 source files without a design candidate)
@@ -530,12 +530,12 @@ graph LR
   ARCH_BUGS_078 -->|implements| f_app_src_views_problems_BugsPanel_jsx_1
   f_plugin_full_scripts_test_reqmap_bugreqs_py_25["plugin-full/scripts/test_reqmap_bugreqs.py:25"]
   ARCH_BUGS_078 -->|tested-by| f_plugin_full_scripts_test_reqmap_bugreqs_py_25
-  f_plugin_full_scripts_reqmap_engine_bugclose_py_276_345["plugin-full/scripts/reqmap_engine/bugclose.py:276-345"]
-  ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugclose_py_276_345
+  f_plugin_full_scripts_reqmap_engine_bugclose_py_282_352["plugin-full/scripts/reqmap_engine/bugclose.py:282-352"]
+  ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugclose_py_282_352
   f_plugin_full_scripts_reqmap_engine_bugreqs_py_15["plugin-full/scripts/reqmap_engine/bugreqs.py:15"]
   ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugreqs_py_15
-  f_plugin_full_scripts_reqmap_engine_bugs_py_226_477["plugin-full/scripts/reqmap_engine/bugs.py:226-477"]
-  ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugs_py_226_477
+  f_plugin_full_scripts_reqmap_engine_bugs_py_232_500["plugin-full/scripts/reqmap_engine/bugs.py:232-500"]
+  ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugs_py_232_500
   ARCH_CANDIDATES_009["Capability candidates (extraction plan)<br><small>ARCH-CANDIDATES-009</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_127_2557["plugin-full/scripts/test_reqmap_author.py:127-2557"]
   ARCH_CANDIDATES_009 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_127_2557

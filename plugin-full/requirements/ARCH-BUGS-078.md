@@ -82,6 +82,7 @@ Every bullet below is binding.
 - A priority is the first `P0` to `P4` in its cell. `*` in the priority or id cell marks it estimated.
 - A bug's id is `<file stem>:<row id>`, so two modules can each have a `B1`. Renaming the file changes the id.
 - A bug records its file and the line of its row.
+- A table row may be indented by up to three spaces and may leave out its trailing `|`.
 - A row with no id, title or priority, an unreal date, a repeated id or an unreadable file is a problem line, and the rows around it are still read.
 
 ## Cases
@@ -116,6 +117,11 @@ CASE-6 — a row says where it came from
   Given  a bug on line 5 of a file
   When   the file is read
   Then   the bug carries that file and line
+
+CASE-7 — a table without trailing pipes
+  Given  a bug table with no trailing `|`, once indented by three spaces
+  When   the file is read and `sync --bug` adds to it
+  Then   every column is read, and the new row joins that table with the next id
 
 --------------------
 
@@ -299,7 +305,8 @@ satisfies: [ARCH-BUGS-078]
 
 Every bullet below is binding.
 - `sync --bug TITLE --module M` adds a row to the module's file under `requirements/bugs/`, creating the folder and the file with its heading, and prints the id and the file.
-- The id is the next `B<n>`, one past the highest in that file and in the register.
+- The id is the next `B<n>`, one past the highest in that file, in the register and among the ids a commit's fix trailer names.
+- A file keeps its byte order mark and its line endings.
 - `--prio` defaults to `P2`, `--date` to today, and `--where`, `--why` and `--source` fill their columns.
 - `--prio P2*` writes the `*`, so a priority an assistant chose reads back as an estimate until a person edits the row.
 - A `|` in a value is escaped and a line break becomes a space, so the row stays one row.
@@ -337,6 +344,11 @@ CASE-6 — the defaults, and the columns the flags name
   When   it is added and read back
   Then   the command prints the file it wrote, and the bug is `P2`, not estimated, dated
          today, with those three values in their columns
+
+CASE-7 — a number a commit names is taken
+  Given  a commit with `Fixes-bug: Billing:B3` in a file whose highest row is `B2`
+  When   `sync --bug` adds to that file and `sync` runs
+  Then   the new row is `B4` and stays open
 
 --------------------
 
@@ -627,6 +639,7 @@ satisfies: [ARCH-BUGS-078]
 
 Every bullet below is binding.
 - The row goes to the file in `requirements/bugs/` whose heading or stem, without an `NN_` prefix, names the module, compared by `module_key`, on the page as in the engine, `ß` matching `ss`. The register is never that file.
+- A module whose file name is the register's, ignoring case, or an existing file the bug list does not include, exits 2 and writes nothing.
 - A new module's file takes the next `NN_` when the existing files are numbered.
 - The row uses the columns of the table it joins, and the `BUG_COLUMNS` names count.
 - The row joins the table under the `##` section naming its priority, such as `P2` or `P3-P4`, else the file's first bug table. A section `BUG_SKIP_SECTIONS` matches is never used.
@@ -667,12 +680,13 @@ CASE-5 — the engine and the viewer agree
          register beside a module file
   When   each side runs, and the files a row may go to are listed
   Then   each returns the fixture's expected text and file, the register is not listed,
-         and `bug_format` is empty for the default format and carries a repository's own
+         and `bug_format` is empty for the default format and carries a repository's own; the page
+         gives `Straße` and `STRASSE` one key
 
-CASE-7 — a sharp s is folded
-  Given  a module named `Straße`
-  When   the page keys it and `STRASSE`
-  Then   both have the same key
+CASE-7 — the register is never overwritten
+  Given  a register, and a module spelled like its file name
+  When   `sync --bug` runs
+  Then   it exits 2 and the register is byte-identical
 
 --------------------
 
@@ -694,6 +708,8 @@ satisfies: [ARCH-BUGS-078]
 
 Every bullet below is binding.
 - `sync --fix ID` takes `FILE:REF` or `FILE REF`, removes the row and adds one to `requirements/bugs/_fixed.md`, instead of syncing.
+- An id written as `ask --bugs --json` lists it, a space included, is that bug, in `--fix` and in a commit's trailer.
+- The register keeps its byte order mark and its line endings.
 - The register row holds the id, the title, the module, the priority, the found date, today, the version and the commit.
 - The version is `--version`, else the repository's version file, else `—`. The commit is `--commit`, else the short `HEAD`, else `—`.
 - `--note TEXT` closes without a fix: the version is `not a bug`, the commit `—`, and the note is kept.
@@ -728,6 +744,16 @@ CASE-5 — a glob over the folder
   When   the list is read
   Then   the register's rows are not listed
 
+CASE-6 — an id with a space
+  Given  open bugs `pay:BUG 12` and `pay:BUG 13`
+  When   `sync --fix` names the first, and a commit's trailer the second
+  Then   both reach the register
+
+CASE-7 — the register's bytes
+  Given  a register with a byte order mark and CRLF line endings
+  When   `sync --fix` closes a bug, with and without `--new`
+  Then   both remain
+
 --------------------
 
 
@@ -749,6 +775,7 @@ satisfies: [ARCH-BUGS-078]
 Every bullet below is binding.
 - An unknown id, a closed id, or a bug in a file only `BUG_SOURCES` names exits 2 and writes nothing.
 - A row that is not on the line it was read from, or a register that cannot be read, exits 2 and writes nothing.
+- A module file that cannot be written exits 2 before the register is written.
 
 ## Cases
 CASE-1 — refused closes write nothing
@@ -765,6 +792,11 @@ CASE-3 — a broken register survives
   Given  a register that is not UTF-8
   When   `sync --fix` runs
   Then   it exits 2 and both files are byte-identical
+
+CASE-4 — a read-only module file
+  Given  a module file that cannot be opened for writing
+  When   `sync --fix` runs
+  Then   it exits 2 and no register is written
 
 --------------------
 

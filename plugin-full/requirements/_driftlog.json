@@ -214,12 +214,12 @@
       "reason": "Readability: stacked clauses split, one case added to ARCH-AUDITRUN-076; no change in behaviour"
     },
     "REQ-BUGS-1116": {
-      "hash": "454d79b84dab",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "337b1c13242c",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1119": {
-      "hash": "72ec83660388",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "f20da00c9ecd",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1120": {
       "hash": "baf7043c9edc",
@@ -238,16 +238,20 @@
       "reason": "cases added after reading the Bugs family's clause-without-case questions"
     },
     "REQ-BUGS-1126": {
-      "hash": "68654c1a2baf",
-      "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
+      "hash": "f82c388d507e",
+      "reason": null
     },
     "REQ-BUGS-1127": {
-      "hash": "9d0b723cf102",
-      "reason": "cases added after reading the Bugs family's clause-without-case questions"
+      "hash": "462af5c9699c",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1129": {
       "hash": "c3685272cbc7",
       "reason": "viewer report, banner, export, search and explorer fixes; the health record carries RM002/RM003"
+    },
+    "REQ-BUGS-1150": {
+      "hash": "1ba738117d9c",
+      "reason": "bug register safety: clauses and cases added for data loss and parsing fixes"
     },
     "REQ-BUGS-1156": {
       "hash": "d8cd676b2baf",

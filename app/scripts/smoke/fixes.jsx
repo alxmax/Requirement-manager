@@ -91,7 +91,7 @@ test("fixes: a dismissal or a duplicate is not listed as fixed",
     { id: "b", fixed: "2026-10-01", version: "duplicate" },
     { id: "c", fixed: "2026-10-01", version: "v1" }], "2026-10-02")
     .map((b) => b.id).join() === "c");
-// verifies: REQ-BUGS-1126#CASE-7
+// verifies: REQ-BUGS-1126#CASE-5
 test("fixes: a module's name is folded as the engine folds it",
   moduleKey("Straße") === moduleKey("STRASSE")
     && moduleKey("STRAẞE") === "strasse");
