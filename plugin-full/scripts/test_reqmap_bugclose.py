@@ -551,12 +551,13 @@ class Safety(unittest.TestCase):  # tested-by: REQ-BUGS-1126 @integration
         # verifies: REQ-BUGS-1126#CASE-7
         d = _repo(self)
         path = _bug_file(d, "pay.md", "history\n")
+        before = _bytes(path)
         with mock.patch.object(B, "_folder_files", return_value=[]), \
                 mock.patch("sys.stdout"):
             rc = B.cmd_bug_add(os.path.join(d, "requirements"), "Boom",
                                _args(module="pay"))
         self.assertEqual(2, rc)
-        self.assertEqual(b"history\n", _bytes(path))
+        self.assertEqual(before, _bytes(path))
 
     def test_a_number_a_trailer_names_is_taken(self):
         # verifies: REQ-BUGS-1119#CASE-7
