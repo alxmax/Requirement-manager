@@ -1537,7 +1537,7 @@ class Search(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested-by: REQ
 
     def test_ranking_matches_viewer_golden_fixture(self):  # parity: app/src/lib/search.js  # verifies: REQ-SEARCH-912#CASE-5
         # The viewer ports this exact TF-IDF model (ARCH-SEARCH-036). The SSR smoke
-        # asserts the SAME fixture scores 0.4112 on REQ-DRIFT-001 and that a
+        # asserts the SAME fixture scores 0.501 on REQ-LOCK-004, 0.395 on REQ-DRIFT-001 and that a
         # no-overlap query floors out — both runtimes pinned to one model, so a
         # drift in either fails here or there.
         reqs = {
@@ -1547,9 +1547,13 @@ class Search(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested-by: REQ
                                     "render mermaid diagrams of the requirement graph"),
             "REQ-SCAN-003": self._fx("Scan", "find tags",
                                      "walk the code and find implements and tested-by tags in source files"),
+            # a two-line intent: both lines are ranked on, as the map joins them
+            "REQ-LOCK-004": self._fx("Lock", "keep the baseline\n> so a changed contract is noticed",
+                                     "write the hash of every confirmed contract"),
         }
         _, out = self._search(reqs, "contract changed against the lock hash")
-        self.assertRegex(self._score_lines(out)[0].strip(), r"^0\.411\s+REQ-DRIFT-001\b")
+        self.assertRegex(self._score_lines(out)[0].strip(), r"^0\.501\s+REQ-LOCK-004\b")
+        self.assertRegex(self._score_lines(out)[1].strip(), r"^0\.395\s+REQ-DRIFT-001\b")
         _, none = self._search(reqs, "banana photosynthesis wombat")
         self.assertIn("No match for", none)
 
@@ -1562,7 +1566,7 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         return code, buf.getvalue()
 
     def _green(self):
-        return {"meta": {"status": "confirmed"},
+        return {"meta": {"status": "confirmed", "layer": "feature"},
                 "body": "# T\n\n## WHAT — Verify intent\n- None — clear.\n"}
 
     def test_all_green_is_100(self):  # verifies: REQ-HEALTH-857#CASE-3  # verifies: ARCH-HEALTH-017#CASE-1

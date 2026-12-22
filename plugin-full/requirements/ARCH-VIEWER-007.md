@@ -268,7 +268,8 @@ CASE-6 — engine vocabulary stays literal under any locale
 CASE-7 — every bundled language translates the same strings
   Given  the Romanian and German dictionaries
   When   their English keys are compared
-  Then   both name exactly the same chrome strings
+  Then   both name exactly the same chrome strings, and both hold every string the Audit page
+         asks for
 ---
 id: REQ-VIEWER-944
 status: confirmed
@@ -298,6 +299,10 @@ Every bullet below is binding.
   the DOM as markup.
 - A rendered document states only header fields the export carries; a field the engine does not
   emit is absent rather than invented.
+- Bold and `[[ID]]` apply outside code spans only.
+- An id the map does not hold, asked for by the page's address, shows as `not in this map`;
+  in a requirement's header and links it is marked text. With no id asked for, the first
+  requirement opens.
 
 ## Cases
 CASE-1 — a resolvable cross-reference becomes a control
@@ -320,6 +325,22 @@ CASE-4 — the header invents no field
   Given  a requirement rendered from an engine export, which carries no `owner`
   When   its document header is rendered
   Then   no owner is shown
+
+CASE-5 — an id the map does not hold opens nothing else
+  Given  a map that lacks the id asked for, and whose first requirement is not ARCH-CHECK-006
+  When   the Explorer is rendered for that id, and the app is opened with no id
+  Then   the first says the id is not in this map and shows no requirement, and the second
+         shows the first requirement
+
+CASE-6 — a missing id in the header and links is text
+  Given  a requirement that depends on and satisfies ids the map does not hold
+  When   its page is rendered
+  Then   each missing id shows as marked text, not as a button
+
+CASE-7 — a code span is left alone
+  Given  prose with `.worktrees/**` twice in code spans, and bold wrapping a code span
+  When   it is rendered
+  Then   the stars in the spans stay as text and the bold wraps its span
 ---
 id: REQ-VIEWER-945
 status: confirmed
@@ -345,6 +366,7 @@ Every bullet below is binding.
 - The status chips are `confirmed`, `draft`, `deprecated` and `orphan`.
 - An applied scope is rendered as an active filter chip, and clearing that chip, or clicking the
   same tally row again, restores the full outline.
+- A chip clicked while a tally scope is applied stays as clicked, beside the scope's chips.
 - The scope applies to the first render, not only after one — the outline is never painted
   unfiltered when a scope was requested.
 
@@ -369,6 +391,11 @@ CASE-4 — the same row, or the active chip, clears the slice
   When   the `draft` tally row is clicked again, and the active `draft` chip is clicked
   Then   the row asks for no slice, the chip clears the requested slice and turns itself
          off, and the status chips read `confirmed`, `draft`, `deprecated` and `orphan`
+
+CASE-5 — the chip clicked after a tally row stays on
+  Given  the `confirmed` slice requested from the tally
+  When   the `draft` chip is clicked, and later a tally row asks for no slice
+  Then   both chips are on after the click, and none is on after the row
 
 
 ---
@@ -1560,7 +1587,7 @@ Every bullet below is binding.
   (gate link sync, drift lock, test links, `clarify`, the bug files), each named once.
 - Problem types: every kind found, each with its count and the requirements behind it:
   missing implements, missing tested-by, unproven cases, each `clarify` rule, the gate's
-  dangling tags (RM001 lines) and drift, as the map's health record gives them.
+  dangling tags (its `dangling tag:` lines) and drift, as the map's health record gives them.
 - Deliverables: the files the report and the audit leave behind, each with its path in the
   repository and what it holds.
 - Every listed requirement opens its document.
@@ -1581,7 +1608,7 @@ CASE-2 — how it was checked names the stamp and each check once
          of the five checks exactly once
 
 CASE-3 — problem types carry the gate's dangling tags and drift
-  Given  a health record with one RM001 line and one drifted requirement, and a
+  Given  a health record with one `dangling tag:` line and one drifted requirement, and a
          `structure` `clarify` question
   When   the problem types are computed
   Then   there is a row for dangling tags, one for drift naming the requirement, and one for
@@ -1629,6 +1656,7 @@ Every bullet below is binding.
 - A dark or high-contrast screen prints on the paper theme, and closing the print dialog puts
   the screen's theme back.
 - A row, a card or a table line is kept on one sheet.
+- A printed question list's header counts the questions it prints, a rule filter included.
 
 ## Cases
 CASE-1 — every list page and every requirement has the button
@@ -1657,6 +1685,11 @@ CASE-5 — a row, a card or a table line is not split across sheets
   Then   a problem row, a bug card, an audit card, a table line and a list item each avoid a
          break inside them, and the printed bug carries the class that rule names
 
+CASE-6 — the printed count follows the filter
+  Given  the Low tab filtered to one rule holding two of its three questions
+  When   the printed header counts them
+  Then   it says 2
+
 ---
 id: REQ-VIEWER-1152
 status: draft
@@ -1684,6 +1717,9 @@ Every bullet below is binding.
   `clarify` question keeps its own priority, with its suggestion as the answer options.
 - A question that lists options after `Options:`, `Choices:` or `Answer options:`, or as
   `(a) … (b) …`, has them as its answer options; any other has none.
+- A cell drops paired Markdown only: a code span's text is kept as written, and a `*` or `_`
+  inside a word or with no partner stays.
+- A bug's Requirement is the ids its row names, else its source.
 - The file is a valid `.xlsx` with a bold, frozen header row and a filter on every column,
   written in the browser with no library and nothing fetched.
 
@@ -1718,6 +1754,17 @@ CASE-5 — the buttons are there, and idle when nothing is listed
   Given  the Bugs tab with and without bugs, and the Questions page
   When   they are rendered
   Then   each holds `Export XLSX`, disabled on the empty Bugs tab
+
+CASE-6 — identifiers survive the export
+  Given  text holding `_config.json`, MAX_RETRIES, `__init__.py`, a glob ending `/**` and paired
+         bold and italic
+  When   it is made plain
+  Then   the identifiers and the glob are unchanged and only the paired marks are gone
+
+CASE-7 — a bug row names its requirements
+  Given  a bug naming two requirements and a source, and a bug with a source only
+  When   the bug rows are built
+  Then   the first reads both ids and the second its source
 
 --------------------
 

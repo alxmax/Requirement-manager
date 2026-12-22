@@ -667,7 +667,10 @@ Every bullet below is binding.
 - `sync` writes the map whatever the gate's verdict, and exits with the gate's code.
 - On a failing gate, `sync` writes only the map: the findings digest, the site page and the
   advisories wait for a passing one. It says so on stderr and names no verb that does not exist.
-- The map's health record carries the gate's link-sync error lines, empty when there are none.
+- The map's health record carries the gate's error lines (RM001, RM002, RM003, RM006), empty
+  when there are none.
+- The banner's verdict and count are that record's; a map with no health record counts the
+  page's own error rows.
 - The map's Problems page shows a tag that names no requirement as an error, which counts
   toward the build-blocking banner.
 - The map viewer opens a map that has no requirement when its gate failed, on the Problems
@@ -705,6 +708,13 @@ CASE-6 — a first check with no requirement opens on Problems
   When   the viewer loads it
   Then   it opens on the Problems page and shows the dangling id, and a map with no
          requirement and no gate error still reads as no map
+
+CASE-7 — the banner is the gate's verdict
+  Given  a map whose record holds a missing `depends_on` error and no error row, and one whose
+         record holds no error beside a requirement with no code that `gate_exempt:` waives
+  When   the Problems page renders each
+  Then   the first says the gate blocks the build and the record carries the frontmatter and
+         `depends_on` lines, and the second says the gate passes
 
 ## Context
 **Notes**

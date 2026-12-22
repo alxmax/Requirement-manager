@@ -76,11 +76,14 @@ function LinkGroup({ label, ids, count, onNav, emptyLabel }) {
         {label}{count != null && <span className="ex-link-n">{count}</span>}
       </div>
       {ids.length
-        ? <div className="ex-link-ids">{ids.map((id) => (
-          <button type="button" key={id} className="dep-link"
-                  onClick={() => onNav(id)}>
-            {id}
-          </button>
+        ? <div className="ex-link-ids">{ids.map((id) => (REQ_BY_ID[id]
+          ? <button type="button" key={id} className="dep-link"
+                    onClick={() => onNav(id)}>
+              {id}
+            </button>
+          : <span key={id} className="wikilink off" title="not in this map">
+              {id}
+            </span>
         ))}</div>
         : <div className="ex-link-empty">{emptyLabel}</div>}
     </div>
@@ -120,19 +123,24 @@ const flip = (setter) => (key) => setter((prev) => {
 
 /** The filter state, reset whenever the host focuses a status or the
  *  orphans. */
-function useExplorerFilters(focus, clearFocus) {
+export function useExplorerFilters(focus, clearFocus) {
   const [level, setLevel] = useState({});
   const focused = () => (focus && focus !== "orphan" ? { [focus]: true } : {});
   const [status, setStatus] = useState(focused);
   const [onlyQuestions, setOnlyQuestions] = useState(false);
   const [onlyOrphans, setOnlyOrphans] = useState(focus === "orphan");
+  // set when a chip cleared the focus itself: that change must not reset the
+  // chips, or the one just clicked is lost
+  const held = useRef(false);
   useEffect(() => {
+    if (held.current) { held.current = false; return; }
     setOnlyOrphans(focus === "orphan");
     setStatus(focused());
   }, [focus]);
   return {
     level, status, onlyQuestions, onlyOrphans, setOnlyQuestions,
-    setOnlyOrphans, clearFocus,
+    setOnlyOrphans,
+    clearFocus: clearFocus && (() => { held.current = !!focus; clearFocus(); }),
     flipLevel: flip(setLevel), flipStatus: flip(setStatus),
   };
 }
@@ -210,8 +218,8 @@ export function ExplorerView({ selId, setSelId, focus = null, clearFocus }) {
   const rows = useMemo(
     () => flattenTree(h, { expanded, keep }), [h, expanded, keep],
   );
-  const sel = selId && REQ_BY_ID[selId]
-    ? REQ_BY_ID[selId] : (REQUIREMENTS[0] || null);
+  // no id opens the first requirement; an id the map lacks opens none
+  const sel = (selId ? REQ_BY_ID[selId] : REQUIREMENTS[0]) || null;
   const selKey = sel ? sel.id : null;
   useRevealSelection(h, selKey, setExpanded, listRef, rows);
 
@@ -259,7 +267,11 @@ export function ExplorerView({ selId, setSelId, focus = null, clearFocus }) {
                   <ExplorerLinks sel={sel} h={h} setSelId={setSelId} t={t} />
                 </>
               } />
-          : <div className="ex-none">{t("No requirement selected.")}</div>}
+          : <div className="ex-none">
+              {selId
+                ? <><code>{selId}</code> {t("not in this map")}</>
+                : t("No requirement selected.")}
+            </div>}
       </div>
       {printing && sel && (
         <PrintDoc title={`${sel.id} · ${sel.title}`}

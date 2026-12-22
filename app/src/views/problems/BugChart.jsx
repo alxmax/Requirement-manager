@@ -74,6 +74,7 @@ function WeekTargets({ weeks, colW, chosen, pickable, dateOf, onHover, onSelect 
 }
 
 const SUMMARY = "{fixed} fixed, {open} still open. Open peaked at {peak} on {date}.";
+const SUMMARY_NO_PEAK = "{fixed} fixed, {open} still open.";
 const SUMMARY_DOWN = "{fixed} fixed, {open} still open. Open peaked at {peak} on {date} "
   + "and has come down since.";
 
@@ -113,9 +114,10 @@ export function BugChart({ weeks, chosen, pick = null, canPick = () => false,
     <div className="bug-chart" ref={box}>
       {title}
       {filter}
-      <div className="bug-chart-sum">{t(down ? SUMMARY_DOWN : SUMMARY, {
-        fixed: last.fixedSoFar, open: last.open, peak: peak.value,
-        date: dayOf(peak.week) })}</div>
+      <div className="bug-chart-sum">{peak.week === null
+        ? t(SUMMARY_NO_PEAK, { fixed: last.fixedSoFar, open: last.open })
+        : t(down ? SUMMARY_DOWN : SUMMARY, { fixed: last.fixedSoFar,
+          open: last.open, peak: peak.value, date: dayOf(peak.week) })}</div>
       <Legend shown={shown} total={total} onTotal={setTotal} />
       <svg width={width} height={H} role="img"
         aria-label={t("Bugs fixed and still open, week by week")}>
