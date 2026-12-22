@@ -29,6 +29,24 @@ test("the project URL opens the presentation and loads its local assets in order
   for (const [, path] of fonts) assert.ok(existsSync(new URL(path, new URL(css, docs))), path);
 });
 
+test("a shared link has a preview, and every file the head names is there", () => {
+  const site = "https://alxmax.github.io/Requirement-manager/";
+  const image = index.match(/property="og:image"\s+content="([^"]+)"/)[1];
+  assert.ok(image.startsWith(site), image); // crawlers do not resolve relative URLs
+  const png = readFileSync(new URL(image.slice(site.length), docs));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  const icon = index.match(/rel="icon"[^>]*href="([^"]+)"/)[1];
+  assert.ok(existsSync(new URL(icon, docs)), icon);
+});
+
+test("the quickstart installs the plugin with the commands the integration guide gives", () => {
+  const cards = [...index.matchAll(/<pre>\n([\s\S]*?)<\/pre/g)].map((m) => m[1]);
+  assert.equal(cards.length, 2);
+  assert.match(cards[0], /^\/plugin marketplace add .+\n\/plugin install .+$/);
+  assert.ok(read("integrations.md").replace(/\r/g, "").includes(cards[0]));
+  assert.equal(index.match(/class="copy"/g).length, cards.length);
+});
+
 test("walkthroughs retain the release videos and link to shipped slides", () => {
   const script = new Script(read("presentation/videos.js") + "\nwalkthroughVideos");
   const entries = script.runInNewContext();

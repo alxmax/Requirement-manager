@@ -617,7 +617,7 @@ function mountCinema() {
     const opened = b === menu && menu.getAttribute("aria-expanded") === "false";
     menu.setAttribute("aria-expanded", String(opened));
     $("#links").classList.toggle("open", opened);
-    if (b.id === "copy") copyExample(b);
+    if (b.classList.contains("copy")) copyExample(b);
     if (b.matches('a[href^="#"]')) {
       pause();
       if (realFull()) {
@@ -788,7 +788,7 @@ function mountCinema() {
 }
 
 async function copyExample(button) {
-  const code = document.querySelector(".commands pre");
+  const code = button.closest(".commands").querySelector("pre");
   try {
     await navigator.clipboard.writeText(code.textContent);
     button.textContent = "Copied";

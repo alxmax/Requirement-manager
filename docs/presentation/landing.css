@@ -260,6 +260,14 @@ pre {
 footer {
   border-top: 1px solid var(--line);
 }
+#start h2 {
+  text-wrap: balance;
+}
+.cards {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
 .commands p {
   font-size: 1rem;
   padding: 0 24px 20px;
@@ -1109,8 +1117,13 @@ body.cinema {
 #opening h1 em {
   margin-left: 0;
 }
+#opening p {
+  font-size: clamp(1rem, 1.3vw, 1.35rem);
+  max-width: 34ch;
+  margin: clamp(16px, 3vh, 32px) 0 0;
+}
 #opening .actions {
-  margin-top: clamp(28px, 6.4vh, 74px);
+  margin-top: clamp(20px, 4vh, 48px);
 }
 #opening .actions button,
 .cinema #narration .btn {
@@ -1331,8 +1344,15 @@ body.cinema {
   #opening h1 em {
     margin-top: 0.12em;
   }
+  #opening p {
+    font-size: clamp(0.8rem, 1.75svh, 0.94rem);
+    line-height: 1.35;
+    max-width: 46ch;
+    margin: 1svh auto 0;
+    text-wrap: balance;
+  }
   #opening .actions {
-    margin-top: clamp(17px, 3.4svh, 32px);
+    margin-top: clamp(10px, 1.8svh, 24px);
     justify-content: center;
   }
   #opening .actions button,
@@ -1393,6 +1413,12 @@ body.cinema {
     font-size: clamp(1.23rem, 5vw, 1.7rem);
   }
 }
+/* No room between the headline and the sculpture on a short phone. */
+@media (max-width: 779px) and (max-height: 700px) and (orientation: portrait) {
+  #opening p {
+    display: none;
+  }
+}
 @media (max-width: 400px) {
   #fullScreen {
     display: none;
@@ -1427,9 +1453,14 @@ body.cinema {
   #opening h1 em {
     margin-left: 0;
   }
+  #opening p {
+    font-size: 0.83rem;
+    line-height: 1.35;
+    margin: 8px 0 0;
+  }
   #opening .actions,
   #narration .actions {
-    margin-top: 20px;
+    margin-top: 12px;
     justify-content: flex-start;
   }
   #opening .actions button,
