@@ -326,8 +326,8 @@
       "reason": "ARCH-CUSTOMTRACE-077 confirmed by its owner on 2026-10-19; design revised before code: REQUIREMENT_SOURCES for text and HTML, no ID_PATTERN"
     },
     "REQ-CUSTOMTRACE-1113": {
-      "hash": "b689b86ad200",
-      "reason": "Readability: one REQ-CUSTOMTRACE-1113 clause split in two; no change in behaviour"
+      "hash": "a15efcef9728",
+      "reason": null
     },
     "REQ-DANGLINGVERIFY-1009": {
       "hash": "330e7b7c015c",
@@ -570,8 +570,8 @@
       "reason": "feedback 2026-09-14: lint fixes and recorded exemption reasons"
     },
     "REQ-PROMOTE-894": {
-      "hash": "b9701e079e3a",
-      "reason": "readability: named the subject of three REQ-PROMOTE-894 clauses; no behaviour change"
+      "hash": "99d6c45285b2",
+      "reason": null
     },
     "REQ-PROMOTE-974": {
       "hash": "7128ca603c32",
@@ -601,8 +601,16 @@
       "hash": "4e7ab63a6818",
       "reason": "plugin/ -> plugin-full/ move for the directory submission; the full edition's statements now name plugin-full/ and requirement-manager-full"
     },
+    "REQ-RETIRE-1130": {
+      "hash": "72fbd420b197",
+      "reason": null
+    },
+    "REQ-RETIRE-961": {
+      "hash": "69e14a86d520",
+      "reason": null
+    },
     "REQ-RETIRE-962": {
-      "hash": "f718fb3af8ec",
+      "hash": "c07800982dec",
       "reason": null
     },
     "REQ-REVIEW-906": {
@@ -634,15 +642,15 @@
       "reason": "v8.0.1: engine upgrade keeps unchanged confirmations; ignoring reqmap.py ignores its package; marketplace versions move on release"
     },
     "REQ-SCAN-992": {
-      "hash": "fd601c9fc438",
-      "reason": "REQ-SCAN-992 gains the JS/TS masking clause and CASE-6 (ADR-0094)"
+      "hash": "92ae7b2b1d7c",
+      "reason": null
     },
     "REQ-SEARCH-913": {
       "hash": "c5b8550fa8c5",
       "reason": "exemptions removed: cases moved to the children that own them, engine/viewer halves split, no code behaviour changed"
     },
     "REQ-SECTIONS-994": {
-      "hash": "3fa12e7e45ab",
+      "hash": "2c0df9d3d18c",
       "reason": null
     },
     "REQ-SELFGATE-1011": {

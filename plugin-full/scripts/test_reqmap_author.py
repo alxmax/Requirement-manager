@@ -3845,6 +3845,55 @@ class RetireStopsOnFailure(unittest.TestCase):  # tested-by: REQ-RETIRE-1130
         self.assertEqual([], left)
 
 
+class RetireKeepsFilesWhole(unittest.TestCase):  # tested-by: REQ-RETIRE-962
+    """Bytes `retire` must not lose: an undecodable one, and line-break look-alikes."""
+
+    _seed, _run = Retire._seed, Retire._run
+
+    def test_a_member_that_is_not_utf8_keeps_its_bytes(self):  # verifies: REQ-RETIRE-1130#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            self._seed(d, extra_files=False)
+            path = os.path.join(d, "latin.py")
+            with open(path, "wb") as f:
+                f.write(tag("AREA-R-001").encode() + b"\ns = '\xe9'\n")
+            code, _out = self._run(d, delete=True, do_apply=True)
+            with open(path, "rb") as f:
+                got = f.read()
+        self.assertEqual(0, code)
+        self.assertEqual(b"s = '\xe9'\n", got)
+
+    def test_a_status_write_keeps_every_other_character(self):  # verifies: REQ-PROMOTE-894#CASE-5
+        odd = "a\u2028b\x85c\x0bd\x0ce"
+        for eol, write in (("\n", "retire"), ("\r\n", "retire"), ("\n", "demote"),
+                           ("\r\n", "demote")):
+            with tempfile.TemporaryDirectory() as d:
+                rd = self._seed(d, extra_files=False)
+                path = os.path.join(rd, "AREA-R-001.md")
+                text = _spec("AREA-R-001", ["`gate` writes " + odd + "."]).replace("\n", eol)
+                with open(path, "wb") as f:
+                    f.write(text.encode("utf-8"))
+                if write == "retire":
+                    self._run(d, do_apply=True, force=True)
+                    new = "deprecated"
+                else:
+                    R.author._write_frontmatter_status(
+                        R.load_requirements(rd)["AREA-R-001"], "draft")
+                    new = "draft"
+                with open(path, "rb") as f:
+                    got = f.read().decode("utf-8")
+            self.assertEqual(text.replace("status: confirmed", "status: " + new), got)
+
+    def test_json_stdout_is_one_document(self):  # verifies: REQ-RETIRE-961#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            self._seed(d, extra_files=False)
+            code, out = self._run(d, do_apply=True, force=True, as_json=True)
+            self.assertTrue(json.loads(out)["applied"])
+            with mock.patch.object(R.retire, "_git_dirty", return_value=True):
+                code, out = self._run(d, delete=True, do_apply=True, as_json=True)
+        self.assertEqual(1, code)
+        self.assertIn("uncommitted", json.loads(out)["refused"])
+
+
 class RetireKeepsTheLineBreak(unittest.TestCase):  # tested-by: ARCH-RETIRE-064  # tested-by: REQ-RETIRE-962
     """`retire --delete` strips a tag out of source. It must take the tag and nothing else.
 
