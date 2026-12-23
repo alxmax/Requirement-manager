@@ -72,7 +72,8 @@ def _released_work(reqs_dir, key):
     name = next((n for n in milestones if semver3(n) == key), None)
     entry = milestones.get(name) if name else None
     label = entry.get("label") if isinstance(entry, dict) else None
-    bars = [b for b in raw.get("bars", []) if isinstance(b, dict)
+    raw["bars"] = raw["bars"] if isinstance(raw.get("bars"), list) else []
+    bars = [b for b in raw["bars"] if isinstance(b, dict)
             and semver3(b.get("milestone")) == key]
     return raw, name, label, bars
 
@@ -226,13 +227,16 @@ def apply_release(plan, code_root, reqs_dir):
     text = _read(path)
     if not any(semver3(e["version"]) == semver3(plan["target"])
                for e in parse_changelog(text)):
-        with open(path, "w", encoding="utf-8", newline="") as f:
-            f.write(_insert_entry(text, plan["changelog"]))
-    raw, name, _, bars = _released_work(reqs_dir, semver3(plan["target"]))
+        from .bugs import write_text  # keeps the file's line ending and BOM
+        write_text(path, _insert_entry(text, plan["changelog"]))
+    key = semver3(plan["target"])
+    raw, name, _, bars = _released_work(reqs_dir, key)
     if name or bars:
         if name:
-            del raw["milestones"][name]
-        raw["bars"] = [b for b in raw.get("bars", []) if b not in bars]
+            # every spelling of the version: `v1.1` and `v1.1.0` are one
+            raw["milestones"] = {n: e for n, e in raw["milestones"].items()
+                                 if semver3(n) != key}
+        raw["bars"] = [b for b in raw["bars"] if b not in bars]
         with open(_planning_path(reqs_dir), "w", encoding="utf-8") as f:
             f.write(json.dumps(raw, ensure_ascii=False, indent=2) + "\n")
 

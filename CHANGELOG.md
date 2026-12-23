@@ -9,6 +9,20 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.40.1` — 2026-12-23
+
+**The 36 open bugs in the register are closed.**
+
+- **Reading the tree.** `.reqmapignore` is case-sensitive on every system, so a map built on Windows matches one built on Linux. `gate --show` run from `plugin-full/` no longer calls the engine's requirements unimplemented. A Python file with a byte order mark keeps its per-definition drift keys and its empty-test check. A `REQUIREMENT_SOURCES` glob works in a folder whose name holds brackets, and such a requirement is named from the code root.
+- **Requirement files.** A file that starts with a blank line is read. A quoted list item keeps its comma and loses its quotes.
+- **`clarify`.** `--json` answers an unknown id in JSON. "No errors" no longer counts as a failure case. It reads the same vague words as lint, asks for a threshold only of a speed or a time, and asks about a case with no Given, When or Then.
+- **Lint.** The statement of an atomic requirement is checked. A question option that hands the decision on is named.
+- **Planning.** `gate --audit` names a ROADMAP heading whose items are not read. A null container or a lane listed twice is reported. A release drops every spelling of its version from the plan and keeps the CHANGELOG's line endings. A cited `./path` resolves.
+- **MCP.** A resource id is held to the same rule as a tool's id, a deeply nested message is a parse error instead of the end of the server, and `reqmap_dupes` no longer offers `top`, which did nothing.
+- **Design review and drafts.** Rust lifetimes and C++ digit separators no longer hide functions, two recursive methods that differ are not duplicates, an `#else` branch is not dead code, and a form feed moves no line number.
+- **Map and viewer.** `_map.md` carries no date, and a `#name;` in a title stays text. Version pills no longer cover plan bars, the chart is as wide as its last title, and one message gained its Romanian and German text.
+- Five contracts changed with their code and wait as drafts: REQ-CLARIFY-956, ARCH-CLARIFY-062, REQ-LINT-864, REQ-ROADMAP-998, REQ-PLANINPUT-1086. Engine `2026-12-23.2`.
+
 ## plugin `v8.40.0` — 2026-12-23
 
 **`init` no longer hands you a list of TODOs, and leaves test files alone.**

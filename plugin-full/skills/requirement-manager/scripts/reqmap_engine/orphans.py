@@ -95,7 +95,7 @@ def tagged_unscanned_files(code_root, reqs_dir=None):
         if (reqs_rel and not reqs_rel.startswith("../")
                 and rel.startswith(reqs_rel)):
             continue
-        if any(fnmatch.fnmatch(rel, pat) for pat in ignore):
+        if any(fnmatch.fnmatchcase(rel, pat) for pat in ignore):
             continue
         fp = os.path.join(code_root, rel.replace("/", os.sep))
         try:

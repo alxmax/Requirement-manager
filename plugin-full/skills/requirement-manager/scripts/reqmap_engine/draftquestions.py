@@ -151,7 +151,8 @@ def draft_questions(rel, src):
     marker counts only in a comment token, and none when the file does
     not tokenize; elsewhere string literals are blanked first, and comments
     too before looking for an empty `catch`."""
-    lines = src.splitlines()
+    # as ast and tokenize count them: a form feed ends no line
+    lines = re.split(r"\r\n|\r|\n", src)
     is_py = rel.endswith(".py")
     is_c = rel.lower().endswith(_C_EXTS)  # implements: REQ-EXTRACT-1142
     comments = _py_comments(src) if is_py else None

@@ -157,7 +157,7 @@ CASE-6 — a heading with no content beneath it gets an empty-section warning
 
 ---
 id: REQ-LINT-864
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -177,7 +177,8 @@ Every bullet below is binding.
 - The prose checks read the Contract and the Acceptance sections, and no other section; the question checks read only `## Verify intent`.
 - The "Notes & limitations" section is exempt: only deep readers reach it, and it may stay dense.
 - The prose checks skip lines that are not prose — headings, table rows, blockquotes, and any
-  line inside a fenced code block.
+  line inside a fenced code block. The quoted statement of the atomic form is its Contract, so
+  they read it.
 - The prose checks skip HTML comments, on one line or across several, and the line of dashes
   that separates two requirements in a module file.
 - `gate` strips a bullet's leading marker before the checks read its text.

@@ -16,7 +16,8 @@ import {
 } from "../../src/views/roadmap/PlanGantt.jsx";
 import { stackBars, buildDayBands } from "../../src/lib/timeline.js";
 import {
-  PX, PLAN_CHAR, besideLabelWidth, extent, footprint,
+  PX, PLAN_CHAR, besideLabelWidth, extent, footprint, layoutPlan, barTop,
+  pillTop,
 } from "../../src/views/roadmap/ganttLayout.js";
 import { dayStyle } from "../../src/views/roadmap/GanttRuler.jsx";
 import { SpecDoc } from "../../src/views/SpecDoc.jsx";
@@ -185,6 +186,36 @@ test("gantt: a title too long for its bar runs beside it, and is packed",
     return whole && clear && besideLabelWidth(long) === 0
       && html.includes("data-beside");
   })());
+
+test("gantt: version pills take a band above the bars of the release lane",
+  (() => {
+    const lay = layoutPlan({
+      cadence: { every: "week", lane: "Release" }, lanes: ["Release"],
+      bars: [{ title: "Cut", lane: "Release", start: "2026-09-21",
+        end: "2026-09-30" }],
+      milestones: { "v1.0": { due: "2026-09-22" },
+        "v1.1": { due: "2026-09-23" } },
+    }, [], "en");
+    const pillEnd = Math.max(...lay.flags.map(
+      (f) => pillTop(lay.pillH, f.row, lay.flagRows) + 22));
+    return lay.flagRows === 2 && pillEnd <= barTop(lay.bars[0])
+      && barTop(lay.bars[0]) + 52 <= lay.heights[0];
+  })());
+
+test("gantt: the chart is wide enough for the last bar's title",
+  (() => {
+    const lay = layoutPlan({ lanes: ["A"], bars: [{ lane: "A",
+      title: "A long title that runs beside a one-day bar",
+      start: "2099-12-31", end: "2099-12-31" }] }, [], "en");
+    const box = footprint(lay.bars[0]);
+    return lay.bars[0].labelW > 0 && box.left + box.width <= lay.chartW;
+  })());
+
+test("gantt: a bar with no ROADMAP note says so in every language",
+  ["ro", "de"].every((loc) => {
+    const s = "No note in ROADMAP.md for this item.";
+    return translate(loc, s) !== s;
+  }));
 
 // verifies: REQ-PLANSTACK-1012#CASE-3
 test("gantt: the guides mark the work, not today or the milestones",

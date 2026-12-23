@@ -62,7 +62,7 @@ def _since_changed_files(ref, code_root, previous=None, reqs_dir=None):
             continue
         if set(rel.split("/")[:-1]).intersection((".git", "node_modules", "__pycache__")):
             continue
-        if any(fnmatch.fnmatch(rel, pattern) for pattern in ignore):
+        if any(fnmatch.fnmatchcase(rel, pattern) for pattern in ignore):
             continue
         if "\n" in rel or "\r" in rel:
             return None

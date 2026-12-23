@@ -308,8 +308,10 @@ def untracked_locks(reqs_dir):
     if (inside or "").strip() != "true":
         return []
     return [p for p in paths
-            if _git(["-C", root, "ls-files", "--error-unmatch",
-                     os.path.abspath(p)], timeout=3) is None]
+            # by name from its own directory: git matches a path case-sensitively
+            if _git(["-C", os.path.dirname(os.path.abspath(p)), "ls-files",
+                     "--error-unmatch", "--", os.path.basename(p)],
+                    timeout=3) is None]
 
 
 def _file_sha(path):  # implements: ARCH-MEMBERDRIFT-027

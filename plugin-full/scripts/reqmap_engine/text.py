@@ -27,7 +27,7 @@ def _req_file(reqs, rid):
     r = reqs.get(rid) or {}
     p = r.get("path")
     if p and r["meta"].get("source") in ("text", "html"):  # REQ-CUSTOMTRACE-1113
-        return os.path.relpath(p).replace(os.sep, "/")
+        return r.get("rel") or p.replace(os.sep, "/")
     return "requirements/" + (os.path.basename(p) if p else str(rid) + ".md")
 
 

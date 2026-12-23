@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-23.1",
+  "engine_version": "2026-12-23.2",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -96,11 +96,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:254"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:256"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:378"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:380"
         }
       ],
       "test_exempt": null,
@@ -145,7 +145,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:378"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:380"
         }
       ],
       "test_exempt": null,
@@ -713,11 +713,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:115"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:120"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:126"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:131"
         }
       ],
       "test_exempt": null,
@@ -777,11 +777,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:115"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:120"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:126"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:131"
         }
       ],
       "test_exempt": null,
@@ -842,11 +842,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:116"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:121"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:127"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:132"
         }
       ],
       "test_exempt": null,
@@ -2251,7 +2251,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:327"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:333"
         },
         {
           "role": "implements",
@@ -4216,11 +4216,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:436"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:438"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:444"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:446"
         },
         {
           "role": "implements",
@@ -4475,6 +4475,10 @@
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_gate.py:4068"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:76"
         },
         {
           "role": "implements",
@@ -4959,13 +4963,13 @@
       "id": "ARCH-CLARIFY-062",
       "layer": "feature",
       "level": "architecture",
-      "status": "confirmed",
+      "status": "draft",
       "area": "ARCH",
       "title": "Questions a requirement has not answered",
       "intent": "The expensive ambiguity is the one nobody notices while the requirement is being written. \"The gate reports errors quickly\" reads fine, passes the linter, and is discovered to mean nothing three weeks later by whoever has to write the assertion. `clarify` asks the questions a careful reviewer would ask at authoring time — what threshold, what unit, what happens when it fails — so the answer lands in the requirement instead of being guessed in code. It only ever asks.",
       "contract": [
         "`clarify` detects the shapes that cannot be verified as written and turns each into one question about the requirement's own text. [[REQ-CLARIFY-956]]",
-        "`clarify` prints the questions grouped by severity, or emits them as JSON, writes nothing, and always exits 0. [[REQ-CLARIFY-957]]",
+        "`clarify` prints the questions grouped by severity, or emits them as JSON, writes nothing, and exits 0 unless the id is unknown. [[REQ-CLARIFY-957]]",
         "`sync` snapshots each requirement's blocking questions, so an edit that answers one question and raises another is reported instead of sitting unread. [[REQ-CLARIFY-975]]",
         "The map carries every question `clarify` asks of each requirement, so the viewer shows them without running the engine. [[REQ-CLARIFY-1100]]",
         "`clarify` raises no question from a word found only inside another word, from a clause that hands its cases to another requirement, or from a clause quantified over \"all\", \"every\", \"any\"; it asks for a split only where `lint` warns over-scoped. [[REQ-CLARIFY-1102]]",
@@ -5023,33 +5027,38 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:152"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:153"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:161"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:205"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:195"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:234"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:220"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:259"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:281"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:320"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:351"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:391"
         }
       ],
       "test_exempt": null,
       "milestone": "v4.0",
       "priority": "should-have",
-      "risks": [],
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
       "clauses": 3,
       "covered": 3,
       "clarify": []
@@ -5058,7 +5067,7 @@
       "id": "REQ-CLARIFY-956",
       "layer": "feature",
       "level": "code",
-      "status": "confirmed",
+      "status": "draft",
       "area": "REQ",
       "title": "Detecting what a requirement leaves open",
       "intent": "Each detector encodes one question a reviewer asks by reflex. They are deliberately shallow — lexical, per clause, no model of meaning — because a question that is occasionally unnecessary costs a sentence, while a missed ambiguity costs a rewrite.",
@@ -5068,13 +5077,13 @@
         "A clause that opens with \"It\" or \"The system\" as its subject raises a question asking which component acts; \"the system\" later in a clause names a thing, not the actor, and raises none.",
         "A requirement with more clauses than cases raises ONE question naming both counts and asking whether each clause has a case that proves it. It never states how many clauses are uncovered, since one case may prove two clauses, and it never accuses a clause by position: it compares two numbers and never reads a case, so pointing at the tail clauses was a guess — wrong whenever an early clause is the uncovered one, such as a clause that delegates its cases to another requirement. A requirement whose cases never mention a failure path raises a question about that, unless it is a stakeholder need (`layer: need`), which is one story with one Scenario.",
         "A requirement whose cases nearly all start from the same kind of input raises one question about the kind that is missing, unless that kind is the corpus's own subject. The question says how many of the Given lines open on that word, never that every case does.",
-        "A requirement with no clause, or with no labelled case, raises a blocking question; every other question is advisory.",
+        "A requirement with no clause, or with no labelled case, raises a blocking question; every other question is advisory, the one naming the labelled cases with no Given, When or Then included.",
         "A deprecated requirement raises no question at all: it is retired, so nothing in it waits for an answer."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a hedge word is questioned by name\n  Given  a clause reading \"the gate reports errors quickly\"\n  When   the detectors run\n  Then   one question names \"quickly\" and asks for the measurable threshold\n\nCASE-2 — a number is not questioned\n  Given  one clause reading \"retries 3 times\", one reading \"turns amber below 60\" and one\n         reading \"prints the list and exits 2\"\n  When   the detectors run\n  Then   none of them raises a question\n\nCASE-3 — a clause-against-case gap and a happy-path-only acceptance are questioned\n  Given  a requirement with five clauses and two cases, none mentioning invalid, missing\n         or failing input\n  When   the detectors run\n  Then   one question names 5 clauses and 2 cases and asks whether each clause is proven,\n         without claiming a number of uncovered clauses or naming one, and one asks\n         what happens on the failure path; the same happy path at `layer: need` is not\n         asked about the failure path\n\nCASE-4 — no clause or no case is blocking\n  Given  a requirement with an empty Description, and one with no labelled case\n  When   the detectors run on each\n  Then   each raises a question of severity blocking\n\nCASE-5 — cases that all start from one kind of input are questioned, unless it is the domain\n  Given  a requirement whose cases open on the same noun three times in four, once in a\n         corpus where that noun is rare and once in a corpus where nearly every case starts\n         from it\n  When   the detectors run\n  Then   the first says 3 of 4 Given lines open on that noun and asks about the other kinds\n         of input a caller can supply, and\n         the second raises no such question, because the noun is the domain\n\nCASE-6 — an unnamed actor is questioned, a noun is not\n  Given  a clause reading \"It scans all files when the input is missing.\", and one reading\n         \"Every draft declares `satisfies:` the system placeholder.\"\n  When   the detectors run\n  Then   only the first raises a question asking which command or component performs it\n\nCASE-7 — a deprecated requirement asks nothing\n  Given  a deprecated requirement with no labelled case and a clause reading \"quickly\"\n  When   the detectors run\n  Then   no question is raised, blocking or advisory",
+      "accept": "CASE-1 — a hedge word is questioned by name\n  Given  a clause reading \"the gate reports errors quickly\"\n  When   the detectors run\n  Then   one question names \"quickly\" and asks for the measurable threshold\n\nCASE-2 — a number is not questioned\n  Given  one clause reading \"retries 3 times\", one reading \"turns amber below 60\" and one\n         reading \"prints the list and exits 2\"\n  When   the detectors run\n  Then   none of them raises a question\n\nCASE-3 — a clause-against-case gap and a happy-path-only acceptance are questioned\n  Given  a requirement with five clauses and two cases, none mentioning invalid, missing\n         or failing input\n  When   the detectors run\n  Then   one question names 5 clauses and 2 cases and asks whether each clause is proven,\n         without claiming a number of uncovered clauses or naming one, and one asks\n         what happens on the failure path; the same happy path at `layer: need` is not\n         asked about the failure path\n\nCASE-4 — no clause or no case is blocking\n  Given  a requirement with an empty Description, one with no labelled case, and one whose\n         `CASE-1` holds no Given, When or Then\n  When   the detectors run on each\n  Then   the first two each raise a question of severity blocking, and the third raises an\n         advisory one naming `CASE-1`\n\nCASE-5 — cases that all start from one kind of input are questioned, unless it is the domain\n  Given  a requirement whose cases open on the same noun three times in four, once in a\n         corpus where that noun is rare and once in a corpus where nearly every case starts\n         from it\n  When   the detectors run\n  Then   the first says 3 of 4 Given lines open on that noun and asks about the other kinds\n         of input a caller can supply, and\n         the second raises no such question, because the noun is the domain\n\nCASE-6 — an unnamed actor is questioned, a noun is not\n  Given  a clause reading \"It scans all files when the input is missing.\", and one reading\n         \"Every draft declares `satisfies:` the system placeholder.\"\n  When   the detectors run\n  Then   only the first raises a question asking which command or component performs it\n\nCASE-7 — a deprecated requirement asks nothing\n  Given  a deprecated requirement with no labelled case and a clause reading \"quickly\"\n  When   the detectors run\n  Then   no question is raised, blocking or advisory",
       "input": "",
       "output": "",
       "desc": "",
@@ -5094,6 +5103,14 @@
           "loc": "plugin-full/scripts/test_reqmap_author.py:3799"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:164"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:181"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/clarify.py:57"
         },
@@ -5103,29 +5120,42 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:152"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:153"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:161"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:169"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:195"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:190"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:220"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:205"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:281"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:234"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:259"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:320"
         }
       ],
       "test_exempt": null,
       "milestone": "v4.2",
       "priority": "",
-      "risks": [],
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -5163,8 +5193,12 @@
           "loc": "plugin-full/scripts/test_reqmap_author.py:2738"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:181"
+        },
+        {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:351"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:391"
         }
       ],
       "test_exempt": null,
@@ -5284,7 +5318,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:153"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:154"
         },
         {
           "role": "implements",
@@ -5342,15 +5376,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:162"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:206"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:282"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:321"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:338"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:378"
         }
       ],
       "test_exempt": null,
@@ -5452,7 +5486,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:256"
+          "loc": "plugin-full/scripts/reqmap_engine/clarify.py:295"
         }
       ],
       "test_exempt": null,
@@ -6131,19 +6165,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:310"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:316"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:351"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:357"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:385"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:391"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:418"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:424"
         }
       ],
       "test_exempt": null,
@@ -6209,27 +6243,27 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:310"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:316"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:333"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:339"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:343"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:349"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:351"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:357"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:385"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:391"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:418"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:424"
         }
       ],
       "test_exempt": null,
@@ -6630,7 +6664,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:407"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:413"
         },
         {
           "role": "implements",
@@ -6814,6 +6848,14 @@
           "loc": "plugin-full/scripts/test_reqmap_customtrace.py:377"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:70"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:141"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:53"
         },
@@ -6835,7 +6877,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:233"
+          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:234"
         },
         {
           "role": "implements",
@@ -6914,7 +6956,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:239"
+          "loc": "plugin-full/scripts/reqmap_engine/customtrace.py:240"
         }
       ],
       "test_exempt": null,
@@ -7855,7 +7897,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:273"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:274"
         }
       ],
       "test_exempt": null,
@@ -7907,27 +7949,31 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:95"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_report.py:6041"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:55"
+          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:60"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:111"
+          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:120"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:138"
+          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:147"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:158"
+          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:166"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:181"
+          "loc": "plugin-full/scripts/reqmap_engine/design_brace.py:189"
         },
         {
           "role": "implements",
@@ -9129,7 +9175,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draftquestions.py:192"
+          "loc": "plugin-full/scripts/reqmap_engine/draftquestions.py:193"
         },
         {
           "role": "implements",
@@ -9556,6 +9602,10 @@
           "loc": "plugin-full/scripts/test_reqmap_author.py:1797"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:115"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/draft.py:192"
         },
@@ -9589,7 +9639,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draftquestions.py:192"
+          "loc": "plugin-full/scripts/reqmap_engine/draftquestions.py:193"
         }
       ],
       "test_exempt": null,
@@ -9633,6 +9683,10 @@
           "loc": "plugin-full/scripts/test_reqmap_cfamily.py:72"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:115"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/csignals.py:9"
         },
@@ -9642,7 +9696,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draftquestions.py:156"
+          "loc": "plugin-full/scripts/reqmap_engine/draftquestions.py:157"
         }
       ],
       "test_exempt": null,
@@ -11869,15 +11923,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:54"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:56"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:79"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:81"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:109"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:114"
         }
       ],
       "test_exempt": null,
@@ -11948,11 +12002,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:160"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:165"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:231"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:236"
         },
         {
           "role": "implements",
@@ -11987,14 +12041,14 @@
       "id": "REQ-LINT-864",
       "layer": "feature",
       "level": "code",
-      "status": "confirmed",
+      "status": "draft",
       "area": "REQ",
       "title": "Where the prose checks read from, and what fails a strict run",
       "intent": "A prose check that also read Notes or a code fence would flag text nobody meant as a readable sentence — a footgun explanation, a literal example, a `--strict` flag name. Scoping the checks to exactly the Contract and Acceptance sections, and skipping non-prose lines inside them, keeps every finding pointed at text an author actually needs to fix.",
       "contract": [
         "The prose checks read the Contract and the Acceptance sections, and no other section; the question checks read only `## Verify intent`.",
         "The \"Notes & limitations\" section is exempt: only deep readers reach it, and it may stay dense.",
-        "The prose checks skip lines that are not prose — headings, table rows, blockquotes, and any line inside a fenced code block.",
+        "The prose checks skip lines that are not prose — headings, table rows, blockquotes, and any line inside a fenced code block. The quoted statement of the atomic form is its Contract, so they read it.",
         "The prose checks skip HTML comments, on one line or across several, and the line of dashes that separates two requirements in a module file.",
         "`gate` strips a bullet's leading marker before the checks read its text.",
         "`gate` returns zero by default, whatever it found.",
@@ -12024,22 +12078,31 @@
           "loc": "plugin-full/scripts/test_reqmap_author.py:2636"
         },
         {
-          "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:54"
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:156"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:79"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:56"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:109"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:81"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:114"
         }
       ],
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [],
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -12179,19 +12242,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:71"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:73"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:101"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:106"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:160"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:165"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:231"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:236"
         },
         {
           "role": "implements",
@@ -12215,7 +12278,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintquestions.py:80"
+          "loc": "plugin-full/scripts/reqmap_engine/lintquestions.py:81"
         },
         {
           "role": "implements",
@@ -12291,11 +12354,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:71"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:73"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:101"
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:106"
         }
       ],
       "test_exempt": null,
@@ -12563,6 +12626,10 @@
           "loc": "plugin-full/scripts/test_reqmap_author.py:1562"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:171"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/config.py:152"
         },
@@ -12592,7 +12659,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/lintquestions.py:80"
+          "loc": "plugin-full/scripts/reqmap_engine/lintquestions.py:81"
         }
       ],
       "test_exempt": null,
@@ -12800,7 +12867,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:42"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:43"
         },
         {
           "role": "implements",
@@ -13215,7 +13282,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/views/roadmap/ganttLayout.js:432"
+          "loc": "app/src/views/roadmap/ganttLayout.js:448"
         },
         {
           "role": "tested-by",
@@ -13452,7 +13519,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:396"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:402"
         },
         {
           "role": "implements",
@@ -13554,35 +13621,35 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:50"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:51"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:107"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:108"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:124"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:125"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:166"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:167"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:223"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:224"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:283"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:284"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:346"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:345"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:357"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:356"
         }
       ],
       "test_exempt": null,
@@ -13633,6 +13700,10 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:220"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_report.py:31"
         },
         {
@@ -13649,15 +13720,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:283"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:284"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:346"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:345"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:357"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:356"
         }
       ],
       "test_exempt": null,
@@ -13739,11 +13810,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:50"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:51"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:107"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:108"
         }
       ],
       "test_exempt": null,
@@ -13798,11 +13869,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:124"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:125"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:166"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:167"
         }
       ],
       "test_exempt": null,
@@ -13854,7 +13925,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:223"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:224"
         }
       ],
       "test_exempt": null,
@@ -14121,7 +14192,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:157"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:155"
         },
         {
           "role": "implements",
@@ -14175,11 +14246,15 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:236"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_report.py:4931"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:259"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:257"
         },
         {
           "role": "implements",
@@ -14234,6 +14309,10 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:236"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_report.py:4931"
         },
         {
@@ -14242,19 +14321,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:157"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:155"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:182"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:180"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:217"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:215"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:237"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:235"
         }
       ],
       "test_exempt": null,
@@ -14351,23 +14430,27 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:236"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_report.py:5084"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:276"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:274"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:285"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:283"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:308"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:306"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:318"
+          "loc": "plugin-full/scripts/reqmap_engine/mcp.py:316"
         }
       ],
       "test_exempt": null,
@@ -14447,15 +14530,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:315"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:317"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:333"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:335"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:380"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:382"
         },
         {
           "role": "implements",
@@ -14528,7 +14611,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:333"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:335"
         },
         {
           "role": "implements",
@@ -14586,7 +14669,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:380"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:382"
         },
         {
           "role": "implements",
@@ -14642,6 +14725,10 @@
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_gate.py:4150"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:58"
         },
         {
           "role": "implements",
@@ -15705,7 +15792,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:314"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:338"
         },
         {
           "role": "implements",
@@ -16248,15 +16335,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:26"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:30"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:63"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:67"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:125"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:130"
         }
       ],
       "test_exempt": null,
@@ -16309,11 +16396,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:113"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:118"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:126"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:131"
         }
       ],
       "test_exempt": null,
@@ -16364,15 +16451,19 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:129"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_scan.py:32"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:26"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:30"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:63"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:67"
         }
       ],
       "test_exempt": null,
@@ -16416,11 +16507,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:64"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:68"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:126"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:131"
         }
       ],
       "test_exempt": null,
@@ -16564,6 +16655,10 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:129"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_scan.py:1200"
         },
         {
@@ -16572,15 +16667,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:88"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:92"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:91"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:95"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/parse.py:125"
+          "loc": "plugin-full/scripts/reqmap_engine/parse.py:130"
         },
         {
           "role": "implements",
@@ -16757,11 +16852,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:236"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:241"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:284"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:289"
         }
       ],
       "test_exempt": null,
@@ -16805,6 +16900,10 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:299"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_report.py:3077"
         },
         {
@@ -16821,35 +16920,39 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:106"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:105"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:128"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:111"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:159"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:133"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:168"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:164"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:206"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:173"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:215"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:211"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:236"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:220"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:284"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:241"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:289"
         }
       ],
       "test_exempt": null,
@@ -17850,11 +17953,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:379"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:384"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:445"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:450"
         },
         {
           "role": "implements",
@@ -17862,15 +17965,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:160"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:161"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:268"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:272"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:393"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:397"
         },
         {
           "role": "implements",
@@ -17994,7 +18097,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:393"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:397"
         }
       ],
       "test_exempt": null,
@@ -18108,7 +18211,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:161"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:162"
         },
         {
           "role": "implements",
@@ -18169,6 +18272,10 @@
           "loc": "plugin-full/scripts/test_reqmap_author.py:4726"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:259"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/history.py:119"
         },
@@ -18178,31 +18285,31 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:81"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:82"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:93"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:94"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:108"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:109"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:141"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:142"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:160"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:161"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:219"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:220"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:268"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:272"
         },
         {
           "role": "implements",
@@ -18257,19 +18364,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:125"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:126"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:141"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:142"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:357"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:361"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:394"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:398"
         }
       ],
       "test_exempt": null,
@@ -18311,12 +18418,16 @@
           "loc": "plugin-full/scripts/test_reqmap_author.py:4726"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:259"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/release.py:61"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:219"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:220"
         }
       ],
       "test_exempt": null,
@@ -18370,27 +18481,27 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:309"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:314"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:317"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:322"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:332"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:337"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:357"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:362"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:379"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:384"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:420"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:425"
         }
       ],
       "test_exempt": null,
@@ -18437,7 +18548,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:445"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:450"
         }
       ],
       "test_exempt": null,
@@ -19300,11 +19411,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:242"
-        },
-        {
-          "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:296"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:259"
         },
         {
           "role": "implements",
@@ -19312,15 +19419,23 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:331"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:320"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:363"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:337"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:465"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:355"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:387"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:470"
         },
         {
           "role": "implements",
@@ -19398,7 +19513,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:363"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:387"
         },
         {
           "role": "implements",
@@ -19475,7 +19590,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:364"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:388"
         }
       ],
       "test_exempt": null,
@@ -19509,13 +19624,13 @@
       "id": "REQ-ROADMAP-998",
       "layer": "feature",
       "level": "code",
-      "status": "confirmed",
+      "status": "draft",
       "area": "REQ",
       "title": "ROADMAP.md: the horizon plan, and the two claims in it that can be checked",
       "intent": "Every roadmap signal before this one read `TODO.md`, a file organised by version. A plan organised by HORIZON — Now, Next, Later — is a different shape, and this repo's own `ROADMAP.md` was invisible to the engine while carrying the live plan. What can be checked about a plan file is narrow and worth being honest about: whether an item points at a real requirement, and whether a parked item says what would bring it back. Whether a `[x]` item is TRUE is not decidable from the file — an item naming a change nobody made reads exactly like one naming a change that landed — so nothing here claims to know.",
       "contract": [
         "`ROADMAP.md` is parsed for `- [ ]` / `- [x]` items under the reserved headings `Now`, `Next`, `Later` and `Not now`, each item carrying its horizon, its `req:` id when present and its `unpark:` condition when present.",
-        "An item under a heading that is not one of the four reserved horizons is skipped, as an item before the first milestone is skipped in `TODO.md`.",
+        "An item under a heading that is not one of the four reserved horizons is skipped, as an item before the first milestone is skipped in `TODO.md`; `gate --audit` names each such heading with the number of items it hides.",
         "A `### ` heading inside a horizon names the category of the items under it, until the next `### ` or horizon; it is never read as prose belonging to the item above it.",
         "`gate --audit` reports an item whose `req:` names an id absent from the corpus.",
         "`gate --audit` reports an open `Later` item carrying no `unpark:`.",
@@ -19525,7 +19640,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — items are read under the reserved horizons\n  Given  a `ROADMAP.md` with one item under `## Now` and one under `## Later`\n  When   the roadmap is parsed\n  Then   both items are returned, each carrying its own horizon\n\nCASE-2 — an item under an invented heading is skipped\n  Given  a `ROADMAP.md` whose only item sits under `## Someday`\n  When   the roadmap is parsed\n  Then   no item is returned\n\nCASE-3 — a req: that names nothing is reported\n  Given  a `ROADMAP.md` item carrying `req:` an id no requirement declares\n  When   `gate --audit` runs\n  Then   it names the id and says the plan points at nothing, and the exit code is unchanged\n\nCASE-4 — a parked item with no condition is reported\n  Given  an open item under `## Later` carrying no `unpark:`\n  When   `gate --audit` runs\n  Then   it counts the item and says parked with no condition is parked forever\n\nCASE-5 — a repo with no ROADMAP.md sees nothing\n  Given  a code root holding no `ROADMAP.md`\n  When   `gate --audit` runs\n  Then   it prints no roadmap-plan line\n\nCASE-6 — a category heading groups the items under it\n  Given  `## Now`, an item, `### Viewer`, an item, then `## Later` and an item\n  When   the roadmap is parsed\n  Then   the first item has no category and empty context, the second is in `Viewer`, and the\n         Later item has no category\n\nCASE-7 — the parsed items ride in the map export\n  Given  a repo with a `ROADMAP.md` holding one item\n  When   `sync` writes the export\n  Then   `_map.json` carries that item under `roadmap`, with its context",
+      "accept": "CASE-1 — items are read under the reserved horizons\n  Given  a `ROADMAP.md` with one item under `## Now` and one under `## Later`\n  When   the roadmap is parsed\n  Then   both items are returned, each carrying its own horizon\n\nCASE-2 — an item under an invented heading is skipped\n  Given  a `ROADMAP.md` whose only item sits under `## Someday`\n  When   the roadmap is parsed, and `gate --audit` runs\n  Then   no item is returned, and the audit names `## Someday` and one item\n\nCASE-3 — a req: that names nothing is reported\n  Given  a `ROADMAP.md` item carrying `req:` an id no requirement declares\n  When   `gate --audit` runs\n  Then   it names the id and says the plan points at nothing, and the exit code is unchanged\n\nCASE-4 — a parked item with no condition is reported\n  Given  an open item under `## Later` carrying no `unpark:`\n  When   `gate --audit` runs\n  Then   it counts the item and says parked with no condition is parked forever\n\nCASE-5 — a repo with no ROADMAP.md sees nothing\n  Given  a code root holding no `ROADMAP.md`\n  When   `gate --audit` runs\n  Then   it prints no roadmap-plan line\n\nCASE-6 — a category heading groups the items under it\n  Given  `## Now`, an item, `### Viewer`, an item, then `## Later` and an item\n  When   the roadmap is parsed\n  Then   the first item has no category and empty context, the second is in `Viewer`, and the\n         Later item has no category\n\nCASE-7 — the parsed items ride in the map export\n  Given  a repo with a `ROADMAP.md` holding one item\n  When   `sync` writes the export\n  Then   `_map.json` carries that item under `roadmap`, with its context",
       "input": "",
       "output": "",
       "desc": "",
@@ -19542,6 +19657,10 @@
         },
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:220"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_report.py:3225"
         },
         {
@@ -19554,11 +19673,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:242"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:244"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:296"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:259"
         },
         {
           "role": "implements",
@@ -19566,7 +19685,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:331"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:320"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:337"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:355"
         },
         {
           "role": "implements",
@@ -19576,7 +19703,12 @@
       "test_exempt": null,
       "milestone": "v7.7",
       "priority": "",
-      "risks": [],
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -19753,17 +19885,17 @@
       "id": "REQ-PLANINPUT-1086",
       "layer": "feature",
       "level": "code",
-      "status": "confirmed",
+      "status": "draft",
       "area": "REQ",
       "title": "The gate names plan input it drops or misreads",
       "intent": "The planning reader is fail-open: a bar with a mistyped `start` leaves the chart, an `end` it cannot read quietly becomes the `start`, and a file that is not JSON reads as an empty plan. A consumer's plan carried two bars pointing at deprecated requirements, and a milestone list of ninety entries the engine never reads, and nothing said so. The plan's content stays a report; its input is checked like `_config.json`'s (ADR-0054, ADR-0057).",
       "contract": [
-        "`gate` reports, under RM037, each value in the planning sidecar that the reader drops, repairs or cannot use: a file that is not valid JSON or not an object, a bar with no title or no `YYYY-MM-DD` `start`, a bar `end` that is not a date, a bar ending before it starts, a bar lane not listed in `lanes` when `lanes` is given, a milestone entry with no valid `due` and no label, a `cadence` it does not understand, a bar `req:` that names no requirement or a deprecated one, and a bar `roadmap:` that names no ROADMAP item.",
+        "`gate` reports, under RM037, each value in the planning sidecar that the reader drops, repairs or cannot use: a file that is not valid JSON or not an object, a bar with no title or no `YYYY-MM-DD` `start`, a bar `end` that is not a date, a bar ending before it starts, a lane listed twice, a bar lane not listed in `lanes` when `lanes` is given, a milestone entry with no valid `due` and no label, a `cadence` it does not understand, a bar `req:` that names no requirement or a deprecated one, and a bar `roadmap:` that names no ROADMAP item.",
         "RM037 is a warning in the bare gate and an error under `--strict`, and it never raises: an unreadable plan is one finding.",
         "A milestone whose name is not a version is not reported, and neither is anything about the plan's dates against today or the shipped version.",
         "A key the reader never reads is one advisory line per key in `sync` and `gate --audit`, naming where it appears, and never a gate finding.",
         "The findings come from the reader's own parsing functions, so the gate and the chart cannot disagree about what was lost.",
-        "A date that does not exist on the calendar (such as 2026-04-31) is read as malformed, and a `lanes`, `bars` or `milestones` container of the wrong type is one line naming it, ignored whole."
+        "A date that does not exist on the calendar (such as 2026-04-31) is read as malformed, and a `lanes`, `bars` or `milestones` container of the wrong type, null included, is one line naming it, ignored whole."
       ],
       "verify": [],
       "notes": [
@@ -19786,6 +19918,10 @@
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_gate.py:3706"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:287"
         },
         {
           "role": "implements",
@@ -19821,11 +19957,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/planschema.py:133"
+          "loc": "plugin-full/scripts/reqmap_engine/planschema.py:135"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/planschema.py:157"
+          "loc": "plugin-full/scripts/reqmap_engine/planschema.py:159"
         },
         {
           "role": "implements",
@@ -19835,7 +19971,12 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [],
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -19872,11 +20013,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:465"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:470"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:476"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:481"
         }
       ],
       "test_exempt": null,
@@ -19927,7 +20068,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:490"
+          "loc": "plugin-full/scripts/reqmap_engine/plandrift.py:495"
         }
       ],
       "test_exempt": null,
@@ -20452,19 +20593,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:247"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:249"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:279"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:281"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:350"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:352"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:359"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:361"
         },
         {
           "role": "implements",
@@ -20532,15 +20673,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:280"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:282"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:350"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:352"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:359"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:361"
         },
         {
           "role": "implements",
@@ -20599,6 +20740,10 @@
       ],
       "satisfied_by": [],
       "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:39"
+        },
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_scan.py:113"
@@ -20711,7 +20856,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:254"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:256"
         },
         {
           "role": "implements",
@@ -20767,11 +20912,15 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:39"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_scan.py:1980"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:159"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:161"
         }
       ],
       "test_exempt": null,
@@ -20834,7 +20983,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:279"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:281"
         }
       ],
       "test_exempt": null,
@@ -20918,7 +21067,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:280"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:282"
         }
       ],
       "test_exempt": null,
@@ -20934,8 +21083,8 @@
           "basis": "wording",
           "where": "clause 5",
           "quote": "The cache fails open and best-effort: an absent, unreadable, or corrupt cache yields an empty cache (full re-scan), and an unwritable cache directory never fails or alters the scan.",
-          "question": "What is the measurable threshold behind \"best-effort\"?",
-          "suggest": "Replace it with a number and a unit, or with the observable condition it stands for."
+          "question": "What would a reader check to see \"best-effort\" holds?",
+          "suggest": "Replace it with the observable condition it stands for, or with a limit a test can measure."
         }
       ],
       "i18n": {
@@ -22462,6 +22611,10 @@
       "members": [
         {
           "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_regressions.py:76"
+        },
+        {
+          "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_revisions.py:68"
         },
         {
@@ -23408,8 +23561,8 @@
           "basis": "wording",
           "where": "clause 5",
           "quote": "`init`, unless `--no-site` is given, runs a best-effort site step after `map`: refreshes `nav`+`stats` in `docs/architecture.html` if it exists, else scaffolds it plus a Pages signal (`.nojekyll` + an `index.html` redirect, each only when absent — an existing `index.html` is never overwritten). A failure in this step does not abort `init`.",
-          "question": "What is the measurable threshold behind \"best-effort\"?",
-          "suggest": "Replace it with a number and a unit, or with the observable condition it stands for."
+          "question": "What would a reader check to see \"best-effort\" holds?",
+          "suggest": "Replace it with the observable condition it stands for, or with a limit a test can measure."
         }
       ]
     },
@@ -24933,11 +25086,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:193"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:195"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:233"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:235"
         }
       ],
       "test_exempt": null,
@@ -24997,11 +25150,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:193"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:195"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:233"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:235"
         }
       ],
       "test_exempt": null,
@@ -25792,7 +25945,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.de.js:464"
+          "loc": "app/src/lib/i18n.de.js:465"
         },
         {
           "role": "implements",
@@ -25804,7 +25957,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.ro.js:508"
+          "loc": "app/src/lib/i18n.ro.js:510"
         },
         {
           "role": "implements",
@@ -26143,7 +26296,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "app/scripts/smoke/plan.jsx:99"
+          "loc": "app/scripts/smoke/plan.jsx:100"
         },
         {
           "role": "implements",
@@ -26163,7 +26316,11 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/views/roadmap/ganttLayout.js:194"
+          "loc": "app/src/views/roadmap/ganttLayout.js:166"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/views/roadmap/ganttLayout.js:201"
         }
       ],
       "test_exempt": null,
@@ -26213,7 +26370,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "app/scripts/smoke/plan.jsx:386"
+          "loc": "app/scripts/smoke/plan.jsx:417"
         },
         {
           "role": "implements",
@@ -26305,19 +26462,19 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/views/roadmap/ganttLayout.js:222"
+          "loc": "app/src/views/roadmap/ganttLayout.js:228"
         },
         {
           "role": "implements",
-          "loc": "app/src/views/roadmap/ganttLayout.js:273"
+          "loc": "app/src/views/roadmap/ganttLayout.js:279"
         },
         {
           "role": "implements",
-          "loc": "app/src/views/roadmap/ganttLayout.js:306"
+          "loc": "app/src/views/roadmap/ganttLayout.js:312"
         },
         {
           "role": "implements",
-          "loc": "app/src/views/roadmap/ganttLayout.js:333"
+          "loc": "app/src/views/roadmap/ganttLayout.js:339"
         }
       ],
       "test_exempt": null,
@@ -26545,7 +26702,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "app/scripts/smoke/plan.jsx:255"
+          "loc": "app/scripts/smoke/plan.jsx:286"
         },
         {
           "role": "implements",
@@ -26666,11 +26823,11 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/views/roadmap/ganttLayout.js:250"
+          "loc": "app/src/views/roadmap/ganttLayout.js:256"
         },
         {
           "role": "implements",
-          "loc": "app/src/views/roadmap/ganttLayout.js:273"
+          "loc": "app/src/views/roadmap/ganttLayout.js:279"
         }
       ],
       "test_exempt": null,
@@ -27785,7 +27942,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:391"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:393"
         },
         {
           "role": "implements",
@@ -27837,7 +27994,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:391"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:393"
         },
         {
           "role": "implements",
@@ -27896,7 +28053,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/scan.py:392"
+          "loc": "plugin-full/scripts/reqmap_engine/scan.py:394"
         }
       ],
       "test_exempt": null,
@@ -32882,7 +33039,7 @@
     },
     {
       "month": "2026-12",
-      "count": 31,
+      "count": 32,
       "first": "2026-12-03",
       "last": "2026-12-23",
       "versions": [
@@ -32916,11 +33073,20 @@
         "v8.37.1",
         "v8.38.0",
         "v8.39.0",
-        "v8.40.0"
+        "v8.40.0",
+        "v8.40.1"
       ],
       "landmark": "v8.40.0",
       "headline": "`init` no longer hands you a list of TODOs, and leaves test files alone",
       "entries": [
+        {
+          "version": "v8.40.1",
+          "date": "2026-12-23",
+          "headline": "The 36 open bugs in the register are closed",
+          "body": "**The 36 open bugs in the register are closed.**\n\n- **Reading the tree.** `.reqmapignore` is case-sensitive on every system, so a map built on Windows matches one built on Linux. `gate --show` run from `plugin-full/` no longer calls the engine's requirements unimplemented. A Python file with a byte order mark keeps its per-definition drift keys and its empty-test check. A `REQUIREMENT_SOURCES` glob works in a folder whose name holds brackets, and such a requirement is named from the code root.\n- **Requirement files.** A file that starts with a blank line is read. A quoted list item keeps its comma and loses its quotes.\n- **`clarify`.** `--json` answers an unknown id in JSON. \"No errors\" no longer counts as a failure case. It reads the same vague words as lint, asks for a threshold only of a speed or a time, and asks about a case with no Given, When or Then.\n- **Lint.** The statement of an atomic requirement is checked. A question option that hands the decision on is named.\n- **Planning.** `gate --audit` names a ROADMAP heading whose items are not read. A null container or a lane listed twice is reported. A release drops every spelling of its version from the plan and keeps the CHANGELOG's line endings. A cited `./path` resolves.\n- **MCP.** A resource id is held to the same rule as a tool's id, a deeply nested message is a parse error instead of the end of the server, and `reqmap_dupes` no longer offers `top`, which did nothing.\n- **Design review and drafts.** Rust lifetimes and C++ digit separators no longer hide functions, two recursive methods that differ are not duplicates, an `#else` branch is not dead code, and a form feed moves no line number.\n- **Map and viewer.** `_map.md` carries no date, and a `#name;` in a title stays text. Version pills no longer cover plan bars, the chart is as wide as its last title, and one message gained its Romanian and German text.\n- Five contracts changed with their code and wait as drafts: REQ-CLARIFY-956, ARCH-CLARIFY-062, REQ-LINT-864, REQ-ROADMAP-998, REQ-PLANINPUT-1086. Engine `2026-12-23.2`.",
+          "first_commit": "2026-12-23",
+          "last_commit": "2026-12-23"
+        },
         {
           "version": "v8.40.0",
           "date": "2026-12-23",
@@ -33468,7 +33634,7 @@
     {
       "name": "clarify",
       "group": "author",
-      "summary": "Ask what a requirement has not answered yet: vague terms with no threshold, numbers with no unit, clauses with no case, a missing failure path. Read-only, always exit 0, never a gate rule. --decompose is the write half of the same question: it splits a requirement into code-rung children along the bold group labels in its Description (--apply writes), or scaffolds one draft per over-long clause when it has none. Run it before implementing, so the ambiguity is resolved in the requirement instead of guessed in code.",
+      "summary": "Ask what a requirement has not answered yet: vague terms with no threshold, numbers with no unit, clauses with no case, a missing failure path. Read-only; exit 1 only for an unknown id; never a gate rule. --decompose is the write half of the same question: it splits a requirement into code-rung children along the bold group labels in its Description (--apply writes), or scaffolds one draft per over-long clause when it has none. Run it before implementing, so the ambiguity is resolved in the requirement instead of guessed in code.",
       "arg": "AREA-NAME-NNN",
       "flags": [
         {
@@ -33504,11 +33670,11 @@
   ],
   "design": {
     "files": 164,
-    "clean_files": 156,
-    "score": 95,
+    "clean_files": 154,
+    "score": 94,
     "candidates": {
       "encapsulation": 2,
-      "abstraction": 7,
+      "abstraction": 9,
       "inheritance": 0,
       "polymorphism": 0,
       "standards": 0
@@ -33537,6 +33703,22 @@
         "line": 105,
         "name": "countKept",
         "detail": "keep, qs, tab travel together through 3 functions: QuestionList, countKept, questionSheet"
+      },
+      {
+        "pillar": "abstraction",
+        "kind": "long-function",
+        "file": "app/src/views/roadmap/ganttLayout.js",
+        "line": 368,
+        "name": "layoutPlan",
+        "detail": "`layoutPlan` is 90 lines (over 80)"
+      },
+      {
+        "pillar": "abstraction",
+        "kind": "deep-nesting",
+        "file": "plugin-full/scripts/reqmap_engine/design_brace.py",
+        "line": 60,
+        "name": "_design_mask",
+        "detail": "`_design_mask` nests 6 levels deep (over 5)"
       },
       {
         "pillar": "abstraction",
@@ -33594,23 +33776,61 @@
     }
   },
   "health": {
-    "score": 100,
+    "score": 99,
     "total": 398,
     "scored": 376,
-    "healthy": 376,
+    "healthy": 371,
     "exempt": 5,
     "deprecated": 22,
-    "confirmed": 376,
+    "confirmed": 371,
     "implemented": 366,
     "tested": 367,
-    "drafts": 0,
+    "drafts": 5,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "unhealthy": [],
+    "reviewed_score": 100,
+    "reviewed_total": 371,
+    "unhealthy": [
+      {
+        "id": "ARCH-CLARIFY-062",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-CLARIFY-956",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-LINT-864",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-PLANINPUT-1086",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-ROADMAP-998",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      }
+    ],
     "exempt_ids": [
       {
         "id": "ARCH-BUGS-078",
@@ -33754,10 +33974,10 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 225,
-      "tagged_files": 218,
+      "code_files": 226,
+      "tagged_files": 219,
       "production_files": 179,
-      "drift_files": 113
+      "drift_files": 114
     },
     "suggestions": {},
     "hygiene": {
