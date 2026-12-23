@@ -1947,3 +1947,71 @@ CASE-3 — the charts follow their space
   Given  a questions chart whose longest bar is labelled `174 (151 on confirmed)`
   When   it is drawn before its space is measured
   Then   it is 560px wide, and the bar leaves 136px for the label
+
+--------------------
+
+
+---
+id: REQ-VIEWER-1170
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-VIEWER-007]
+---
+
+# Every page is reachable without a mouse and on a phone
+
+## Description
+> Below 820 pixels the rail was hidden and nothing replaced it, so a reader on a phone could
+> open one page out of six. The rail, the outline and the search answered only a mouse. The
+> Roadmap opened months in the past, and a chosen theme was gone after a reload.
+
+Every bullet below is binding.
+- Each page in the rail is a button, and the open one is marked as current.
+- The outline is one tab stop. Up and Down move the selection, Right opens a closed row or
+  steps in, Left closes an open row or steps out, Home and End go to the ends.
+- In the search box Up and Down mark a hit, wrapping at the ends, and Enter opens it.
+- A Problems, Questions or Bugs row that answers a click also answers Enter and Space.
+- At 820px or less the rail is a strip of page names above the page. It wraps onto more
+  lines instead of scrolling.
+- The viewer remembers the chosen theme. Where storage is blocked it opens in the light one.
+- When Problems has no row under All, it names how many design suggestions and bugs the
+  other tabs list. The Questions entry's tooltip names how many Low questions its count omits.
+- The Roadmap opens with today in view, when the plan covers today.
+
+## Cases
+CASE-1 — the rail is made of buttons
+  Given  the viewer over any registry
+  When   it is rendered
+  Then   every rail entry is a `button` and exactly one carries `aria-current="page"`
+
+CASE-2 — the outline follows the arrows
+  Given  an open row with two children, the first closed with children of its own
+  When   the arrow keys and End are read on each row
+  Then   each selects or toggles the row the Description names, and one row is a tab stop
+
+CASE-3 — the search follows the arrows
+  Given  three hits
+  When   Down is pressed on the last one and Up on the first
+  Then   the first and the last are marked
+
+CASE-4 — a row answers the keyboard
+  Given  a clickable row
+  When   Enter, Space, another key, and Enter on a link inside the row are pressed
+  Then   its action runs twice
+
+CASE-5 — the rail stays on a phone
+  Given  the stylesheet's rules for 820px or less
+  When   the rail's rule is read
+  Then   it wraps in a row and is not hidden
+
+CASE-6 — the theme is remembered
+  Given  an empty storage, then a dark choice, then a storage that throws
+  When   the theme is read each time
+  Then   it is light, dark and light
+
+CASE-7 — an empty All names the other tabs
+  Given  no problem row, 7 design suggestions and 36 bugs
+  When   the All tab is rendered
+  Then   it names both numbers, and with none of either it names neither

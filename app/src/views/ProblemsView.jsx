@@ -181,7 +181,9 @@ export function ProblemsView({
               node: <ProblemRow p={p} openSpec={openSpec} t={t} /> }))} />
         )}
         {!PANELS.has(filter) && shown.length === 0
-          && <ProblemsEmpty filter={filter} t={t} />}
+          && <ProblemsEmpty filter={filter} t={t}
+               elsewhere={{ d: design.length,
+                 b: BUGS.length + addedBugs.length }} />}
       </div>
       {printing && filter === "DESIGN" && (
         <PrintDoc title={t("Design")}

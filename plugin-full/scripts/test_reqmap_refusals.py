@@ -1,0 +1,71 @@
+"""What the CLI says when it refuses a call, or had nothing to check.
+
+Part of the `test_reqmap` suite — run it through the aggregator
+(`python scripts/test_reqmap.py`), or on its own with
+`python -m unittest test_reqmap_refusals`.
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reqmap as R
+
+ENGINE = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
+
+
+def _run(cwd, *args):
+    return subprocess.run(
+        [sys.executable, "-X", "utf8", ENGINE, *args], cwd=cwd,
+        capture_output=True, text=True, encoding="utf-8", timeout=120,
+        env=dict(os.environ, CLAUDE_PROJECT_DIR=""))
+
+
+class Refusals(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1169 @unit
+    def test_a_typo_gets_three_lines_and_the_nearest_name(self):  # verifies: REQ-CMDREGISTRY-1169#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            for args, near in ((("snyc",), "`reqmap.py sync`"),
+                               (("gate", "--shwo", "X"), "`reqmap.py gate --show`"),
+                               (("zzzzzz",), "`reqmap.py --help`")):
+                r = _run(d, *args)
+                self.assertEqual(r.returncode, 2, args)
+                self.assertLessEqual(len(r.stderr.strip().splitlines()), 3, r.stderr)
+                self.assertIn(near, r.stderr)
+
+    def test_an_empty_check_is_not_a_pass(self):  # verifies: REQ-CMDREGISTRY-1169#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            for args in (("gate",), ("gate", "--full"), ("gate", "--reqs", "typo")):
+                r = _run(d, *args)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn("nothing checked", r.stdout)
+                self.assertNotIn("PASS", r.stdout)
+
+    def test_the_bug_register_stands_apart(self):  # verifies: REQ-CMDREGISTRY-1169#CASE-3
+        rows = {line.split("`")[1]: line for line in
+                R._generate_command_table().splitlines()[2:]}
+        for verb in ("sync", "ask"):
+            text = R.usage.verb_help(verb, True)
+            own, bugs = text.split("Bug register (does NOT sync):")
+            row_own, row_bugs = rows[verb].split("bug register (does NOT sync):")
+            flags = [p["flag"] for p in R.COMMANDS[verb]["params"]]
+            self.assertEqual(set(R.BUG_FLAGS[verb]) - set(flags), set())
+            for flag in flags:
+                apart = flag in R.BUG_FLAGS[verb]
+                self.assertEqual("\n  " + flag in bugs, apart, flag)
+                self.assertEqual("\n  " + flag + " " in own + " "
+                                 or "\n  " + flag + "\n" in own, not apart, flag)
+                self.assertEqual("`" + flag + "`" in row_bugs, apart, flag)
+                self.assertEqual("`" + flag + "`" in row_own, not apart, flag)
+
+    def test_the_demotion_advice_is_true(self):  # tested-by: REQ-PROMOTE-974 @unit
+        """The old text said to re-run with --accept-drift, which did nothing
+        once the lock had advanced."""
+        line = R.demotion_summary(["AREA-E-001"])
+        self.assertIn("by hand", line)
+        self.assertNotIn("re-run", line)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

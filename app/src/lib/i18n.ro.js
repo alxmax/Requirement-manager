@@ -10,6 +10,10 @@ export const RO = {  // implements: REQ-VIEWER-943
   "local repo": "depozit local",
   "Search id, title, contract…": "Caută id, titlu, contract…",
   "no strong match": "nicio potrivire clară",
+  "{n} more, of low priority, are on the page":
+    "{n} alte întrebări, cu prioritate mică, sunt pe pagină",
+  "In their own tabs: {d} design suggestions, {b} bugs.":
+    "În taburile lor: {d} sugestii de design, {b} buguri.",
   "toggle theme": "schimbă tema",
   "switch language": "schimbă limba",
   // no map loaded

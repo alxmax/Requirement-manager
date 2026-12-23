@@ -1,6 +1,7 @@
 // implements: ARCH-VIEWER-007
 /* RoadmapView — the dated Plan. Zoom is remembered per reader:
    it shrinks the chart and its scroll extent together. */
+import { useEffect } from "react";
 import {
   TARGETS, ROADMAP, HISTORY, BRANCH, TODOS,
 } from "../lib/data.js";
@@ -87,6 +88,17 @@ export function RoadmapView(props) {
   });
   const { onMouseDown, onClickCapture } = useDragPan(canvasRef);
   const due = nextDue(TARGETS);
+  // The chart starts months back: open it with today two thirds across,
+  // so the last weeks show beside the next ones.
+  // implements: REQ-VIEWER-1170
+  useEffect(() => {
+    const el = canvasRef.current;
+    const today = el && el.querySelector("[data-today]");
+    if (!today) return;
+    const box = el.getBoundingClientRect();
+    el.scrollLeft += today.getBoundingClientRect().left - box.left
+      - box.width / 3 * 2;
+  }, []);
 
   return (
     <div className="main"

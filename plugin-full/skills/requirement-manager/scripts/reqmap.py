@@ -80,12 +80,21 @@ def _python_floor_error(version_info=None):
             % (MIN_PYTHON[0], MIN_PYTHON[1], major, minor,
                MIN_PYTHON[0], MIN_PYTHON[1]))
 
+class _Parser(argparse.ArgumentParser):  # implements: REQ-CMDREGISTRY-1169
+    """argparse, with a refusal short enough to read: its own usage line
+    listed all sixty-odd flags of the flat parser above the error."""
+
+    def error(self, message):
+        from reqmap_engine.usage import parse_error
+        self.exit(2, parse_error(message, sys.argv[1:]) + "\n")
+
+
 def _build_parser():  # implements: ARCH-CMDREGISTRY-033
     """The argument parser for every verb and flag, built from the command
     registry; flag registration lives in the `_add_*_flags` helpers below.
     Help is not its job: `reqmap_engine/usage.py` renders it from the
     registry before this parser runs."""
-    ap = argparse.ArgumentParser(prog="reqmap", add_help=False)
+    ap = _Parser(prog="reqmap", add_help=False)
     ap.add_argument("cmd", choices=_cli_choices())
     ap.add_argument("arg", nargs="?")
     _add_workspace_flags(ap)
@@ -167,12 +176,23 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     # readability sub-report's count. An auditor read that as the gate
     # under-reporting itself by 32. The sub-reports now say which check they
     # belong to, and this line is the verdict: nothing may print below it.
-    print("\ngate: {} — link sync + drift + test links{}{}{}.".format(
+    print("\n" + _verdict_line(a, rc, bool(ws.reqs), reqs_dir, quiet))
+    return rc
+
+
+def _verdict_line(a, rc, any_reqs, reqs_dir, quiet):
+    # implements: REQ-CMDREGISTRY-1169
+    """The gate's last line. A run that found no requirement and no error has
+    nothing to pass, so it names the path it read instead."""
+    if not rc and not any_reqs:
+        return ("gate: nothing checked — no requirements at {}. Check the "
+                "path, or run `reqmap.py init --minimal`.".format(reqs_dir))
+    return "gate: {} — link sync + drift + test links{}{}{}.".format(
         "PASS" if rc == 0 else "FAIL",
         "" if a.no_lint else ", readability",
         "" if a.no_map_check else ", map freshness",
-        "" if not quiet else " (advice: `gate --full`)"))
-    return rc
+        "" if not quiet else " (advice: `gate --full`)")
+
 def _no_verb(argv):  # implements: REQ-NEXT-1163
     """True when every argument is a workspace flag or its value: the call
     that prints the Next block. Any other word still reaches the parser, so

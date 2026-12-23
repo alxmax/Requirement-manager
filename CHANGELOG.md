@@ -9,6 +9,18 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.39.0` — 2026-12-23
+
+**Every viewer page opens on a phone and from the keyboard, and the CLI's messages say what is true.**
+
+- At 820 pixels or less the viewer hid its page list. It is now a strip above the page. The page list, the Explorer outline, the search hits and the rows of Problems, Questions and Bugs answer the keyboard.
+- The Roadmap opens on today, the theme survives a reload, and the smallest grey text has more contrast. An empty Problems page names what its other tabs hold, and the Questions count's tooltip names the Low questions it leaves out.
+- After `sync` sets an edited contract back to draft, it no longer says to re-run with `--accept-drift`, which did nothing at that point. The flag's help says when it works.
+- `gate` over no requirements says `nothing checked` and the path it read, instead of `PASS`. The exit code is still 0.
+- A mistyped verb or flag prints three lines with the nearest name, instead of every flag.
+- `sync --help --all`, `ask --help --all` and the command table list the bug register's flags under their own heading. Two messages no longer name commands that were removed.
+- `ROADMAP.md` keeps only open items. Engine `2026-12-23`.
+
 ## plugin `v8.38.0` — 2026-12-23
 
 **Problems and questions are grouped by system need, so the list fits a screen.**

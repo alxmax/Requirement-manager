@@ -19,6 +19,7 @@ import "./smoke/exports.jsx";
 import "./smoke/revisions.jsx";
 import "./smoke/fixes.jsx";
 import "./smoke/modules.jsx";
+import "./smoke/keys.jsx";
 import { bugFileChecks } from "./smoke/bugs.jsx";
 
 // The one async part: `saveBug` awaits its folder handle.

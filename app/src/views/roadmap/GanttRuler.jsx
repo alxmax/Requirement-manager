@@ -74,7 +74,7 @@ function FlagRow({ lay, t }) {
   return (
     <div style={{ height: FLAG_H, position: "relative" }}>
       {todayIdx >= 0 && todayIdx < totalDays && (
-        <div style={{
+        <div data-today="" style={{
           ...PILL, left: todayIdx * PX + PX / 2 - 18, width: 36,
           color: "var(--accent-2)",
           background: "var(--surface)", border: "1px solid var(--accent-2)",

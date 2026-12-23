@@ -414,3 +414,46 @@ CASE-3 — the replacement is not itself deprecated
   Given  the same repository, synced
   When   `gate --strict` runs
   Then   stderr does not mention v9.0.0
+
+--------------------
+
+
+---
+id: REQ-CMDREGISTRY-1169
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-CMDREGISTRY-033]
+---
+
+# A refused call and an empty check say what happened
+
+## Description
+> A mistyped verb printed about twenty lines of flags with the error last. A gate run in the
+> wrong directory printed PASS over nothing. The bug register's thirteen flags sat among
+> `sync`'s own, though none of them syncs.
+
+Every bullet below is binding.
+- A call the parser refuses prints at most three lines on stderr and exits 2: the verbs, what
+  was wrong, and the nearest verb or flag, or the help to read when none is near.
+- A text `gate` that finds no requirement and no error prints `nothing checked` with the path
+  it read, never `PASS`, and exits 0.
+- `sync --help --all`, `ask --help --all` and the generated command table list the bug
+  register's flags apart from the verb's own, under `bug register (does NOT sync)`.
+
+## Cases
+CASE-1 — a mistyped verb and a mistyped flag
+  Given  any directory
+  When   the CLI gets the verb `snyc`, and then `gate` with "show" misspelled as "shwo"
+  Then   each exits 2 with at most three stderr lines, naming `sync` and `--show`
+
+CASE-2 — nothing to check
+  Given  a directory with no requirement
+  When   `gate` and `gate --full` run
+  Then   each exits 0, prints `nothing checked` and does not print `PASS`
+
+CASE-3 — the bug register stands apart
+  Given  the command registry
+  When   the full help of `sync` and `ask` and the command table are rendered
+  Then   each lists the bug flags after the heading and every other flag before it

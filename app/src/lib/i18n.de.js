@@ -8,6 +8,10 @@ export const DE = {
   "local repo": "lokales Repository",
   "Search id, title, contract…": "ID, Titel, Vertrag suchen…",
   "no strong match": "keine eindeutige Übereinstimmung",
+  "{n} more, of low priority, are on the page":
+    "{n} weitere mit niedriger Priorität stehen auf der Seite",
+  "In their own tabs: {d} design suggestions, {b} bugs.":
+    "In eigenen Tabs: {d} Designvorschläge, {b} Bugs.",
   "toggle theme": "Design wechseln",
   "switch language": "Sprache wechseln",
   "No requirement map to show": "Keine Anforderungskarte zum Anzeigen",

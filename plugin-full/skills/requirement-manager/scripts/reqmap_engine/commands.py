@@ -287,8 +287,9 @@ COMMANDS = {
             "The write path. Rescan code members, advance the drift baseline, "
             "and regenerate the map, the findings file and the generated "
             "integration artifacts in one step. Run after editing requirement "
-            "files or tagging new code members. --accept-drift is required "
-            "when a confirmed or implemented contract changed. "
+            "files or tagging new code members. A confirmed or implemented "
+            "contract that changed goes back to draft unless --accept-drift "
+            "is given. "
        
         ),
         "arg": None,
@@ -358,9 +359,10 @@ COMMANDS = {
              ],
              "type": "str",
              "help": "Explicitly advance the baseline when a confirmed or "
-                     "implemented contract changed. Required when those "
-                     "contracts differ from the lock; sync exits non-zero "
-                     "without it. Takes an optional reason, recorded in "
+                     "implemented contract changed, keeping its status. "
+                     "Pass it on the first sync after the edit: a sync "
+                     "without it sets the requirement back to draft. Takes "
+                     "an optional reason, recorded in "
                      "requirements/_driftlog.json so the waiver and its "
                      "justification land in the diff."},
             {"name": "strict", "flag": "--strict", "consumer": "none recorded",
@@ -558,3 +560,21 @@ CORE_PATH = {"init": (), "gate": ("--full",), "sync": ()}
 # lists every flag (ADR-0102). Help only: no generated artifact reads it.
 EVERYDAY = {"init": ("--minimal",), "sync": ("--accept-drift",),
             "gate": ("--risk", "--show", "--full")}
+
+# The bug register's flags, set apart under one heading wherever every flag
+# is listed: they read or write a list of bugs and none of them syncs.
+BUG_HEADING = "bug register (does NOT sync)"
+BUG_FLAGS = {
+    "sync": ("--bug", "--module", "--prio", "--date", "--where", "--why",
+             "--source", "--fix", "--commit", "--version", "--note", "--new",
+             "--duplicate-of"),
+    "ask": ("--bugs", "--module", "--prio"),
+}
+
+
+def split_bug_flags(name):  # implements: REQ-CMDREGISTRY-1169
+    """(the verb's own flags, its bug-register flags), in registry order."""
+    apart = BUG_FLAGS.get(name, ())
+    params = COMMANDS[name]["params"]
+    return ([p for p in params if p["flag"] not in apart],
+            [p for p in params if p["flag"] in apart])

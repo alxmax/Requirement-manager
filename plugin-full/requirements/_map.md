@@ -1,9 +1,9 @@
 ---
 generated: 2026-12-23
-engine: 2026-12-22.6
-nodes: 395
+engine: 2026-12-23
+nodes: 397
 edges: 132
-design pass-rate: 96% (156/162 source files without a design candidate)
+design pass-rate: 96% (157/164 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -158,6 +158,7 @@ graph LR
     REQ_NEWGONE_1034["'new' is gone; six verbs remain, and the template stays<br><small>REQ-NEWGONE-1034</small>"]
     REQ_CMDREGISTRY_1085["Help is rendered from the registry, one verb at a time<br><small>REQ-CMDREGISTRY-1085</small>"]
     REQ_CMDREGISTRY_1162["A flag v9.0.0 removes says so on 8.x<br><small>REQ-CMDREGISTRY-1162</small>"]
+    REQ_CMDREGISTRY_1169["A refused call and an empty check say what happened<br><small>REQ-CMDREGISTRY-1169</small>"]
     REQ_CONFIG_949["Reading and applying '_config.json'<br><small>REQ-CONFIG-949</small>"]
     REQ_CONTEXT_835["One Context section replaces three near-synonymous headings<br><small>REQ-CONTEXT-835</small>"]
     REQ_COVERAGE_836["Counting untagged code as a read-only signal<br><small>REQ-COVERAGE-836</small>"]
@@ -396,6 +397,7 @@ graph LR
     REQ_VIEWER_1155["The Report draws bugs and questions<br><small>REQ-VIEWER-1155</small>"]
     REQ_VIEWER_1167["Problems and questions are grouped by module<br><small>REQ-VIEWER-1167</small>"]
     REQ_VIEWER_1168["Every page fits a phone's width<br><small>REQ-VIEWER-1168</small>"]
+    REQ_VIEWER_1170["Every page is reachable without a mouse and on a phone<br><small>REQ-VIEWER-1170</small>"]
     REQ_VIEWER_940["Writing _map.html from the vendored template<br><small>REQ-VIEWER-940</small>"]
     REQ_VIEWER_941["Escaping the inlined graph for embedded ‹script›<br><small>REQ-VIEWER-941</small>"]
     REQ_VLEVEL_944["A tested-by tag may carry a level suffix<br><small>REQ-VLEVEL-944</small>"]
@@ -557,8 +559,8 @@ graph LR
   ARCH_CHECK_006 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_807
   f_plugin_full_scripts_reqmap_engine___init___py_12["plugin-full/scripts/reqmap_engine/__init__.py:12"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine___init___py_12
-  f_plugin_full_scripts_reqmap_engine_gate_py_28_386["plugin-full/scripts/reqmap_engine/gate.py:28-386"]
-  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_28_386
+  f_plugin_full_scripts_reqmap_engine_gate_py_28_387["plugin-full/scripts/reqmap_engine/gate.py:28-387"]
+  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_28_387
   f_plugin_full_scripts_reqmap_engine_locks_py_293_444["plugin-full/scripts/reqmap_engine/locks.py:293-444"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_293_444
   f_plugin_full_scripts_reqmap_engine_mapjson_py_10["plugin-full/scripts/reqmap_engine/mapjson.py:10"]
@@ -577,19 +579,19 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_clarify_py_57_351["plugin-full/scripts/reqmap_engine/clarify.py:57-351"]
   ARCH_CLARIFY_062 -->|implements| f_plugin_full_scripts_reqmap_engine_clarify_py_57_351
   ARCH_CMDREGISTRY_033["CLI command registry + generated integration artifacts<br><small>ARCH-CMDREGISTRY-033</small>"]
-  f_plugin_full_scripts_reqmap_py_83["plugin-full/scripts/reqmap.py:83"]
-  ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_py_83
+  f_plugin_full_scripts_reqmap_py_92["plugin-full/scripts/reqmap.py:92"]
+  ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_py_92
   f_plugin_full_scripts_test_reqmap_report_py_2036_6688["plugin-full/scripts/test_reqmap_report.py:2036-6688"]
   ARCH_CMDREGISTRY_033 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_2036_6688
   f_plugin_full_scripts_reqmap_engine_cliflags_py_18_55["plugin-full/scripts/reqmap_engine/cliflags.py:18-55"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_cliflags_py_18_55
   f_plugin_full_scripts_reqmap_engine_commands_py_12["plugin-full/scripts/reqmap_engine/commands.py:12"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_commands_py_12
-  f_plugin_full_scripts_reqmap_engine_registry_py_13_48["plugin-full/scripts/reqmap_engine/registry.py:13-48"]
-  ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_registry_py_13_48
+  f_plugin_full_scripts_reqmap_engine_registry_py_15_50["plugin-full/scripts/reqmap_engine/registry.py:15-50"]
+  ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_registry_py_15_50
   ARCH_CONFIG_060["Per-repo configuration file<br><small>ARCH-CONFIG-060</small>"]
-  f_plugin_full_scripts_reqmap_py_370["plugin-full/scripts/reqmap.py:370"]
-  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_370
+  f_plugin_full_scripts_reqmap_py_390["plugin-full/scripts/reqmap.py:390"]
+  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_390
   f_plugin_full_scripts_test_reqmap_report_py_3372_5990["plugin-full/scripts/test_reqmap_report.py:3372-5990"]
   ARCH_CONFIG_060 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3372_5990
   f_plugin_full_scripts_reqmap_engine_config_py_310_418["plugin-full/scripts/reqmap_engine/config.py:310-418"]
@@ -855,8 +857,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_parse_py_9_125["plugin-full/scripts/reqmap_engine/parse.py:9-125"]
   ARCH_PARSE_001 -->|implements| f_plugin_full_scripts_reqmap_engine_parse_py_9_125
   ARCH_PIPE_046["A closed output pipe ends a command quietly<br><small>ARCH-PIPE-046</small>"]
-  f_plugin_full_scripts_reqmap_py_417_438["plugin-full/scripts/reqmap.py:417-438"]
-  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_417_438
+  f_plugin_full_scripts_reqmap_py_437_458["plugin-full/scripts/reqmap.py:437-458"]
+  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_437_458
   f_plugin_full_scripts_test_reqmap_gate_py_2668["plugin-full/scripts/test_reqmap_gate.py:2668"]
   ARCH_PIPE_046 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2668
   ARCH_PLANDRIFT_069["Plan items whose code has moved on without them<br><small>ARCH-PLANDRIFT-069</small>"]
@@ -942,8 +944,8 @@ graph LR
   ARCH_RULES_059["The gate rule registry<br><small>ARCH-RULES-059</small>"]
   f_plugin_full_scripts_test_reqmap_gate_py_2780_3840["plugin-full/scripts/test_reqmap_gate.py:2780-3840"]
   ARCH_RULES_059 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2780_3840
-  f_plugin_full_scripts_reqmap_engine_gate_py_57_386["plugin-full/scripts/reqmap_engine/gate.py:57-386"]
-  ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_57_386
+  f_plugin_full_scripts_reqmap_engine_gate_py_57_387["plugin-full/scripts/reqmap_engine/gate.py:57-387"]
+  ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_57_387
   f_plugin_full_scripts_reqmap_engine_model_py_124_169["plugin-full/scripts/reqmap_engine/model.py:124-169"]
   ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_model_py_124_169
   f_plugin_full_scripts_reqmap_engine_specvalues_py_13["plugin-full/scripts/reqmap_engine/specvalues.py:13"]
@@ -1273,7 +1275,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>73 caps</small>"]
-  a_REQ["REQ<br><small>312 caps</small>"]
+  a_REQ["REQ<br><small>314 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH

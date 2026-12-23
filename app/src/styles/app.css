@@ -77,7 +77,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .search-hit { padding: 8px 10px; border-radius: var(--radius-1); cursor: pointer; display: flex; align-items: center; gap: 10px; }
 .search-hit:hover, .search-hit.active { background: var(--accent); }
-.search-hit:hover .hid, .search-hit:hover .htitle, .search-hit:hover .hscore { color: var(--on-accent); }
+.search-hit:hover .hid, .search-hit:hover .htitle, .search-hit:hover .hscore, .search-hit.active .hid, .search-hit.active .htitle, .search-hit.active .hscore { color: var(--on-accent); }
 .search-hit .hid { font: var(--text-id); color: var(--fg); flex: none; }
 .search-hit .htitle { font: var(--text-small); color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .search-hit .hscore { font: var(--text-id); color: var(--fg-faint); flex: none; font-variant-numeric: tabular-nums; }
@@ -100,7 +100,7 @@ button { font-family: inherit; cursor: pointer; }
 .body { display: grid; grid-template-columns: 236px 1fr; min-height: 0; }
 .rail { border-right: 1px solid var(--border-soft); background: var(--bg); padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 1px; overflow: auto; }
 .rail-section { font: var(--text-caption); font-size: 12px; font-weight: 600; color: var(--fg-muted); letter-spacing: 0; text-transform: none; padding: 12px 10px 6px; }
-.nav-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--radius-1); color: var(--fg-secondary); font: var(--text-small); font-weight: 500; cursor: pointer; transition: background var(--dur-fast) var(--ease); }
+.nav-item { width: 100%; border: none; background: none; text-align: left; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--radius-1); color: var(--fg-secondary); font: var(--text-small); font-weight: 500; cursor: pointer; transition: background var(--dur-fast) var(--ease); }
 .nav-item:hover { background: color-mix(in oklch, var(--fg) 5%, transparent); }
 .nav-item.active { background: var(--accent); color: var(--on-accent); }
 .nav-item.active .ico { color: var(--on-accent); }
@@ -456,13 +456,18 @@ h1 .i18n-badge { font-size: 12px; }
 [data-shape="crisp"] .topbar, [data-shape="crisp"] .node { border-radius: 0; }
 
 @media (max-width: 820px) {
-  .rail { display: none; }
+  /* The rail becomes a strip of pages above the page: wrapped, not scrolled.
+     implements: REQ-VIEWER-1170 */
+  .rail { flex-flow: row wrap; gap: 4px; padding: 6px 10px; border-right: none; border-bottom: 1px solid var(--border-soft); overflow: visible; }
+  .rail > :not(.nav-item) { display: none; }
+  .nav-item { width: auto; gap: 6px; padding: 6px 9px; }
+  .nav-item .ico { display: none; }
   .map-wrap.with-panel { grid-template-columns: 1fr; }
   .panel { position: fixed; inset: 52px 0 0 auto; width: min(400px,92vw); z-index: 50; box-shadow: var(--shadow-pop); }
   /* No page is wider than the screen: the shell's column stops at it, the top
      bar's parts shrink, and a tab bar wraps.  implements: REQ-VIEWER-1168 */
   .app { grid-template-columns: minmax(0, 1fr); }
-  .body { grid-template-columns: minmax(0, 1fr); }
+  .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .repo { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
   .search { flex: 1 1 180px; width: auto; min-width: 0; }
   .topbar .spacer { display: none; }

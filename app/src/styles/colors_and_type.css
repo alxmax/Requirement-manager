@@ -106,7 +106,7 @@
   --fg:                   var(--ink-0);
   --fg-secondary:         var(--ink-1);
   --fg-muted:             var(--ink-2);
-  --fg-faint:             var(--ink-3);
+  --fg-faint:             var(--ink-2);
   --accent:               var(--indigo-500);
   --accent-hov:           var(--indigo-600);
   --accent-soft:          var(--indigo-tint);

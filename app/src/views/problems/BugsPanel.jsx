@@ -15,6 +15,7 @@ import {
 } from "../../lib/bugStats.js";
 import { Icon } from "../../lib/icons.jsx";
 import { BugChart } from "./BugChart.jsx";
+import { pressable } from "../../lib/ui.jsx";
 import { useI18n } from "../../lib/i18n.jsx";
 import {
   bugCommand, canWrite, moduleFile, saveBug,
@@ -278,7 +279,7 @@ export function BugRow({ b, open, toggle }) {
   const { t } = useI18n();
   return (
     <div className={"prob-row bug-row" + (open ? " picked" : "")}
-      onClick={toggle}>
+      {...pressable(toggle)}>
       <div className="bug-left">
         <span className={"prob-sev sev-" + SEV[b.prio]}>
           {b.prio}{b.estimated ? "*" : ""}

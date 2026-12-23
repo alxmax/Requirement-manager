@@ -10,7 +10,7 @@ import { REQUIREMENTS } from "../lib/data.js";
 import { Icon } from "../lib/icons.jsx";
 import { useI18n } from "../lib/i18n.jsx";
 import {
-  Pill, statusKind, mdInline, mdQuestion, reqLinkProps,
+  Pill, statusKind, mdInline, mdQuestion, reqLinkProps, pressable,
 } from "../lib/ui.jsx";
 import {
   openQuestions, isObserved, isAuditFinding, clarifyQuestions,
@@ -140,7 +140,7 @@ export function ClarifyRow({ row, keep, pick, picked }) {
   if (!qs.length) return null;
   return (
     <div className={"prob-row question-row" + (picked ? " picked" : "")}
-      onClick={() => pick(row.id)}>
+      {...pressable(() => pick(row.id))}>
       <span className="prob-sev sev-QUESTION">clarify</span>
       <div className="prob-body">
         <div className="prob-head">
