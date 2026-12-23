@@ -2290,12 +2290,12 @@ class NoShrinkVerb(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050
             if not any(call + "(" in code for call in self._DELETE_CALLS):
                 continue
             owner = self._enclosing_def(src, i)
-            if owner not in ("_wipe", "_remove_requirement_block"):   # ADR-0027
+            if owner != "_wipe":   # ADR-0109
                 offenders.append("{}:{} in {}() -> {}".format(
                     os.path.basename(R.__file__), i + 1, owner, line.strip()))
         self.assertEqual(offenders, [], "\n".join(
-            ["a third requirement-removing path appeared; ADR-0027 sanctions exactly two",
-             "(_wipe and _remove_requirement_block). Adding one is allowed, but it",
+            ["a second requirement-removing path appeared; ADR-0109 sanctions exactly one",
+             "(_wipe). Adding one is allowed, but it",
              "supersedes that record — write the new ADR first, then update this test:"]
             + offenders))
 
