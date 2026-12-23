@@ -1292,34 +1292,5 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  subgraph sg_REQ["REQ"]
-    REQ_UNTAGGEDSET_1007["Two untagged reports, one list<br><small>REQ-UNTAGGEDSET-1007</small><br>unreviewed"]
-    REQ_EXTRACT_849["Which files draft walks<br><small>REQ-EXTRACT-849</small><br>unreviewed"]
-    REQ_EXTRACT_851["Scoring risk and capturing an authoring hint<br><small>REQ-EXTRACT-851</small><br>unreviewed"]
-    REQ_EXTRACT_1099["A code draft asks about a line the scan found<br><small>REQ-EXTRACT-1099</small><br>unreviewed"]
-    REQ_LINT_1171["A confirmed requirement still holding a placeholder is named<br><small>REQ-LINT-1171</small><br>unreviewed"]
-    REQ_ORPHANCODE_888["Warning on a sizeable file with no requirement link<br><small>REQ-ORPHANCODE-888</small><br>unreviewed"]
-  end
-  subgraph sg_misc["misc"]
-    ARCH_EXTRACT_008["Legacy extraction<br><small>ARCH-EXTRACT-008</small><br>unreviewed"]
-  end
-  style REQ_UNTAGGEDSET_1007 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_EXTRACT_008 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_EXTRACT_849 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_EXTRACT_851 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_EXTRACT_1099 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_LINT_1171 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_ORPHANCODE_888 fill:#fff3cd,stroke:#a66,color:#630
+  ok["No risk signals detected"]
 ```
-
-### Risk Table
-
-| ID | status | members | dependents | risks | recommendation |
-| --- | --- | --- | --- | --- | --- |
-| REQ-UNTAGGEDSET-1007 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-EXTRACT-008 | draft | 28 | 2 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-EXTRACT-849 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-EXTRACT-851 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-EXTRACT-1099 | draft | 10 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-LINT-1171 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-ORPHANCODE-888 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |

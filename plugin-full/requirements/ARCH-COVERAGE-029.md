@@ -139,7 +139,7 @@ CASE-7 — tagging or ignoring a file drops it from the count
 
 ---
 id: REQ-UNTAGGEDSET-1007
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

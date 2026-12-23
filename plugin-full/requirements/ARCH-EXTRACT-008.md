@@ -1,6 +1,6 @@
 ---
 id: ARCH-EXTRACT-008
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -94,7 +94,7 @@ CASE-6
 
 ---
 id: REQ-EXTRACT-849
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -208,7 +208,7 @@ CASE-5 — draft ids stay unique across same-named files in different folders
 
 ---
 id: REQ-EXTRACT-851
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -427,7 +427,7 @@ CASE-7 — an existing tag is left alone
 
 ---
 id: REQ-EXTRACT-1099
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

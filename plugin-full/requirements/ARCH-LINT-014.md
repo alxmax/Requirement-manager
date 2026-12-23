@@ -227,7 +227,7 @@ CASE-7 — an HTML comment and the block separator are not prose
 
 ---
 id: REQ-LINT-1171
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
