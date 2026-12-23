@@ -115,7 +115,10 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         if a.as_json:
             return cmd_health(ws, True)
         if a.untagged:
-            return cmd_coverage(ws, False)
+            from reqmap_engine.since import print_new_functions
+            rc = cmd_coverage(ws, False)
+            print_new_functions(ws, a.since)
+            return rc
         cmd_health(ws, False, headline_only=True)
         from reqmap_engine.nextsteps import workspace_flags
         return cmd_next(ws, a.show_all, flags=workspace_flags(sys.argv[1:]))
@@ -160,6 +163,9 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
             cmd_lint(ws, strict=True, quiet=quiet, findings=result)
         if not a.no_map_check:
             cmd_map(ws, code_root, True, findings=result)
+        if a.since and not any(f["rule"] == "RM000" for f in result):
+            from reqmap_engine.since import print_code_changed
+            print_code_changed(ws, a.since)
     if a.as_json:
         print(json.dumps(result.payload()))
         return result.exit_code
@@ -170,21 +176,25 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     # readability sub-report's count. An auditor read that as the gate
     # under-reporting itself by 32. The sub-reports now say which check they
     # belong to, and this line is the verdict: nothing may print below it.
-    print("\n" + _verdict_line(a, rc, bool(ws.reqs), reqs_dir, quiet))
+    print("\n" + _verdict_line(a, rc, ws.reqs, reqs_dir, quiet))
     return rc
 
 
-def _verdict_line(a, rc, any_reqs, reqs_dir, quiet):
-    # implements: REQ-CMDREGISTRY-1169
+def _verdict_line(a, rc, reqs, reqs_dir, quiet):
+    # implements: REQ-CMDREGISTRY-1169  # implements: REQ-CMDREGISTRY-1174
     """The gate's last line. A run that found no requirement and no error has
-    nothing to pass, so it names the path it read instead."""
-    if not rc and not any_reqs:
+    nothing to pass, so it names the path it read instead. The counts say how
+    much of the corpus the verdict holds the code to."""
+    if not rc and not reqs:
         return ("gate: nothing checked — no requirements at {}. Check the "
                 "path, or run `reqmap.py init --minimal`.".format(reqs_dir))
-    return "gate: {} — link sync + drift + test links{}{}{}.".format(
+    held = [r["meta"].get("status") for r in reqs.values()]
+    return ("gate: {} — link sync + drift + test links{}{}; {} confirmed, "
+            "{} draft (text not enforced){}.").format(
         "PASS" if rc == 0 else "FAIL",
         "" if a.no_lint else ", readability",
         "" if a.no_map_check else ", map freshness",
+        held.count("confirmed"), held.count("draft"),
         "" if not quiet else " (advice: `gate --full`)")
 
 def _no_verb(argv):  # implements: REQ-NEXT-1163
@@ -452,7 +462,7 @@ _LAZY_MODULES = ("review", "mcp", "audit", "design",
                  "plandrift", "planschema", "release",
                  "testgaps", "init", "levelshape", "todoparse",
                  "draftquestions", "customtrace", "bugs", "bugclose",
-                 "bugreqs", "sourcerows", "revisions", "nextsteps")
+                 "bugreqs", "sourcerows", "revisions", "nextsteps", "since")
 
 
 def __getattr__(name):

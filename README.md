@@ -17,7 +17,7 @@ def login(email, password): ...
 ```
 
 and a small Python script checks that the two never fall out of sync — then draws you a
-map of how everything connects. The engine is stdlib only, 21,251 lines across
+map of how everything connects. The engine is stdlib only, 21,399 lines across
 `scripts/reqmap.py` and the `reqmap_engine/` package beside it: Python 3.9+, no install,
 no AI SDK. Copy the two into any repo and it runs, with any assistant or none.
 From a checkout, `pip install .` installs the same engine as the `reqmap` command.
@@ -89,7 +89,7 @@ WARN  RM018 HELLO-GREET-001: DRIFT — contract changed since lock; re-check 1 m
 
 1 requirements (1 confirmed, 0 legacy-schema), 1 members, 0 errors, 1 warnings.
 ...
-gate: PASS — link sync + drift + test links, readability, map freshness (advice: `gate --full`).
+gate: PASS — link sync + drift + test links, readability, map freshness; 1 confirmed, 0 draft (text not enforced) (advice: `gate --full`).
 ```
 
 `HELLO-GREET-001` asked from the start for the spaces around `name` to be stripped, and

@@ -39,7 +39,8 @@ readability errors only ([ADR-0049](adr/0049-a-bare-gate-says-only-what-is-broke
 `--full` runs every rule and prints every readability warning. `--strict` promotes
 drift and test-link integrity to errors, `--json` emits one machine-readable document with the same rule, lint and map
 verdict as text output,
-`--since <ref>` scopes it to requirements whose members changed since a git ref, and
+`--since <ref>` scopes it to requirements whose members changed since a git ref and lists the
+confirmed ones whose code changed, even after a `sync`, and
 `--no-lint` / `--no-map-check` opt out of the two extras.
 
 When a change removes the last implementation tag, `--since` checks the requirement
@@ -66,7 +67,7 @@ baseline on first use remains valid.
 
 | Flag | What it answers |
 |---|---|
-| `--risk` | *What should I work on next?* A health score plus counted risk buckets. `--json` for the numbers alone, `--untagged` for the files carrying no `implements:` tag. |
+| `--risk` | *What should I work on next?* A health score plus counted risk buckets. `--json` for the numbers alone, `--untagged` for the files carrying no `implements:` tag, and with `--since <ref>` the new public Python functions in tagged files that no requirement names. |
 | `--audit` | *How is this repo doing?* Every discovery pass in one report: gate, risk, duplicates, design, tag coverage, the exemptions in force, corpus shape, and the plan against the releases (a milestone already shipped, version sources that disagree). The exit code comes from the gate alone — the rest is advice. |
 | `--show ID` | *What does this do / where is X?* One requirement's dossier: contract, dependencies both ways, members by role with `file:line`, open questions, risk signals. `--json` adds the requirement's frontmatter and body. |
 | `--show ID --history` | *What did it say before, and what changed?* The dossier, then its contract revisions read from git, newest first, each with the clauses and cases it removed and added. A revision is a change of the contract hash, so a reworded intent quote is not one. A shallow clone prints `History: unavailable`, and a history that starts late ends at a `trail ends at <sha>` line naming what was renamed or folded there. Nothing is stored (ADR-0098). |

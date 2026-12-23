@@ -145,6 +145,11 @@ def load_memberlock(reqs_dir):
             data = json.load(f)
     except (OSError, ValueError):
         return {}
+    return memberlock_records(data)
+
+
+def memberlock_records(data):  # implements: REQ-MEMBERDRIFT-879
+    """{rid: {key: sha}} from parsed sidecar JSON; {} for any other shape."""
     if not isinstance(data, dict) or data.get("_schema") != MEMBERLOCK_SCHEMA:
         return {}
     members = data.get("members")

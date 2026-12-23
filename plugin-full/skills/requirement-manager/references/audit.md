@@ -16,6 +16,19 @@ can.
 3. **Decide.** A person says which findings are real. Add each real bug with
    `sync --bug TITLE --module M --source ID`.
 
+## Before a merge
+
+The gate passes when the links hold; it does not read the code. `sync` names changed code once and
+records it, so a later `gate`, even with `--strict`, says nothing about it. Before a merge:
+
+1. Run `gate --since <the branch it merges into>`. It lists the confirmed requirements whose code
+   changed on this branch, however many times `sync` ran.
+2. Review the first 5 with the prompt below, and run the code on the edge of each changed clause:
+   an input it names, and one it covers without naming. Say how many were left unread.
+3. Read the changed code tagged by several requirements yourself: the list cannot hold it.
+4. Report the findings and leave the decision and the merge to the person. A test run is still
+   needed; this is a reading.
+
 ## The prompt
 
 > For each clause of this requirement: show the line of code that does it and the test
