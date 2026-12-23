@@ -255,7 +255,7 @@ CASE-5 — init names an inert roadmap
 
 ---
 id: REQ-ROADMAP-998
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -512,7 +512,7 @@ CASE-6 — reported, never gated
 
 ---
 id: REQ-PLANINPUT-1086
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

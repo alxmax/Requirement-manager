@@ -99,7 +99,7 @@ CASE-5 — a draft is never sampled
 
 ---
 id: REQ-AUDITRUN-1106
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -271,7 +271,7 @@ CASE-4 — the server does not write during an audit
 
 ---
 id: REQ-AUDITRUN-1109
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

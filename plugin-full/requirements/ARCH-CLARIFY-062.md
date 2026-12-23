@@ -1,6 +1,6 @@
 ---
 id: ARCH-CLARIFY-062
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -47,7 +47,7 @@ CASE-3 — clarify never fails a build
 
 ---
 id: REQ-CLARIFY-956
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

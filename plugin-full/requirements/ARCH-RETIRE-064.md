@@ -100,7 +100,7 @@ CASE-4 — a dependency left with no consumer is named
 
 ---
 id: REQ-RETIRE-961
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -224,7 +224,7 @@ CASE-6 — a source file is never deleted for one requirement
 
 ---
 id: REQ-RETIRE-963
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

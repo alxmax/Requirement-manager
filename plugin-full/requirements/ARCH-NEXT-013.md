@@ -711,7 +711,7 @@ CASE-5 — what the reader cannot read is skipped
 
 ---
 id: REQ-NEXT-1163
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

@@ -69,7 +69,7 @@ CASE-4
 
 ---
 id: REQ-REVIEW-906
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

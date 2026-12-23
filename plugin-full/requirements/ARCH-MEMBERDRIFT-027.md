@@ -201,7 +201,7 @@ CASE-5 — --update-lock re-baselines both lock files together
 
 ---
 id: REQ-MEMBERDRIFT-982
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

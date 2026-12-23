@@ -67,7 +67,7 @@ CASE-5
 
 ---
 id: REQ-SITE-924
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

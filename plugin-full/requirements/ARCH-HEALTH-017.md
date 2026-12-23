@@ -138,7 +138,7 @@ CASE-4 — an open verify-intent question excludes a requirement from green
 
 ---
 id: REQ-HEALTH-858
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

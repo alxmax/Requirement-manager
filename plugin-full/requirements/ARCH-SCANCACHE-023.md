@@ -61,7 +61,7 @@ CASE-4
 
 ---
 id: REQ-SCANCACHE-911
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

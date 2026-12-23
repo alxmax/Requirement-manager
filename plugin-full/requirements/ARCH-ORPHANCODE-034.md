@@ -89,7 +89,7 @@ CASE-6
 
 ---
 id: REQ-ORPHANCODE-888
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

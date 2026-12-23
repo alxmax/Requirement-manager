@@ -394,7 +394,7 @@ CASE-3 — a file that cannot be read
 
 ---
 id: REQ-BUGS-1120
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

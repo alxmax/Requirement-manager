@@ -149,7 +149,7 @@ CASE-5 — the viewer's ported model scores identically to the engine
 
 ---
 id: REQ-SEARCH-913
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

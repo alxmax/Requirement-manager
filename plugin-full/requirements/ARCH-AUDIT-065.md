@@ -245,7 +245,7 @@ CASE-3 — the shape never reaches the exit code
 
 ---
 id: REQ-AUDIT-973
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
