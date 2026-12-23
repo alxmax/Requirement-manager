@@ -1,6 +1,6 @@
 ---
 id: ARCH-CLARIFY-062
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -22,7 +22,7 @@ satisfies: [SYS-AUTHOR-101]
 
 Every bullet below is binding.
 - `clarify` detects the shapes that cannot be verified as written and turns each into one question about the requirement's own text. [[REQ-CLARIFY-956]]
-- `clarify` prints the questions grouped by severity, or emits them as JSON, writes nothing, and always exits 0. [[REQ-CLARIFY-957]]
+- `clarify` prints the questions grouped by severity, or emits them as JSON, writes nothing, and exits 0 unless the id is unknown. [[REQ-CLARIFY-957]]
 - `sync` snapshots each requirement's blocking questions, so an edit that answers one question and raises another is reported instead of sitting unread. [[REQ-CLARIFY-975]]
 - The map carries every question `clarify` asks of each requirement, so the viewer shows them without running the engine. [[REQ-CLARIFY-1100]]
 - `clarify` raises no question from a word found only inside another word, from a clause that hands its cases to another requirement, or from a clause quantified over "all", "every", "any"; it asks for a split only where `lint` warns over-scoped. [[REQ-CLARIFY-1102]]
@@ -47,7 +47,7 @@ CASE-3 — clarify never fails a build
 
 ---
 id: REQ-CLARIFY-956
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -79,7 +79,8 @@ Every bullet below is binding.
   about the kind that is missing, unless that kind is the corpus's own subject. The question
   says how many of the Given lines open on that word, never that every case does.
 - A requirement with no clause, or with no labelled case, raises a blocking question; every
-  other question is advisory.
+  other question is advisory, the one naming the labelled cases with no Given, When or Then
+  included.
 - A deprecated requirement raises no question at all: it is retired, so nothing in it
   waits for an answer.
 
@@ -105,9 +106,11 @@ CASE-3 — a clause-against-case gap and a happy-path-only acceptance are questi
          asked about the failure path
 
 CASE-4 — no clause or no case is blocking
-  Given  a requirement with an empty Description, and one with no labelled case
+  Given  a requirement with an empty Description, one with no labelled case, and one whose
+         `CASE-1` holds no Given, When or Then
   When   the detectors run on each
-  Then   each raises a question of severity blocking
+  Then   the first two each raise a question of severity blocking, and the third raises an
+         advisory one naming `CASE-1`
 
 CASE-5 — cases that all start from one kind of input are questioned, unless it is the domain
   Given  a requirement whose cases open on the same noun three times in four, once in a

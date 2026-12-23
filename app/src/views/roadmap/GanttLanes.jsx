@@ -4,7 +4,7 @@
  * ruler. */
 import {
   PX, PAD, ROW_H, SHIP_H, HEAD_H, LABEL_LINES, LANE_TONE, extent,
-  shipExtent, PILL_W, pillTop,
+  shipExtent, PILL_W, pillTop, barTop,
 } from "./ganttLayout.js";
 import { onActivate } from "./PlanNotes.jsx";
 
@@ -89,7 +89,7 @@ export function ShippedBand({ sel, t }) {
 /** A version is a release: its pill sits in the cadence's lane at its
  *  due date, and selecting it opens what is planned on it.
  *  implements: REQ-PLANCADENCE-1000 */
-function VersionPill({ f, laneH, sel }) {
+function VersionPill({ f, sel }) {
   const { lay, picked, toggle } = sel;
   const key = `ms-${f.ms}`;
   const pick = () => toggle({ kind: "version", key, ...f });
@@ -100,7 +100,7 @@ function VersionPill({ f, laneH, sel }) {
         + `${f.at.toLocaleDateString(lay.loc)}`}
       style={{
         cursor: "pointer", outlineOffset: 1, outline: selected(picked, key),
-        position: "absolute", top: pillTop(laneH, f.row, lay.flagRows),
+        position: "absolute", top: pillTop(lay.pillH, f.row, lay.flagRows),
         left: f.idx * PX + PX / 2 - PILL_W / 2,
         width: PILL_W, height: 22, boxSizing: "border-box", textAlign: "center",
         fontSize: 11, fontWeight: 800, lineHeight: "20px",
@@ -115,7 +115,7 @@ function VersionPill({ f, laneH, sel }) {
 function barStyle(bar, tone, picked) {
   const { left, width } = extent(bar);
   return {
-    position: "absolute", left, top: PAD + bar.subRow * ROW_H, width,
+    position: "absolute", left, top: barTop(bar), width,
     height: ROW_H - 6,
     background: opaque(tone.bg), color: tone.fg, borderRadius: 4,
     boxSizing: "border-box",
@@ -146,7 +146,7 @@ const PROGRESS = {
 function besideStyle(bar, tone) {
   const { left, width } = extent(bar);
   return {
-    position: "absolute", left: left + width + 4, top: PAD + bar.subRow * ROW_H,
+    position: "absolute", left: left + width + 4, top: barTop(bar),
     background: "var(--surface)", color: tone.fg, fontSize: 11,
     fontWeight: 600, lineHeight: 1.3, padding: "4px 4px", whiteSpace: "nowrap",
     cursor: "pointer",
@@ -187,7 +187,7 @@ export function Lane({ ln, i, sel }) {
     }}>
       <MonthRules months={lay.months} />
       {pills.map((f) => (
-        <VersionPill key={`ms-${f.ms}`} f={f} laneH={laneH} sel={sel} />
+        <VersionPill key={`ms-${f.ms}`} f={f} sel={sel} />
       ))}
       {(lay.byLane[ln] || []).map((bar) => (
         <Bar key={bar.key} bar={bar} tone={tone} picked={picked}

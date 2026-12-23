@@ -255,7 +255,7 @@ CASE-5 — init names an inert roadmap
 
 ---
 id: REQ-ROADMAP-998
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -279,7 +279,8 @@ Every bullet below is binding.
   `Next`, `Later` and `Not now`, each item carrying its horizon, its `req:` id when present
   and its `unpark:` condition when present.
 - An item under a heading that is not one of the four reserved horizons is skipped, as an
-  item before the first milestone is skipped in `TODO.md`.
+  item before the first milestone is skipped in `TODO.md`; `gate --audit` names each such
+  heading with the number of items it hides.
 - A `### ` heading inside a horizon names the category of the items under it, until the next
   `### ` or horizon; it is never read as prose belonging to the item above it.
 - `gate --audit` reports an item whose `req:` names an id absent from the corpus.
@@ -298,8 +299,8 @@ CASE-1 — items are read under the reserved horizons
 
 CASE-2 — an item under an invented heading is skipped
   Given  a `ROADMAP.md` whose only item sits under `## Someday`
-  When   the roadmap is parsed
-  Then   no item is returned
+  When   the roadmap is parsed, and `gate --audit` runs
+  Then   no item is returned, and the audit names `## Someday` and one item
 
 CASE-3 — a req: that names nothing is reported
   Given  a `ROADMAP.md` item carrying `req:` an id no requirement declares
@@ -511,7 +512,7 @@ CASE-6 — reported, never gated
 
 ---
 id: REQ-PLANINPUT-1086
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -532,7 +533,7 @@ Every bullet below is binding.
 - `gate` reports, under RM037, each value in the planning sidecar that the reader drops,
   repairs or cannot use: a file that is not valid JSON or not an object, a bar with no title
   or no `YYYY-MM-DD` `start`, a bar `end` that is not a date, a bar ending before it starts,
-  a bar lane not listed in `lanes` when `lanes` is given, a milestone entry with no valid
+  a lane listed twice, a bar lane not listed in `lanes` when `lanes` is given, a milestone entry with no valid
   `due` and no label, a `cadence` it does not understand, a bar `req:` that names no
   requirement or a deprecated one, and a bar `roadmap:` that names no ROADMAP item.
 - RM037 is a warning in the bare gate and an error under `--strict`, and it never raises: an
@@ -543,7 +544,7 @@ Every bullet below is binding.
   naming where it appears, and never a gate finding.
 - The findings come from the reader's own parsing functions, so the gate and the chart
   cannot disagree about what was lost.
-- A date that does not exist on the calendar (such as 2026-04-31) is read as malformed, and a `lanes`, `bars` or `milestones` container of the wrong type is one line naming it, ignored whole.
+- A date that does not exist on the calendar (such as 2026-04-31) is read as malformed, and a `lanes`, `bars` or `milestones` container of the wrong type, null included, is one line naming it, ignored whole.
 
 ## Cases
 CASE-1 — every dropped or misread value is named

@@ -37,6 +37,7 @@ from test_reqmap_revisions import *   # noqa: F401,F403
 from test_reqmap_mutation import *    # noqa: F401,F403
 from test_reqmap_speed import *       # noqa: F401,F403
 from test_reqmap_refusals import *    # noqa: F401,F403
+from test_reqmap_regressions import * # noqa: F401,F403
 
 
 

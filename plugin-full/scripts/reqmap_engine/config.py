@@ -196,6 +196,12 @@ CLARIFY_HEDGES = [
     "quickly", "fast", "slow", "soon", "as needed", "if necessary",
     "where possible", "and/or", "etc.", "and so on", "optimal",
     "best-effort", "gracefully",
+    # lint's vague words, so a draft and a confirmed text are read alike
+    # ("various" sizes, and asks nothing: ADR-0078)
+    "etc", "adequate", "adequately", "sufficient", "sufficiently",
+    "robustly", "flexible", "scalable", "performant", "quick", "easy",
+    "easily", "simple", "seamless", "seamlessly", "promptly", "timely",
+    "periodically", "regularly", "frequently", "eventually", "shortly",
 ]
 # a case naming any of these exercises a failure path
 CLARIFY_FAILURE_WORDS = [

@@ -20,7 +20,7 @@ def _py_def_spans(path):
     if not path.lower().endswith(".py"):
         return None
     try:
-        with open(path, encoding="utf-8", errors="ignore") as f:
+        with open(path, encoding="utf-8-sig", errors="ignore") as f:
             text = f.read()
         tree = ast.parse(text)
     except (OSError, SyntaxError, ValueError):

@@ -113,6 +113,8 @@ export const RO = {  // implements: REQ-VIEWER-943
   "release": "release",
   "first commit": "primul commit",
   "last commit": "ultimul commit",
+  "No note in ROADMAP.md for this item.":
+    "Nicio notă în ROADMAP.md pentru acest element.",
   "Nothing planned on this version yet.":
     "Nimic planificat încă pe versiunea asta.",
   "Open in TODO.md": "Deschise în TODO.md",

@@ -110,6 +110,7 @@ export const DE = {
   "release": "Release",
   "first commit": "erster Commit",
   "last commit": "letzter Commit",
+  "No note in ROADMAP.md for this item.": "Keine Notiz in ROADMAP.md zu diesem Eintrag.",
   "Nothing planned on this version yet.": "Für diese Version ist noch nichts geplant.",
   "Open in TODO.md": "Offen in TODO.md",
   "Now": "Jetzt",

@@ -161,7 +161,14 @@ export function clusterFlags(flags) {
   }));
 }
 
-/** The top of a version pill in a lane `laneH` tall, when `rows` rows of
+/** The top of a plan bar inside its lane. `below` is the room the version
+ *  pills take above the bars of the release lane.
+ *  implements: REQ-PLANSTACK-1012 */
+export function barTop(b) {
+  return PAD + (b.below || 0) + (b.subRow || 0) * ROW_H;
+}
+
+/** The top of a version pill in a band `laneH` tall, when `rows` rows of
  *  pills share it: one row sits in the middle, as it always has. */
 export function pillTop(laneH, row, rows) {
   return laneH / 2 - 11 + (row - (rows - 1) / 2) * PILL_ROW;
@@ -199,16 +206,15 @@ function buildGuides(lay) {
   }, lay.pastH || 0);
   const barGuides = lay.bars.filter((b) => laneTop[b.lane] != null)
     .flatMap((b) => {
-      const to = laneTop[b.lane] + PAD + (b.subRow || 0) * ROW_H;
+      const to = laneTop[b.lane] + barTop(b);
       return [
         { key: `start-${b.key}`, kind: "start", x: dayCentre(b.startIdx), to },
         { key: `end-${b.key}`, kind: "end", x: dayCentre(b.endIdx), to },
       ];
     });
-  const releaseH = lay.heights[lay.lanes.indexOf(lay.releaseLane)];
   const versionGuides = (lay.releaseLane ? lay.flags : []).map((f) => ({
     key: `version-${f.ms}`, kind: "version", x: dayCentre(f.idx),
-    to: laneTop[lay.releaseLane] + pillTop(releaseH, f.row, lay.flagRows),
+    to: laneTop[lay.releaseLane] + pillTop(lay.pillH, f.row, lay.flagRows),
   }));
   return [...barGuides, ...versionGuides];
 }
@@ -411,15 +417,25 @@ export function layoutPlan(planning, history, locale) {
     || cmpVer(a.version, b.version));
   const pastRowCount = pastBars.length ? stackBars(pastBars, shipExtent) : 0;
   const pastH = pastBars.length ? pastRowCount * SHIP_H + PAD * 2 : 0;
-  const chartW = pastBars.reduce((max, b) => {
-    const box = shipExtent(b);
-    return Math.max(max, box.left + box.width);
-  }, totalDays * PX);
+  const boxes = [...pastBars.map(shipExtent), ...bars.map(footprint)];
+  const chartW = boxes.reduce(
+    (max, box) => Math.max(max, box.left + box.width), totalDays * PX);
+  /* The release lane holds pills and bars: the pills take a band of their
+   * own above the bars, or the whole lane when it has no bar. */
+  const pillBand = flags.length ? flagRows * PILL_ROW : 0;
+  const heights = lanes.map((ln) => {
+    const own = byLane[ln] || [];
+    const rows = Math.max(stackBars(own, footprint), 1) * ROW_H + PAD * 2;
+    if (ln !== releaseLane) return rows;
+    if (!own.length) return Math.max(rows, pillBand + PAD * 2);
+    own.forEach((b) => { b.below = pillBand; });
+    return rows + pillBand;
+  });
+  const releaseBars = releaseLane ? byLane[releaseLane].length : 0;
   const lay = {
-    totalDays, chartW, bars, lanes, byLane,
-    heights: lanes.map((ln) => Math.max(
-      Math.max(stackBars(byLane[ln] || [], footprint), 1) * ROW_H + PAD * 2,
-      ln === releaseLane ? flagRows * PILL_ROW + PAD * 2 : 0)),
+    totalDays, chartW, bars, lanes, byLane, heights,
+    pillH: releaseBars ? pillBand + PAD * 2
+      : heights[lanes.indexOf(releaseLane)],
     pastBars, pastH,
     months: buildMonthBands(origin, totalDays, locale),
     weeks: buildWeekBands(origin, totalDays),
