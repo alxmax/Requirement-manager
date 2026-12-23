@@ -20,12 +20,12 @@ satisfies: [SYS-READ-103]
 > from the companion capability [[ARCH-PROSE-024]].
 
 Every bullet below is binding.
-- `draft` walks every untagged scannable code file, skipping tagged and `.reqmapignore`-matched ones. [[REQ-EXTRACT-849]] details the behaviour.
-- `draft` proposes one `requirements/DRAFT-*.md` per remaining file, marked `status: draft` with a TODO contract. [[REQ-EXTRACT-850]] details the behaviour.
+- `draft` walks every untagged scannable code file, skipping tests, tagged files and `.reqmapignore`-matched ones. [[REQ-EXTRACT-849]] details the behaviour.
+- `draft` proposes one `requirements/DRAFT-*.md` per remaining file, marked `status: draft` with an empty contract for the author to write. [[REQ-EXTRACT-850]] details the behaviour.
 - `draft` assigns a cheap risk score from `TODO`/`FIXME`/`HACK`/`XXX` markers, suppressions and file size, and never overwrites an existing draft. [[REQ-EXTRACT-851]] details the behaviour.
 - Extraction drafts all three specification rungs and marks every one it invented, so a corpus starts as a pyramid the author corrects rather than a flat list. [[REQ-EXTRACT-981]] details the behaviour.
 - Extraction links each source file to the draft it produced by writing that file’s membership tag into it, reversibly, so a stub never ships with zero members. [[REQ-INITTAG-1008]]
-- `draft` asks one question per line where the scan finds a marker, a suppression, a swallowed error, an unnamed number or unreachable code, naming the line. [[REQ-EXTRACT-1099]]
+- `draft` asks at most one question per file, about the first line where the scan finds a marker, a suppression, a swallowed error, an unnamed number or unreachable code, and lists the other lines as notes. [[REQ-EXTRACT-1099]]
 - A C or C++ file gets the same parsed signals as Python, read inside each definition, and a file the reader cannot follow says so. [[REQ-EXTRACT-1142]]
 
 ## Cases
@@ -57,7 +57,7 @@ CASE-5
 CASE-6
   Given  an untagged `.py` file with a module docstring and two top-level functions
   When   `draft` runs
-  Then   its proposal's WHERE section names both signatures, and its Contract is still the TODO placeholder
+  Then   its proposal's WHERE section names both signatures, and its Contract holds no clause
 
 ## Context
 **Terms**
@@ -114,6 +114,8 @@ Every bullet below is binding.
 - `draft` walks every untagged scannable code file — the extensions and basenames the
   scan reads — plus prose in the capability bucket.
 - `draft` skips a file that already carries a member tag.
+- `draft` skips a test file. The file names a behaviour some other code has, so a draft of
+  its own would describe nothing.
 - `draft` honors `.reqmapignore`, the same fnmatch globs `scan` respects.
 - A file matching an ignore pattern is never drafted — notably the vendored
   `scripts/reqmap.py` engine itself.
@@ -135,6 +137,11 @@ CASE-3 — draft skips a file matched by .reqmapignore
   Then   no `DRAFT-*.md` is proposed for that file — notably the vendored
          `scripts/reqmap.py` engine itself
 
+CASE-4 — a test file gets no draft
+  Given  an untagged `core/app.py` and an untagged `tests/test_app.py`
+  When   `draft` runs
+  Then   it proposes one draft, for `core/app.py`, and no architecture draft for `tests/`
+
 
 --------------------
 
@@ -153,14 +160,16 @@ satisfies: [ARCH-EXTRACT-008]
 
 ## Description
 > A draft must never be mistaken for a settled decision, so each proposal is written
-> `status: draft` with a TODO contract, opening the same way `new` scaffolds a real
+> `status: draft` with an empty contract, opening the same way `new` scaffolds a real
 > requirement so promoting it later needs no reshaping. Ids are path-aware, so two files
 > sharing a basename in different folders never collide.
 
 Every bullet below is binding.
 - `draft` proposes one `requirements/DRAFT-*.md` per remaining file.
-- Every proposal carries `status: draft` and a TODO body. It captures observed
-  behavior, and never canonizes intent or correctness.
+- Every proposal carries `status: draft`. Its body holds no placeholder line: a section
+  nobody has written is empty, under a comment saying what belongs there.
+- A proposal asks at most one question, and only one that names something in the file. It
+  captures observed behavior, and never canonizes intent or correctness.
 - A proposal's Contract section opens with "Every bullet below is binding.",
   matching what `new` scaffolds, so promoting a draft needs no reshaping.
 - `draft` creates the requirements directory if it is absent.
@@ -172,10 +181,11 @@ CASE-1 — draft writes one proposal file per remaining source file
   When   `draft` runs
   Then   it writes two distinct `requirements/DRAFT-*.md` files
 
-CASE-2 — a fresh proposal is marked draft with a TODO contract
-  Given  an untagged source file
+CASE-2 — a fresh proposal is marked draft and holds no placeholder
+  Given  an untagged source file, a directory for it and an untagged prompt file
   When   `draft` runs
-  Then   the proposal's frontmatter reads `status: draft` and its Contract is a TODO placeholder
+  Then   every file it writes reads `status: draft`, none contains `TODO`, and none holds
+         more than one open question
 
 CASE-3 — a proposal's Contract opens exactly like new's scaffold
   Given  a fresh `draft` proposal and a requirement scaffolded by `new`
@@ -213,7 +223,7 @@ satisfies: [ARCH-EXTRACT-008]
 > `TODO`/`FIXME`/`HACK`/`XXX` markers, suppressions and size, routing riskier files to
 > `REVIEW`. When the language has a parser, it also records the file's docstring and
 > top-level signatures under WHERE as a hint for the human — never as a Contract line,
-> since the Contract stays a TODO until a person writes it.
+> since the Contract stays empty until a person writes it.
 
 Every bullet below is binding.
 - `draft` assigns a cheap risk score from `TODO`/`FIXME`/`HACK`/`XXX` markers,
@@ -224,7 +234,7 @@ Every bullet below is binding.
 - A code proposal's WHERE section lists the file's observed surface — the module
   docstring's first line and its top-level signatures — when the language has a parser.
 - That surface is an authoring hint under WHERE, never a Contract line. The Contract
-  stays a TODO until a human writes it.
+  stays empty until a human writes it.
 
 ## Cases
 CASE-1 — a marker-heavy file scores as higher risk
@@ -250,7 +260,7 @@ CASE-4 — a Python proposal's WHERE names the docstring and top-level signature
 CASE-5 — the extracted surface never leaks into the Contract
   Given  the same `.py` file's proposal, whose WHERE lists two function signatures
   When   the proposal's Contract section is inspected
-  Then   it is still the TODO placeholder, unchanged by what WHERE captured
+  Then   it holds no clause, unchanged by what WHERE captured
 
 CASE-6 — a language with no parser gets no surface
   Given  an untagged `.go` file, a language the engine has no parser for
@@ -343,7 +353,9 @@ satisfies: [ARCH-EXTRACT-008]
 
 Every bullet below is binding.
 - For every draft it writes from a source file, `init` inserts that file's membership tag
-  into the file: `implements:` normally, `tested-by:` when the path is a test path.
+  into the file, as `implements:`.
+- `init` leaves a test file as it is: no draft, no tag. It reports how many it left, and
+  that the author adds `tested-by: <ID>` where one verifies a requirement.
 - The tag is spelled with the line-comment form of the file's own type, and a file type
   with no known comment form is skipped and reported rather than guessed at.
 - A line the language requires first — shebang, XML or HTML preamble, `@charset` — stays
@@ -373,10 +385,11 @@ CASE-3 — a required first line stays first
   When   `init` runs
   Then   both still open with that line, and the tag sits immediately after it
 
-CASE-4 — a test file is linked as a test
-  Given  an untagged file at a test path
+CASE-4 — a test file is left alone
+  Given  an untagged file at a test path beside an untagged source file
   When   `init` runs
-  Then   its tag is `tested-by:`, not `implements:`
+  Then   the test file is byte-identical, `init` counts it in its report, and the untagged
+         bucket is empty
 
 CASE-5 — line endings survive
   Given  an untagged CRLF source file
@@ -395,11 +408,9 @@ CASE-7 — an existing tag is left alone
 
 ## Context
 **Notes**
-- `tested-by:` for a test path is the author's stated design. It has a consequence worth
-  knowing: a requirement whose only member is a test has no `implements:` member, so RM006
-  errors if it is ever promoted to `confirmed`. That is correct feedback — a confirmed
-  requirement with only a test behind it is exactly what RM006 exists to catch — but it
-  means such a draft needs either an implementation member or retirement, not a promotion.
+- A test file used to get its own draft, tagged `tested-by:`. A requirement whose only
+  member is a test can never be confirmed (RM006), so each was a file to delete. See
+  [ADR-0107](../../docs/adr/0107-a-draft-holds-no-placeholder-and-a-test-gets-none.md).
 - `lint_exempt: file-spread` - the tag spelling, the insertion point, the write and the
   wipe half live in the modules that own each, by design; one file holding all four
   would put source-rewriting logic inside the tag grammar.
@@ -423,7 +434,7 @@ owner: Alex
 satisfies: [ARCH-EXTRACT-008]
 ---
 
-# A code draft asks about the lines the scan found
+# A code draft asks about a line the scan found
 
 ## Description
 > A draft used to ask every file the same sentence: "anything that looks like an accident
@@ -431,10 +442,11 @@ satisfies: [ARCH-EXTRACT-008]
 > hundred drafts, `_findings.md` held a hundred copies of it and named no line, while
 > the scan had already seen the `TODO`, the `noqa` and the empty `except` and kept only
 > a risk score. A question that names its line can be answered; one that names nothing
-> is skipped.
+> is skipped, and eight at once are skipped too.
 
 Every bullet below is binding.
-- `draft` writes one Verify-intent question per line where the scan finds a signal, each
+- `draft` writes one Verify-intent question, about the first line where the scan finds a
+  signal,
   reading `Observed at `<file>:<line>`: `<code>`` followed by what only the author can
   answer.
 - The signals found in every language, by pattern, are a `TODO`/`FIXME`/`HACK`/`XXX`
@@ -450,52 +462,53 @@ Every bullet below is binding.
   patterns run, and comments too before an empty `catch` is looked for.
 - When the Python file does not parse, or no parser reads the language, Context names the
   signals that were not looked for, so a partial scan never reads as a clean one.
-- `draft` writes at most eight questions per file, in line order, and names how many it
-  left out under Context.
-- A file with no signal keeps the generic question it always had.
+- The other lines with a signal are listed under Context, in line order and in the same
+  words. At most eight lines are named per file, and Context says how many were left out.
+- A file with no signal gets no question and no Verify-intent section.
 
 ## Cases
-CASE-1 — each Python signal is one question naming its line
+CASE-1 — the first signal is the question and the rest are notes
   Given  an untagged `.py` file with a `TODO` comment, an `except` that returns `None`,
          a comparison against 37, and a statement after a `return`
   When   `draft` runs
-  Then   its Verify intent holds four questions, each starting `Observed at` and naming
-         `svc.py:<line>` for the line it is about
+  Then   its Verify intent holds one question, starting `Observed at` and naming the
+         `TODO` line, and its Context names the other three lines the same way
 
 CASE-2 — a marker outside a comment is not a question
   Given  an untagged `.py` file whose only `TODO` is in a string and whose only comment
          mentions `TODO.md`
   When   `draft` runs
-  Then   its Verify intent holds only the generic question
+  Then   it asks no question
 
-CASE-3 — a clean file keeps the generic question
+CASE-3 — a clean file is asked nothing
   Given  an untagged `.py` file with no marker, suppression or swallowed error
   When   `draft` runs
-  Then   its Verify intent holds the generic question and nothing else
+  Then   it has no Verify-intent section
 
-CASE-4 — the questions stop at eight and the rest are counted
+CASE-4 — the named lines stop at eight and the rest are counted
   Given  an untagged `.py` file with eleven suppressed lines
   When   `draft` runs
-  Then   its Verify intent holds eight questions and its Context says 3 more signals exist
+  Then   its Verify intent holds one question, and its Context names seven more lines and
+         says 3 more signals exist
 
 CASE-5 — the pattern signals apply to a language with no parser
   Given  an untagged `.js` file with an empty `catch` block and a `FIXME` comment
   When   `draft` runs
-  Then   its Verify intent holds one question for each, naming `app.js:1` and `app.js:2`
+  Then   its Verify intent asks about `app.js:1` and its Context names `app.js:2`
 
 CASE-6 — a signal quoted in a string is not observed
   Given  a `.py` file holding `"# TODO: example"` and `"# noqa"` in strings and one real
          `# TODO` comment; a `.py` file whose only line opens a string it never closes;
          and a `.js` file holding `catch (e) {}` only in strings and comments
   When   `draft` runs
-  Then   the first asks only about the comment's line, the second keeps the generic
-         question and says comment markers were not looked for, and the third keeps the
-         generic question, while a real empty `catch` keeps its own line
+  Then   the first asks only about the comment's line, the second asks nothing and says
+         comment markers were not looked for, and the third asks nothing, while a real
+         empty `catch` keeps its own line
 
 CASE-7 — a partial scan says what it did not look for
   Given  a `.py` file that does not parse, a `.rs` file, and a clean `.py` file
   When   `draft` runs
-  Then   the first two keep the generic question and their Context says what was not
+  Then   the first two ask nothing and their Context says what was not
          looked for; the clean file's Context says nothing of the kind
 
 ## Context

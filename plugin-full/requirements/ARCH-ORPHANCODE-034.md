@@ -113,6 +113,7 @@ Every bullet below is binding.
   lines long.
 - A program file is one ending in `.py .js .ts .tsx .jsx .c .cc .cpp .h .hpp
   .java .go .rs`.
+- A test file is never reported: `init`, the remedy the warning names, drafts none.
 - A membership tag is one of `implements`, `tested-by`, `generated-from` and
   `validated-against`.
 - The gate does not consider the prose, styling and config extensions
@@ -155,4 +156,9 @@ CASE-5 — a .reqmapignore pattern exempts a large untagged file
   Given  a large untagged `.py` file matched by a `.reqmapignore` pattern
   When   `gate` runs
   Then   it is not reported as orphan code, with no separate exemption mechanism beyond tagging or `.reqmapignore`
+
+CASE-6 — a large untagged test file is not orphan code
+  Given  an untagged 400-line `tests/test_big.py`
+  When   `gate` runs
+  Then   it is not reported as orphan code
 

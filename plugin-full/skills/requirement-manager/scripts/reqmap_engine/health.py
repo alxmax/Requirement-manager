@@ -12,6 +12,7 @@ from .risk import _member_roles, _plan_gaps
 from .scan import _walk_code
 from .sections import binding_hash
 from .versions import stale_plan_milestones, version_alignment_lines
+from .tags import _is_test_path
 from .text import _verify_bullets
 
 # The frontmatter keys that waive a check for one requirement.
@@ -72,7 +73,8 @@ def cmd_coverage(ws, as_json=False):
         # "Untagged files" bucket applies. Counting a file that will never
         # carry a tag put the ratio's ceiling below 100% and named no file
         # the author could act on.
-        if untaggable_by_design(rel):
+        if untaggable_by_design(rel) or (
+                norm_fp not in tagged_files and _is_test_path(rel, fp)):
             by_design += 1
             continue
         # Group by first path component (top-level directory or "." for
@@ -114,7 +116,8 @@ def cmd_coverage(ws, as_json=False):
     if by_design:
         print("({} file(s) excluded: they carry no tag by contract — "
               "decision records, "
-              "CHANGELOG, LICENSE, issue templates. `gate --risk` skips "
+              "CHANGELOG, LICENSE, issue templates — or are test files "
+              "nobody tagged. `gate --risk` skips "
               "the same set, so "
               "both reports name one list.)".format(by_design))
     return 0

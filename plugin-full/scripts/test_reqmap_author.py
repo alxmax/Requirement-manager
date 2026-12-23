@@ -572,10 +572,9 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
             self._init(d, wipe=True)
             with open(os.path.join(d, "test_app.py"), encoding="utf-8") as f:
                 content = f.read()
-            # same as above: the old link is gone, and a test path is re-linked as tested-by
+            # the old link is gone, and drafting never tags a test file (ADR-0107)
             self.assertNotIn("CORE-FOO-001", content)
-            self.assertEqual(content.count(_TB_ROLE + ":"), 1)
-            self.assertIn("DRAFT-TEST-APP", content)
+            self.assertNotIn(_TB_ROLE + ":", content)
             self.assertIn("class T:", content)
 
     def test_wipe_left_boundary_guard(self):
@@ -1808,7 +1807,7 @@ class DraftQuestions(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # teste
             made = [n for n in os.listdir(rd) if n.startswith("DRAFT-")]
             with open(os.path.join(rd, made[0]), encoding="utf-8") as f:
                 text = f.read()
-        verify = text.split("## Verify intent")[1].split("\n## ")[0]
+        verify = (text.split("## Verify intent") + [""])[1].split("\n## ")[0]
         return text, [ln for ln in verify.splitlines() if ln.startswith("- ")]
 
     def test_duplicate_keys_ask_at_the_overwrite(self):
@@ -1830,7 +1829,7 @@ class DraftQuestions(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # teste
         self.assertEqual(len(asks), 1)
         self.assertIn("overwrites", asks[0])
 
-    def test_each_python_signal_is_one_located_question(self):  # verifies: REQ-EXTRACT-1099#CASE-1
+    def test_the_first_signal_is_asked_and_the_rest_are_notes(self):  # verifies: REQ-EXTRACT-1099#CASE-1
         src = ("def load(p):\n"
                "    # TODO: retry on 429\n"
                "    try:\n"
@@ -1842,13 +1841,12 @@ class DraftQuestions(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # teste
                "        return n\n"
                "        n += 1\n")
         _text, asks = self._draft("svc.py", src)
-        self.assertEqual(len(asks), 4, asks)
-        for line in (2, 5, 8, 10):
-            self.assertTrue(any("`svc.py:{}`".format(line) in a for a in asks), (line, asks))
-        self.assertTrue(all(a.startswith("- Observed at `") for a in asks))
-        self.assertIn("swallows the error", asks[1])
-        self.assertIn("unnamed number", asks[2])
-        self.assertIn("can never run", asks[3])
+        self.assertEqual(len(asks), 1, asks)
+        self.assertTrue(asks[0].startswith("- Observed at `svc.py:2`"), asks)
+        notes = _text.split("## Context")[1]
+        for line, says in ((5, "swallows the error"), (8, "unnamed number"),
+                           (10, "can never run")):
+            self.assertRegex(notes, "- Observed at `svc.py:{}`.*{}".format(line, says))
 
     def test_marker_outside_a_comment_is_not_a_question(self):  # verifies: REQ-EXTRACT-1099#CASE-2
         src = ('label = "TODO later"\n'
@@ -1856,28 +1854,29 @@ class DraftQuestions(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # teste
                "def go():\n"
                "    return 1\n")
         _text, asks = self._draft("plain.py", src)
-        self.assertEqual(len(asks), 1, asks)
-        self.assertIn("TODO: anything that looks like an accident", asks[0])
+        self.assertEqual(asks, [])
 
-    def test_clean_file_keeps_the_generic_question(self):  # verifies: REQ-EXTRACT-1099#CASE-3
-        _text, asks = self._draft("clean.py", "def go():\n    return 1\n")
-        self.assertEqual(len(asks), 1)
-        self.assertIn("TODO: anything that looks like an accident", asks[0])
+    def test_clean_file_is_asked_nothing(self):  # verifies: REQ-EXTRACT-1099#CASE-3
+        text, asks = self._draft("clean.py", "def go():\n    return 1\n")
+        self.assertEqual(asks, [])
+        self.assertNotIn("Verify intent", text)
 
     def test_questions_are_capped_and_the_rest_counted(self):  # verifies: REQ-EXTRACT-1099#CASE-4
         cap = R.DRAFT_QUESTION_MAX
         src = "".join("x{0} = {0}  # noqa\n".format(i) for i in range(cap + 3))
         text, asks = self._draft("many.py", src)
-        self.assertEqual(len(asks), cap)
-        self.assertIn("3 more signal(s)", text.split("## Context")[1])
+        self.assertEqual(len(asks), 1)
+        notes = text.split("## Context")[1]
+        self.assertEqual(notes.count("- Observed at `"), cap - 1)
+        self.assertIn("3 more signal(s)", notes)
 
     def test_regex_signals_apply_to_any_language(self):  # verifies: REQ-EXTRACT-1099#CASE-5
         src = "try { go(); } catch (e) {}\n// FIXME: race on reload\n"
         _text, asks = self._draft("app.js", src)
-        self.assertEqual(len(asks), 2, asks)
+        self.assertEqual(len(asks), 1, asks)
         self.assertIn("`app.js:1`", asks[0])
         self.assertIn("swallows the error", asks[0])
-        self.assertIn("`app.js:2`", asks[1])
+        self.assertIn("`app.js:2`", _text.split("## Context")[1])
 
     def test_a_signal_inside_a_string_is_not_observed(self):  # verifies: REQ-EXTRACT-1099#CASE-6
         py = ('def f():\n    s = "# TODO: example"\n    t = "# noqa"\n    return s\n'
@@ -1888,28 +1887,26 @@ class DraftQuestions(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # teste
         js = ('const text = "catch (e) {}";\nconst note = "// FIXME later";\n'
               "// catch (e) {} is wrong\n/* catch {} */\n")
         _text, asks = self._draft("strs.js", js)
-        self.assertEqual(len(asks), 1, asks)
-        self.assertIn("TODO: anything that looks like an accident", asks[0])
+        self.assertEqual(asks, [])
         _text, asks = self._draft("real.js", '// "quoted"\ntry { go(); } catch (e) {}\n')
         self.assertEqual(len(asks), 1, asks)
         self.assertIn("`real.js:2`", asks[0])
         text, asks = self._draft("open.py", 's = "# TODO: x\n')
-        self.assertEqual(len(asks), 1, asks)
-        self.assertIn("TODO: anything that looks like an accident", asks[0])
+        self.assertEqual(asks, [])
         self.assertIn("comment markers", text.split("## Context")[1])
 
     def test_a_partial_scan_says_what_it_did_not_look_for(self):  # verifies: REQ-EXTRACT-1099#CASE-7
         for name, src in (("bad.py", "def f(:\n    pass\n"),
                           ("main.rs", "fn main() { let x = 5; }\n")):
             text, asks = self._draft(name, src)
-            self.assertIn("TODO: anything that looks like an accident", asks[0], name)
+            self.assertEqual(asks, [], name)
             self.assertIn("not looked for", text.split("## Context")[1], name)
         text, _asks = self._draft("clean.py", "def go():\n    return 1\n")
         self.assertNotIn("not looked for", text.split("## Context")[1])
 
 
 class DraftObservedSurface(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # tested-by: REQ-EXTRACT-851
-    def test_where_lists_signatures_contract_stays_todo(self):  # verifies: REQ-EXTRACT-851#CASE-4  # verifies: REQ-EXTRACT-851#CASE-5  # verifies: REQ-EXTRACT-851#CASE-6  # verifies: ARCH-EXTRACT-008#CASE-6
+    def test_where_lists_signatures_contract_stays_empty(self):  # verifies: REQ-EXTRACT-851#CASE-4  # verifies: REQ-EXTRACT-851#CASE-5  # verifies: REQ-EXTRACT-851#CASE-6  # verifies: ARCH-EXTRACT-008#CASE-6
         with tempfile.TemporaryDirectory() as d:
             code = os.path.join(d, "code")
             _write(os.path.join(code, "svc.py"),
@@ -1925,7 +1922,7 @@ class DraftObservedSurface(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  #
             self.assertIn("`def fetch(url)`", where)
             self.assertIn("`def parse(text, strict)`", where)
             self.assertIn("module: Talks to the API.", where)
-            self.assertIn("- TODO: the observed behavior", svc.split("## Description")[1].split("##")[0])
+            self.assertEqual(R._bullets(svc, "description"), [])
             with open(os.path.join(rd, "DRAFT-RAW.md"), encoding="utf-8") as f:
                 self.assertNotIn("Observed surface", f.read())     # no parser for Go: no hint, no noise
 
@@ -2458,6 +2455,38 @@ class CasesDecompose050(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # 
             self.assertNotIn("--decompose", text, p)
 
 
+class PlaceholderLint(unittest.TestCase):  # tested-by: REQ-LINT-1171 @unit
+    """A confirmed requirement whose text is still the scaffold passed the gate."""
+
+    def _found(self, clauses, case, status="confirmed"):
+        body = ("# T\n\n> why\n\n## Description\nEvery bullet below is binding.\n"
+                + clauses + "\n## Cases\nCASE-1 — t\n" + case)
+        r = {"meta": {"status": status}, "body": body}
+        return [f["detail"] for f in R.lint_requirement("REQ-X-001", r)
+                if f["check"] == "empty-section"], r
+
+    TODO = ("- TODO: the behavior.\n- `x` does one thing.\n",
+            "  Given  TODO\n  When   TODO\n  Then   TODO\n")
+
+    def test_unwritten_clauses_and_cases_are_counted(self):  # verifies: REQ-LINT-1171#CASE-1
+        got, _r = self._found(*self.TODO)
+        self.assertEqual(got, ["'## Description' still holds 1 unwritten TODO clause(s)",
+                               "'## Cases' still holds 1 unwritten TODO case(s)"])
+
+    def test_prose_about_a_todo_is_not_a_placeholder(self):  # verifies: REQ-LINT-1171#CASE-2
+        got, _r = self._found("- TODO.md lists the open work.\n",
+                              "  Given  a TODO comment\n  When   TODO markers are read\n"
+                              "  Then   one is found\n")
+        self.assertEqual(got, [])
+
+    def test_a_draft_is_not_checked(self):  # verifies: REQ-LINT-1171#CASE-3
+        _got, r = self._found(*self.TODO, status="draft")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            R.cmd_lint(R.Workspace({"REQ-X-001": r}))
+        self.assertNotIn("REQ-X-001", out.getvalue())
+
+
 class CasesExtract(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # tested-by: REQ-EXTRACT-849  # tested-by: REQ-EXTRACT-850  # tested-by: REQ-EXTRACT-851
     def test_draft_skips_already_tagged_file(self):  # verifies: REQ-EXTRACT-849#CASE-2  # verifies: ARCH-EXTRACT-008#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -2469,17 +2498,31 @@ class CasesExtract(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # tested-
             made = [n for n in os.listdir(reqs_dir) if n.startswith("DRAFT-")] if os.path.isdir(reqs_dir) else []
             self.assertEqual(made, [])
 
-    def test_fresh_proposal_is_draft_with_todo_contract(self):  # verifies: REQ-EXTRACT-850#CASE-2
+    def test_a_test_file_gets_no_draft(self):  # verifies: REQ-EXTRACT-849#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "core", "app.py"), "def go():\n    return 1\n")
+            _write(os.path.join(d, "tests", "test_app.py"), "def test_go():\n    pass\n")
+            reqs_dir = os.path.join(d, "requirements")
+            with redirect_stdout(io.StringIO()):
+                R.cmd_extract(R.Workspace({}, {}, reqs_dir, d))
+            self.assertEqual(sorted(os.listdir(reqs_dir)), [
+                "ARCH-CORE-001.md", "DRAFT-CORE-APP.md", R.SYS_PLACEHOLDER_ID + ".md"])
+
+    def test_fresh_proposal_is_draft_with_no_placeholder(self):  # verifies: REQ-EXTRACT-850#CASE-2
         with tempfile.TemporaryDirectory() as d:
             code_root = os.path.join(d, "src")
-            _write(os.path.join(code_root, "widget.py"), "def go():\n    return 1\n")
+            _write(os.path.join(code_root, "widget.py"), "def go():  # noqa\n    return 1\n")
+            _write(os.path.join(code_root, "prompts", "ask.md"), "# Ask\n\n## Role\n\n## Steps\n")
             reqs_dir = os.path.join(d, "requirements")
             with redirect_stdout(io.StringIO()):
                 R.cmd_extract(R.Workspace({}, {}, reqs_dir, code_root))
-            made = [n for n in os.listdir(reqs_dir) if n.startswith("DRAFT-")]
-            text = open(os.path.join(reqs_dir, made[0]), encoding="utf-8").read()
-            self.assertIn("status: draft", text)
-            self.assertIn("- TODO: the observed behavior", text)
+            made = R.load_requirements(reqs_dir)
+            self.assertEqual(len(made), 5)      # two drafts, two directories, one need
+            for rid, r in made.items():
+                self.assertEqual(r["meta"]["status"], "draft", rid)
+                self.assertNotIn("TODO", r["body"], rid)
+                self.assertLessEqual(len(R._verify_bullets(r["body"])), 1, rid)
+                self.assertTrue(R._placeholder_contract(r["body"]), rid)
 
     def test_marker_heavy_file_scores_higher_risk(self):  # verifies: REQ-EXTRACT-851#CASE-1
         with tempfile.TemporaryDirectory() as d:
@@ -4371,9 +4414,24 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         self.assertTrue(self._read(d, "core/hook.py").startswith("#!/usr/bin/env python\n"))
         self.assertTrue(self._read(d, "core/s.css").startswith(charset))
 
-    def test_a_test_file_is_linked_as_tested_by(self):  # verifies: REQ-INITTAG-1008#CASE-4
-        d, _reqs = self._repo({"tests/test_a.py": "def test_a(): pass\n"})
-        self.assertTrue(self._read(d, "tests/test_a.py").startswith("# tested-by: "))
+    def test_a_test_file_is_left_alone(self):  # verifies: REQ-INITTAG-1008#CASE-4
+        body = "def test_a(): pass\n"
+        d, reqs = self._repo({"tests/test_a.py": body, "core/a.py": "x = 1\n"})
+        self.assertEqual(self._read(d, "tests/test_a.py"), body)
+        self.assertEqual(R.orphans._scan_untagged(d, reqs), [])
+        out = io.StringIO()
+        with redirect_stdout(out):
+            R.cmd_extract(R.Workspace({}, R.scan_members(d, reqs), reqs, d))
+        self.assertIn("1 test file(s) got no draft and no tag", out.getvalue())
+
+    def test_the_plan_claims_no_draft_for_a_test(self):  # verifies: REQ-EXTRACT-849#CASE-4
+        d, reqs = self._repo({"tests/test_a.py": "def test_a(): pass\n"})
+        out = io.StringIO()
+        with redirect_stdout(out):
+            R.cmd_candidates(R.Workspace({}, {}, reqs, d), None)
+        plan = json.loads(out.getvalue())
+        self.assertEqual([c["draft_id"] for c in plan["candidates"]], [None])
+        self.assertEqual(plan["pyramid"], {"architecture": [], "system": None})
 
     def test_crlf_survives_the_insertion(self):  # verifies: REQ-INITTAG-1008#CASE-5
         d, _reqs = self._repo({"core/w.jsx": "export const A = 1;\r\nexport const B = 2;\r\n"})

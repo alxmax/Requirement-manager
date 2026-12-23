@@ -225,3 +225,43 @@ CASE-7 — an HTML comment and the block separator are not prose
   Then   the prose checks read only the clause text and report no vague-term,
          redundant-modal or stacked-conditions finding
 
+---
+id: REQ-LINT-1171
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-LINT-014]
+---
+
+# A confirmed requirement still holding a placeholder is named
+
+## Description
+> Someone set `status: confirmed` on a requirement whose clause still read `TODO: ...`, and
+> the gate passed it: the section was not empty, so no check looked at what it said.
+
+Every bullet below is binding.
+- `gate` reports an `empty-section` warning when a non-draft requirement has a Description
+  clause that starts with `TODO`, and says how many there are.
+- `gate` reports the same warning when a case is a `TODO` line, or has a Given, When or Then
+  whose whole text is `TODO`.
+- A clause that opens with a file name such as `TODO.md`, and a step that mentions a `TODO`
+  comment, are prose and are not reported.
+
+## Cases
+CASE-1 — unwritten clauses and cases are counted
+  Given  a confirmed requirement with one `TODO: ...` clause, one written clause and one
+         case whose three steps read `TODO`
+  When   the readability checks run on it
+  Then   they give two `empty-section` warnings, naming one clause and one case
+
+CASE-2 — prose about a TODO is not a placeholder
+  Given  a confirmed requirement with a clause opening `TODO.md lists` and a case reading
+         `Given a TODO comment`
+  When   the readability checks run on it
+  Then   they give no `empty-section` warning
+
+CASE-3 — a draft is not checked
+  Given  a draft with the same placeholders as CASE-1
+  When   `gate` runs
+  Then   it names no finding for that draft

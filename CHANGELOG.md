@@ -9,6 +9,16 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.40.0` — 2026-12-23
+
+**`init` no longer hands you a list of TODOs, and leaves test files alone.**
+
+- A draft has no `TODO` line. A section nobody has written is empty, under a comment that says what belongs there.
+- A draft asks at most one question, about the first line the scan found worth asking about. The other lines are notes under Context. A file with nothing to ask about gets no question.
+- A test file gets no draft and no tag, `init --plan` no longer proposes one, and no report counts it as untagged. The coverage ratio can rise for that reason alone. `init` prints how many test files it left. `init --wipe` still strips `tested-by:` tags, and they are not written back.
+- A confirmed requirement that still holds a `TODO` clause or case gets an `empty-section` warning.
+- Existing drafts are not changed. ADR-0107. Engine `2026-12-23.1`.
+
 ## plugin `v8.39.0` — 2026-12-23
 
 **Every viewer page opens on a phone and from the keyboard, and the CLI's messages say what is true.**
