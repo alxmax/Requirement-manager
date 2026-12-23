@@ -350,6 +350,10 @@
       ],
       "members": [
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_adopt.py:52"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/commands.py:13"
         }
@@ -357,12 +361,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "untested",
-          "advice": "Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -526,7 +525,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_adopt.py:85"
+          "loc": "plugin-full/scripts/test_reqmap_adopt.py:86"
         },
         {
           "role": "implements",
@@ -32645,28 +32644,20 @@
     "score": 100,
     "total": 398,
     "scored": 359,
-    "healthy": 358,
+    "healthy": 359,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 359,
     "implemented": 350,
-    "tested": 349,
+    "tested": 350,
     "drafts": 0,
     "orphans": 0,
-    "untested": 2,
+    "untested": 1,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "unhealthy": [
-      {
-        "id": "ARCH-ADOPT-075",
-        "status": "confirmed",
-        "why": [
-          "not tested"
-        ]
-      }
-    ],
+    "unhealthy": [],
     "exempt_ids": [
       {
         "id": "ARCH-BUGS-078",
@@ -32793,12 +32784,7 @@
       "production_files": 173,
       "drift_files": 108
     },
-    "suggestions": {
-      "ARCH-ADOPT-075": {
-        "tier": "C",
-        "tests": []
-      }
-    },
+    "suggestions": {},
     "hygiene": {
       "duplicates": [],
       "title_only_confirmed": [],

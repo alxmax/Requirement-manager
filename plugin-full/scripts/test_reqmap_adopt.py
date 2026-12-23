@@ -49,6 +49,7 @@ def _commit(path, message):
 
 
 class OutsideRepo(unittest.TestCase):  # tested-by: REQ-EXTREPO-1094 @unit
+    # tested-by: ARCH-ADOPT-075 @integration
     def _copy(self):
         src = os.path.join(_root(), "examples", "hello-drift")
         path = tempfile.mkdtemp()
