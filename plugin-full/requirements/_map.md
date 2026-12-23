@@ -1274,67 +1274,17 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  subgraph sg_ARCH["ARCH"]
-    ARCH_ADOPT_075["Adoption before the whole tree is tagged<br><small>ARCH-ADOPT-075</small><br>unreviewed, untested"]
-    ARCH_CANDIDATES_009["Capability candidates (extraction plan)<br><small>ARCH-CANDIDATES-009</small><br>unreviewed"]
-    ARCH_CMDREGISTRY_033["CLI command registry + generated integration artifacts<br><small>ARCH-CMDREGISTRY-033</small><br>unreviewed"]
-    ARCH_SITE_026["Generate & maintain a project presentation page<br><small>ARCH-SITE-026</small><br>unreviewed"]
-    ARCH_VIEWER_007["Self-contained HTML map viewer<br><small>ARCH-VIEWER-007</small><br>unreviewed"]
-  end
-  subgraph sg_REQ["REQ"]
-    REQ_CANDIDATES_826["The plan's JSON shape and read-only scanning<br><small>REQ-CANDIDATES-826</small><br>unreviewed"]
-    REQ_CHECK_1133["The map is written when the gate fails<br><small>REQ-CHECK-1133</small><br>unreviewed"]
-    REQ_CMDREGISTRY_1031["'ask' holds the questions, 'gate' the verdict<br><small>REQ-CMDREGISTRY-1031</small><br>unreviewed"]
-    REQ_CONFIG_949["Reading and applying '_config.json'<br><small>REQ-CONFIG-949</small><br>unreviewed"]
-    REQ_CUSTOMTRACE_1113["Requirements kept as text, HTML or Markdown, in any folders<br><small>REQ-CUSTOMTRACE-1113</small><br>unreviewed"]
-    REQ_INIT_1161["A wipe can be previewed, and a failed one stops<br><small>REQ-INIT-1161</small><br>unreviewed"]
-    REQ_PROMOTE_894["A surgical edit to the status line<br><small>REQ-PROMOTE-894</small><br>unreviewed"]
+  subgraph sg_misc["misc"]
+    ARCH_ADOPT_075["Adoption before the whole tree is tagged<br><small>ARCH-ADOPT-075</small><br>untested"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
-    REQ_SITE_924["Inject engine-owned regions into a presentation page<br><small>REQ-SITE-924</small><br>unreviewed"]
-    REQ_VIEWER_943["UI chrome language, requirement content untranslated<br><small>REQ-VIEWER-943</small><br>unreviewed"]
-    REQ_VIEWER_1145["The Report reads an audit<br><small>REQ-VIEWER-1145</small><br>unreviewed"]
-    REQ_VIEWER_1153["What each Report section holds<br><small>REQ-VIEWER-1153</small><br>unreviewed"]
-    REQ_VIEWER_1151["A PDF of a page looks like the page<br><small>REQ-VIEWER-1151</small><br>unreviewed"]
   end
-  style ARCH_ADOPT_075 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_CANDIDATES_009 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_CANDIDATES_826 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_CHECK_1133 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_CMDREGISTRY_033 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_CMDREGISTRY_1031 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_CONFIG_949 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_CUSTOMTRACE_1113 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_INIT_1161 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_PROMOTE_894 fill:#fff3cd,stroke:#a66,color:#630
+  style ARCH_ADOPT_075 fill:#fff9c4,stroke:#aa0,color:#550
   style REQ_RETIRE_1130 fill:#fff9c4,stroke:#aa0,color:#550
-  style ARCH_SITE_026 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_SITE_924 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_VIEWER_007 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_VIEWER_943 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_VIEWER_1145 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_VIEWER_1153 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_VIEWER_1151 fill:#fff3cd,stroke:#a66,color:#630
 ```
 
 ### Risk Table
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
-| ARCH-ADOPT-075 | draft | 1 | 0 | unreviewed, untested | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
-| ARCH-CANDIDATES-009 | draft | 23 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-CANDIDATES-826 | draft | 13 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-CHECK-1133 | draft | 10 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-CMDREGISTRY-033 | draft | 12 | 3 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-CMDREGISTRY-1031 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-CONFIG-949 | draft | 8 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-CUSTOMTRACE-1113 | draft | 14 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-INIT-1161 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-PROMOTE-894 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-ADOPT-075 | confirmed | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
-| ARCH-SITE-026 | draft | 19 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-SITE-924 | draft | 8 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-VIEWER-007 | draft | 54 | 5 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-VIEWER-943 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-VIEWER-1145 | draft | 8 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-VIEWER-1153 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-VIEWER-1151 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |

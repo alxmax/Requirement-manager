@@ -1,6 +1,6 @@
 ---
 id: ARCH-ADOPT-075
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex

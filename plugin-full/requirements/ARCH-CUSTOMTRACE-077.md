@@ -130,7 +130,7 @@ CASE-3 — without the glob it is code
 
 ---
 id: REQ-CUSTOMTRACE-1113
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

@@ -656,7 +656,7 @@ CASE-6 — formatting does not bypass map freshness
 
 ---
 id: REQ-CHECK-1133
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

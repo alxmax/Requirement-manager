@@ -322,7 +322,7 @@
       "id": "ARCH-ADOPT-075",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Adoption before the whole tree is tagged",
       "intent": "A team tries the tool on its own repository, with an engine it can install, before it tags every file. The gate has to work there, not only in the repository that ships it.",
@@ -358,10 +358,6 @@
       "milestone": null,
       "priority": "",
       "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        },
         {
           "signal": "untested",
           "advice": "Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal."
@@ -3115,7 +3111,7 @@
       "id": "ARCH-CANDIDATES-009",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Capability candidates (extraction plan)",
       "intent": "When you point this tool at an old codebase that has no requirements written down yet, this is the first, look-but-don't-touch step. It reads the code and produces a tidy machine-readable plan that guesses what each capability is — which files belong together, what they depend on, how central each one is — without writing or changing a single requirement file. An author (or an AI assistant) then uses that plan to decide what to actually write up. Without it, you would face a wall of untagged code with no starting map.",
@@ -3251,12 +3247,7 @@
       "test_exempt": null,
       "milestone": "v1.06",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -3265,7 +3256,7 @@
       "id": "REQ-CANDIDATES-826",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The plan's JSON shape and read-only scanning",
       "intent": "Everything else in the pipeline — `draft`, `review`, `confirm` — writes files. `draft --plan` deliberately does not: it is the look-before-you-leap step for an untagged codebase, so a wrong or half-formed plan can be thrown away with zero cleanup. It walks the code with the same exclusions as scanning, so it never lists a file a real scan would skip.",
@@ -3348,12 +3339,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -4476,7 +4462,7 @@
       "id": "REQ-CHECK-1133",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The map is written when the gate fails",
       "intent": "A first check of an existing repository fails: tags that name no requirement, requirements with no code. That is when its map is read, and `sync` wrote none, with a message naming a `map` verb that no longer exists. A map written then must say what failed, and a tag that names no requirement has no requirement to show it on.",
@@ -4548,12 +4534,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -5161,7 +5142,7 @@
       "id": "ARCH-CMDREGISTRY-033",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "CLI command registry + generated integration artifacts",
       "intent": "`tool_definition.json` and the `SKILL.universal.md` command table were hand-maintained mirrors of the CLI and silently drifted whenever a command was added or renamed. A single declarative `COMMANDS` registry — with generation and a gate drift-guard — makes those mirrors impossible to diverge undetected.",
@@ -5260,12 +5241,7 @@
       "test_exempt": null,
       "milestone": "v2.7",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": []
@@ -5426,7 +5402,7 @@
       "id": "REQ-CMDREGISTRY-1031",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "`ask` holds the questions, `gate` the verdict",
       "intent": "`gate` was two things under one name: the commit verdict every hook runs, and every question the engine can answer, sixteen flags in all. A reader choosing a flag had to know which of them run the verdict and which never do. ADR-0044 moves the questions to their own verb.",
@@ -5476,12 +5452,7 @@
       "test_exempt": null,
       "milestone": "v7.22.0",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -5808,7 +5779,7 @@
       "id": "REQ-CONFIG-949",
       "layer": "bus",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Reading and applying `_config.json`",
       "intent": "`load_config` reads the file; `apply_config` sets module constants from it. The split keeps the file format and the application rules testable on their own, and `main` calls both once before any command runs. A silently-ignored typo would be worse than no config at all, so an unknown or mistyped key is reported.",
@@ -5875,12 +5846,7 @@
       "test_exempt": null,
       "milestone": "v4.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -6418,7 +6384,7 @@
       "id": "REQ-CUSTOMTRACE-1113",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Requirements kept as text, HTML or Markdown, in any folders",
       "intent": "Requirements live where the team keeps them, often as plain text or HTML, one folder per module. The tool cuts them into requirements with one pattern: the line a requirement starts on.",
@@ -6510,12 +6476,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -10913,7 +10874,7 @@
       "id": "REQ-INIT-1161",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A wipe can be previewed, and a failed one stops",
       "intent": "`init --wipe` deletes every requirement a team wrote and strips every membership tag. Before this, nobody could see what it would remove without running it, and a file it could not delete was skipped in silence, after which `init` drafted a new corpus over what was left. See [ADR-0101](../../docs/adr/0101-a-wipe-is-previewed-before-it-runs.md).",
@@ -10971,12 +10932,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -16566,7 +16522,7 @@
       "id": "REQ-PROMOTE-894",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A surgical edit to the status line",
       "intent": "Rewriting `status: confirmed` to `status: draft` risks touching the wrong line, losing a trailing comment, or nudging the file's formatting — and on Windows, silently flipping a CRLF file to LF. The engine finds and rewrites only the frontmatter's first `status:` line, so the rest of the file is guaranteed untouched.",
@@ -16616,12 +16572,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": [
@@ -22609,7 +22560,7 @@
       "id": "ARCH-SITE-026",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Generate & maintain a project presentation page",
       "intent": "A project is easier to grasp from one presentation page than from a folder of files. This capability lets the engine keep that page's links and key numbers current — injecting engine-owned regions into a page the author still controls, and scaffolding one when none exists — so the page never drifts from the registry.",
@@ -22721,12 +22672,7 @@
       "test_exempt": null,
       "milestone": "v1.35",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": []
@@ -22735,7 +22681,7 @@
       "id": "REQ-SITE-924",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Inject engine-owned regions into a presentation page",
       "intent": "`sync` writes the `nav` and `stats` regions into `docs/architecture.html`, a page the author still edits by hand, touching only the bytes between each region's markers. Without it, keeping a hand-authored page's links and counts in sync with the registry would mean either regenerating the whole page (losing authored prose) or manually copying numbers every time the corpus changes.",
@@ -22797,12 +22743,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -24565,7 +24506,7 @@
       "id": "ARCH-VIEWER-007",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Self-contained HTML map viewer",
       "intent": "What the viewer shows once it is open: the outline, a requirement's spec, the roadmap and its plan, the inbox of open signals, the commands. The file it ships in, and the escaping that makes that file safe, is [[ARCH-VIEWERFILE-074]].",
@@ -24887,12 +24828,7 @@
       "test_exempt": null,
       "milestone": "v1.04",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": []
@@ -24982,7 +24918,7 @@
       "id": "REQ-VIEWER-943",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "UI chrome language, requirement content untranslated",
       "intent": "The viewer's own chrome — nav labels, buttons, section headers — is UI text the tool owns and can safely translate. A requirement's title, contract and acceptance criteria are the artifact under review; translating those live would put words in the author's mouth and silently diverge from the `.md` file on disk. The two must never be confused, so this draws the line and holds it under every locale.",
@@ -25041,12 +24977,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -26301,7 +26232,7 @@
       "id": "REQ-VIEWER-1145",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The Report reads an audit",
       "intent": "After an audit the Report page left out the audit itself, mixed its findings into the questions, and a reader needed a separate table to reconcile the two counts. It also kept no copy outside the browser. See [ADR-0091](../../docs/adr/0091-report-reads-an-audit.md).",
@@ -26366,12 +26297,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -26380,7 +26306,7 @@
       "id": "REQ-VIEWER-1153",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "What each Report section holds",
       "intent": "The Report's order, its counts and its recommendations are [[REQ-VIEWER-1139]]'s. The sections in between were clauses there with no case to prove them, and that requirement had room for one more case, not five; they are split out here so each has its own.",
@@ -26430,12 +26356,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -26444,7 +26365,7 @@
       "id": "REQ-VIEWER-1151",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A PDF of a page looks like the page",
       "intent": "A list printed as plain black text loses what the page uses to say what matters: the priority badges, the cards, the colour of a state. A reviewer who gets a PDF should read the same page the author saw, so the export prints the page's own components, on paper.",
@@ -26510,12 +26431,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -32726,143 +32642,28 @@
     }
   },
   "health": {
-    "score": 95,
+    "score": 100,
     "total": 398,
     "scored": 359,
-    "healthy": 342,
+    "healthy": 358,
     "exempt": 4,
     "deprecated": 39,
-    "confirmed": 342,
+    "confirmed": 359,
     "implemented": 350,
     "tested": 349,
-    "drafts": 17,
+    "drafts": 0,
     "orphans": 0,
     "untested": 2,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "reviewed_score": 100,
-    "reviewed_total": 342,
     "unhealthy": [
       {
         "id": "ARCH-ADOPT-075",
-        "status": "draft",
+        "status": "confirmed",
         "why": [
-          "not confirmed",
           "not tested"
-        ]
-      },
-      {
-        "id": "ARCH-CANDIDATES-009",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-CMDREGISTRY-033",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-SITE-026",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-VIEWER-007",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-CANDIDATES-826",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-CHECK-1133",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-CMDREGISTRY-1031",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-CONFIG-949",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-CUSTOMTRACE-1113",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-INIT-1161",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-PROMOTE-894",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-SITE-924",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-VIEWER-1145",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-VIEWER-1151",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-VIEWER-1153",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-VIEWER-943",
-        "status": "draft",
-        "why": [
-          "not confirmed"
         ]
       }
     ],

@@ -1,6 +1,6 @@
 ---
 id: ARCH-VIEWER-007
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -208,7 +208,7 @@ CASE-6 — the neighborhood closes the spec, and there is no Map page
   where it is drawn. The spread is the trace of one rule, not several.
 ---
 id: REQ-VIEWER-943
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -1483,7 +1483,7 @@ CASE-6 — a recommendation per problem, most severe first
 
 ---
 id: REQ-VIEWER-1145
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -1563,7 +1563,7 @@ CASE-7 — a build stamp the map lacks is left out
 
 ---
 id: REQ-VIEWER-1153
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -1631,7 +1631,7 @@ CASE-6 — the PDF prints every list out in full
 
 ---
 id: REQ-VIEWER-1151
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

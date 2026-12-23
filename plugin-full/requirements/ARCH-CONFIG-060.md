@@ -45,7 +45,7 @@ CASE-3
 
 ---
 id: REQ-CONFIG-949
-status: draft
+status: confirmed
 level: code
 layer: bus
 owner: Alex

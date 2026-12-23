@@ -77,7 +77,7 @@ CASE-3
 
 ---
 id: REQ-PROMOTE-894
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

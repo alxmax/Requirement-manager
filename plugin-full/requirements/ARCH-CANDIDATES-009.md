@@ -1,6 +1,6 @@
 ---
 id: ARCH-CANDIDATES-009
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -94,7 +94,7 @@ CASE-7
 
 ---
 id: REQ-CANDIDATES-826
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
