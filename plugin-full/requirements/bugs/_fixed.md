@@ -38,3 +38,39 @@
 | authoring:B3 | clarify --levels --apply sends a new requirement to ARCH-NEEDS-A-NAME-001 even when its family's ARCH-<FAMILY>-001 already exists | authoring | P2 | 2026-12-06 | 2026-12-08 | 8.33.6 | 7ca8f01 |  |
 | init-design:B3 | clarify --decompose --apply on contract groups is not idempotent: each re-run writes a duplicate set of children | init-design | P2 | 2026-12-06 | 2026-12-08 | 8.33.6 | 7ca8f01 |  |
 | gate:B2 | sync still reports RM018 DRIFT on a requirement it just demoted and re-baselined, so with DRIFT_SEVERITY=error it fails | gate | P2 | 2026-12-06 | 2026-12-08 | 8.33.6 | 7ca8f01 |  |
+| git:B4 | `gate --show ID --history` reports 'no committed revision yet' for a requirement file with a non-ASCII name | git | P3 | 2026-12-06 | 2026-12-08 | 8.33.5 | edd8ea2b |  |
+| planning:B7 | RM037 goes completely silent when `lanes` or `bars` is a truthy non-list (e.g. `"lanes": 5`, `"bars": true`) | planning | P3 | 2026-12-06 | 2026-12-08 | 8.33.4 | 1580f856 |  |
+| questions:B11 | clarify --json prints plain text for an unknown id, and the help and ARCH clause say "always exit 0" although it exits 1 | questions | P3 | 2026-12-06 | 2026-12-23 | duplicate | — | duplicate of questions:B6 |
+| gate:B5 | gate --show ID without --code .. reports a false [unimplemented] for engine requirements | gate | P3 | 2026-12-07 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| git:B6 | RM020 reports a committed lock as untracked when the requirements dir is spelled in a different case | git | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| init-design:B4 | ask --design brace masker treats Rust lifetimes / C++14 digit separators as char literals, hiding functions (long-function silently passes) | init-design | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| init-design:B5 | ask --design reports two different recursive methods as byte-for-byte duplicates | init-design | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| init-design:B6 | init's C draft questions flag the #else branch of a preprocessor conditional as dead code | init-design | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| lint:B3 | Code-draft questions cite the wrong line and snippet when a Python file contains a form feed (or \x1c-\x1e, \x85, ) | lint | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| lint:B4 | Atomic-form requirements: lint never checks the statement, and clarify's no-failure-case ignores the Scenario | lint | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| map:B2 | ROADMAP.md items under a non-exact horizon heading are silently dropped, though the comment says such headings are reported | map | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| map:B3 | _map.md header still writes the run date, so identical graphs differ by day, contrary to the code comment and .gitattributes | map | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| map:B4 | _mlabel does not neutralise Mermaid entity syntax (#name; / #123;) in titles and area labels | map | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| mcp-audit:B3 | MCP resource reqmap://requirement/<id> passes the id to argv unvalidated, so it can inject flags | mcp-audit | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| mcp-audit:B4 | One deeply nested JSON line kills the MCP server (RecursionError is not caught) | mcp-audit | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| mcp-audit:B5 | MCP reqmap_dupes advertises `top` but it has no effect, because the tool always passes --json | mcp-audit | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| parse:B4 | _req_file prints a cwd-relative path for text/html requirement sources and crashes across Windows drives | parse | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| parse:B5 | A requirement file that starts with a blank line and relies on the filename id is silently dropped | parse | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| parse:B6 | Inline frontmatter list splits inside a quoted item and keeps the quote characters | parse | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| planning:B3 | Two spellings of one version (v1.1 and v1.1.0) are accepted; --apply removes one and leaves the other as a stale milestone | planning | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| planning:B6 | sync --release crashes with TypeError when _planning.json has "bars": null, and RM037 says nothing about it | planning | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| planning:B8 | plan_drift reports a cited `./path` or `../path` that exists as gone | planning | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| planning:B9 | sync --release --apply rewrites a CRLF CHANGELOG.md entirely to LF | planning | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| questions:B5 | lint option-defers-decision emits identical findings, one per deferring option, without naming the option | questions | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| questions:B6 | `clarify <unknown> --json` prints plain text, not JSON | questions | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| questions:B7 | no-failure-case is silenced by happy-path negations such as "no errors" and "no conflicts" | questions | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| questions:B8 | clarify's vague-word list differs from lint's, so a draft using easy, timely, periodically, scalable, quick or simple gets no question from any tool | questions | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| questions:B9 | A case with no Given/When/Then gets no question: clarify reports "nothing unclear" | questions | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| questions:B10 | vague-term asks for a "measurable threshold" and "a number and a unit" for words that are not quantities (etc., and/or, gracefully, best-effort) | questions | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| scan:B4 | A UTF-8 BOM Python file loses per-definition drift keys and vacuous-test detection | scan | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| scan:B5 | .reqmapignore matching is case-insensitive on Windows only, so the committed map depends on the OS | scan | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| scan:B6 | REQUIREMENT_SOURCES glob fails when the repo path contains glob metacharacters | scan | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| viewer:B2 | Version pills are drawn on top of plan bars in the cadence lane | viewer | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| viewer:B3 | A plan bar's beside-label runs past the chart's right edge (chartW ignores plan-bar labels) | viewer | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| viewer:B5 | 'No note in ROADMAP.md for this item.' has no Romanian or German translation | viewer | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |
+| viewer:B6 | A duplicated lane name draws every bar twice, and the gate stays silent | viewer | P3 | 2026-12-06 | 2026-12-23 | 8.40.1 | f40fd9ba |  |

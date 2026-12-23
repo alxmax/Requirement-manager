@@ -18,7 +18,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reqmap as R
 from reqmap_engine import config as cfg
-from test_reqmap_common import _spec, _write, tag, v_tag
+from test_reqmap_common import _spec, _write, v_tag
 
 
 class _Dir(unittest.TestCase):
