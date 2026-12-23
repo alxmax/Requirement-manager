@@ -5,13 +5,25 @@
 import { ancestorsOf, buildHierarchy, levelOf } from "./tree.js";
 
 /** `id => { key, label } | null` for a registry, or null when the registry
- * names no modules. A module is the architecture requirement the id sits
- * under. A corpus with no code level below an architecture one has no such
- * tree, so its areas are its modules, when it has two or more. */
+ * names no modules. A module is the nearest system need the id is or sits
+ * under, when the requirements below sit under two needs or more; an id with
+ * no need above keeps its architecture requirement. With fewer needs it is
+ * the architecture requirement. A corpus with no code level below an
+ * architecture one has no such tree, so its areas are its modules, when it
+ * has two or more. */
 export function moduleFinder(reqs) {
   const h = buildHierarchy(reqs);
-  const above = (id) => [...ancestorsOf(h, id), id].reverse()
-    .find((x) => levelOf(h.byId[x]) === "architecture");
+  const nearest = (id, level) => [...ancestorsOf(h, id), id].reverse()
+    .find((x) => levelOf(h.byId[x]) === level);
+  const above = (id) => nearest(id, "architecture");
+  const needs = new Set(reqs.filter((r) => levelOf(r) !== "system")
+    .map((r) => nearest(r.id, "system")).filter(Boolean));
+  if (needs.size > 1) {
+    return (id) => {
+      const m = h.byId[id] && (nearest(id, "system") || above(id));
+      return m ? { key: m, label: h.byId[m].title } : null;
+    };
+  }
   if (reqs.some((r) => levelOf(r) === "code" && above(r.id))) {
     return (id) => {
       const m = h.byId[id] && above(id);

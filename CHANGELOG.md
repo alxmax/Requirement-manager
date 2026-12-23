@@ -9,6 +9,12 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v8.38.0` — 2026-12-23
+
+**Problems and questions are grouped by system need, so the list fits a screen.**
+
+- Where a map's requirements sit under two or more system needs, the Problems and Questions pages group rows under the nearest need instead of the architecture requirement. On this repository the Questions page goes from 66 groups to 9. A requirement with no need above it keeps its architecture requirement as the group, and a map with fewer needs is grouped as before.
+
 ## plugin `v8.37.1` — 2026-12-22
 
 **Every page of the viewer fits a phone's width.**

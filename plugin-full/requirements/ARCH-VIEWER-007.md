@@ -1842,8 +1842,12 @@ satisfies: [ARCH-VIEWER-007]
 Every bullet below is binding.
 - The Problems tabs All, Errors, Warnings and Review, and every Questions tab, list their rows
   under the module each requirement belongs to.
-- A requirement's module is the `architecture` requirement it is or sits under. In a map with no
-  `code` requirement below an `architecture` one, the areas are the modules.
+- A requirement's module is the nearest `system` requirement it is or sits under, when the map's
+  other requirements sit under two or more of them. A requirement with none above it is under its
+  `architecture` requirement.
+- With fewer than two such needs, the module is the `architecture` requirement it is or sits
+  under. In a map with no `code` requirement below an `architecture` one, the areas are the
+  modules.
 - A map with no such level and fewer than two areas names no modules, and its rows stay one
   plain list.
 - A row that belongs to no module is under `No module`.
@@ -1857,8 +1861,8 @@ Every bullet below is binding.
 - A printed page has every group open.
 
 ## Cases
-CASE-1 — a problem sits under the architecture requirement above it
-  Given  problems on two `code` requirements under different `architecture` requirements, on
+CASE-1 — with one system need, a problem sits under the architecture requirement above it
+  Given  a map with one `system` requirement, and problems on two `code` requirements under different `architecture` requirements, on
          an `architecture` requirement and on a `system` one
   When   the Problems page is rendered
   Then   each is under its own `architecture` requirement's title, the `system` one is under
@@ -1890,6 +1894,13 @@ CASE-6 — printed, every group is open
   Given  two groups
   When   the page is printed
   Then   both are open
+
+CASE-7 — with two system needs, rows sit under the nearest need
+  Given  a root need with two needs under it, an `architecture` requirement under each, and an
+         `architecture` requirement linked to no need
+  When   the Problems page is rendered with an `ERROR` and a `WARN` under one need
+  Then   there is a group per need below the root and one for the unlinked `architecture`
+         requirement, and the `ERROR` is listed before the `WARN`
 
 
 --------------------
