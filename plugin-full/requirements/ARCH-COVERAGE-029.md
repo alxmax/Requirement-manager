@@ -139,7 +139,7 @@ CASE-7 — tagging or ignoring a file drops it from the count
 
 ---
 id: REQ-UNTAGGEDSET-1007
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -165,6 +165,8 @@ Every bullet below is binding.
 - The coverage report states how many files it excluded and why, and points at the other
   report, so the exclusion is visible rather than silent.
 - The JSON form carries `excluded_by_design` alongside the per-directory rows.
+- Both reports skip a test file nobody tagged, because `init` neither drafts nor tags one. A
+  tagged test file counts as covered.
 - Both reports skip what git ignores: a file kept out of the repo is not code the repo
   forgot to trace. Without git, nothing is skipped.
 
@@ -190,6 +192,11 @@ CASE-4 — the ratio is reachable
   Given  every file the bucket names has been tagged
   When   the coverage report runs
   Then   it reads 100% and the bucket is empty
+
+CASE-6 — an untagged test file is not a gap
+  Given  a tagged `app.py`, an untagged `tests/test_app.py` and a tagged `tests/test_b.py`
+  When   the untagged bucket and the coverage ratio are both computed
+  Then   the bucket is empty, and the ratio counts two files, both tagged
 
 CASE-5 — a file git ignores is not a gap
   Given  a git work tree holding an untagged `notes.py` that `.git/info/exclude` names

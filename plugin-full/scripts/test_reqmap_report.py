@@ -5722,6 +5722,21 @@ class OneUntaggedList(unittest.TestCase):  # tested-by: REQ-UNTAGGEDSET-1007 @un
         self.assertEqual(sum(r["total"] for r in json.loads(buf.getvalue())["rows"]),
                          2)  # app.py and loose.py: notes.py is not counted
 
+    def test_an_untagged_test_file_is_not_a_gap(self):  # verifies: REQ-UNTAGGEDSET-1007#CASE-6
+        d, reqs = self._repo()
+        os.remove(os.path.join(d, "loose.py"))
+        _write(os.path.join(d, "tests", "test_app.py"), "def test_f(): pass\n")
+        _write(os.path.join(d, "tests", "test_b.py"),
+               tb_tag("ARCH-FOO-001") + "\ndef test_b(): pass\n")
+        self.assertEqual(R.orphans._scan_untagged(d, reqs), [])
+        ws = R.Workspace(R.load_requirements(reqs), R.scan_members(d, reqs), reqs, d)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            R.cmd_coverage(ws, as_json=True)
+        rows = json.loads(buf.getvalue())["rows"]
+        self.assertEqual([(r["dir"], r["total"], r["tagged"]) for r in rows],
+                         [(".", 1, 1), ("tests", 1, 1)])
+
     def test_the_ratio_can_reach_a_hundred_percent(self):  # verifies: REQ-UNTAGGEDSET-1007#CASE-4
         d, reqs = self._repo()
         _write(os.path.join(d, "loose.py"), tag("ARCH-FOO-001") + "\ndef g(): pass\n")

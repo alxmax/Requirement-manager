@@ -432,6 +432,11 @@ class OrphanCode(unittest.TestCase):  # tested-by: ARCH-ORPHANCODE-034  # tested
             _write(os.path.join(d, "mod.py"), _BIG_PY)
             self.assertEqual(R.orphan_code_files(d, set()), ["mod.py"])
 
+    def test_a_large_test_file_is_not_orphan_code(self):  # verifies: REQ-ORPHANCODE-888#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "tests", "test_big.py"), _BIG_PY)
+            self.assertEqual(R.orphan_code_files(d, set()), [])
+
     def test_small_untagged_not_reported(self):  # verifies: ARCH-ORPHANCODE-034#CASE-2
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "mod.py"), "x = 1\ny = 2\n")

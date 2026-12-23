@@ -329,7 +329,7 @@ def _annotate_fanin(cands):
         )
 
 
-def _annotate_pyramid(cands):
+def _annotate_pyramid(cands, code_root):
     # implements: ARCH-CANDIDATES-009  # implements: REQ-PLANLEVEL-1006
     # implements: REQ-PLANDRAFTID-1010
     """Mutate cands in place with the rung and architecture parent `init` would
@@ -341,16 +341,18 @@ def _annotate_pyramid(cands):
     every file first. A candidate that is already linked in code is not drafted,
     so it gets no rung — stating one would describe a write that will not
     happen."""
-    dirs = set()
+    dirs, first_of = set(), {}
     for c in cands:
-        drafted = not c["existing_req"]
-        c["level"] = "code" if drafted else None
-        if drafted:
-            dirs.update(
-                os.path.dirname(f).replace(os.sep, "/") for f in c["files"])
+        # `init` drafts no test file (REQ-INITTAG-1008)
+        code = [] if c["existing_req"] else [
+            f for f in c["files"]
+            if not _is_test_path(f, os.path.join(code_root, f))]
+        c["level"] = "code" if code else None
+        first_of[c["suggested_id"]] = code[0] if code else None
+        dirs.update(os.path.dirname(f).replace(os.sep, "/") for f in code)
     id_of = _assign_arch_ids(dirs)
     for c in cands:
-        first = c["files"][0] if (c["level"] and c["files"]) else None
+        first = first_of[c["suggested_id"]]
         c["arch_id"] = (
             id_of[os.path.dirname(first).replace(os.sep, "/")]
             if first else None
@@ -401,7 +403,7 @@ def cmd_candidates(ws, out, md_globs=None):
              "test_by_stem": test_by_stem}
     cands = _build_candidates(groups, facts_by_file, index, tagged, code_root)
     _annotate_fanin(cands)
-    pyramid = _annotate_pyramid(cands)
+    pyramid = _annotate_pyramid(cands, code_root)
 
     authored = sum(1 for c in cands if c["existing_req"])
     plan = {
