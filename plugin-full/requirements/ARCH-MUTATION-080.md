@@ -36,7 +36,7 @@ CASE-2 — the working tree is not touched
 
 ---
 id: REQ-MUTATION-1160
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -112,6 +112,11 @@ CASE-6 — a member not in git yet is skipped
   When   `ask --mutation` runs for it
   Then   the member is listed as skipped and the rest is scored; with the untracked test the
          baseline guard refuses, and neither run raises
+
+CASE-7 — tests that do not load the module refuse to score
+  Given  a traced test that still passes when the mutated module raises on import
+  When   `ask --mutation` runs for it
+  Then   the report names the canary guard and the module, and no mutant is run
 
 ## Context
 **Notes**

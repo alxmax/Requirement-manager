@@ -183,6 +183,14 @@ class AuditRecord(unittest.TestCase):  # tested-by: REQ-AUDITRUN-1106 @unit
                                   rep["counters"]["F_copilot"]))
         self.assertIn("a second time", rep["problems"][0])
 
+    def test_an_uncontradicted_ok_counts_until_a_person_decides(self):
+        # verifies: REQ-AUDITRUN-1106#CASE-6
+        ok = [_f("AUD-A-001", run, "ok") for run in (1, 2)]
+        for decisions, want in (((), (1, 0, 0)), ([_d("AUD-A-001", "M")], (0, 1, 0))):
+            c = R.auditrun.report(_doc(ranked=["AUD-A-001"], findings=ok,
+                                       decisions=decisions))["counters"]
+            self.assertEqual(want, (c["ok"], c["M"], c["undecided"]))
+
 
 class AuditShape(unittest.TestCase):  # tested-by: REQ-AUDITRUN-1106 @unit
     def test_a_wrong_typed_container_is_named_not_a_crash(self):
@@ -342,6 +350,22 @@ class AuditReview(unittest.TestCase):  # tested-by: REQ-AUDITRUN-1109 @unit
         plan = _audit(d)["plan"]
         outside = next(i for i in ids if i not in plan["ranked"])
         self.assertEqual("no", self._review(d, outside)["requirements"][0]["in_plan"])
+
+    def test_the_servers_review_carries_the_same(self):
+        # verifies: REQ-AUDITRUN-1109#CASE-4
+        d, _ids = _repo(self, n=4)
+        _run(d, "sync", "--audit-plan", "--ranked", "1", "--random", "0")
+        ranked = _audit(d)["plan"]["ranked"][0]
+        msg = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+               "params": {"name": "reqmap_review", "arguments": {"id": ranked}}}
+        done = subprocess.run([sys.executable, "-X", "utf8", ENGINE, "mcp", "--root", d],
+                              input=json.dumps(msg) + "\n", capture_output=True, text=True,
+                              encoding="utf-8", timeout=120,
+                              env=dict(os.environ, CLAUDE_PROJECT_DIR=""))
+        got = json.loads(json.loads(done.stdout)["result"]["content"][0]["text"])
+        want = self._review(d, ranked)
+        self.assertEqual(want["audit"], got["audit"])
+        self.assertEqual("ranked", got["requirements"][0]["in_plan"])
 
     def test_no_audit_no_change(self):
         # verifies: REQ-AUDITRUN-1109#CASE-3

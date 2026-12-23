@@ -130,7 +130,7 @@ CASE-3 — without the glob it is code
 
 ---
 id: REQ-CUSTOMTRACE-1113
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -174,10 +174,10 @@ CASE-3 — a text requirement is not held to the Markdown format
   When   `gate --full` runs
   Then   it reports no missing section, no missing case and no readability finding for it
 
-CASE-4 — a source that matches nothing is named
-  Given  a source on `nowhere/**/*.txt`
-  When   `gate` runs
-  Then   it is an `INPUT:requirements` error naming the glob
+CASE-4 — a source that matches nothing, and an id two sources hold, are named
+  Given  a source on `nowhere/**/*.txt`, and separately two sources that both hold AB_CD12
+  When   `gate` runs on each
+  Then   each is an `INPUT:requirements` error, naming the glob and the repeated id
 
 CASE-5 — the generated files stay put, and a source is not untagged code
   Given  an HTML source and a code tree
@@ -188,6 +188,12 @@ CASE-6 — prose above the first block shifts no write
   Given  an `md` source of a heading, a paragraph and the blocks A, B and C
   When   `retire --delete --apply` runs on B
   Then   A and C are still in the file and B is gone
+
+CASE-7 — the source's status and owner reach every requirement, and none is asked for a case
+  Given  a text source with `status: draft` and `owner: supplier`
+  When   the workspace loads, and `clarify` runs on it
+  Then   every requirement of the source is a draft owned by `supplier`, and no question asks
+         for a case
 
 --------------------
 

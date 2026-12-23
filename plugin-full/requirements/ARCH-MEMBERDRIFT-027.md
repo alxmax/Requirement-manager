@@ -201,7 +201,7 @@ CASE-5 — --update-lock re-baselines both lock files together
 
 ---
 id: REQ-MEMBERDRIFT-982
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -222,7 +222,7 @@ Every bullet below is binding.
 - `compute_member_hashes` returns keys of the form `relfile#definition` when a membership tag sits inside a Python top-level definition, and `relfile` otherwise.
 - A key owned by more than one requirement is dropped, at whatever granularity it was formed. Sharing a file is no longer sharing a key, but sharing a definition still is.
 - `_span_sha` normalises line endings exactly as `_file_sha` does, so a CRLF checkout never reads as drift.
-- Only Python is read per definition. The brace languages keep the whole-file hash, because a wrong span is a wrong drift signal and they are parsed by heuristics elsewhere.
+- This requirement reads only Python per definition. C and C++ are [[REQ-MEMBERDRIFT-1140]]'s; every other language keeps the whole-file hash, because a wrong span is a wrong drift signal.
 - `_memberlock.json` declares `_schema: 2`. A lock written by an older engine is rejected as unreadable and rebaselined on the next `sync`, never half-read.
 - A tag at module level, outside any definition, keeps the whole-file key it had.
 
@@ -246,6 +246,16 @@ CASE-4 — a non-Python member is unchanged
   Given  a `.md` or `.yml` member dedicated to one requirement
   When   the member hashes are computed
   Then   its key is the plain relative path, with no `#`
+
+CASE-5 — line endings are not drift
+  Given  one Python member checked out with LF and again with CRLF
+  When   the member hashes are computed for both
+  Then   they are equal
+
+CASE-6 — an older lock is refused, then rebaselined
+  Given  a `_memberlock.json` that declares `_schema: 1`
+  When   `gate` runs, then `sync`, then `gate` again
+  Then   the first names the file as unusable, `sync` writes `_schema: 2`, and the last is silent
 
 ## Context
 **Notes**

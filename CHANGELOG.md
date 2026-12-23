@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Requirement texts answer open questions: thirteen cases are new, each with its test, four clauses say what the code does (the program-file extensions, C and C++ in member drift, a cache or a site page that cannot be written), three name their subject, and two statements about `review` that bind nothing moved to Context. No engine change.
 - Publishing the map waits until GitHub lists the uploaded site and names it per attempt, so a slow list or a re-run no longer fails the deploy.
 - The engine's physical line ceiling moves from 23,000 to 23,500 (ADR-0106). REQ-TESTLINK-1166 is confirmed.
 - The presentation page's quickstart starts with the two commands that install the plugin in Claude Code; the local example follows. A sentence under the headline says what the tool does, and a shared link shows a title, a description and an image. The page has the project's favicon.

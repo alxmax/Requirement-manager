@@ -1491,6 +1491,18 @@ class Search(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested-by: REQ
         self.assertIn(rec["matches"][0]["match"], ("text", "lexical"))
         self.assertIsNone(rec["message"])
 
+    def test_json_carries_the_message_of_an_empty_result(self):  # verifies: REQ-SEARCH-913#CASE-7
+        reqs = {"REQ-MAP-002": self._req("Map", "render mermaid diagrams of the graph")}
+        query = "photosynthesis quarterly dividend wombat"
+        _code, text = self._search(reqs, query)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(0, R.cmd_search(reqs, query, 5, as_json=True))
+        rec = json.loads(buf.getvalue())
+        self.assertEqual([], rec["matches"])
+        self.assertEqual(text.strip(), rec["message"].strip())
+        self.assertIn("No match for", rec["message"])
+
     def test_query_ranks_matching_requirement_first_with_score(self):  # AC-1  # verifies: REQ-SEARCH-913#CASE-1  # verifies: ARCH-SEARCH-036#CASE-1
         reqs = {"REQ-DRIFT-001": self._req("Drift", "detect when a contract changes against the lock hash baseline"),
                 "REQ-MAP-002": self._req("Map", "render mermaid diagrams of the requirement graph")}
@@ -1691,7 +1703,7 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
             self.assertEqual(obj["reviewed_score"], 100,
                 "status %r depressed the reviewed score with nothing rotting" % status)
 
-    def test_drift_drops_out_of_green(self):  # bug-hunt #18: exercise the drift axis
+    def test_drift_drops_out_of_green(self):  # verifies: REQ-HEALTH-858#CASE-6
         reqs = {"REQ-A-001": self._green()}
         members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
         with tempfile.TemporaryDirectory() as d:
@@ -3818,6 +3830,25 @@ class Audit(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-A
             R._audit_summary(reqs, {}, d, d)   # empty tree: no design, no untagged, no TODO
         self.assertEqual(buf.getvalue(), "")
 
+    def _tail(self, reqs):
+        buf = io.StringIO()
+        with tempfile.TemporaryDirectory() as d, redirect_stdout(buf):
+            R._audit_summary(reqs, {}, d, d)
+        return buf.getvalue()
+
+    def test_sync_tail_ignores_a_style_warning(self):  # verifies: REQ-AUDIT-973#CASE-4
+        req = self._req(level="code")
+        req["body"] = req["body"].replace("It holds.", "It is a robust and simple reader.")
+        found = R.lint_requirement("REQ-A-001", req)
+        self.assertEqual({"warn"}, {f["severity"] for f in found})
+        self.assertEqual("", self._tail({"REQ-A-001": req}))
+
+    def test_sync_tail_counts_a_proposed_rung(self):  # verifies: REQ-AUDIT-973#CASE-5
+        req = self._req(level="code")
+        req["meta"]["level_source"] = "auto"
+        out = self._tail({"REQ-A-001": req, "REQ-B-001": self._req(level="code")})
+        self.assertIn("1 of 2 levelled requirement(s) still carry the rung", out)
+
     def test_sync_tail_writes_nothing(self):  # verifies: REQ-AUDIT-973#CASE-3
         reqs = {"REQ-A-001": self._req(exempt=["ac-count-high"])}
         with tempfile.TemporaryDirectory() as d:
@@ -4417,7 +4448,7 @@ class CasesHealth017(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested
         self.assertEqual(before, after)
         self.assertEqual(before, [])
 
-    def test_open_verify_intent_excludes_from_green(self):  # verifies: REQ-HEALTH-857#CASE-4
+    def test_open_verify_intent_excludes_from_green(self):  # verifies: REQ-HEALTH-857#CASE-4  # verifies: REQ-HEALTH-858#CASE-6
         body = "# T\n\n## WHAT — Verify intent\n- Does X still hold under Y? Unclear.\n"
         reqs = {"REQ-A-001": {"meta": {"status": "confirmed"}, "body": body}}
         members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}

@@ -149,7 +149,7 @@ CASE-5 — the viewer's ported model scores identically to the engine
 
 ---
 id: REQ-SEARCH-913
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -207,6 +207,11 @@ CASE-6 — --json lists the same matches
   Given  a query matching one requirement lexically
   When   `search --json` runs
   Then   it prints one JSON object whose `matches` hold that id, how it matched and its score
+
+CASE-7 — --json says why the result is empty
+  Given  a query no requirement matches
+  When   `search` and `search --json` run
+  Then   the JSON object's `matches` is empty and its `message` is the line `search` prints
 
 
 --------------------

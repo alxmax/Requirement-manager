@@ -2928,7 +2928,7 @@ class MemberHashPerDefinition(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-
             h, _ = self._hashes(d, "# implements: REQ-A-001\nVALUE = 1\n")
         self.assertEqual(list(h.get("REQ-A-001", {})), ["src/mod.py"])
 
-    def test_crlf_does_not_read_as_drift(self):  # verifies: REQ-MEMBERDRIFT-982#CASE-2
+    def test_crlf_does_not_read_as_drift(self):  # verifies: REQ-MEMBERDRIFT-982#CASE-5
         """The span hash normalises line endings, as the whole-file hash already did —
         otherwise a Windows checkout reports every member as drifted."""
         with tempfile.TemporaryDirectory() as d:
@@ -3060,11 +3060,12 @@ class CasesCheck(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # tested-by: 
 class CasesOrphanCode(unittest.TestCase):  # tested-by: ARCH-ORPHANCODE-034  # tested-by: REQ-ORPHANCODE-888
     def test_only_program_extensions_considered(self):  # verifies: REQ-ORPHANCODE-888#CASE-2
         with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "big.go"), _BIG_PY)
-            _write(os.path.join(d, "big.txt"), _BIG_PY)
+            exts = (".py .js .ts .tsx .jsx .c .cc .cpp .h .hpp .java .go .rs .mjs .cjs .mts "
+                    ".cts .vue .svelte .cs .php .rb .kt .kts .swift .scala .ex .exs .dart").split()
+            for ext in exts + [".txt"]:
+                _write(os.path.join(d, "big_" + ext[1:] + ext), _BIG_PY)
             result = R.orphan_code_files(d, set())
-            self.assertIn("big.go", result)
-            self.assertNotIn("big.txt", result)
+            self.assertEqual({"big_" + e[1:] + e for e in exts}, set(result))
 
 
 class CasesVlevel037(unittest.TestCase):  # tested-by: REQ-VLEVEL-946

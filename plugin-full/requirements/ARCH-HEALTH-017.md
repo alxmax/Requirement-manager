@@ -138,7 +138,7 @@ CASE-4 — an open verify-intent question excludes a requirement from green
 
 ---
 id: REQ-HEALTH-858
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -192,6 +192,12 @@ CASE-5 — a retired requirement does not lower the score
   Given  one green requirement and one `deprecated` requirement
   When   `next` runs
   Then   the score is 100 and `deprecated` is 1
+
+CASE-6 — an open question or drift is enough to lose green
+  Given  a confirmed, covered and tested requirement with an open verify-intent question, and
+         separately one whose contract differs from the lock
+  When   `next` runs on each
+  Then   neither is counted green
 
 
 --------------------

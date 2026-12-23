@@ -147,6 +147,17 @@ class Mutation(unittest.TestCase):  # tested-by: REQ-MUTATION-1160 @integration
         self.assertEqual({"not run"}, {m["outcome"] for m in rec["mutants"]})
         self.assertIsNone(rec["score"])
 
+    def test_tests_that_do_not_load_the_module_refuse_to_score(self):
+        # verifies: REQ-MUTATION-1160#CASE-7
+        d = _repo(self, ADD, _test_file("add", "self.assertTrue(True)").replace(
+            "from calc import add\n",
+            "try:\n    from calc import add\nexcept RuntimeError:\n    add = None\n"))
+        rec = _report(d)
+        self.assertTrue(rec["guard"].startswith("canary"), rec["guard"])
+        self.assertIn("calc.py", rec["guard"])
+        self.assertEqual((2, 0), (rec["generated"], rec["ran"]))
+        self.assertEqual({"not run"}, {m["outcome"] for m in rec["mutants"]})
+
     def test_a_hanging_mutant_is_a_timeout_not_a_kill(self):
         # verifies: REQ-MUTATION-1160#CASE-5
         d = _repo(self, COUNTDOWN, _test_file(

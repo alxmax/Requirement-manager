@@ -394,7 +394,7 @@ CASE-3 — a file that cannot be read
 
 ---
 id: REQ-BUGS-1120
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -411,7 +411,7 @@ Every bullet below is binding.
 - `--module TEXT` keeps modules whose name contains the text, ignoring case, diacritics and punctuation, and `--prio` keeps one priority or a comma-separated list.
 - `--json` prints `{bugs, problems}`.
 - A `--module` that no module's name contains says so and lists the modules there are, rather than that no bug matches.
-- It writes nothing and exits 0, with or without bugs.
+- `ask --bugs` writes nothing and exits 0, with or without bugs.
 
 ## Cases
 CASE-1 — bugs print by module
