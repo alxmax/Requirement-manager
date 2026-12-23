@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `ROADMAP.md` is triaged: `Later` keeps 7 of 25 ideas, and one item leaves `Next`. The removed ones were shipped, repeated elsewhere, or waiting on something nobody has asked for.
 - Requirement texts answer open questions: thirteen cases are new, each with its test, four clauses say what the code does (the program-file extensions, C and C++ in member drift, a cache or a site page that cannot be written), three name their subject, and two statements about `review` that bind nothing moved to Context. No engine change.
 - `clarify` keeps asking about a gap of one clause: 3 of 20 such questions were real here, 11 of 20 in a consumer corpus (ADR-0108).
 - Publishing the map waits until GitHub lists the uploaded site and names it per attempt, so a slow list or a re-run no longer fails the deploy.

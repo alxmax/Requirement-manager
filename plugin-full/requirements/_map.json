@@ -30746,16 +30746,6 @@
       "section_date": null
     },
     {
-      "name": "`sync --release --apply` ticks the `ROADMAP.md` items whose requirement id matches a bar on the cut milestone",
-      "horizon": "next",
-      "req": "ARCH-RELEASE-072",
-      "unpark": null,
-      "done": false,
-      "category": "Planning and releasing",
-      "context": "",
-      "section_date": null
-    },
-    {
       "name": "`gate --strict` fails a stale plan (`REQ-PLANSTALE-1013`); bare `gate` stays warn-only",
       "horizon": "next",
       "req": "ARCH-RELEASE-072",
@@ -30806,126 +30796,6 @@
       "section_date": null
     },
     {
-      "name": "Checking separated from report generation: `gate` computes the verdict and nothing else, rendering lives outside the critical path",
-      "horizon": "later",
-      "req": "ARCH-CHECK-006",
-      "unpark": "a gate run is measured slower because of report code it does not need",
-      "done": false,
-      "category": "Engine surface",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "Configuration read into one explicit object instead of module globals mutated by `apply_config`",
-      "horizon": "later",
-      "req": "ARCH-CONFIG-060",
-      "unpark": "a config bug traced to a stale global",
-      "done": false,
-      "category": "Engine surface",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "Schema-upgrade fixtures: an engine upgrade keeps every confirmation unless the contract itself changed",
-      "horizon": "later",
-      "req": "ARCH-CHECK-006",
-      "unpark": "a consumer loses confirmations on an upgrade",
-      "done": false,
-      "category": "Engine surface",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "Compatibility aliases retired deliberately: inventory the consumers, publish the migration, then remove",
-      "horizon": "later",
-      "req": "ARCH-CMDREGISTRY-033",
-      "unpark": "an alias blocks a change",
-      "done": false,
-      "category": "Engine surface",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "The MCP tool list and the OpenAI schema generated from the same `COMMANDS` registry (ADR-0008)",
-      "horizon": "later",
-      "req": "ARCH-MCP-073",
-      "unpark": "the MCP freeze is lifted",
-      "done": false,
-      "category": "Engine surface",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "`sync --release` refuses a milestone whose own bars are not done (`plandrift.bar_done`), never over Now/Next items elsewhere in the plan",
-      "horizon": "later",
-      "req": "ARCH-RELEASE-072",
-      "unpark": "the done predicate is checked on five repositories it was not tuned on, with the false-block rate stated",
-      "done": false,
-      "category": "Planning and releasing",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "One release path in this repository: CI tags from `sync --release --json` (ADR-0040), or the docs stop saying the plan cuts the tag",
-      "horizon": "later",
-      "req": "ARCH-RELEASE-072",
-      "unpark": "the maintainer picks one",
-      "done": false,
-      "category": "Planning and releasing",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "`cadence` accepts `every: day` (working days) and `every: none` (milestones only)",
-      "horizon": "later",
-      "req": "REQ-PLANCADENCE-1000",
-      "unpark": "with the milestone-not-bar guidance in `docs/planning.md`, a consumer plan still ships more than one version a week",
-      "done": false,
-      "category": "Planning and releasing",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "The portability matrix shrinks to 3.9 and 3.12 on one OS once `release` no longer needs every cell",
-      "horizon": "later",
-      "req": "ARCH-PYFLOOR-040",
-      "unpark": "CI minutes become a constraint",
-      "done": false,
-      "category": "CI of this repository",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "RM032's tree checks become an error under `--strict`",
-      "horizon": "later",
-      "req": "REQ-TRACE-934",
-      "unpark": "`gate --full --strict` with them is run on this corpus and two consumer corpora, and the count per check is recorded in a record superseding ADR-0064's warn-only clause",
-      "done": false,
-      "category": "Requirement levels",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "The fan-out band is read on the drafts `init` writes, not only through its write-time note",
-      "horizon": "later",
-      "req": "REQ-FANOUT-852",
-      "unpark": "lint with drafts included is run on a fresh `init` of two consumer repos and on this corpus, counting the over-band parents and the findings it adds",
-      "done": false,
-      "category": "Requirement levels",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "Template repo `hello-reqmap`: \"Use this template\" produces a gate that passes",
-      "horizon": "later",
-      "req": "ARCH-INIT-012",
-      "unpark": "an evaluator reports that `init` left them stranded",
-      "done": false,
-      "category": "Adoption",
-      "context": "",
-      "section_date": null
-    },
-    {
       "name": "Several code folders in one check (`--code` repeated, or a list in `_config.json`)",
       "horizon": "later",
       "req": "ARCH-SCAN-002",
@@ -30936,40 +30806,10 @@
       "section_date": null
     },
     {
-      "name": "YAML requirement sources",
-      "horizon": "later",
-      "req": "ARCH-CUSTOMTRACE-077",
-      "unpark": "a second independent corpus needs YAML; the reader names its supported grammar in an ADR, reports a `file:line` problem per unsupported construct, and takes a block scalar's title from its folded text, not its first raw line",
-      "done": false,
-      "category": "Checking an existing repository",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "Clarify questions with answer options saved and read by `sync`",
-      "horizon": "later",
-      "req": "ARCH-CLARIFY-062",
-      "unpark": "one real audit run with sources has happened, an answer rate is measured over five audits, a record supersedes ADR-0058's choice, and each saved answer carries its rule and its clause's hash so a changed clause reopens it. Until then the skill offers the options and the person edits the requirement",
-      "done": false,
-      "category": "Checking an existing repository",
-      "context": "",
-      "section_date": null
-    },
-    {
       "name": "A doctor that reports, per assistant, which of skill, MCP config and instructions is present, with the fix",
       "horizon": "later",
       "req": "ARCH-INIT-012",
       "unpark": "the Copilot matrix passes and a person reports a setup they could not diagnose from the guide",
-      "done": false,
-      "category": "Checking an existing repository",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "Audit packets for parallel reviewers (`--audit-plan --batches N`) and an ingest check",
-      "horizon": "later",
-      "req": "ARCH-AUDITRUN-076",
-      "unpark": "a recorded session of 30 or more requirements shows the hand step costs over 5 minutes each; ingest only validates and never writes `_audit.json`, a packet carries its contract hash and capped code, run 2 is a separate packet in a seeded order, and ADR-0076's k/n with Wilson intervals stays as it is",
       "done": false,
       "category": "Checking an existing repository",
       "context": "",
@@ -30996,26 +30836,6 @@
       "section_date": null
     },
     {
-      "name": "RO search: rank on inflections, not on literal matches",
-      "horizon": "later",
-      "req": null,
-      "unpark": "a reader from outside the repo who uses the viewer in RO",
-      "done": false,
-      "category": "Viewer",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "A day-wide view for a short plan: the default day width follows the shortest bar, so one-day versions sit on one row",
-      "horizon": "later",
-      "req": "REQ-PLANSTACK-1012",
-      "unpark": "a one-version-a-day plan rendered at the current day width and at a day-view width shows fewer rows and no overlapping labels in the day view",
-      "done": false,
-      "category": "Viewer",
-      "context": "",
-      "section_date": null
-    },
-    {
       "name": "A fingerprint of the vendored `_map_viewer.html` (line endings normalised, data block removed), reported by `gate --audit` when it differs",
       "horizon": "later",
       "req": "ARCH-VIEWER-007",
@@ -31030,16 +30850,6 @@
       "horizon": "later",
       "req": "REQ-REVISION-1158",
       "unpark": "every CI checkout of this repository fetches tags, so the committed map and the history read the same releases",
-      "done": false,
-      "category": "Requirement history",
-      "context": "",
-      "section_date": null
-    },
-    {
-      "name": "The history follows an old id into the file it was renamed from, by its stem and number (ADR-0098)",
-      "horizon": "later",
-      "req": "REQ-REVISION-1158",
-      "unpark": "a second request to see a requirement's history from before a rename",
       "done": false,
       "category": "Requirement history",
       "context": "",
@@ -33795,13 +33605,6 @@
         "roadmap": "The German viewer text is read by a native reader. Done when: each correction lands in `app/src/lib/i18n.de.js`, and the smoke check that every language translates the same strings still passes",
         "req": "REQ-VIEWER-943",
         "progress": 0
-      },
-      {
-        "title": "sync --release --apply ticks the shipped ROADMAP items",
-        "start": "2026-12-21",
-        "end": "2026-12-22",
-        "lane": "Feature",
-        "req": "ARCH-RELEASE-072"
       },
       {
         "title": "gate --strict fails a stale plan",

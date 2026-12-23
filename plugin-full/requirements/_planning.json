@@ -94,13 +94,6 @@
       "progress": 0
     },
     {
-      "title": "sync --release --apply ticks the shipped ROADMAP items",
-      "lane": "Feature",
-      "start": "2026-12-21",
-      "end": "2026-12-22",
-      "req": "ARCH-RELEASE-072"
-    },
-    {
       "title": "gate --strict fails a stale plan",
       "lane": "Feature",
       "start": "2026-12-22",
