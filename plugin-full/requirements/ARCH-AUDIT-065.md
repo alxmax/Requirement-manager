@@ -293,6 +293,16 @@ CASE-3 — the tail is report-only
   When   `sync` completes
   Then   the exit code and the files written are exactly what they were without the tail
 
+CASE-4 — a style warning alone prints nothing
+  Given  a levelled corpus whose only finding is a style warning
+  When   `sync` completes
+  Then   no advisory tail is printed
+
+CASE-5 — a rung the engine proposed is counted
+  Given  a levelled corpus with one requirement marked `level_source: auto`
+  When   `sync` completes
+  Then   the tail says one levelled requirement still carries the proposed rung
+
 --------------------
 
 

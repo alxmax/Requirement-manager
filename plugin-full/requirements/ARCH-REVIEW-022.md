@@ -107,15 +107,11 @@ Every bullet below is binding.
   or regenerates the plan or any AI sidecar.
 - `gate` behaves identically whether or not an AI sidecar (`requirements/_ai_review.md`) is
   present.
-- The AI pass is non-deterministic and advisory: its findings carry an unbounded false-positive
-  rate. The near-zero-false-positive property comes from MANDATORY human review of each
+- The near-zero-false-positive property comes from MANDATORY human review of each
   `suggested_rewrite`, not from any LLM confidence value (which is uncalibrated triage only).
 - The AI consumer (the `requirement-quality-review` skill) writes findings to a separate,
   clearly-labelled "AI — advisory (non-deterministic)" sidecar — never `_findings.md` (which
   stays deterministic) and never the gate — and never auto-edits a requirement.
-- `review` is distinct from `show`: `show` is a human single-requirement dossier; `review` is a
-  machine corpus plan with structural anchors, a coverage summary and category guidance for an
-  out-of-band AI consumer — a different audience and shape, so they are not merged.
 - `review <ID>` with an unknown id fails closed: it exits 1 and prints an error, never a
   misleadingly empty plan that could be mistaken for "nothing to review".
 
@@ -158,4 +154,12 @@ CASE-7 — the plan reads verify intent and delegated clauses as the other surfa
   When   `review` runs on each
   Then   `verify_intent` holds only the open question, and `more_contract_than_acceptance`
          is false for the second
+
+## Context
+**Notes**
+- The AI pass is non-deterministic and advisory: its findings carry an unbounded false-positive
+  rate, which is why a person reviews each one.
+- `review` is distinct from `show`: `show` is a human single-requirement dossier; `review` is a
+  machine corpus plan with structural anchors, a coverage summary and category guidance for an
+  out-of-band AI consumer — a different audience and shape, so they are not merged.
 

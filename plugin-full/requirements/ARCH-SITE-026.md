@@ -97,11 +97,11 @@ Every bullet below is binding.
 - The `nav` region emits a link only when its target resolves: Live Map when a sibling
   `map.html` exists, GitHub when a git remote resolves. A missing git remote, missing
   artifact, or non-checkout never raises.
-- `init`, unless `--no-site` is given, runs a best-effort site step after `map`:
+- `init`, unless `--no-site` is given, runs a site step after `map`:
   refreshes `nav`+`stats` in `docs/architecture.html` if it exists, else scaffolds it plus a
   Pages signal (`.nojekyll` + an `index.html` redirect, each only when absent — an
-  existing `index.html` is never overwritten). A failure in this step does not abort
-  `init`.
+  existing `index.html` is never overwritten). A failure in this step prints one note and
+  changes neither what `init` drafted nor its exit code.
 - `site_stale` names the site page when its on-disk `stats` region differs from a fresh
   render. The `nav` region and the `engine` cell are excluded (the first embeds the
   fork-specific repo URL, the second moves on every engine bump). A page that was never

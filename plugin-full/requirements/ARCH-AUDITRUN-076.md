@@ -153,6 +153,11 @@ CASE-5 — a wrong-typed container is named, not a crash
   When   `gate` and `gate --audit` run
   Then   one `INPUT:audit` warning names the container and neither command raises
 
+CASE-6 — an uncontradicted `ok` counts, until a person decides `M`
+  Given  a requirement labelled `ok` in two runs, with no decision
+  When   the audit is reported, before and after a person decides `M` for it
+  Then   it counts as one `ok` and nothing undecided, then as one `M` and no `ok`
+
 
 ---
 id: REQ-AUDITRUN-1107
@@ -303,3 +308,8 @@ CASE-3 — no audit, no change
   Given  no `_audit.json`
   When   `ask --review REQ-A --json` runs
   Then   the output has no `audit` key and the requirement no `in_plan`
+
+CASE-4 — the server's review carries the same
+  Given  a plan whose ranked set holds REQ-A
+  When   the MCP tool `reqmap_review` is called for REQ-A
+  Then   its `audit` and `in_plan` equal those of `ask --review REQ-A --json`

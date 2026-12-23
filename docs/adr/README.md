@@ -118,6 +118,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0105](0105-release-spans-are-not-compared-for-freshness.md) | A release's span is left out of the map's freshness check | Accepted |
 | [0106](0106-the-line-ceiling-moves-to-23500.md) | The line ceiling moves to 23,500 | Accepted |
 | [0107](0107-a-draft-holds-no-placeholder-and-a-test-gets-none.md) | A draft holds no placeholder, and a test file gets no draft | Accepted |
+| [0108](0108-clause-without-case-keeps-its-one-clause-gap.md) | `clause-without-case` keeps asking at a gap of one | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

@@ -737,7 +737,7 @@ Every bullet below is binding.
 - `gate --risk` prints it first, and a call with no verb prints the same lines.
 - A call counts as having no verb only when every argument is a workspace flag or its
   value; any other word reaches the parser, so a retired verb is still refused by name.
-- It adds no gate rule, writes no file and does not change an exit code.
+- The Next block adds no gate rule, writes no file and does not change an exit code.
 
 ## Cases
 CASE-1 — a stale map is answered with sync, and the bare call still fails

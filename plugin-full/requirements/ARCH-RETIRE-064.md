@@ -153,6 +153,11 @@ CASE-5 — `--json` keeps stdout one document
   When   `retire --apply --json` runs on each
   Then   stdout parses as JSON both times, the second naming the refusal under `refused`
 
+CASE-6 — a refusal and an unknown id exit 1
+  Given  a requirement with one live dependent, and separately an id no requirement has
+  When   `retire --apply` runs on each without `--force`
+  Then   both exit 1, and the requirement file is unchanged
+
 ---
 id: REQ-RETIRE-962
 status: confirmed
@@ -269,6 +274,16 @@ CASE-4 — a single id is unchanged
   Given  one requirement nothing points at
   When   `retire` runs on it alone
   Then   the output carries no batch ordering line
+
+CASE-5 — a cycle inside the batch loses no member
+  Given  requirements A and B, each declaring `depends_on` on the other
+  When   the order of the batch A and B is computed
+  Then   it holds both
+
+CASE-6 — two requirements of one module file are both cut, and nothing else
+  Given  a module file holding A, B and C, in that order
+  When   `retire --delete --apply` runs on A and B together
+  Then   the file holds C exactly as it was, and neither A nor B
 
 ---
 id: REQ-RETIRE-1130

@@ -180,6 +180,28 @@ class RequirementSources(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1113 
         self.assertIn("INPUT:requirements", out)
         self.assertIn("nowhere/**/*.txt", out)
 
+    def test_an_id_two_sources_hold_is_named(self):
+        # verifies: REQ-CUSTOMTRACE-1113#CASE-4
+        out = _run(_repo(self, {"REQUIREMENT_SOURCES": [
+            TEXT_SOURCE, dict(TEXT_SOURCE, glob="modules/brake/**/*.txt")]}), "gate")
+        self.assertEqual(1, out.returncode, out.stdout + out.stderr)
+        named = [ln for ln in out.stdout.splitlines() if "INPUT:requirements" in ln]
+        self.assertTrue([ln for ln in named if "duplicate" in ln and "AB_CD12" in ln], named)
+
+    def test_status_and_owner_reach_every_requirement(self):
+        # verifies: REQ-CUSTOMTRACE-1113#CASE-7
+        src = dict(TEXT_SOURCE, status="draft", owner="supplier")
+        d = _repo(self, {"REQUIREMENT_SOURCES": [src]})
+        reqs = self._load(d, src)
+        self.assertEqual(3, len(reqs))
+        self.assertEqual({("draft", "supplier")},
+                         {(r["meta"]["status"], r["meta"]["owner"]) for r in reqs.values()})
+        for rid in reqs:
+            asked = json.loads(_run(d, "clarify", rid, "--json").stdout)
+            self.assertNotIn("error", asked)
+            self.assertEqual([], [q["rule"] for r in asked["requirements"]
+                                  for q in r["questions"] if "case" in q["rule"]])
+
     def test_generated_files_stay_put_and_a_source_is_not_untagged(self):
         # verifies: REQ-CUSTOMTRACE-1113#CASE-5
         d = _repo(self)

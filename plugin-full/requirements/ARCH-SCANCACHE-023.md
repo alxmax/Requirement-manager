@@ -89,8 +89,9 @@ Every bullet below is binding.
   is pruned (absent from the rewritten cache).
 - The cache is a PURE performance optimization: `scan_members(cache=True)` returns results
   byte-identical to `scan_members(cache=False)` for any consistent cache — same members, same order.
-- The cache fails open and best-effort: an absent, unreadable, or corrupt cache yields an
-  empty cache (full re-scan), and an unwritable cache directory never fails or alters the scan.
+- The cache fails open: an absent, unreadable, or corrupt cache yields an empty cache (full
+  re-scan), and a cache that cannot be written changes neither the scan's result nor the exit
+  code.
 
 ## Cases
 CASE-1 — cache sidecar is written only when --cache is passed

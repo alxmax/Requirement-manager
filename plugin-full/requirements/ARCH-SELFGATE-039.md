@@ -274,7 +274,7 @@ Every bullet below is binding.
 - After the copy it runs `sync` without `--accept-drift`, and only in a consumer whose gate,
   read with its previous engine, reports no RM018; otherwise it names the drifted ids and leaves
   the sync to that repo.
-- It uses `python3` only when it runs, else `python`, and reads a repo argument with a
+- `sync_reqmap.sh` uses `python3` only when it runs, else `python`, and reads a repo argument with a
   trailing slash as the same repo.
 
 ## Cases

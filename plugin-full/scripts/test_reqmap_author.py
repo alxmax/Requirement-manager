@@ -3108,7 +3108,16 @@ class Retire(unittest.TestCase):  # tested-by: ARCH-RETIRE-064  # tested-by: REQ
         self.assertNotIn("AREA-R-001", lock)
         self.assertIn("AREA-S-002", lock)
 
-    def test_unknown_id_exits_one(self):  # verifies: REQ-RETIRE-961#CASE-1
+    def test_a_live_dependent_refusal_exits_one(self):  # verifies: REQ-RETIRE-961#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(self._pair(d), "AREA-R-001.md")
+            before = open(path, encoding="utf-8").read()
+            code, out = self._run(d, do_apply=True)
+            self.assertEqual(before, open(path, encoding="utf-8").read())
+        self.assertEqual(1, code)
+        self.assertIn("AREA-D-003", out)
+
+    def test_unknown_id_exits_one(self):  # verifies: REQ-RETIRE-961#CASE-6
         with tempfile.TemporaryDirectory() as d:
             self._seed(d)
             code, _out = self._run(d, rid="NOPE-X-001")
@@ -3171,7 +3180,19 @@ class Retire(unittest.TestCase):  # tested-by: ARCH-RETIRE-064  # tested-by: REQ
             _code, out = self._run(d, rid=["AREA-R-001"])
         self.assertNotIn("in this order", out)
 
-    def test_a_cycle_inside_the_batch_keeps_every_member(self):
+    def test_two_blocks_of_one_module_file_are_both_cut(self):  # verifies: REQ-RETIRE-963#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "requirements", "MODULE.md")
+            last = _spec("AREA-T-006", ["`sync` writes."])
+            _write(path, "\n".join([_spec("AREA-R-001", ["`gate` writes."]),
+                                    _spec("AREA-D-003", ["`map` draws."]), last]))
+            code, _out = self._run(d, rid=["AREA-R-001", "AREA-D-003"], delete=True,
+                                   do_apply=True)
+            left = open(path, encoding="utf-8").read()
+        self.assertEqual(0, code)
+        self.assertEqual(last.strip(), left.strip())
+
+    def test_a_cycle_inside_the_batch_keeps_every_member(self):  # verifies: REQ-RETIRE-963#CASE-5
         # `gate` reports the cycle on its own; retire must not silently drop its members.
         with tempfile.TemporaryDirectory() as d:
             rd = self._seed(d, extra_files=False)
@@ -3491,6 +3512,18 @@ class BaselineInputs(unittest.TestCase):  # tested-by: ARCH-DRIFT-003  # tested-
                 self.assertEqual(1, len(hit), label)
                 self.assertIn("_memberlock.json", str(hit[0]), label)
                 self.assertEqual("error", hit[0]["severity"], label)
+
+    def test_an_older_member_lock_is_rebaselined_by_sync(self):
+        # verifies: REQ-MEMBERDRIFT-982#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            rq = self._baselined(d)
+            path = os.path.join(rq, "_memberlock.json")
+            _write(path, '{"_schema": 1, "members": {}}')
+            self.assertIn("RM016", self._rules(self._run(d)[1]))
+            self._run(d, update=True)
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(2, json.load(f)["_schema"])
+            self.assertNotIn("RM016", self._rules(self._run(d)[1]))
 
     def test_sync_preserves_an_unusable_contract_lock(self):
         # verifies: REQ-DRIFT-1103#CASE-1

@@ -157,7 +157,7 @@ CASE-6 — a heading with no content beneath it gets an empty-section warning
 
 ---
 id: REQ-LINT-864
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

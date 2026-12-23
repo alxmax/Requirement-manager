@@ -113,6 +113,11 @@ CASE-6 — a member not in git yet is skipped
   Then   the member is listed as skipped and the rest is scored; with the untracked test the
          baseline guard refuses, and neither run raises
 
+CASE-7 — tests that do not load the module refuse to score
+  Given  a traced test that still passes when the mutated module raises on import
+  When   `ask --mutation` runs for it
+  Then   the report names the canary guard and the module, and no mutant is run
+
 ## Context
 **Notes**
 - Out of scope on purpose (ADR-0100): a gate rule, a threshold or criticality field,
