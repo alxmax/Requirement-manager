@@ -116,7 +116,8 @@ COMMANDS = {
              ],
              "type": "bool",
              "help": "With --risk: report membership-tag coverage per "
-                     "directory."},
+                     "directory; with --since too, the new public Python "
+                     "functions no requirement names."},
             {"name": "strict", "flag": "--strict",
              "consumer": [
                  "plugin-full/skills/requirement-manager/SKILL.md",
@@ -133,7 +134,8 @@ COMMANDS = {
             {"name": "since", "flag": "--since",
              "consumer": "plugin-full/scripts/reqmap_engine/mcp.py", "type": "str",
              "help": "Scope the gate to requirements whose member files "
-                     "changed since this git ref (e.g. 'main', 'HEAD~1')."},
+                     "changed since this git ref (e.g. 'main', 'HEAD~1'), and "
+                     "list the confirmed ones whose code changed."},
             {"name": "no_lint", "flag": "--no-lint",
              "consumer": "check/action.yml", "type": "bool",
              "help": "Skip the requirement readability check."},

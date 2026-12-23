@@ -74,7 +74,7 @@
           },
           "untagged": {
             "type": "boolean",
-            "description": "With --risk: report membership-tag coverage per directory."
+            "description": "With --risk: report membership-tag coverage per directory; with --since too, the new public Python functions no requirement names."
           },
           "strict": {
             "type": "boolean",
@@ -86,7 +86,7 @@
           },
           "since": {
             "type": "string",
-            "description": "Scope the gate to requirements whose member files changed since this git ref (e.g. 'main', 'HEAD~1')."
+            "description": "Scope the gate to requirements whose member files changed since this git ref (e.g. 'main', 'HEAD~1'), and list the confirmed ones whose code changed."
           },
           "no_lint": {
             "type": "boolean",

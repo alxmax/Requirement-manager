@@ -208,3 +208,43 @@ CASE-5 — a file git ignores is not a gap
 - The fix is exclusion, not inclusion: counting a file that cannot be tagged puts the
   ceiling below 100% forever, and the author has no action that moves it. Excluding it and
   saying so leaves a number that reaching is possible and means something.
+
+---
+id: REQ-COVERAGE-1173
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-COVERAGE-029]
+---
+
+# A new function in a tagged file is not hidden by the file's tag
+
+## Description
+> Coverage counts files. A function added to a file that already carried a tag was named by no
+> report, although no requirement said anything about it.
+
+Every bullet below is binding.
+- `gate --risk --untagged` gives the number of public top-level Python functions and classes that
+  sit in a tagged file, hold no tag, and whose name is in no requirement's body.
+- With `--since REF` it also lists the ones absent from the same file where the branch left REF,
+  at most 10, then the count of the rest.
+- A name that starts with `_`, a test file, and a file in another language are left out.
+- The report exits 0 and adds no gate finding.
+
+## Cases
+CASE-1 — the added function is the only one listed
+  Given  a tagged file with a function no requirement names, committed, and a function `cancel`
+         added to it afterwards
+  When   `gate --risk --untagged --since HEAD` runs
+  Then   it exits 0, counts 2, and lists `cancel` alone
+
+CASE-2 — a mention, a tag or a leading underscore keeps a function out
+  Given  a tagged file with one new function named in a requirement, one holding a tag, and one
+         called `_helper`
+  When   `gate --risk --untagged --since HEAD` runs
+  Then   none of the three is listed
+
+## Context (non-binding)
+Measured on 2026-12-23 over 96 commits in two other repositories: 18 public functions would have
+been listed, 12 of them used from outside their file. With private helpers it would have been 63.

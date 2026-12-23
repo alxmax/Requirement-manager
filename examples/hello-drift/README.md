@@ -19,7 +19,7 @@ WARN  RM018 HELLO-GREET-001: DRIFT — contract changed since lock; re-check 1 m
 
 1 requirements (1 confirmed, 0 legacy-schema), 1 members, 0 errors, 1 warnings.
 ...
-gate: PASS — link sync + drift + test links, readability, map freshness (advice: `gate --full`).
+gate: PASS — link sync + drift + test links, readability, map freshness; 1 confirmed, 0 draft (text not enforced) (advice: `gate --full`).
 ```
 
 The spec moved ahead of the code, and the gate names the file to re-check. Drift is a

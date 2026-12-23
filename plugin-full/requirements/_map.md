@@ -1,8 +1,8 @@
 ---
-engine: 2026-12-23.3
-nodes: 398
+engine: 2026-12-23.4
+nodes: 401
 edges: 132
-design pass-rate: 95% (150/158 source files without a design candidate)
+design pass-rate: 95% (151/159 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -158,10 +158,12 @@ graph LR
     REQ_CMDREGISTRY_1085["Help is rendered from the registry, one verb at a time<br><small>REQ-CMDREGISTRY-1085</small>"]
     REQ_CMDREGISTRY_1162["A flag v9.0.0 removes says so on 8.x<br><small>REQ-CMDREGISTRY-1162</small>"]
     REQ_CMDREGISTRY_1169["A refused call and an empty check say what happened<br><small>REQ-CMDREGISTRY-1169</small>"]
+    REQ_CMDREGISTRY_1174["The verdict line says how much it holds the code to<br><small>REQ-CMDREGISTRY-1174</small>"]
     REQ_CONFIG_949["Reading and applying '_config.json'<br><small>REQ-CONFIG-949</small>"]
     REQ_CONTEXT_835["One Context section replaces three near-synonymous headings<br><small>REQ-CONTEXT-835</small>"]
     REQ_COVERAGE_836["Counting untagged code as a read-only signal<br><small>REQ-COVERAGE-836</small>"]
     REQ_UNTAGGEDSET_1007["Two untagged reports, one list<br><small>REQ-UNTAGGEDSET-1007</small>"]
+    REQ_COVERAGE_1173["A new function in a tagged file is not hidden by the file's tag<br><small>REQ-COVERAGE-1173</small>"]
     REQ_CUSTOMTRACE_1110["Extra tag forms<br><small>REQ-CUSTOMTRACE-1110</small>"]
     REQ_CUSTOMTRACE_1112["Test files by the repository's own naming<br><small>REQ-CUSTOMTRACE-1112</small>"]
     REQ_CUSTOMTRACE_1113["Requirements kept as text, HTML or Markdown, in any folders<br><small>REQ-CUSTOMTRACE-1113</small>"]
@@ -253,6 +255,7 @@ graph LR
     REQ_MEMBERDRIFT_982["The member hash keys on the tagged definition<br><small>REQ-MEMBERDRIFT-982</small>"]
     REQ_MEMBERDRIFT_1134["A tag above a definition owns it<br><small>REQ-MEMBERDRIFT-1134</small>"]
     REQ_MEMBERDRIFT_1140["C and C++ definitions key member drift<br><small>REQ-MEMBERDRIFT-1140</small>"]
+    REQ_MEMBERDRIFT_1172["The code a branch changed is listed until it merges<br><small>REQ-MEMBERDRIFT-1172</small>"]
     REQ_MUTATION_1160["'ask --mutation' scores one requirement's traced tests against small changes to its code<br><small>REQ-MUTATION-1160</small>"]
     REQ_NEW_881["Stamping a fresh requirement file from a template<br><small>REQ-NEW-881</small>"]
     REQ_NEW_882["Refusing to clobber, and a scaffold that lints clean<br><small>REQ-NEW-882</small>"]
@@ -558,8 +561,8 @@ graph LR
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine___init___py_12
   f_plugin_full_scripts_reqmap_engine_gate_py_28_387["plugin-full/scripts/reqmap_engine/gate.py:28-387"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_28_387
-  f_plugin_full_scripts_reqmap_engine_locks_py_293_446["plugin-full/scripts/reqmap_engine/locks.py:293-446"]
-  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_293_446
+  f_plugin_full_scripts_reqmap_engine_locks_py_298_451["plugin-full/scripts/reqmap_engine/locks.py:298-451"]
+  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_298_451
   f_plugin_full_scripts_reqmap_engine_mapjson_py_10["plugin-full/scripts/reqmap_engine/mapjson.py:10"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_mapjson_py_10
   f_plugin_full_scripts_reqmap_engine_model_py_235["plugin-full/scripts/reqmap_engine/model.py:235"]
@@ -587,8 +590,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_registry_py_15_50["plugin-full/scripts/reqmap_engine/registry.py:15-50"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_registry_py_15_50
   ARCH_CONFIG_060["Per-repo configuration file<br><small>ARCH-CONFIG-060</small>"]
-  f_plugin_full_scripts_reqmap_py_351["plugin-full/scripts/reqmap.py:351"]
-  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_351
+  f_plugin_full_scripts_reqmap_py_361["plugin-full/scripts/reqmap.py:361"]
+  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_361
   f_plugin_full_scripts_test_reqmap_report_py_3365_6002["plugin-full/scripts/test_reqmap_report.py:3365-6002"]
   ARCH_CONFIG_060 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3365_6002
   f_plugin_full_scripts_reqmap_engine_config_py_310_418["plugin-full/scripts/reqmap_engine/config.py:310-418"]
@@ -653,8 +656,8 @@ graph LR
   ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_56_3069
   f_plugin_full_scripts_test_reqmap_scan_py_1517["plugin-full/scripts/test_reqmap_scan.py:1517"]
   ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1517
-  f_plugin_full_scripts_reqmap_engine_locks_py_13_229["plugin-full/scripts/reqmap_engine/locks.py:13-229"]
-  ARCH_DRIFT_003 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_13_229
+  f_plugin_full_scripts_reqmap_engine_locks_py_13_234["plugin-full/scripts/reqmap_engine/locks.py:13-234"]
+  ARCH_DRIFT_003 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_13_234
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_21_69["plugin-full/scripts/reqmap_engine/rulesrepo.py:21-69"]
   ARCH_DRIFT_003 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_21_69
   f_plugin_full_scripts_reqmap_engine_sections_py_261["plugin-full/scripts/reqmap_engine/sections.py:261"]
@@ -813,10 +816,10 @@ graph LR
   ARCH_MEMBERDRIFT_027 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_329
   f_plugin_full_scripts_reqmap_engine_bracedefs_py_16["plugin-full/scripts/reqmap_engine/bracedefs.py:16"]
   ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_bracedefs_py_16
-  f_plugin_full_scripts_reqmap_engine_locks_py_132_382["plugin-full/scripts/reqmap_engine/locks.py:132-382"]
-  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_132_382
-  f_plugin_full_scripts_reqmap_engine_memberspans_py_5_64["plugin-full/scripts/reqmap_engine/memberspans.py:5-64"]
-  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_memberspans_py_5_64
+  f_plugin_full_scripts_reqmap_engine_locks_py_132_387["plugin-full/scripts/reqmap_engine/locks.py:132-387"]
+  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_132_387
+  f_plugin_full_scripts_reqmap_engine_memberspans_py_5_71["plugin-full/scripts/reqmap_engine/memberspans.py:5-71"]
+  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_memberspans_py_5_71
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_89["plugin-full/scripts/reqmap_engine/rulesrepo.py:89"]
   ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_89
   ARCH_MUTATION_080["Requirement-linked mutation testing<br><small>ARCH-MUTATION-080</small>"]
@@ -851,8 +854,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_parse_py_9_130["plugin-full/scripts/reqmap_engine/parse.py:9-130"]
   ARCH_PARSE_001 -->|implements| f_plugin_full_scripts_reqmap_engine_parse_py_9_130
   ARCH_PIPE_046["A closed output pipe ends a command quietly<br><small>ARCH-PIPE-046</small>"]
-  f_plugin_full_scripts_reqmap_py_391_412["plugin-full/scripts/reqmap.py:391-412"]
-  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_391_412
+  f_plugin_full_scripts_reqmap_py_401_422["plugin-full/scripts/reqmap.py:401-422"]
+  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_401_422
   f_plugin_full_scripts_test_reqmap_gate_py_2635["plugin-full/scripts/test_reqmap_gate.py:2635"]
   ARCH_PIPE_046 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2635
   ARCH_PLANDRIFT_069["Plan items whose code has moved on without them<br><small>ARCH-PLANDRIFT-069</small>"]
@@ -1262,7 +1265,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>73 caps</small>"]
-  a_REQ["REQ<br><small>315 caps</small>"]
+  a_REQ["REQ<br><small>318 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH

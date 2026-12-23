@@ -81,7 +81,8 @@ The following region is generated from the command registry. Do not maintain it 
   that already has its requirements and tags is to be checked, one folder or several.
 - [Prose buckets](references/prose-buckets.md): before drafting from documentation.
 - [CI and hooks](references/ci.md): wire the gate locally and in CI.
-- [Auditing a requirement](references/audit.md): when auditing a traced repository with an assistant.
+- [Filling drafts](references/filling-drafts.md): after `init`, before a person reads the drafts.
+- [Auditing a requirement](references/audit.md): before a merge that changed code, and when auditing a traced repository with an assistant.
   The published action is `alxmax/requirement-manager/check@v9`.
 - [MCP](references/mcp.md), [project site](references/site.md),
   [releases and legacy code](references/releasing-and-legacy.md): read when that task applies.

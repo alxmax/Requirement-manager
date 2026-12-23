@@ -12,6 +12,16 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.1.0` — 2026-12-23
+
+**Code that changed under a confirmed requirement stays visible until it merges, and the assistant fills the drafts `init` leaves.**
+
+- **`gate --since REF` lists the confirmed requirements whose code changed**, compared with the baseline committed at REF. `sync` named such code once; after a second `sync`, even `gate --strict` said nothing. The verdict does not change.
+- **The gate's last line counts what it holds the code to**: `359 confirmed, 0 draft (text not enforced)`. A repository of empty drafts no longer looks checked.
+- **`gate --risk --untagged` counts public Python functions no requirement names** in files that already carry a tag, and with `--since REF` lists the new ones.
+- **The skill fills drafts.** After `init`, the assistant writes clauses and cases from the code and its tests, gives the source of each clause, and asks where they disagree. The status stays `draft`.
+- **The skill reviews before a merge**: the first 5 requirements of that list, clause by clause.
+
 ## plugin `v9.0.0` — 2026-12-23
 
 **Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews.**

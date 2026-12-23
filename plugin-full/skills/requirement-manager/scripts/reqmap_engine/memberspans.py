@@ -21,9 +21,16 @@ def _py_def_spans(path):
         return None
     try:
         with open(path, encoding="utf-8-sig", errors="ignore") as f:
-            text = f.read()
+            return _py_spans_text(f.read())
+    except OSError:
+        return None
+
+
+def _py_spans_text(text):  # implements: REQ-MEMBERDRIFT-982
+    """`_py_def_spans` for text already read, such as an older commit's."""
+    try:
         tree = ast.parse(text)
-    except (OSError, SyntaxError, ValueError):
+    except (SyntaxError, ValueError):
         return None
     lines, out = text.split("\n"), []   # ast counts no form feed as a line
     for n in tree.body:

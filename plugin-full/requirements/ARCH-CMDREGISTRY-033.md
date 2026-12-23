@@ -461,3 +461,33 @@ CASE-3 — the bug register stands apart
   Given  the command registry
   When   the full help of `sync` and `ask` and the command table are rendered
   Then   each lists the bug flags after the heading and every other flag before it
+
+---
+id: REQ-CMDREGISTRY-1174
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-CMDREGISTRY-033]
+---
+
+# The verdict line says how much it holds the code to
+
+## Description
+> A repository whose every requirement was an empty draft got the same PASS as a finished one.
+
+Every bullet below is binding.
+- The last line of a text `gate` with at least one requirement gives the number of `confirmed`
+  requirements and the number of `draft` ones, and says that a draft's text is not enforced.
+- The counts change neither the verdict nor the exit code.
+
+## Cases
+CASE-1 — a corpus of drafts
+  Given  a repository with 2 draft requirements and no other
+  When   `gate` runs
+  Then   it exits 0 and its last line holds `PASS` and `0 confirmed, 2 draft`
+
+CASE-2 — a failing gate counts too
+  Given  a repository with 1 confirmed requirement that no code implements
+  When   `gate` runs
+  Then   it exits 1 and its last line holds `FAIL` and `1 confirmed, 0 draft`

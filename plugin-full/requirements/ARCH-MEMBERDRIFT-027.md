@@ -360,3 +360,48 @@ CASE-5 — a repository with no C/C++ member never loads the reader
   Given  a repository whose only member is a Python file
   When   member hashes are computed in a fresh interpreter
   Then   `reqmap_engine.bracedefs` is not in `sys.modules`
+
+---
+id: REQ-MEMBERDRIFT-1172
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-MEMBERDRIFT-027]
+---
+
+# The code a branch changed is listed until it merges
+
+## Description
+> `sync` names changed code once and records it. After a second `sync` even `gate --strict`
+> passed on code that broke a confirmed clause, and nothing said which requirement to read.
+
+Every bullet below is binding.
+- `gate --since REF` lists each `confirmed` requirement with a member whose hash differs from,
+  or is missing against, the `_memberlock.json` committed where the branch left REF.
+- A `sync` run after the change does not shorten the list.
+- The list holds at most 10 requirements, most changed members first, then the count of the rest.
+- The list changes neither the verdict nor the exit code, and is not part of `--json`.
+- When that commit holds no readable `_memberlock.json`, `gate --since REF` says that it cannot
+  list them.
+
+## Cases
+CASE-1 — two syncs hide nothing
+  Given  a committed baseline, then a commit on a branch that changes a confirmed requirement's
+         function, with `sync` run twice before it
+  When   `gate --strict --since main` runs
+  Then   it exits 0 and lists that requirement with `file#function`
+
+CASE-2 — unchanged code is not listed
+  Given  the same branch and a second confirmed requirement whose code did not change
+  When   `gate --since main` runs
+  Then   the second requirement is not in the list
+
+CASE-3 — no baseline at the ref
+  Given  a ref whose commit has no `_memberlock.json`
+  When   `gate --since` runs against it
+  Then   it prints `No member baseline` and the exit code is the verdict's
+
+## Context (non-binding)
+A definition tagged by several requirements has no hash of its own (REQ-MEMBERDRIFT-879), so
+the list cannot hold it; the output says so.
