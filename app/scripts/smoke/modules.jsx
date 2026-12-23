@@ -98,6 +98,41 @@ test("modules: one button opens every group, then closes every group",
     && groupsOf(pressed(false)).every((g) => !g.open)
     && pressed(false).includes("Expand all"));
 
+// ---- two system needs or more: they are the modules ------------------------
+const sys = (id, title, up = []) => node(id, title, { level: "system", satisfies: up });
+const arch = (id, title, up) => node(id, title, { level: "architecture", satisfies: up });
+const code = (id, up, signal = "untested") => node(id, id,
+  { level: "code", satisfies: [up], risks: [{ signal }] });
+const NEEDS = [
+  sys("SYS-ROOT-1", "The shop"), sys("SYS-SELL-2", "Selling", ["SYS-ROOT-1"]),
+  sys("SYS-SHIP-3", "Shipping", ["SYS-ROOT-1"]),
+  arch("ARCH-CART-4", "Cart", ["SYS-SELL-2"]), arch("ARCH-PAY-5", "Payments", ["SYS-SELL-2"]),
+  arch("ARCH-BOX-6", "Boxes", ["SYS-SHIP-3"]), arch("ARCH-LOOSE-7", "Loose", []),
+  code("REQ-CART-8", "ARCH-CART-4"), code("REQ-PAY-9", "ARCH-PAY-5", "unimplemented"),
+  code("REQ-BOX-10", "ARCH-BOX-6"), code("REQ-LOOSE-11", "ARCH-LOOSE-7"),
+];
+adoptMapExport({ nodes: NEEDS });
+const byNeed = groupsOf(problems()); // the page's own list, in its own order
+// verifies: REQ-VIEWER-1167#CASE-7
+test("modules: with two needs, rows sit under the nearest one, never the root",
+  byNeed.map((g) => g.name).join("|") === "Selling|Loose|Shipping|The shop"
+    && byNeed[0].head.endsWith("ERROR 1 WARN 4")
+    && byNeed[1].body.includes("REQ-LOOSE-11")
+    // the root's group holds only the root's own row
+    && byNeed[3].head.endsWith("WARN 1") && byNeed[3].body.includes("SYS-ROOT-1"));
+// verifies: REQ-VIEWER-1167#CASE-7
+test("modules: inside a need the ERROR is listed before the WARN",
+  byNeed[0].body.indexOf("REQ-PAY-9") >= 0
+    && byNeed[0].body.indexOf("REQ-PAY-9") < byNeed[0].body.indexOf("REQ-CART-8"));
+// verifies: REQ-VIEWER-1167#CASE-1
+test("modules: a root over one need, or needs with nothing below, change nothing",
+  [NEEDS.filter((r) => !["SYS-SHIP-3", "ARCH-BOX-6", "REQ-BOX-10"].includes(r.id)),
+    [...TREE, sys("SYS-IDLE-9", "Idle")]]
+    .every((reqs) => {
+      const id = reqs.find((r) => r.level === "code").id;
+      return moduleFinder(reqs)(id).key.startsWith("ARCH-CART-");
+    }));
+
 adoptMapExport({ nodes: AREAS });
 // verifies: REQ-VIEWER-1167#CASE-4
 test("modules: with no levels, two areas are the modules",
