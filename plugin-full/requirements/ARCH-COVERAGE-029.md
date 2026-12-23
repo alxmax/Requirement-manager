@@ -211,7 +211,7 @@ CASE-5 — a file git ignores is not a gap
 
 ---
 id: REQ-COVERAGE-1173
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

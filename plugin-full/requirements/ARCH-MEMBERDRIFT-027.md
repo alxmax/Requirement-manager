@@ -363,7 +363,7 @@ CASE-5 — a repository with no C/C++ member never loads the reader
 
 ---
 id: REQ-MEMBERDRIFT-1172
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

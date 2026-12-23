@@ -464,7 +464,7 @@ CASE-3 — the bug register stands apart
 
 ---
 id: REQ-CMDREGISTRY-1174
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
