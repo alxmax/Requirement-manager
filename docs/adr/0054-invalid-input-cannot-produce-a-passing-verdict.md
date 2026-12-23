@@ -13,7 +13,7 @@ baseline and a corrupt existing baseline are different states.
 The first draft of this record made a bad `_config.json` fatal for every command.
 That turns a one-key typo into a red build for every consumer on upgrade, the
 `mcp` server included, which this repository's rule treats as a breaking change
-for an `@v8` pin.
+for an `@v9` pin.
 
 ## Decision
 

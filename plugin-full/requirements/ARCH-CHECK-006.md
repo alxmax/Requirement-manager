@@ -674,7 +674,7 @@ lint_exempt: [file-spread]
 
 Every bullet below is binding.
 - `sync` writes the map whatever the gate's verdict, and exits with the gate's code.
-- On a failing gate, `sync` writes only the map: the findings digest, the site page and the
+- On a failing gate, `sync` writes only the map: the site page and the
   advisories wait for a passing one. It says so on stderr and names no verb that does not exist.
 - The map's health record carries the gate's error lines (RM001, RM002, RM003, RM006), empty
   when there are none.
@@ -697,9 +697,9 @@ CASE-2 — the map carries the gate's lines
   Then   the map's health record has one error and its line names the dangling id
 
 CASE-3 — only the map is rebuilt on failure
-  Given  the same corpus and `--findings`
+  Given  the same corpus and a `docs/architecture.html` with an old `stats` region
   When   `sync` runs
-  Then   `_map.json` exists and `_findings.md` does not
+  Then   `_map.json` exists and the page is byte-identical
 
 CASE-4 — a clean map lists no gate error
   Given  a corpus whose gate passes

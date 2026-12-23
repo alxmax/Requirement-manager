@@ -2,7 +2,7 @@
 // tested-by: REQ-VIEWER-1152
 /* Render smoke test, part: the PDF and spreadsheet exports. Adopts what each
  * page needs, checks the buttons, the printed sheet and the workbook bytes,
- * then adopts the real export again with no audit and no bugs. */
+ * then adopts the real export again with no bugs. */
 import { renderToString } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -12,7 +12,6 @@ import { I18nProvider } from "../../src/lib/i18n.jsx";
 import { PrintSheet, paperTheme } from "../../src/lib/exportDoc.jsx";
 import { bugRows, questionRows, answerOptions } from "../../src/lib/exportRows.js";
 import { crc32, colName, xlsxBytes } from "../../src/lib/xlsx.js";
-import { AuditView } from "../../src/views/AuditView.jsx";
 import { ExplorerView } from "../../src/views/ExplorerView.jsx";
 import { ProblemsView } from "../../src/views/ProblemsView.jsx";
 import { QuestionsView, priorityOf } from "../../src/views/QuestionsView.jsx";
@@ -20,24 +19,12 @@ import { BugReport, BugsPanel, bugSheet } from "../../src/views/problems/BugsPan
 import { json, noop, test } from "./harness.jsx";
 
 const en = (el) => renderToString(<I18nProvider initialLocale="en">{el}</I18nProvider>);
-const AUDIT = {
-  plan: { date: "2026-11-22", seed: 7, ranked: 1, random: 0, key: "k", bands: {},
-    min_positives: 5 },
-  reviewed: { total: 1, ranked: 1, random: 0 },
-  counters: { B: 1 }, band: "not judged yet", problems: [],
-  rates: { precision: { k: 1, n: 1, lo: 0.2, hi: 1, judged: false },
-    miss_rate: { k: 0, n: 0, lo: null, hi: null, judged: false },
-    agreement: { k: 1, n: 1, lo: 0.2, hi: 1, judged: false } },
-  requirements: [{ id: "AUD-ONE-001", set: "ranked", state: "decided", runs: 2,
-    findings: [{ clause: 1, labels: ["bug"], counter: "B" }] }],
-};
 const bug = (ref, prio, extra = {}) => ({ id: `Payments:${ref}`, ref, module: "Payments",
   prio, date: "", title: `Title ${ref}`, estimated: false, where: "", why: "",
   source: "", file: "", ...extra });
 
-adoptMapExport({ health: json.health, design: json.design, audit: AUDIT });
+adoptMapExport({ health: json.health, design: json.design });
 const pdfButton = /<button[^>]*>(?:<svg[\s\S]*?<\/svg>)?\s*(?:<!-- -->)?\s*Export PDF/;
-const audit = en(<AuditView openSpec={noop} />);
 const health = en(<ProblemsView openSpec={noop} problems={[]} initialFilter="HEALTH" />);
 const design = en(<ProblemsView openSpec={noop} problems={[]} initialFilter="DESIGN" />);
 const questions = en(<QuestionsView openSpec={noop} />);
@@ -51,7 +38,7 @@ const printedBug = en(<BugReport keys={["Payments"]} scope=""
 const fullBugs = en(<BugsPanel added={[]} setAdded={noop} />);
 adoptMapExport({ repo: json.repo || null, bugs: [] });
 const emptyBugs = en(<BugsPanel added={[]} setAdded={noop} />);
-adoptMapExport({ audit: null, health: null, design: null });
+adoptMapExport({ health: null, design: null });
 
 // a stand-in for <html>: the attribute calls usePrinting makes
 const root = { attrs: { "data-theme": "dark" },
@@ -81,8 +68,8 @@ const text = new TextDecoder("latin1").decode(bytes);
 
 const checks = [
   // verifies: REQ-VIEWER-1151#CASE-1
-  ["exports: Questions, Audit, Health and Design each have Export PDF; a requirement has one by its badges",
-    [audit, health, design, questions].every((h) => pdfButton.test(h))
+  ["exports: Questions, Health and Design each have Export PDF; a requirement has one by its badges",
+    [health, design, questions].every((h) => pdfButton.test(h))
       && /class="head-row">[\s\S]*?<span class="head-actions"><button[^>]*spec-export/.test(explorer)],
   // verifies: REQ-VIEWER-1151#CASE-2
   ["exports: the printed sheet names the tool, the repository, the title, the date and the facts",
@@ -143,7 +130,7 @@ for (const [label, ok] of checks) test(label, ok);
   test("exports: a printed row, card or table line is kept on one sheet",
     /@media print/.test(css)
       && [".print-doc .prob-row", ".print-doc .bug-print-row",
-        ".print-doc .audit-card", ".print-doc tr", ".print-doc li"]
+        ".print-doc tr", ".print-doc li"]
         .every((s) => sel.includes(s))
       && printedBug.includes('class="bug-print-row"'));
 }

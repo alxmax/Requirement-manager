@@ -6,7 +6,7 @@
  * estimated, and a count that is null adds no recommendation. */
 import {
   REQUIREMENTS, BUGS, BUGS_FIXED, HEALTH, ENGINE_VERSION, BRANCH,
-  GENERATED_AT, AUDIT, TRACE,
+  GENERATED_AT, TRACE,
 } from "./data.js";
 import { openQuestions, isAuditFinding, auditKind } from "./tree.js";
 import { isFix } from "./bugStats.js";
@@ -159,15 +159,6 @@ function auditFindings() {
     || a.kind.localeCompare(b.kind));
 }
 
-/** The audit session, when one runs: reviewed out of planned, the counters
- * and the three rates as the engine computed them. */
-function auditSession() {
-  if (!AUDIT) return null;
-  return { planned: AUDIT.plan.ranked + AUDIT.plan.random,
-    reviewed: AUDIT.reviewed.total, counters: AUDIT.counters || {},
-    rates: AUDIT.rates || {}, band: AUDIT.band };
-}
-
 /** tested-by suggestions by tier, from the map's trace block. */
 function suggestionTiers() {
   if (!TRACE) return null;
@@ -190,9 +181,6 @@ function deliverables(c) {
     { path: "_map.md", what: "the map as text" },
     { path: "_findings.md", what: "the open findings, per requirement" },
   ];
-  if (c.audit) {
-    out.push({ path: "_audit.json", what: "the audit session: plan, reads, rates" });
-  }
   if (c.bugs.open.length || c.bugs.fixed) {
     out.push({ path: "bugs/", what: "the bug files, one per module" });
   }
@@ -246,7 +234,6 @@ export function computeReport() {
     rules: Object.entries(rules).map(([rule, ids]) => ({ rule, n: ids.size,
       ids: [...ids].sort() })).sort((a, b) => b.n - a.n),
     top: ranked.slice(0, 10),
-    audit: auditSession(),
     findings: auditFindings(),
     coverage: TRACE ? TRACE.coverage : null,
     tiers: suggestionTiers(),

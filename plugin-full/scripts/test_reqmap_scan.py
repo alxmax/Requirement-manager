@@ -1655,11 +1655,10 @@ class OneGitRunner(unittest.TestCase):  # tested-by: ARCH-GITRUN-067  # tested-b
         for path in sources:
             with io.open(path, encoding="utf-8") as f:
                 tree = ast.parse(f.read())
-            if os.path.basename(path) in ("mcp.py", "mutation.py"):
+            if os.path.basename(path) == "mcp.py":
                 # The MCP server starts `reqmap.py` itself, one process per tool call
-                # (ADR-0043), and `ask --mutation` starts `python -m unittest` in a
-                # temporary copy (ADR-0100). Neither is a git process, which is what
-                # this invariant is about.
+                # (ADR-0043). It is not a git process, which is what this invariant
+                # is about.
                 continue
             for node in ast.walk(tree):
                 if isinstance(node, ast.FunctionDef) and node.name == "_git":

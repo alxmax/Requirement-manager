@@ -17,8 +17,6 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 
 import App from "../../src/App.jsx";
 import { adoptMapExport } from "../../src/lib/data.js";
@@ -180,13 +178,9 @@ const chart = text(renderToString(<BugChart dateOf={String} weeks={[{
 test("fixes: with nothing ever open the chart names no peak",
   chart.includes("1 fixed, 0 still open.") && !chart.includes("peaked"));
 
-// ---- the Audit page is translated ------------------------------------------
-const audit = readFileSync(resolve(process.cwd(), "src/views/AuditView.jsx"), "utf8");
-const keys = [...audit.matchAll(/\bt\(\s*"([^"]+)"/g),
-  ...audit.matchAll(/\["[a-z_]+", "([^"]+)", "/g)].map((m) => m[1]);
-const missing = keys.filter((k) => !(k in RO) || !(k in DE));
 // verifies: REQ-VIEWER-943#CASE-7
-test(`fixes: every Audit page string has a Romanian and a German entry ${missing}`,
-  keys.length > 10 && missing.length === 0);
+test("fixes: Romanian and German translate the same strings",
+  Object.keys(RO).length > 10
+    && Object.keys(RO).sort().join("\n") === Object.keys(DE).sort().join("\n"));
 
 adoptMapExport({ nodes: json.nodes.map(adaptNode), health: null });

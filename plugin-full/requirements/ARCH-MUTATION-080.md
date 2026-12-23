@@ -1,6 +1,6 @@
 ---
 id: ARCH-MUTATION-080
-status: confirmed
+status: deprecated
 level: architecture
 layer: feature
 owner: Alex
@@ -36,7 +36,7 @@ CASE-2 — the working tree is not touched
 
 ---
 id: REQ-MUTATION-1160
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex

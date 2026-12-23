@@ -268,8 +268,8 @@ jobs:
         run: node --test scripts/smoke_landing.mjs
 
   # The repository's own gate run through the Action consumers pin, so a change
-  # that breaks the Action fails here before `check@v8` is moved onto it. It uses
-  # `./check`, the Action at this commit: the release job force-moves `@v8` onto
+  # that breaks the Action fails here before `check@v9` is moved onto it. It uses
+  # `./check`, the Action at this commit: the release job force-moves `@v9` onto
   # every released commit of `main`, so on `main` the two are the same code, and
   # `release` needs this job so a red smoke test never becomes a tag.
   # `code: ..` widens the scan to the repo root, as gate-and-tests' `gate --code ..`

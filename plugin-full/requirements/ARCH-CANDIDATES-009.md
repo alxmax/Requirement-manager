@@ -20,7 +20,7 @@ satisfies: [SYS-READ-103]
 > actually write up. Without it, you would face a wall of untagged code with no starting map.
 
 Every bullet below is binding.
-- `draft --plan` emits a single JSON object, to stdout or to `--out PATH`, shaped `{engine_version, bus[], candidates[]}`, and writes no `.md` files. [[REQ-CANDIDATES-826]]
+- `draft --plan` emits a single JSON object to stdout, shaped `{engine_version, bus[], candidates[]}`, and writes no `.md` files. [[REQ-CANDIDATES-826]]
 - Each candidate carries `{suggested_id, suggested_layer, files[], docstrings{}, signatures[], imports[], depends_on[], tested_by[], importer_count, existing_req, loc, split_candidate, is_test}`. [[REQ-CANDIDATES-827]]
 - The plan and the write path read ONE definition of an already-covered file, so a file the write path would skip is never reported as new. [[REQ-PLANTAGGED-1005]]
 - The plan states the rung of every candidate it would draft and the upper rungs the same run would mint, so the pyramid is visible before anything is written. [[REQ-PLANLEVEL-1006]]
@@ -111,7 +111,7 @@ satisfies: [ARCH-CANDIDATES-009]
 > same exclusions as scanning, so it never lists a file a real scan would skip.
 
 Every bullet below is binding.
-- `draft --plan` emits a single JSON object, to stdout or to `--out PATH`, shaped
+- `draft --plan` emits a single JSON object to stdout, shaped
   `{engine_version, bus[], candidates[]}`.
 - `draft --plan` writes NO `.md` files. It cannot repeat `draft`'s empty-stub failure.
 - `draft --plan` walks the code with the same exclusions as scanning: noise dirs, the SSOT dir,
@@ -129,12 +129,12 @@ Every bullet below is binding.
 ## Cases
 CASE-1 — plan emits one JSON object with the documented shape
   Given  a small codebase
-  When   `draft --plan` runs with no `--out`
+  When   `draft --plan` runs
   Then   stdout parses as one JSON object carrying `engine_version`, `bus` and `candidates`
 
 CASE-2 — plan writes zero .md files
   Given  an untagged codebase
-  When   `plan --out plan.json` runs
+  When   `draft --plan` runs
   Then   no `.md` file appears anywhere in the requirements directory
 
 CASE-3 — plan skips the same paths scanning skips

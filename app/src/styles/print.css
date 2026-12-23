@@ -49,7 +49,7 @@
 
   /* keep a row, a card, a table line on one page */
   .print-doc .prob-row, .print-doc .rep-num, .print-doc tr, .print-doc .members-box,
-  .print-doc .gwt, .print-doc li, .print-doc .bug-print-row, .print-doc .audit-card {
+  .print-doc .gwt, .print-doc li, .print-doc .bug-print-row {
     break-inside: avoid;
   }
   .print-doc h2, .print-doc h3, .print-doc .eyebrow { break-after: avoid; }
@@ -69,10 +69,4 @@
   /* the report keeps its section rules and number cards */
   .print-doc .rep-sec { break-inside: auto; }
   .print-doc .rep-num b { font-size: 22px; }
-
-  /* the audit table and the counters */
-  .print-doc .audit-table th { text-align: left; color: var(--fg-muted); font-weight: 600;
-    border-bottom: 1px solid var(--border); padding: 6px 8px; }
-  .print-doc .audit-table td { border-bottom: 1px solid var(--border-soft); padding: 6px 8px;
-    vertical-align: top; }
 }

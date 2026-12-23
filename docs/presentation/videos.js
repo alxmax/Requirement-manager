@@ -14,7 +14,7 @@ const walkthroughVideos = [
   {
     title: "Auditing a component",
     description:
-      "Follow a component from the first scan through human review, then read the resulting requirement map.",
+      "Follow a component from the first scan through human review, then read the resulting requirement map. Recorded with version 8.33; v9.0.0 removed the audit plan it shows.",
     topic: "Audit mode",
     duration: "11:33",
     src: "https://github.com/alxmax/Requirement-manager/releases/download/v8.33.1/RequirementManager_Audit_Mode.mp4",
@@ -28,7 +28,6 @@ const walkthroughVideos = [
   { topic: "Setup", title: "Drafting requirements from existing code" },
   { topic: "Clarity", title: "Turning vague requirements into testable cases" },
   { topic: "Live map", title: "Tracing a requirement to its code and tests" },
-  { topic: "Mutation testing", title: "Which bugs would your tests miss?" },
   { topic: "GitHub Actions", title: "Catching drift in a pull request" },
   { topic: "MCP", title: "Giving AI assistants access to project requirements" },
 ];

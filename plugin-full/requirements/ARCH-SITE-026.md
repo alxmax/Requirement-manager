@@ -23,17 +23,17 @@ Every bullet below is binding.
 ## Cases
 CASE-1
   Given  a page with `nav`/`stats` markers
-  When   `sync --attach` runs twice
+  When   `sync` runs twice
   Then   the second run leaves the file byte-identical and authored prose intact
 
 CASE-2
   Given  a repo with no git remote
-  When   `sync --attach` injects `nav`
+  When   `sync` injects `nav`
   Then   it exits 0 and emits no GitHub link
 
 CASE-3
-  Given  an absent `--attach` target
-  When   `sync --attach` runs
+  Given  `docs/` with no `architecture.html`
+  When   `init` runs
   Then   it scaffolds a full page with the regions + the placeholder-hero marker
 
 CASE-4
@@ -51,7 +51,7 @@ CASE-5
 - The engine owns `nav` + `stats` only; everything else on the page, the
   scaffold's hero included, is authored content.
 - Plugin v8.2.0 removed this capability (ADR-0047); it was restored at the
-  maintainer's direction. `sync --attach` replaces the old `site` verb.
+  maintainer's direction. v9.0.0 removed `sync --attach` (ADR-0109).
 - The interactive "scan docs/ and ask which target" flow lives in the
   requirement-manager skill, not the engine (the engine is headless-safe).
 
@@ -85,14 +85,13 @@ satisfies: [ARCH-SITE-026]
 > copying numbers every time the corpus changes.
 
 Every bullet below is binding.
-- `sync --attach <page.html>` injects the marker-delimited `nav` and `stats` regions
-  into the page, replacing only the bytes between each region's paired markers and
+- `sync` refreshes the marker-delimited `nav` and `stats` regions of
+  `docs/architecture.html`, replacing only the bytes between each region's paired markers and
   preserving all other (authored) content. A re-run with no underlying change produces
   a byte-identical file (idempotent).
-- Without `--attach`, `sync` refreshes `docs/architecture.html` only when that file
-  already carries an engine region. A page with no region, which another tool may
+- It does so only when that file already carries an engine region. A page with no region, which another tool may
   generate, is left byte-identical, and an absent page is not created.
-- When the `--attach` target does not exist, `sync` scaffolds a self-contained default
+- When `docs/architecture.html` does not exist, `init` scaffolds a self-contained default
   page (the inline `SITE_TEMPLATE`) with the regions filled and an authored placeholder hero.
 - The `nav` region emits a link only when its target resolves: Live Map when a sibling
   `map.html` exists, GitHub when a git remote resolves. A missing git remote, missing
@@ -108,13 +107,13 @@ Every bullet below is binding.
   generated, or that lacks a `stats` region, is not stale.
 
 ## Cases
-CASE-1 — a second attach run with no change is byte-identical
+CASE-1 — a second run with no change is byte-identical
   Given  a page carrying `<h1>Mine</h1>` and no underlying data change
   When   `cmd_site(..., attach=page, regions=["nav", "stats"])` runs twice
   Then   the file's content after the second run equals the content after the first, and
          `<h1>Mine</h1>` is still present
 
-CASE-2 — site scaffolds a full page when the attach target is absent
+CASE-2 — site scaffolds a full page when it is absent
   Given  no file at `docs/architecture.html`
   When   `cmd_site(..., attach=target, regions=["nav", "stats"])` runs
   Then   the written page contains both region markers and the "<!-- author me -->"
@@ -145,5 +144,5 @@ CASE-6 — the freshness check fires only after the stats region is tampered wit
 
 CASE-7 — a bare sync leaves a page with no engine region alone
   Given  `docs/architecture.html` holding `<h1>Built elsewhere</h1>` and no region marker
-  When   `sync` runs without `--attach`, then with `--attach` naming that page
-  Then   the first run leaves the file byte-identical; the second adds both regions
+  When   `sync` runs
+  Then   the file is byte-identical

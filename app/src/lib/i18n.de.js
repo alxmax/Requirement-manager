@@ -337,13 +337,8 @@ export const DE = {
   "Branch": "Branch",
   "Audit": "Audit",
   "Main conclusions:": "Wichtigste Schlussfolgerungen:",
-  "of planned requirements read by the audit ({a} of {b})":
-    "der geplanten Anforderungen vom Audit gelesen ({a} von {b})",
   "questions for requirement owners": "Fragen an die Verantwortlichen der Anforderungen",
   "requirements with code, no tested-by": "Anforderungen mit Code, ohne tested-by",
-  "{a} of {b} planned requirements read ({p}%)":
-    "{a} von {b} geplanten Anforderungen gelesen ({p} %)",
-  "band {band}.": "Band {band}.",
   "{n} open bugs.": "{n} offene Bugs.",
   "{n} questions for requirement owners": "{n} Fragen an die Verantwortlichen der Anforderungen",
   "on {m} requirements: {h} High, {md} Medium, {l} Low.":
@@ -357,9 +352,6 @@ export const DE = {
   "all requirements": "alle Anforderungen",
   "all": "alle",
   "requirements": "Anforderungen",
-  "Read by the audit": "Vom Audit gelesen",
-  "Agreement between runs": "Übereinstimmung zwischen Läufen",
-  "Audit precision": "Präzision des Audits",
   "Audit findings": "Audit-Befunde",
   "Fixed bugs": "Behobene Bugs",
   "{n} on {m} requirements ({h} High, {md} Medium, {l} Low)":
@@ -377,16 +369,10 @@ export const DE = {
   "the graph the map and this page read": "der Graph, den die Karte und diese Seite lesen",
   "the map as text": "die Karte als Text",
   "the open findings, per requirement": "die offenen Befunde, je Anforderung",
-  "the audit session: plan, reads, rates": "die Audit-Sitzung: Plan, Lesungen, Raten",
   "the bug files, one per module": "die Bug-Dateien, eine je Modul",
   "Map written {at}.": "Karte geschrieben {at}.",
   "Engine {e}.": "Engine {e}.",
   "Branch {b}.": "Branch {b}.",
-  "An audit read {a} of the {b} planned requirements.":
-    "Ein Audit hat {a} der {b} geplanten Anforderungen gelesen.",
-  "Audit session: {a} of {b} planned requirements read (ranked by risk, plus a random sample), band {band}.":
-    "Audit-Sitzung: {a} von {b} geplanten Anforderungen gelesen (nach Risiko geordnet, plus "
-    + "eine Zufallsstichprobe), Band {band}.",
   "audit findings": "Audit-Befunde",
   "code files with a tag": "Codedateien mit Tag",
   "Audit finding": "Audit-Befund",
@@ -431,30 +417,12 @@ export const DE = {
   "Design": "Design",
   "{n} findings": "{n} Befunde",
   // audit page, a missing id, a chart with no peak
-  "No audit session in this map.":
-    "Keine Audit-Sitzung in dieser Karte.",
   "Band":
     "Einstufung",
-  "reviewed {a} of {b}":
-    "{a} von {b} gelesen",
-  "{n} entries in _audit.json are not counted":
-    "{n} Einträge in _audit.json werden nicht gezählt",
   "Set":
     "Auswahl",
   "State":
     "Stand",
-  "Runs":
-    "Läufe",
-  "Audit session":
-    "Audit-Sitzung",
-  "plan {d} · seed {s} · {r} ranked + {n} random":
-    "Plan {d} · Seed {s} · {r} nach Risiko + {n} zufällige",
-  "Copilot precision":
-    "Copilot-Präzision",
-  "Miss rate":
-    "Übersehensquote",
-  "Agreement":
-    "Übereinstimmung",
   "not in this map":
     "nicht in dieser Karte",
   "{fixed} fixed, {open} still open.":

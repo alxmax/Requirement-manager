@@ -331,13 +331,8 @@ export const RO = {  // implements: REQ-VIEWER-943
   "Branch": "Branch",
   "Audit": "Audit",
   "Main conclusions:": "Concluzii principale:",
-  "of planned requirements read by the audit ({a} of {b})":
-    "din cerințele planificate citite de audit ({a} din {b})",
   "questions for requirement owners": "întrebări pentru proprietarii cerințelor",
   "requirements with code, no tested-by": "cerințe cu cod, fără tested-by",
-  "{a} of {b} planned requirements read ({p}%)":
-    "{a} din {b} cerințe planificate citite ({p}%)",
-  "band {band}.": "banda {band}.",
   "{n} open bugs.": "{n} buguri deschise.",
   "{n} questions for requirement owners": "{n} întrebări pentru proprietarii cerințelor",
   "on {m} requirements: {h} High, {md} Medium, {l} Low.":
@@ -352,9 +347,6 @@ export const RO = {  // implements: REQ-VIEWER-943
   "all requirements": "toate cerințele",
   "all": "toate",
   "requirements": "cerințe",
-  "Read by the audit": "Citite de audit",
-  "Agreement between runs": "Acord între rulări",
-  "Audit precision": "Precizia auditului",
   "Audit findings": "Constatări de audit",
   "Fixed bugs": "Buguri rezolvate",
   "{n} on {m} requirements ({h} High, {md} Medium, {l} Low)":
@@ -372,16 +364,10 @@ export const RO = {  // implements: REQ-VIEWER-943
   "the graph the map and this page read": "graful citit de hartă și de această pagină",
   "the map as text": "harta ca text",
   "the open findings, per requirement": "constatările deschise, pe cerință",
-  "the audit session: plan, reads, rates": "sesiunea de audit: plan, citiri, rate",
   "the bug files, one per module": "fișierele de buguri, câte unul pe modul",
   "Map written {at}.": "Harta scrisă {at}.",
   "Engine {e}.": "Engine {e}.",
   "Branch {b}.": "Branch {b}.",
-  "An audit read {a} of the {b} planned requirements.":
-    "Un audit a citit {a} din cele {b} cerințe planificate.",
-  "Audit session: {a} of {b} planned requirements read (ranked by risk, plus a random sample), band {band}.":
-    "Sesiune de audit: {a} din {b} cerințe planificate citite (ordonate după risc, plus un "
-    + "eșantion aleatoriu), banda {band}.",
   "audit findings": "constatări de audit",
   "code files with a tag": "fișiere de cod cu tag",
   "Audit finding": "Constatare de audit",
@@ -473,30 +459,12 @@ export const RO = {  // implements: REQ-VIEWER-943
   "Design": "Design",
   "{n} findings": "{n} constatări",
   // audit page, a missing id, a chart with no peak
-  "No audit session in this map.":
-    "Nicio sesiune de audit în această hartă.",
   "Band":
     "Verdict",
-  "reviewed {a} of {b}":
-    "citite {a} din {b}",
-  "{n} entries in _audit.json are not counted":
-    "{n} intrări din _audit.json nu sunt numărate",
   "Set":
     "Set",
   "State":
     "Stare",
-  "Runs":
-    "Rulări",
-  "Audit session":
-    "Sesiunea de audit",
-  "plan {d} · seed {s} · {r} ranked + {n} random":
-    "plan {d} · seed {s} · {r} după risc + {n} aleatorii",
-  "Copilot precision":
-    "Precizia Copilot",
-  "Miss rate":
-    "Rata de omisiuni",
-  "Agreement":
-    "Concordanță",
   "not in this map":
     "nu există în această hartă",
   "{fixed} fixed, {open} still open.":

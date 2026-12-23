@@ -186,8 +186,8 @@ CASE-5 — the generated files stay put, and a source is not untagged code
 
 CASE-6 — prose above the first block shifts no write
   Given  an `md` source of a heading, a paragraph and the blocks A, B and C
-  When   `retire --delete --apply` runs on B
-  Then   A and C are still in the file and B is gone
+  When   B's contract changes and `sync` sets it back to draft
+  Then   only B's `status:` line changes in the file
 
 CASE-7 — the source's status and owner reach every requirement, and none is asked for a case
   Given  a text source with `status: draft` and `owner: supplier`

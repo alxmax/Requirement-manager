@@ -17,20 +17,12 @@ export function reportMarkdown(c, repo, rows) {
       + `${c.health.scored} requirements green.`);
   }
   L.push(`- ${c.confirmed} of ${c.total} live requirements are confirmed.`);
-  if (c.audit) {
-    L.push(`- An audit read ${c.audit.reviewed} of the ${c.audit.planned} `
-      + "planned requirements.");
-  }
   L.push("", "## How it was checked", "");
   const m = c.method;
   const stamp = [m.at && `Map written ${m.at}.`, m.engine && `Engine ${m.engine}.`,
     m.branch && `Branch ${m.branch}.`].filter(Boolean).join(" ");
   L.push(`- ${stamp ? stamp + " " : ""}${m.requirements} requirements and `
     + `${m.files} tagged files read.`);
-  if (c.audit) {
-    L.push(`- Audit session: ${c.audit.reviewed}/${c.audit.planned} read, `
-      + `band ${c.audit.band}.`);
-  }
   L.push("", "## Results in numbers", "", "| Indicator | Value |", "|---|---|");
   const row = (k, v) => L.push(`| ${k} | ${val(v)} |`);
   row("Open bugs", c.bugs.open.length);

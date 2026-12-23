@@ -66,7 +66,7 @@ The repo is a Claude Code plugin shipping two skills under `plugin-full/skills/`
 
 **Design decisions live in `docs/adr/`** (index at `docs/adr/README.md`). Read the relevant record before proposing a change that reverses one; each names its evidence and revisit condition. A decision that changes gets a NEW record superseding the old one — never an edit to the old one.
 
-**The engine is a package behind a thin CLI** (ADR-0035). `plugin-full/scripts/reqmap.py` is the command line only — parser, dispatch, the Python floor, and the flat namespace `import reqmap` offers (a module-level `__getattr__` looks any engine name up across the package, so `R.LINT_AC_MAX` works). `plugin-full/scripts/reqmap_engine/` holds the logic, 92 modules beside `__init__.py`, one per capability, stdlib only. Seeding copies `reqmap.py` AND `reqmap_engine/` together.
+**The engine is a package behind a thin CLI** (ADR-0035). `plugin-full/scripts/reqmap.py` is the command line only — parser, dispatch, the Python floor, and the flat namespace `import reqmap` offers (a module-level `__getattr__` looks any engine name up across the package, so `R.LINT_AC_MAX` works). `plugin-full/scripts/reqmap_engine/` holds the logic, 87 modules beside `__init__.py`, one per capability, stdlib only. Seeding copies `reqmap.py` AND `reqmap_engine/` together.
 
 - **Shape, checked by the suite:** no file over 1000 lines (`ask --design` warns past 750), no line over 100 columns.
 - **Size is budgeted** (ADR-0053): `check_engine_budget.py` derives CORE — the modules `sync` + `gate --full` load — and fails above `CORE_LOGICAL_BUDGET` (logical lines, so rewrapping costs nothing) or above `TOTAL_LINE_CEILING` physical lines. Budgets move down only with the cut that earns it, in the same commit. A capability only some commands need is imported at call time (`plandrift`, `planschema`, `release`, `testgaps`, `init`, `levelshape` are in `_LAZY_MODULES`), so it stays out of CORE.
@@ -134,7 +134,7 @@ The viewer is the Vite + React app in `app/`; its single-file build is vendored 
 
 **GitHub Action (`check/action.yml`)** — consumers use it as:
 ```yaml
-- uses: alxmax/requirement-manager/check@v8
+- uses: alxmax/requirement-manager/check@v9
 ```
 The `@vN` alias tracks the plugin's major (ADR-0029); the `release` job force-moves it onto every commit it tags, and `check_versions.py` asserts the major named in `check/action.yml`, `README.md`, this file and the two `SKILL*.md` files agree. Older aliases stay where they point. `check/engine_staleness.py` warns (never fails, by default) when a consumer's vendored engine is behind; a warn-only step does not justify a major bump, because bumping would strand exactly the stale-pin consumers it exists to reach.
 

@@ -10,4 +10,4 @@ A third list is a bug. Bare `gate` keeps plan signals read-only (ADR-0040).
 | P3 | `sync --release` refuses a milestone whose own bars are not done | Already on the ROADMAP (`ARCH-RELEASE-072`); do not retarget it at unrelated Now/Next lines |
 | P4 | This repo cuts a tag from `sync --release --json`, or the docs stop saying the plan cuts the tag | `ci.yml` still tags from `plugin.json` |
 
-Not in scope: generating a roadmap from code, making plan-stale a default `@v8` gate rule, weekly Friday bars for a single maintainer, a third sync file.
+Not in scope: generating a roadmap from code, making plan-stale a default `@v9` gate rule, weekly Friday bars for a single maintainer, a third sync file.

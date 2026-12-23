@@ -397,47 +397,27 @@ class CustomTraceRepo(unittest.TestCase):  # tested-by: ARCH-CUSTOMTRACE-077 @in
 
 
 class SourceWrites(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1113 @unit
-    def test_a_csv_source_is_not_deleted(self):  # verifies: REQ-RETIRE-962#CASE-6
-        d = _tmp(self)
-        ids = ("AB-C-001", "AB-C-002", "AB-C-003")
-        source = {"glob": "docs/reqs.csv", "format": "csv",
-                  "fields": {"id": "ID", "title": "T", "contract": "C"}}
-        _write(os.path.join(d, "requirements", "_config.json"),
-               json.dumps({"REQUIREMENT_SOURCES": [source]}))
-        csv_path, code_path = os.path.join(d, "docs", "reqs.csv"), os.path.join(d, "a.py")
-        _write(csv_path, "ID,T,C\n" + "".join(i + ",t,c.\n" for i in ids))
-        _write(code_path, "".join("# {}: {}\n".format("implements", i) for i in ids))
-
-        def read():
-            out = []
-            for p in (csv_path, code_path):
-                with open(p, "rb") as f:
-                    out.append(f.read())
-            return out
-
-        before = read()
-        for extra in ([], ["--apply"], ["--apply", "--force"]):
-            out = _run(d, "sync", "--retire", ids[1], "--delete", *extra)
-            self.assertEqual(1, out.returncode, out.stdout + out.stderr)
-            self.assertIn("reqs.csv", out.stdout)
-        self.assertEqual(before, read())
-
     def test_prose_above_an_md_source_shifts_no_write(self):
         # verifies: REQ-CUSTOMTRACE-1113#CASE-6
         d = _tmp(self)
-        block = ("---\nid: {}\nstatus: confirmed\n---\n\n# T\n\n## Description\n"
-                 "- `gate` writes.\n\n")
+        block = ("---\nid: {}\nstatus: confirmed\nlayer: feature\n---\n\n# T\n\n"
+                 "## Description\n- `gate` writes.\n\n")
         _write(os.path.join(d, "requirements", "_config.json"), json.dumps(
             {"REQUIREMENT_SOURCES": [{"glob": "docs/spec.md", "format": "md"}]}))
         spec = os.path.join(d, "docs", "spec.md")
         _write(spec, "# Spec\n\nProse.\n\n" + "".join(
             block.format(i) for i in ("AB-A-001", "AB-B-001", "AB-C-001")))
-        out = _run(d, "sync", "--retire", "AB-B-001", "--delete", "--apply", "--force")
-        self.assertEqual(0, out.returncode, out.stdout + out.stderr)
+        _write(os.path.join(d, "a.py"), "".join("# {}: AB-{}-001\n".format("implements", x)
+                                                for x in "ABC"))
+        self.assertEqual(0, _run(d, "sync").returncode)
+        with open(spec, encoding="utf-8") as f:
+            head, tail = f.read().split("id: AB-B-001")
+        tail = tail.replace("`gate` writes.", "`gate` reads.", 1)
+        _write(spec, head + "id: AB-B-001" + tail)
+        _run(d, "sync")
         with open(spec, encoding="utf-8") as f:
             text = f.read()
-        self.assertEqual(["AB-A-001", "AB-C-001"],
-                         [ln[4:] for ln in text.splitlines() if ln.startswith("id: ")])
+        self.assertEqual(head + "id: AB-B-001" + tail.replace("confirmed", "draft", 1), text)
 
 
 if __name__ == "__main__":

@@ -33,7 +33,7 @@ the cloud agent) list only tools, so there call `reqmap_show(id)` instead.
 user started the server with `--allow-writes`. Without them, run `sync` in the terminal as
 before; never ask the user to restart the server with writes just to save a command. Some
 decisions stay with a person whichever path runs them: flipping `status: confirmed`, the
-reason passed as `accept_drift`, and `sync --retire`, which the server does not offer at all.
+reason passed as `accept_drift`, and `status: deprecated`, which the server does not offer at all.
 
 **Setup.** `init` writes `.mcp.json` (Claude Code) and `.vscode/mcp.json` (VS Code with
 Copilot) when absent, pointing at the vendored `scripts/reqmap.py`, and never edits an

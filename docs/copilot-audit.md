@@ -91,20 +91,16 @@ python .github/skills/requirement-manager/scripts/reqmap.py sync --accept-drift 
 ```
 
 The reason is kept in `requirements/_driftlog.json`. A cloud agent runs no git hook, so the
-check that holds for it is the one in CI: `uses: alxmax/requirement-manager/check@v8`.
+check that holds for it is the one in CI: `uses: alxmax/requirement-manager/check@v9`.
 
 ## 5. Audit what the engine cannot see
 
-The method, the prompt and the record are in the skill's
+The method and the prompt are in the skill's
 [audit reference](../plugin-full/skills/requirement-manager/references/audit.md). In short:
 
-1. **You** plan it once: `reqmap.py sync --audit-plan` picks requirements ranked by risk and a
-   seeded random set, and writes `requirements/_audit.json`.
-2. **Copilot** reviews each planned requirement twice, in two conversations, and adds one
-   finding per clause to that file.
-3. **You** decide each finding: a real bug, not a bug, a gap, an ambiguous requirement.
-4. `reqmap.py gate --audit` reports every rate as k/n with its interval; the map shows it under
-   Audit.
+1. **Copilot** reviews one requirement per conversation, clause by clause, against the code and
+   the test, and lists what does not hold.
+2. **You** decide each finding: a real bug, not a bug, a gap, an ambiguous requirement.
 
 A bug that holds is added with `sync --bug TITLE --module M --source ID`; its row names the
 requirement, which then lists it in `gate --show ID` and on its page in the map.
@@ -129,9 +125,9 @@ Copilot: Runs sync: 2 errors, 3 warnings. PAY-009 is tagged in src/pay.py:5 but 
          requirements/_map.html.
 You:     PAY-009 is a typo for PAY-002. Fix the tag.
 Copilot: Changes the tag and runs sync: PAY-002 now has code; 0 errors.
-You:     I ran sync --audit-plan. Review the first requirement in the plan.
+You:     Audit PAY-001.
 Copilot: Reads PAY-001 with reqmap_review, compares each clause with refund() and its test,
-         and records: clause 2 "a refund larger than the charge is refused": bug, the code
+         and reports: clause 2 "a refund larger than the charge is refused": bug, the code
          caps it.
 You:     Agreed, that is a bug. Add it.
 Copilot: Runs sync --bug "Over-refund is capped, not refused" --module Payments --source PAY-001.

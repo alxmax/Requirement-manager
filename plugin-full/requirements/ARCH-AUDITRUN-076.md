@@ -1,6 +1,6 @@
 ---
 id: ARCH-AUDITRUN-076
-status: confirmed
+status: deprecated
 level: architecture
 layer: feature
 owner: Alex
@@ -47,7 +47,7 @@ CASE-3 — the map shows the session
 
 ---
 id: REQ-AUDITRUN-1105
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -99,7 +99,7 @@ CASE-5 — a draft is never sampled
 
 ---
 id: REQ-AUDITRUN-1106
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -161,7 +161,7 @@ CASE-6 — an uncontradicted `ok` counts, until a person decides `M`
 
 ---
 id: REQ-AUDITRUN-1107
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -219,7 +219,7 @@ CASE-6 — a minimum of zero still judges nothing over no cases
 
 ---
 id: REQ-AUDITRUN-1108
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -271,7 +271,7 @@ CASE-4 — the server does not write during an audit
 
 ---
 id: REQ-AUDITRUN-1109
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex

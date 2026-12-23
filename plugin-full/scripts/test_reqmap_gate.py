@@ -1239,47 +1239,6 @@ class DependsOnCycles(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # tested
             self.assertEqual(code, 0)
 
 
-class V9Notices(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1162 @unit
-    """A flag v9.0.0 removes still works on 8.x and says so on stderr."""
-
-    def _main(self, d, *argv):
-        old, err = sys.argv, io.StringIO()
-        sys.argv = ["reqmap"] + list(argv) + ["--root", d, "--code", d]
-        try:
-            with redirect_stdout(io.StringIO()), redirect_stderr(err):
-                rc = R.main()
-        finally:
-            sys.argv = old
-        return rc, err.getvalue()
-
-    def _repo(self, d):
-        _write(os.path.join(d, "requirements", "A-FOO-001.md"),
-               _spec("A-FOO-001", ["`f` returns its input."], status="draft"))
-        _write(os.path.join(d, "app.py"), "def f(x):\n    return x\n")
-
-    def test_sync_strict_names_v9_and_keeps_its_exit_code(self):  # verifies: REQ-CMDREGISTRY-1162#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            self._repo(d)
-            rc_plain, _ = self._main(d, "sync")
-            rc_strict, err = self._main(d, "sync", "--strict")
-            self.assertEqual(rc_plain, rc_strict)
-            self.assertEqual(1, err.count("v9.0.0"))
-            self.assertIn("`gate --strict`", err)
-
-    def test_plain_sync_says_nothing_of_v9(self):  # verifies: REQ-CMDREGISTRY-1162#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            self._repo(d)
-            _rc, err = self._main(d, "sync")
-            self.assertNotIn("v9.0.0", err)
-
-    def test_gate_strict_says_nothing_of_v9(self):  # verifies: REQ-CMDREGISTRY-1162#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            self._repo(d)
-            self._main(d, "sync")
-            _rc, err = self._main(d, "gate", "--strict")
-            self.assertNotIn("v9.0.0", err)
-
-
 class SyncMapNotRegenerated(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # tested-by: REQ-CHECK-1133
     """`sync` writes the map whatever the gate's verdict: a first check of an existing
     repository fails, and that is when its map is read. The exit code stays the gate's."""
@@ -1346,7 +1305,10 @@ class SyncMapNotRegenerated(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # 
         with tempfile.TemporaryDirectory() as d:
             reqs_dir = self._failing(d)
             old_argv = sys.argv
-            sys.argv = ["reqmap", "sync", "--root", d, "--code", d, "--findings"]
+            sys.argv = ["reqmap", "sync", "--root", d, "--code", d]
+            page = os.path.join(d, "docs", "architecture.html")
+            _write(page, "<body><!--##REQMAP:STATS##-->old<!--##/REQMAP:STATS##--></body>")
+            before = Path(page).read_bytes()
             try:
                 with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                     rc = R.main()
@@ -1354,7 +1316,7 @@ class SyncMapNotRegenerated(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # 
                 sys.argv = old_argv
             self.assertEqual(1, rc)
             self.assertTrue(os.path.exists(os.path.join(reqs_dir, "_map.json")))
-            self.assertFalse(os.path.exists(os.path.join(reqs_dir, "_findings.md")))
+            self.assertEqual(before, Path(page).read_bytes())
 
     def test_a_clean_map_lists_no_gate_errors(self):  # verifies: REQ-CHECK-1133#CASE-4
         with tempfile.TemporaryDirectory() as d:
@@ -3555,7 +3517,7 @@ class AskVerb(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @integratio
     refused, and every verb refuses what it does not own."""
 
     MOVED = (("--search", "t"), ("--dupes",), ("--design",), ("--review", "REQ-A-001"),
-             ("--i18n",), ("--search", "t", "--top", "1"), ("--dupes", "--threshold", "0.5"))
+             ("--search", "t", "--top", "1"), ("--dupes", "--threshold", "0.5"))
 
     def _run(self, *args, cwd):
         reqmap = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reqmap.py")
@@ -3565,6 +3527,21 @@ class AskVerb(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @integratio
     def _seed(self, d):
         _write(os.path.join(d, "requirements", "REQ-A-001.md"),
                REQ.format(id="REQ-A-001", status="draft", layer="feature", extra="", title="T"))
+
+    def test_a_flag_v9_removed_is_refused(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            self._seed(d)
+            def tree():
+                return {os.path.join(p, n): open(os.path.join(p, n), "rb").read()
+                        for p, _dirs, names in os.walk(d) for n in names}
+            before = tree()
+            for args in (("ask", "--i18n"), ("ask", "--mutation", "X"), ("sync", "--strict"),
+                         ("sync", "--retire", "X"), ("sync", "--attach", "X"),
+                         ("sync", "--audit-plan"), ("gate", "--badge"),
+                         ("init", "--watch", "HEAD")):
+                r = self._run(*args, cwd=d)
+                self.assertEqual(2, r.returncode, (args, r.stdout, r.stderr))
+                self.assertEqual(before, tree(), args)
 
     def test_old_spelling_is_refused_and_names_ask(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -3605,12 +3582,12 @@ class AskVerb(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @integratio
 class AskVerbRegistry(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @unit
     """ADR-0044, read from the tables alone: the registry split and the MCP tool argv."""
 
-    MOVED = {"--search", "--dupes", "--design", "--review", "--i18n", "--top", "--threshold"}
+    MOVED = {"--search", "--dupes", "--design", "--review", "--top", "--threshold"}
 
-    def test_gate_owns_thirteen_flags_and_ask_the_questions(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-1
+    def test_gate_owns_twelve_flags_and_ask_the_questions(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-1
         gate = {p["flag"] for p in R.COMMANDS["gate"]["params"]}
         ask = {p["flag"] for p in R.COMMANDS["ask"]["params"]}
-        self.assertEqual(13, len(R.COMMANDS["gate"]["params"]))
+        self.assertEqual(12, len(R.COMMANDS["gate"]["params"]))
         self.assertEqual(set(), gate & self.MOVED)
         self.assertLessEqual(self.MOVED, ask)
         self.assertIn("ask", dict(R.COMMAND_GROUPS)["read"])

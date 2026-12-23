@@ -134,20 +134,16 @@ test("report: an audit finding is not a question",
     && /unit/.test(personQs[0].questions[0]));
 
 // verifies: REQ-VIEWER-1145#CASE-2
-const AUD = { plan: { date: "2026-11-21", seed: 1, ranked: 3, random: 1 },
-  reviewed: { total: 3, ranked: 2, random: 1 }, counters: {},
-  rates: { agreement: { k: 2, n: 3 }, precision: { k: 1, n: 2 } },
-  band: "continue", problems: [], requirements: [] };
 const TRACE = { coverage: { code_files: 4, tagged_files: 2,
   production_files: 3, drift_files: 1 },
   suggestions: { "R-1": { tier: "A", tests: ["brake_test.c"] },
     "R-3": { tier: "C", tests: [] } },
   hygiene: { duplicates: [], title_only_confirmed: [], structural: 0 } };
 adoptMapExport({ nodes: [node("R-1", { members: [IMPL] }),
-  node("R-3", { members: [IMPL] })], audit: AUD, trace: TRACE });
+  node("R-3", { members: [IMPL] })], trace: TRACE });
 const page2 = renderToString(<ReportView openSpec={noop} />);
-test("report: the audit session and the trace reach are shown",
-  page2.includes("75%") && page2.includes("3/4") && page2.includes("50%")
+test("report: the trace reach is shown",
+  page2.includes("50%")
     && page2.includes("2/4"));
 
 // verifies: REQ-VIEWER-1145#CASE-3

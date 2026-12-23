@@ -423,7 +423,7 @@ footer a:hover{color:var(--fg)}
 
 <div class="stats"><div class="wrap">
 <!--##REQMAP:STATS##-->
-<div class="stat"><b>398</b><span>requirements</span></div><div class="stat"><b>376</b><span>confirmed</span></div><div class="stat"><b>3</b><span>layers</span></div><div class="stat"><b>132</b><span>edges</span></div><div class="stat"><b>2026-12-23.2</b><span>engine</span></div>
+<div class="stat"><b>398</b><span>requirements</span></div><div class="stat"><b>359</b><span>confirmed</span></div><div class="stat"><b>3</b><span>layers</span></div><div class="stat"><b>132</b><span>edges</span></div><div class="stat"><b>2026-12-23.3</b><span>engine</span></div>
 <!--##/REQMAP:STATS##-->
 </div></div>
 
@@ -499,6 +499,8 @@ footer a:hover{color:var(--fg)}
       Audit mode, start to end: how the engine reads a component, what GitHub Copilot reviews,
       what a person decides, and how to read the map. No CI and no hooks: the tool only reads the
       requirements, the code and the tests. Every screen is from a real run on a small demo repository.
+      Recorded with version 8.33: v9.0.0 removed the audit plan and its report, and an assistant
+      now reviews one requirement at a time.
     </p>
     <video controls preload="metadata" playsinline controlsList="nodownload" disablePictureInPicture
       oncontextmenu="return false"
@@ -519,7 +521,8 @@ footer a:hover{color:var(--fg)}
     <p class="intro">
       Left to right, then down. The engine reads, links and checks the component, plans the audit
       and writes the report: a Python script, offline, no AI tokens. Copilot reviews each planned
-      requirement twice, read only. A person decides every finding.
+      requirement twice, read only. A person decides every finding. This is version 8; v9.0.0 keeps
+      the review and the decision, without the plan file and the counted report.
     </p>
     <a href="./requirement-manager-audit-engine.png" target="_blank" rel="noopener">
       <img src="./requirement-manager-audit-engine.png" width="2000" height="1347" loading="lazy"
@@ -774,7 +777,7 @@ CASE-2 — an unknown email is not revealed
         <div class="cmd" data-copy="apm install alxmax/requirement-manager/plugin-full"><i>$</i>apm install alxmax/requirement-manager/plugin-full
           <small>GitHub Copilot: the skill, with its engine</small></div>
         <div class="cmd" data-copy="python scripts/reqmap.py init"><i>$</i>python scripts/reqmap.py init</div>
-        <div class="cmd" data-copy="uses: alxmax/requirement-manager/check@v8"><i>ci</i>uses: alxmax/requirement-manager/check@v8
+        <div class="cmd" data-copy="uses: alxmax/requirement-manager/check@v9"><i>ci</i>uses: alxmax/requirement-manager/check@v9
           <small>GitHub Action: the same gate, in CI</small></div>
       </div>
     </div>

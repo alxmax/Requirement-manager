@@ -15,18 +15,6 @@ requirement until v8.0.0 removed it ([ADR-0045](adr/0045-new-is-deprecated.md)):
 
 Known bugs follow the same split: `sync --bug` writes a row and `ask --bugs` reads the list ([by module](requirements.md#known-bugs-by-module-adr-0080)).
 
-**`ask --mutation ID`** is report-only mutation testing for one requirement
-([ADR-0100](adr/0100-requirement-linked-mutation-testing-is-a-report-on-ask.md)). It is the
-one `ask` mode that **runs tests**: it copies the git-tracked files into a temporary
-directory, changes the requirement's def-level Python members there one at a time (a
-comparison flipped, `and`/`or` or `+`/`-` swapped, a number moved by one, a `return` made
-`return None`), runs the requirement's traced unittest tests from each test file's own
-directory, and lists every change no test noticed as `file:line:operator`. It refuses to
-score when the tests fail on the unchanged copy, when rewriting a module alone breaks
-them, or when they do not notice a module that raises on import. `--max N` caps the
-mutants (default 60), `--json` gives one record, and the exit code is always 0. In this
-repository run it with `--code ..`, or the engine's own code is not scanned.
-
 `reqmap.py --help` lists the six verbs and where to start; `reqmap.py <verb> --help` lists
 that verb's everyday flags and `--help --all` every flag. A call with no verb also prints
 a Next block, up to three commands to run with the reason for each, and still exits 2;
@@ -35,11 +23,11 @@ of flags.
 
 | Verb | What it does |
 |---|---|
-| `init` | First-time setup: scaffold `requirements/` + `.reqmapignore`, add `requirements/_map.html` to `.gitignore`, draft the three-rung pyramid from untagged code and capability prose (one `level: system` placeholder, one `level: architecture` node per source directory, one `level: code` draft per file; a test file gets no draft and no tag), then build the lock and map. It also seeds what planning and releasing need — `ROADMAP.md`, `requirements/_planning.json`, a `CHANGELOG.md`, and on a GitHub repo `.github/workflows/reqmap-release.yml` — and prints which file the version is read from. Idempotent; never clobbers an existing file. `--wipe` hard-resets first; `--wipe --dry-run` lists what it would delete and strip and writes nothing; `--wipe --apply` is the spelling that keeps deleting after v9.0.0, when a bare `--wipe` only previews. `--minimal` skips the planning, release, MCP and site scaffolding and keeps the rest. `--watch REF` prints draft suggestions for code files changed since REF and writes nothing. `--propose TEXT` prints one draft and writes nothing. `--propose-files` names the paths that draft is about. |
+| `init` | First-time setup: scaffold `requirements/` + `.reqmapignore`, add `requirements/_map.html` to `.gitignore`, draft the three-rung pyramid from untagged code and capability prose (one `level: system` placeholder, one `level: architecture` node per source directory, one `level: code` draft per file; a test file gets no draft and no tag), then build the lock and map. It also seeds what planning and releasing need — `ROADMAP.md`, `requirements/_planning.json`, a `CHANGELOG.md`, and on a GitHub repo `.github/workflows/reqmap-release.yml` — and prints which file the version is read from. Idempotent; never clobbers an existing file. `--wipe` lists what a hard reset would delete and strip, writes nothing and exits 1 (0 with `--dry-run`); `--wipe --apply` performs it. `--minimal` skips the planning, release, MCP and site scaffolding and keeps the rest. |
 | `gate` | **The verdict.** Bare, it is the commit/CI check (below). `--risk`, `--audit` and `--show` report on the same subject instead. Never writes anything. |
-| `ask` | **Every other read-only question**: search, overlapping contracts, the review plan, the known bugs, and how many small changes to one requirement's code its traced tests notice (`--mutation ID`, below). Never writes to the working tree, and its exit code is the question's, never the verdict's. Since v8.0.0 `gate` refuses them and names `ask` ([ADR-0044](adr/0044-questions-leave-the-verdict-verb.md)); every verb refuses a flag another verb owns. |
+| `ask` | **Every other read-only question**: search, overlapping contracts, the review plan and the known bugs. Never writes to the working tree, and its exit code is the question's, never the verdict's. Since v8.0.0 `gate` refuses them and names `ask` ([ADR-0044](adr/0044-questions-leave-the-verdict-verb.md)); every verb refuses a flag another verb owns. |
 | `sync` | **The write path.** Rescan members, advance the drift baseline, and regenerate the map, `_findings.md` and the generated integration artifacts — in one step. When the gate fails, only the map is written, with the gate's errors in it, and `sync` exits 1, so a first check of an existing repository can be read. `--accept-drift` is required when a `confirmed` or `implemented` contract changed. |
-| `mcp` | Serve the engine over the Model Context Protocol on stdio: eleven read-only tools named for the question they answer, and two that write (`reqmap_sync`, `reqmap_release`) only behind `--allow-writes`, each one `reqmap.py` invocation in a fresh process, plus each requirement and the committed map as resources. Read-only unless `--allow-writes`. `init --watch` and `init --propose` stay command-line flags. See [MCP server](integrations.md#mcp-server-claude-code-vs-code-with-copilot-any-mcp-client). |
+| `mcp` | Serve the engine over the Model Context Protocol on stdio: eleven read-only tools named for the question they answer, and two that write (`reqmap_sync`, `reqmap_release`) only behind `--allow-writes`, each one `reqmap.py` invocation in a fresh process, plus each requirement and the committed map as resources. Read-only unless `--allow-writes`. See [MCP server](integrations.md#mcp-server-claude-code-vs-code-with-copilot-any-mcp-client). |
 | `clarify AREA-NAME-NNN` | Ask what a requirement has *not* answered: vague terms with no threshold, clauses with no case, a missing failure path. Its word lists are `CLARIFY_HEDGES` and `CLARIFY_FAILURE_WORDS` in `_config.json`, which a corpus in another language replaces. Read-only, always exit 0, never a gate rule — run it before implementing, so the ambiguity is resolved in the requirement rather than guessed in code. `--json` for an agent. |
 
 **`gate` — the bare verdict.** Link sync (every tag resolves, every enforced
@@ -78,7 +66,7 @@ baseline on first use remains valid.
 
 | Flag | What it answers |
 |---|---|
-| `--risk` | *What should I work on next?* A health score plus counted risk buckets. `--json`/`--badge` for the numbers alone, `--untagged` for the files carrying no `implements:` tag. |
+| `--risk` | *What should I work on next?* A health score plus counted risk buckets. `--json` for the numbers alone, `--untagged` for the files carrying no `implements:` tag. |
 | `--audit` | *How is this repo doing?* Every discovery pass in one report: gate, risk, duplicates, design, tag coverage, the exemptions in force, corpus shape, and the plan against the releases (a milestone already shipped, version sources that disagree). The exit code comes from the gate alone — the rest is advice. |
 | `--show ID` | *What does this do / where is X?* One requirement's dossier: contract, dependencies both ways, members by role with `file:line`, open questions, risk signals. `--json` adds the requirement's frontmatter and body. |
 | `--show ID --history` | *What did it say before, and what changed?* The dossier, then its contract revisions read from git, newest first, each with the clauses and cases it removed and added. A revision is a change of the contract hash, so a reworded intent quote is not one. A shallow clone prints `History: unavailable`, and a history that starts late ends at a `trail ends at <sha>` line naming what was renamed or folded there. Nothing is stored (ADR-0098). |
@@ -99,18 +87,9 @@ baseline on first use remains valid.
 | `--accept-drift` | Advance the baseline for a `confirmed`/`implemented` contract you edited on purpose. Without it, `sync` demotes each edited contract to `draft`. |
 | `--history` | With `sync`: also put every requirement's contract revisions, read from git, in `_map.html`, where the spec shows them newest first. Never in `_map.json`, and a plain `sync` does not read them. About half a minute on a corpus of 85 files (ADR-0099). |
 | `--release [vX.Y.Z]` | Cut the next version planned in `_planning.json` — the lowest milestone above the version already declared — or the one named. Prints the plan and writes nothing without `--apply`; with it, bumps the version files, writes the dated CHANGELOG entry and drops the milestone and its bars from the plan. Exit 2 when nothing is planned, the version is not above the baseline, or the gate has errors. `--json` is what a release workflow reads. |
-| `--retire ID [ID ...]` | Take one requirement — or a whole class — out of service. Prints the blast radius first and writes nothing without `--apply`; `--delete` removes it outright instead of deprecating, `--force` proceeds past dependents or a dirty tree. A batch retires in a graph-computed order under one working-tree check; a dependent that is already `deprecated`, or that is in the same batch, never blocks. |
-| `--audit-plan` | Start an audit session (ADR-0076): write `requirements/_audit.json` with a ranked set (`--ranked N`, default 25) and a seeded random set (`--random N`, `--seed S`; default 25 and today as `YYYYMMDD`) of confirmed requirements that carry code, and the decision bands from `AUDIT_BANDS`. Written once: an existing file is never replaced, and the run exits 1. |
 
-**An audit session.** After the plan, each review run adds findings to `_audit.json`
-(`id`, `run`, `label` of `bug` / `not-implemented` / `false-coverage` / `ok`, `clause`,
-`note`) and a person adds one decision per finding (`id`, `clause`, `counter`, `by`). The
-engine only reads the file: a malformed entry is an `INPUT:audit` warning (an error under
-`--strict`). `gate --audit` gains an audit section with every rate as k/n and its Wilson 95%
-interval, and the band the result falls in; `sync` copies it into the map, where the viewer
-shows an Audit view. `ask --review` carries the review prompt and each requirement's place in
-the plan. The MCP server gains no tool and stays read-only. The method for an assistant is in
-the skill's `references/audit.md`.
+Taking a requirement out of service is not a command either: set `status: deprecated` in its
+frontmatter, or delete its block and its tags, then run `sync`.
 
 Confirming a requirement is **not** a command — it is a human's answer. Edit
 `status: confirmed` in the frontmatter once someone has actually read it. The gate
@@ -136,7 +115,7 @@ W="--code <repo> --reqs <empty-dir>"
 python reqmap.py gate --audit $W                  # one report of every pass below
 python reqmap.py ask --design $W                  # long functions and parameter lists, deep nesting
 python reqmap.py gate --risk --untagged $W        # tag coverage per directory
-python reqmap.py init --plan --out plan.json $W   # capability candidates as JSON
+python reqmap.py init --plan $W > plan.json       # capability candidates as JSON
 ```
 
 `init --plan` lists, per candidate, its files, `loc`, `split_candidate` (too large), `tested_by`

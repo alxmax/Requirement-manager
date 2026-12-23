@@ -176,7 +176,7 @@ RETIRED = {
 # verb -> {flag: the verb that owns it now}. ADR-0044, v7.22.0.
 MOVED_FLAGS = {
     "gate": {flag: "ask" for flag in ("--search", "--dupes", "--design",
-                                      "--review", "--i18n", "--top",
+                                      "--review", "--top",
                                       "--threshold")},
 }
 
@@ -198,7 +198,7 @@ INVOCATION = re.compile(
 # the word "reqmap" would start accusing.
 BARE_INVOCATION = re.compile(r"reqmap(?:\.py)?\s+([a-z][a-z-]*)")
 
-# A long flag as it appears in a call. Digits allowed: `--i18n` is one.
+# A long flag as it appears in a call. Digits allowed.
 FLAG = re.compile(r"(--[a-z][a-z0-9-]*)")
 
 # Where one call stops: the closing backtick or quote, or a shell separator that

@@ -36,8 +36,7 @@ result in `audit/payments`". Nothing here drafts a requirement or runs `init`.
      code against the new text;
    - answering a question, which they do by choosing an option you then write into the
      requirement;
-   - starting an audit (`sync --audit-plan`) and deciding its findings
-     ([audit](audit.md)).
+   - deciding what an [audit](audit.md) found.
 
 ## Re-running
 

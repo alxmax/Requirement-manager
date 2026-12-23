@@ -313,14 +313,14 @@ Every bullet below is binding.
   file, no `.reqmapignore`, no plan files, no lock and no map.
 - `--dry-run` or `--apply` without `--wipe`, and `--dry-run` with `--apply`, are refused with
   exit 2, and nothing is written.
-- `init --wipe --apply` performs the wipe. Through v8.x a bare `init --wipe` does the same and
-  prints one stderr line naming v9.0.0 and `--apply`, with its output and exit code unchanged.
+- `init --wipe --apply` performs the wipe. A bare `init --wipe` prints the same list as
+  `--dry-run`, writes nothing, names `--apply` on stderr and exits 1.
 - A wipe names every path it could not read, delete or rewrite, with the error, and its count
   line says how many failed.
 - The wipe cuts every tag the scanner reads: one on an inner line of a multi-line comment,
   and several tags sharing one comment. A tag inside a string the scanner masks, or in a
   fenced block, is kept, and so is a mention in the middle of a comment that opens on the line.
-- When any path failed, `init --wipe` exits 1 before drafting, so no draft is written over a
+- When any path failed, `init --wipe --apply` exits 1 before drafting, so no draft is written over a
   half-wiped corpus. A dry run that could not read a path also exits 1.
 
 ## Cases
@@ -337,23 +337,23 @@ CASE-2 — the preview and apply flags need a wipe, and only one of them
 
 CASE-3 — a failed delete stops the wipe
   Given  a requirement file the wipe cannot delete
-  When   `init --wipe` runs
+  When   `init --wipe --apply` runs
   Then   it names that file with the error, its count line says `1 failed`, it exits 1, the
          file is still there and no draft requirement was written
 
-CASE-4 — --apply is the spelling that keeps deleting
+CASE-4 — --apply deletes
   Given  a requirement file
   When   `init --wipe --apply` runs through the command line
-  Then   it exits 0, the file is gone, and stderr does not mention v9.0.0
+  Then   it exits 0, the file is gone, and stderr does not name `--apply`
 
-CASE-5 — a bare wipe still wipes and names v9.0.0
+CASE-5 — a bare wipe only previews
   Given  a requirement file
   When   `init --wipe` runs through the command line
-  Then   it exits 0, the file is gone, stdout carries `wipe: deleted 1 requirement file(s)`, and
-         stderr names v9.0.0 once and `--apply`
+  Then   it exits 1, stdout names the file, stderr names `--apply`, and every file under the
+         repository is byte-identical afterwards
 
 CASE-6 — no tag is left for the gate to report
   Given  tags on inner lines of JS, C and HTML multi-line comments, and two tags in one comment
-  When   `init --wipe` runs
+  When   `init --wipe --apply` runs
   Then   each tag is gone, the comment delimiters and the code are kept, and a comment that
          held only tags is removed

@@ -1629,7 +1629,6 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         self.assertEqual(1, rec["exempt"])            # the deprecated one is not counted
         _, out = self._health(reqs, members)
         self.assertIn("1 with an exemption", out.splitlines()[0])
-        self.assertIn("| 1 exempt", R._health_badge_payload(rec)["message"])
         _, clean = self._health({"REQ-B-002": self._green()}, members)
         self.assertNotIn("exemption", clean.splitlines()[0])
 
@@ -1903,24 +1902,6 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         obj = json.loads(out)
         self.assertEqual(obj["gate_errors"], 0)
         self.assertTrue(obj["gate_link_sync_clean"])
-
-    def test_gate_errors_dirty_badge_is_red_with_count(self):
-        members = {"REQ-GHOST-999": [("implements", "y.py", 3)]}
-        buf = io.StringIO()
-        with tempfile.TemporaryDirectory() as d, redirect_stdout(buf):
-            R.cmd_health(R.Workspace({}, members, d), as_badge=True)
-        badge = json.loads(buf.getvalue())
-        self.assertEqual(badge["color"], "red")
-        self.assertIn("gate:1", badge["message"])
-
-    def test_clean_badge_unaffected(self):
-        members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
-        buf = io.StringIO()
-        with tempfile.TemporaryDirectory() as d, redirect_stdout(buf):
-            R.cmd_health(R.Workspace({"REQ-A-001": self._green()}, members, d), as_badge=True)
-        badge = json.loads(buf.getvalue())
-        self.assertEqual(badge["color"], "brightgreen")
-        self.assertNotIn("gate:", badge["message"])
 
     def test_does_NOT_catch_untagged_value_edit(self):
         # RM-6's documented limitation: a value changed in a file that carries no
@@ -3420,18 +3401,14 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
         self.assertEqual(R.CODE_EXTS[-2:], (".foo", ".bar"))
         self.assertTrue(R._is_code_file("x.foo"))
 
-    def test_config_reports_a_fractional_int_and_a_text_band(self):  # verifies: REQ-CONFIG-949#CASE-7
-        self._restore("LINT_AC_MIN", "AUDIT_BANDS", "AUDIT_MIN_POSITIVES")
-        before = (R.LINT_AC_MIN, dict(R.AUDIT_BANDS))
+    def test_config_reports_a_fractional_int(self):  # verifies: REQ-CONFIG-949#CASE-7
+        self._restore("LINT_AC_MIN", "LINT_BUS_FANOUT_MIN")
+        before = (R.LINT_AC_MIN, R.LINT_BUS_FANOUT_MIN)
         err, problems = io.StringIO(), []
-        R.apply_config({"LINT_AC_MIN": 3.7, "AUDIT_MIN_POSITIVES": float("inf"),
-                        "AUDIT_BANDS": {"stop_after": "20", "findings_per_10": 2}},
+        R.apply_config({"LINT_AC_MIN": 3.7, "LINT_BUS_FANOUT_MIN": float("inf")},
                        out=err, problems=problems)
-        self.assertEqual(before[0], R.LINT_AC_MIN)
-        self.assertEqual(5, R.AUDIT_MIN_POSITIVES)
-        self.assertEqual(20, R.AUDIT_BANDS["stop_after"])
-        self.assertEqual(2, R.AUDIT_BANDS["findings_per_10"])
-        self.assertEqual(3, len(problems), problems)
+        self.assertEqual(before, (R.LINT_AC_MIN, R.LINT_BUS_FANOUT_MIN))
+        self.assertEqual(2, len(problems), problems)
         R.apply_config({"LINT_AC_MIN": 4.0}, out=io.StringIO(), problems=[])
         self.assertEqual(4, R.LINT_AC_MIN)
 
@@ -5454,7 +5431,7 @@ class CommandsManifest(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  #
         self.assertTrue(entry["summary"])
         self.assertEqual(entry["arg"], R.COMMANDS["sync"]["arg"])
         flags = {f["flag"] for f in entry["flags"]}
-        self.assertIn("--delete", flags)
+        self.assertIn("--release", flags)
         self.assertIn("--apply", flags)
         self.assertTrue(all(f["help"] for f in entry["flags"]))
 
@@ -5554,7 +5531,7 @@ class SearchByIdAndText(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tes
         self.assertTrue(all("id " not in r[:8] and "text" not in r[:8] for r in rows), out)
 
 
-class Audit20260906(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: ARCH-RETIRE-064  # tested-by: ARCH-DECOMPOSE-050  # tested-by: ARCH-HEALTH-017  # tested-by: ARCH-PARSE-001  # tested-by: ARCH-MAP-007
+class Audit20260906(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: ARCH-DECOMPOSE-050  # tested-by: ARCH-HEALTH-017  # tested-by: ARCH-PARSE-001  # tested-by: ARCH-MAP-007
     """Regressions for the 2026-09-06 full audit (docs/audit/2026-09-06-full-audit.md,
     removed later; `git show 9863fb9:docs/audit/2026-09-06-full-audit.md`)."""
 
@@ -5575,17 +5552,6 @@ class Audit20260906(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by
             self.assertEqual(py, "x = 1\n" + literal)            # literal intact, tag gone
             md = open(os.path.join(d, "README.md"), encoding="utf-8").read()
             self.assertIn(tag("A-B-001"), md)                     # fenced example intact
-
-    def test_retire_strips_slash_comment_tags_and_respects_the_id_boundary(self):
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "a.js"),
-                   "// {}: X-A-001\n// {}: X-A-0011\nlet y = 1;\n".format(_ROLE, _ROLE))
-            mem = [{"file": "a.js", "line": 1}]
-            with redirect_stdout(io.StringIO()):
-                n = R._strip_member_tags(d, mem, "X-A-001")
-            self.assertEqual(n, 1)
-            text = open(os.path.join(d, "a.js"), encoding="utf-8").read()
-            self.assertEqual(text, "// {}: X-A-0011\nlet y = 1;\n".format(_ROLE))
 
     def test_health_link_sync_honours_gate_exempt(self):
         with tempfile.TemporaryDirectory() as d:
@@ -6034,8 +6000,7 @@ class TestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1146
 
 
 class RemovedInV820(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  # tested-by: ARCH-CONFIG-060
-    """ADR-0047: the i18n detector left the engine; its flag stays one release, doing
-    nothing but saying so."""
+    """A setting whose capability left the engine is ignored in silence."""
 
     def _main(self, *argv):
         err = io.StringIO()
@@ -6048,17 +6013,10 @@ class RemovedInV820(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  # te
             sys.argv = old
         return rc, out.getvalue(), err.getvalue()
 
-    def test_a_removed_ask_flag_says_so_and_exits_zero(self):
-        with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "requirements"))
-            rc, _, err = self._main("ask", "--i18n", "--root", d)
-            self.assertEqual(0, rc)
-            self.assertIn("removed in v8.2.0", err)
-            self.assertIn("ADR-0047", err)
-
     def test_a_retired_config_key_is_ignored_in_silence(self):
         err = io.StringIO()
         applied = R.config.apply_config({"DESIGN_RFC_MAX": 10, "LANGUAGE": "ro",
+                                         "AUDIT_BANDS": {"stop_after": 9},
                                          "DESIGN_DOCSTRING_PUBLIC": 0,
                                          "DESIGN_FILE_MAX_FUNCS": 9,
                                          "NOT_A_KEY": 1}, out=err)
@@ -6066,6 +6024,7 @@ class RemovedInV820(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  # te
         for key in ("DESIGN_RFC_MAX", "DESIGN_DOCSTRING_PUBLIC", "DESIGN_FILE_MAX_FUNCS"):
             self.assertNotIn(key, err.getvalue())
         self.assertNotIn("LANGUAGE", err.getvalue())
+        self.assertNotIn("AUDIT_BANDS", err.getvalue())
         self.assertIn("NOT_A_KEY", err.getvalue())
 
 

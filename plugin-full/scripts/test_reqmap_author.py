@@ -131,7 +131,7 @@ class Candidates(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested
         members = R.scan_members(d, reqs_dir)
         buf = io.StringIO()
         with redirect_stdout(buf):
-            R.cmd_candidates(R.Workspace(reqs, members, reqs_dir, d), None)
+            R.cmd_candidates(R.Workspace(reqs, members, reqs_dir, d))
         return json.loads(buf.getvalue())
 
     def test_writes_no_md_and_valid_json(self):  # verifies: REQ-CANDIDATES-826#CASE-1  # verifies: REQ-CANDIDATES-826#CASE-2  # verifies: ARCH-CANDIDATES-009#CASE-1
@@ -214,7 +214,7 @@ class CandidatesGrouping(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  
         buf = io.StringIO()
         with redirect_stdout(buf):
             R.cmd_candidates(R.Workspace(R.load_requirements(reqs_dir),
-                                         R.scan_members(d, reqs_dir), reqs_dir, d), None)
+                                         R.scan_members(d, reqs_dir), reqs_dir, d))
         return json.loads(buf.getvalue())
 
     def test_high_fanin_module_inferred_bus(self):  # bug: candidates-bus-threshold-untested  # verifies: REQ-CANDIDATES-827#CASE-4  # verifies: ARCH-CANDIDATES-009#CASE-6
@@ -265,36 +265,21 @@ class CandidatesGrouping(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  
 
 
 class MdDiscovery(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009
-    def _plan(self, d, md_globs=None):
+    def _plan(self, d):
         reqs_dir = os.path.join(d, "requirements")
         reqs = R.load_requirements(reqs_dir)
         members = R.scan_members(d, reqs_dir)
         buf = io.StringIO()
         with redirect_stdout(buf):
-            R.cmd_candidates(R.Workspace(reqs, members, reqs_dir, d), None, md_globs)
+            R.cmd_candidates(R.Workspace(reqs, members, reqs_dir, d))
         return json.loads(buf.getvalue())
 
-    def test_md_facts_extracts_title_intent_h2(self):
-        src = "# Generator\n\n> the proposing voice.\n\n## Role\ntext\n## Output\nmore\n"
-        f = R._md_facts(src)
-        self.assertEqual(f["docstrings"]["title"], "Generator")
-        self.assertEqual(f["docstrings"]["module"], "the proposing voice.")
-        self.assertEqual(f["signatures"], ["## Role", "## Output"])
-
-    def test_md_excluded_without_glob(self):  # default: no .md ever collected
+    def test_md_is_never_collected(self):
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "a.py"), "x = 1\n")
             _write(os.path.join(d, "prompts", "voice.md"), "# Voice\n\n> a voice.\n")
             files = [f for c in self._plan(d)["candidates"] for f in c["files"]]
             self.assertNotIn("prompts/voice.md", files)
-
-    def test_md_included_only_when_glob_matches(self):
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "prompts", "voice.md"), "# Voice\n\n> a voice.\n")
-            _write(os.path.join(d, "docs", "readme.md"), "# Docs\n")  # not in allowlist
-            files = [f for c in self._plan(d, ["prompts/**"])["candidates"] for f in c["files"]]
-            self.assertIn("prompts/voice.md", files)
-            self.assertNotIn("docs/readme.md", files)   # allowlist bounds scope
 
     def test_plan_has_coverage_summary_and_lineage_note(self):
         with tempfile.TemporaryDirectory() as d:
@@ -395,7 +380,7 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
         reqs_dir = os.path.join(code_root, "requirements")
         buf = io.StringIO()
         with redirect_stdout(buf), redirect_stderr(io.StringIO()):
-            code = R.cmd_init(reqs_dir, code_root, wipe=wipe)
+            code = R.cmd_init(reqs_dir, code_root, wipe=wipe, apply_it=wipe)
         return code, buf.getvalue(), reqs_dir
 
     def _req_file(self, d, rid="CORE-FOO-001"):
@@ -674,18 +659,18 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
                                       "--root", d, "--code", d)
             self.assertEqual(0, rc, err)
             self.assertFalse(os.path.exists(req_path))
-            self.assertNotIn("v9.0.0", err)
+            self.assertNotIn("--apply", err)
 
-    def test_a_bare_wipe_still_wipes_and_names_v9(self):  # verifies: REQ-INIT-1161#CASE-5
+    def test_a_bare_wipe_only_previews(self):  # verifies: REQ-INIT-1161#CASE-5
         with tempfile.TemporaryDirectory() as d:
-            req_path = self._req_file(d)
+            self._req_file(d)
             _write(os.path.join(d, "app.py"), "def f(): pass\n")
+            before = self._tree(d)
             rc, out, err = self._cli("init", "--wipe", "--no-site",
                                      "--root", d, "--code", d)
-            self.assertEqual(0, rc, err)
-            self.assertFalse(os.path.exists(req_path))
-            self.assertIn("wipe: deleted 1 requirement file(s)", out)
-            self.assertEqual(1, err.count("v9.0.0"))
+            self.assertEqual(1, rc, err)
+            self.assertEqual(before, self._tree(d))
+            self.assertIn("would delete requirements/CORE-FOO-001.md", out)
             self.assertIn("--apply", err)
 
     def test_dry_run_and_apply_together_are_refused(self):  # verifies: REQ-INIT-1161#CASE-2
@@ -1759,7 +1744,7 @@ class PlanReach(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-
         members = R.scan_members(d, rd)
         buf = io.StringIO()
         with redirect_stdout(buf):
-            R.cmd_candidates(R.Workspace(reqs, members, rd, d), None)
+            R.cmd_candidates(R.Workspace(reqs, members, rd, d))
         return json.loads(buf.getvalue())
 
     def test_unparsed_languages_are_candidates_and_tests_are_flagged(self):  # verifies: REQ-CANDIDATES-826#CASE-4  # verifies: REQ-CANDIDATES-826#CASE-5  # verifies: REQ-CANDIDATES-827#CASE-2  # verifies: ARCH-CANDIDATES-009#CASE-7
@@ -2279,11 +2264,9 @@ class FanOut(unittest.TestCase):  # tested-by: ARCH-FANOUT-052  # tested-by: REQ
         self.assertEqual((R.LINT_FANOUT_MIN, R.LINT_FANOUT_MAX), (5, 20))
 
 
-class NoShrinkVerb(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # tested-by: ARCH-RETIRE-064
-    """ADR-0027 (superseding ADR-0021): the corpus may shrink, through exactly two
-    sanctioned paths — `_wipe`, which resets everything, and `_remove_requirement_block`,
-    which `retire --delete` calls after printing the blast radius and refusing while
-    anything still depends on the requirement.
+class NoShrinkVerb(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050
+    """ADR-0027 (superseding ADR-0021): the engine deletes a requirement through one
+    path, `_wipe`, which resets everything; v9.0.0 removed the other (ADR-0109).
 
     This test is trivially green the day it is written — that is the point. It
     fails the moment a second delete path appears, which routes the author back
@@ -2307,12 +2290,12 @@ class NoShrinkVerb(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # teste
             if not any(call + "(" in code for call in self._DELETE_CALLS):
                 continue
             owner = self._enclosing_def(src, i)
-            if owner not in ("_wipe", "_remove_requirement_block"):   # ADR-0027
+            if owner != "_wipe":   # ADR-0109
                 offenders.append("{}:{} in {}() -> {}".format(
                     os.path.basename(R.__file__), i + 1, owner, line.strip()))
         self.assertEqual(offenders, [], "\n".join(
-            ["a third requirement-removing path appeared; ADR-0027 sanctions exactly two",
-             "(_wipe and _remove_requirement_block). Adding one is allowed, but it",
+            ["a second requirement-removing path appeared; ADR-0109 sanctions exactly one",
+             "(_wipe). Adding one is allowed, but it",
              "supersedes that record — write the new ADR first, then update this test:"]
             + offenders))
 
@@ -2624,7 +2607,7 @@ class CasesCandidates(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # t
             members = R.scan_members(d, reqs_dir)
             buf = io.StringIO()
             with redirect_stdout(buf):
-                R.cmd_candidates(R.Workspace(reqs, members, reqs_dir, d), None)
+                R.cmd_candidates(R.Workspace(reqs, members, reqs_dir, d))
             plan = json.loads(buf.getvalue())
             cand = plan["candidates"][0]
             expected = {"suggested_id", "suggested_layer", "files", "docstrings", "signatures",
@@ -2690,7 +2673,7 @@ class CasesInit012(unittest.TestCase):  # tested-by: REQ-INIT-860  # tested-by: 
         reqs_dir = os.path.join(code_root, "requirements")
         buf = io.StringIO()
         with redirect_stdout(buf):
-            code = R.cmd_init(reqs_dir, code_root, wipe=wipe)
+            code = R.cmd_init(reqs_dir, code_root, wipe=wipe, apply_it=wipe)
         return code, buf.getvalue(), reqs_dir
 
     def test_dangling_tag_is_not_self_hosting(self):  # verifies: REQ-INIT-860#CASE-6
@@ -2973,235 +2956,6 @@ class Clarify(unittest.TestCase):  # tested-by: ARCH-CLARIFY-062  # tested-by: R
                 " default=str))", d)
         self.assertEqual(first, second)
         self.assertGreater(len(json.loads(first)), 1)  # several questions, so order matters
-
-
-class Retire(unittest.TestCase):  # tested-by: ARCH-RETIRE-064  # tested-by: REQ-RETIRE-960  # tested-by: REQ-RETIRE-961  # tested-by: REQ-RETIRE-962  # tested-by: REQ-RETIRE-963
-    def _seed(self, d, extra_files=True):
-        rd = os.path.join(d, "requirements")
-        _write(os.path.join(rd, "AREA-R-001.md"), _spec("AREA-R-001", ["`gate` writes the lock file."]))
-        if extra_files:
-            _write(os.path.join(d, "only.py"), tag("AREA-R-001") + "\ndef dead():\n    return 1\n")
-            _write(os.path.join(d, "shared.py"),
-                   tag("AREA-R-001") + "  " + tag("AREA-S-002") + "\ndef kept():\n    return 2\n")
-            _write(os.path.join(rd, "AREA-S-002.md"), _spec("AREA-S-002", ["`sync` advances the baseline."]))
-        return rd
-
-    def _run(self, d, rid="AREA-R-001", **kw):
-        rd = os.path.join(d, "requirements")
-        reqs = R.load_requirements(rd)
-        members = R.scan_members(d, d)
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            code = R.cmd_retire(R.Workspace(reqs, members, rd, d), rid, **kw)
-        return code, buf.getvalue()
-
-    def _plan(self, d, rid="AREA-R-001"):
-        rd = os.path.join(d, "requirements")
-        return R._retire_plan(R.load_requirements(rd), R.scan_members(d, d), rid)
-
-    def test_plan_comes_before_any_change(self):  # verifies: ARCH-RETIRE-064#CASE-1  # verifies: REQ-RETIRE-961#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            before = open(os.path.join(rd, "AREA-R-001.md"), encoding="utf-8").read()
-            code, out = self._run(d)
-            after = open(os.path.join(rd, "AREA-R-001.md"), encoding="utf-8").read()
-        self.assertEqual(0, code)
-        self.assertEqual(before, after)
-        self.assertIn("only.py", out)
-
-    def test_a_dependent_stops_the_operation(self):  # verifies: ARCH-RETIRE-064#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            _write(os.path.join(rd, "AREA-D-003.md"),
-                   _spec("AREA-D-003", ["`map` draws the graph."], extra="depends_on: [AREA-R-001]\n"))
-            code, out = self._run(d, do_apply=True)
-        self.assertEqual(1, code)
-        self.assertIn("AREA-D-003", out)
-        self.assertIn("refusing", out)
-
-    def test_deprecating_leaves_the_code_alone(self):  # verifies: ARCH-RETIRE-064#CASE-3  # verifies: REQ-RETIRE-961#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            code, _out = self._run(d, do_apply=True)
-            spec = open(os.path.join(rd, "AREA-R-001.md"), encoding="utf-8").read()
-            only = open(os.path.join(d, "only.py"), encoding="utf-8").read()
-        self.assertEqual(0, code)
-        self.assertIn("status: deprecated", spec)
-        self.assertIn(tag("AREA-R-001"), only)
-
-    def test_plan_names_dependents_and_children(self):  # verifies: REQ-RETIRE-960#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            _write(os.path.join(rd, "AREA-D-003.md"),
-                   _spec("AREA-D-003", ["`map` draws."], extra="depends_on: [AREA-R-001]\n"))
-            _write(os.path.join(rd, "AREA-C-004.md"),
-                   _spec("AREA-C-004", ["`map` draws too."], extra="satisfies: [AREA-R-001]\n"))
-            plan = self._plan(d)
-        self.assertEqual(["AREA-D-003"], plan["dependents"])
-        self.assertEqual(["AREA-C-004"], plan["children"])
-
-    def test_plan_separates_exclusive_from_shared_files(self):  # verifies: REQ-RETIRE-960#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            self._seed(d)
-            plan = self._plan(d)
-        self.assertEqual(["only.py"], plan["exclusive_files"])
-        self.assertEqual(["shared.py"], plan["shared_files"])
-
-    def test_plan_finds_a_prose_cross_reference(self):  # verifies: REQ-RETIRE-960#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            _write(os.path.join(rd, "AREA-P-005.md"),
-                   _spec("AREA-P-005", ["`map` draws, see [[AREA-R-001]] for the rule."]))
-            plan = self._plan(d)
-        self.assertEqual(["AREA-P-005"], plan["referenced_by"])
-
-    def test_plan_names_a_dependency_left_with_no_consumer(self):  # verifies: REQ-RETIRE-960#CASE-4
-        """depends_on runs consumer -> foundation: retiring the consumer cannot break the
-        capability, but it can leave it with no caller at all."""
-        with tempfile.TemporaryDirectory() as d:
-            rd = os.path.join(d, "requirements")
-            _write(os.path.join(rd, "AREA-E-007.md"), _spec("AREA-E-007", ["`scan` walks the tree."]))
-            _write(os.path.join(rd, "AREA-R-001.md"),
-                   _spec("AREA-R-001", ["`gate` writes."], extra="depends_on: [AREA-E-007]\n"))
-            plan = self._plan(d)
-        self.assertEqual(["AREA-E-007"], plan["leaves_unused"])
-
-    def test_force_overrides_the_dependent_refusal(self):  # verifies: REQ-RETIRE-961#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            _write(os.path.join(rd, "AREA-D-003.md"),
-                   _spec("AREA-D-003", ["`map` draws."], extra="depends_on: [AREA-R-001]\n"))
-            code, _out = self._run(d, do_apply=True, force=True)
-            spec = open(os.path.join(rd, "AREA-R-001.md"), encoding="utf-8").read()
-        self.assertEqual(0, code)
-        self.assertIn("status: deprecated", spec)
-
-    def test_delete_keeps_the_sibling_block(self):  # verifies: REQ-RETIRE-962#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            rd = os.path.join(d, "requirements")
-            two = _spec("AREA-R-001", ["`gate` writes."]) + "\n" + _spec("AREA-T-006", ["`sync` writes."])
-            _write(os.path.join(rd, "MODULE.md"), two)
-            code, _out = self._run(d, delete=True, do_apply=True)
-            left = open(os.path.join(rd, "MODULE.md"), encoding="utf-8").read()
-        self.assertEqual(0, code)
-        self.assertIn("AREA-T-006", left)
-        self.assertNotIn("id: AREA-R-001", left)
-
-    def test_delete_strips_the_tag_and_keeps_a_shared_line(self):  # verifies: REQ-RETIRE-962#CASE-2  # verifies: REQ-RETIRE-962#CASE-4
-        with tempfile.TemporaryDirectory() as d:
-            self._seed(d)
-            code, _out = self._run(d, delete=True, do_apply=True)
-            only = open(os.path.join(d, "only.py"), encoding="utf-8").read()
-            shared = open(os.path.join(d, "shared.py"), encoding="utf-8").read()
-        self.assertEqual(0, code)
-        self.assertNotIn("AREA-R-001", only)
-        self.assertIn("def dead():", only)              # the body is never removed on a tag
-        self.assertNotIn("AREA-R-001", shared)
-        self.assertIn("AREA-S-002", shared)
-
-    def test_delete_drops_the_lock_entry(self):  # verifies: REQ-RETIRE-962#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            R.save_lock(rd, {"AREA-R-001": "abc123", "AREA-S-002": "def456"})
-            self._run(d, delete=True, do_apply=True)
-            lock = R.load_lock(rd)
-        self.assertNotIn("AREA-R-001", lock)
-        self.assertIn("AREA-S-002", lock)
-
-    def test_a_live_dependent_refusal_exits_one(self):  # verifies: REQ-RETIRE-961#CASE-6
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(self._pair(d), "AREA-R-001.md")
-            before = open(path, encoding="utf-8").read()
-            code, out = self._run(d, do_apply=True)
-            self.assertEqual(before, open(path, encoding="utf-8").read())
-        self.assertEqual(1, code)
-        self.assertIn("AREA-D-003", out)
-
-    def test_unknown_id_exits_one(self):  # verifies: REQ-RETIRE-961#CASE-6
-        with tempfile.TemporaryDirectory() as d:
-            self._seed(d)
-            code, _out = self._run(d, rid="NOPE-X-001")
-        self.assertEqual(1, code)
-
-    def _pair(self, d, dependent=True):
-        """AREA-R-001, plus AREA-D-003 which optionally depends on it."""
-        rd = self._seed(d, extra_files=False)
-        _write(os.path.join(rd, "AREA-D-003.md"),
-               _spec("AREA-D-003", ["`map` draws the graph."],
-                     extra=("depends_on: [AREA-R-001]\n" if dependent else "")))
-        return rd
-
-    def test_a_deprecated_dependent_does_not_block(self):  # verifies: REQ-RETIRE-961#CASE-4
-        # A deprecated requirement is out of service and exempt from every gate, so its
-        # pointer cannot make a retirement unsafe. Counting it made retiring a class of
-        # N cost N-1 forced writes: each step was blocked by the step already gone.
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            _write(os.path.join(rd, "AREA-D-003.md"),
-                   _spec("AREA-D-003", ["`map` draws the graph."], status="deprecated",
-                         extra="depends_on: [AREA-R-001]\n"))
-            code, out = self._run(d, do_apply=True)
-            spec = open(os.path.join(rd, "AREA-R-001.md"), encoding="utf-8").read()
-        self.assertEqual(0, code)
-        self.assertNotIn("refusing", out)
-        self.assertIn("status: deprecated", spec)
-
-    def test_a_batch_orders_the_consumer_first(self):  # verifies: ARCH-RETIRE-064#CASE-4  # verifies: REQ-RETIRE-963#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            self._pair(d)
-            _code, out = self._run(d, rid=["AREA-R-001", "AREA-D-003"])
-        self.assertIn("AREA-D-003 -> AREA-R-001", out)
-
-    def test_batch_members_do_not_block_each_other(self):  # verifies: REQ-RETIRE-963#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._pair(d)
-            code, out = self._run(d, rid=["AREA-R-001", "AREA-D-003"], do_apply=True)
-            texts = [open(os.path.join(rd, f), encoding="utf-8").read()
-                     for f in ("AREA-R-001.md", "AREA-D-003.md")]
-        self.assertEqual(0, code)
-        self.assertNotIn("refusing", out)
-        self.assertTrue(all("status: deprecated" in x for x in texts), texts)
-
-    def test_one_working_tree_check_for_the_whole_batch(self):  # verifies: REQ-RETIRE-963#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._pair(d, dependent=False)
-            names = ("AREA-R-001.md", "AREA-D-003.md")
-            before = [open(os.path.join(rd, f), encoding="utf-8").read() for f in names]
-            with mock.patch.object(R.retire, "_git_dirty", return_value=True):
-                code, out = self._run(d, rid=["AREA-R-001", "AREA-D-003"], do_apply=True)
-            after = [open(os.path.join(rd, f), encoding="utf-8").read() for f in names]
-        self.assertEqual(1, code)
-        self.assertEqual(1, out.count("uncommitted changes"))
-        self.assertEqual(before, after)
-
-    def test_a_single_id_carries_no_batch_ordering_line(self):  # verifies: REQ-RETIRE-963#CASE-4
-        with tempfile.TemporaryDirectory() as d:
-            self._seed(d, extra_files=False)
-            _code, out = self._run(d, rid=["AREA-R-001"])
-        self.assertNotIn("in this order", out)
-
-    def test_two_blocks_of_one_module_file_are_both_cut(self):  # verifies: REQ-RETIRE-963#CASE-6
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "requirements", "MODULE.md")
-            last = _spec("AREA-T-006", ["`sync` writes."])
-            _write(path, "\n".join([_spec("AREA-R-001", ["`gate` writes."]),
-                                    _spec("AREA-D-003", ["`map` draws."]), last]))
-            code, _out = self._run(d, rid=["AREA-R-001", "AREA-D-003"], delete=True,
-                                   do_apply=True)
-            left = open(path, encoding="utf-8").read()
-        self.assertEqual(0, code)
-        self.assertEqual(last.strip(), left.strip())
-
-    def test_a_cycle_inside_the_batch_keeps_every_member(self):  # verifies: REQ-RETIRE-963#CASE-5
-        # `gate` reports the cycle on its own; retire must not silently drop its members.
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d, extra_files=False)
-            _write(os.path.join(rd, "AREA-D-003.md"),
-                   _spec("AREA-D-003", ["`map` draws."], extra="depends_on: [AREA-R-001]\n"))
-            reqs = R.load_requirements(rd)
-            reqs["AREA-R-001"]["meta"]["depends_on"] = ["AREA-D-003"]
-            order = R._retire_order(reqs, ["AREA-R-001", "AREA-D-003"])
-        self.assertEqual(sorted(order), ["AREA-D-003", "AREA-R-001"])
 
 
 class RemedyCanAct(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # tested-by: REQ-DECOMPOSE-839
@@ -3867,213 +3621,6 @@ class ClauseCaseGapIsOneQuestion(unittest.TestCase):  # tested-by: ARCH-CLARIFY-
         self.assertEqual(self._questions(3, 3), [])
 
 
-class RetireStopsOnFailure(unittest.TestCase):  # tested-by: REQ-RETIRE-1130
-    """`retire --delete --apply` reported `applied` over a block still in its file, dropped
-    its lock anyway, ignored a file it could not write, went on to the base of a consumer
-    whose retirement had failed, and cut a tag's text out of a string literal."""
-
-    _seed, _run, _pair = Retire._seed, Retire._run, Retire._pair
-
-    def _read(self, *parts):
-        with io.open(os.path.join(*parts), encoding="utf-8") as f:
-            return f.read()
-
-    def test_a_string_literal_keeps_the_tags_text(self):  # verifies: REQ-RETIRE-1130#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            self._seed(d, extra_files=False)
-            _write(os.path.join(d, "t.py"),
-                   's = "{0}"  {0}\ndef f():\n    return s\n'.format(tag("AREA-R-001")))
-            code, _out = self._run(d, delete=True, do_apply=True)
-            got = self._read(d, "t.py")
-        self.assertEqual(0, code)
-        self.assertEqual('s = "{}"\ndef f():\n    return s\n'.format(tag("AREA-R-001")), got)
-
-    def test_a_typescript_string_keeps_the_tags_text(self):  # verifies: REQ-RETIRE-1130#CASE-1
-        literal = tag("AREA-R-001")[2:]
-        with tempfile.TemporaryDirectory() as d:
-            self._seed(d, extra_files=False)
-            _write(os.path.join(d, "t.ts"),
-                   "const s = '{0}';  // {0}\nexport const f = () => s;\n".format(literal))
-            code, _out = self._run(d, delete=True, do_apply=True)
-            got = self._read(d, "t.ts")
-        self.assertEqual(0, code)
-        self.assertEqual("const s = '{}';\nexport const f = () => s;\n".format(literal), got)
-
-    def test_a_failed_block_removal_is_not_applied(self):  # verifies: REQ-RETIRE-1130#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            R.save_lock(rd, {"AREA-R-001": "abc123"})
-            with mock.patch.object(R.retireapply, "_remove_requirement_block",
-                                   return_value=False), \
-                    redirect_stderr(io.StringIO()) as err:
-                code, out = self._run(d, delete=True, do_apply=True, as_json=True)
-            lock = R.load_lock(rd)
-        self.assertEqual(1, code)
-        self.assertNotEqual(True, json.loads(out).get("applied"))
-        self.assertIn("AREA-R-001", lock)
-        self.assertIn("NOT deleted", err.getvalue())
-
-    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root ignores file modes")
-    def test_a_file_that_cannot_be_written_fails_the_step(self):  # verifies: REQ-RETIRE-1130#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._seed(d)
-            only = os.path.join(d, "only.py")
-            os.chmod(only, stat.S_IREAD)
-            try:
-                with redirect_stderr(io.StringIO()):
-                    code, _out = self._run(d, delete=True, do_apply=True)
-            finally:
-                os.chmod(only, stat.S_IWRITE | stat.S_IREAD)
-            spec_left = os.path.exists(os.path.join(rd, "AREA-R-001.md"))
-        self.assertEqual(1, code)
-        self.assertTrue(spec_left)
-
-    def test_a_batch_stops_at_the_first_failure(self):  # verifies: REQ-RETIRE-1130#CASE-4
-        with tempfile.TemporaryDirectory() as d:
-            rd = self._pair(d)
-            with mock.patch.object(R.retireapply, "_remove_requirement_block",
-                                   return_value=False) as removal, \
-                    redirect_stderr(io.StringIO()):
-                code, out = self._run(d, rid=["AREA-R-001", "AREA-D-003"],
-                                      delete=True, do_apply=True)
-            base_left = os.path.exists(os.path.join(rd, "AREA-R-001.md"))
-        self.assertEqual(1, code)
-        self.assertEqual(1, removal.call_count)     # the consumer failed; the base was not tried
-        self.assertTrue(base_left)
-        self.assertIn("not attempted", out)
-
-    def test_an_html_comment_tag_is_still_cut(self):  # verifies: REQ-RETIRE-1130#CASE-5
-        with tempfile.TemporaryDirectory() as d:
-            self._seed(d, extra_files=False)
-            _write(os.path.join(d, "notes.md"),
-                   "# Notes\n<!-- {}: AREA-R-001 -->\nText.\n".format(_ROLE))
-            code, _out = self._run(d, delete=True, do_apply=True)
-            got = self._read(d, "notes.md")
-            left = R.scan_members(d, d).get("AREA-R-001", [])
-        self.assertEqual(0, code)
-        self.assertEqual("# Notes\nText.\n", got)
-        self.assertEqual([], left)
-
-
-class RetireKeepsFilesWhole(unittest.TestCase):  # tested-by: REQ-RETIRE-962
-    """Bytes `retire` must not lose: an undecodable one, and line-break look-alikes."""
-
-    _seed, _run = Retire._seed, Retire._run
-
-    def test_a_member_that_is_not_utf8_keeps_its_bytes(self):  # verifies: REQ-RETIRE-1130#CASE-6
-        with tempfile.TemporaryDirectory() as d:
-            self._seed(d, extra_files=False)
-            path = os.path.join(d, "latin.py")
-            with open(path, "wb") as f:
-                f.write(tag("AREA-R-001").encode() + b"\ns = '\xe9'\n")
-            code, _out = self._run(d, delete=True, do_apply=True)
-            with open(path, "rb") as f:
-                got = f.read()
-        self.assertEqual(0, code)
-        self.assertEqual(b"s = '\xe9'\n", got)
-
-    def test_a_status_write_keeps_every_other_character(self):  # verifies: REQ-PROMOTE-894#CASE-5
-        odd = "a\u2028b\x85c\x0bd\x0ce"
-        for eol, write in (("\n", "retire"), ("\r\n", "retire"), ("\n", "demote"),
-                           ("\r\n", "demote")):
-            with tempfile.TemporaryDirectory() as d:
-                rd = self._seed(d, extra_files=False)
-                path = os.path.join(rd, "AREA-R-001.md")
-                text = _spec("AREA-R-001", ["`gate` writes " + odd + "."]).replace("\n", eol)
-                with open(path, "wb") as f:
-                    f.write(text.encode("utf-8"))
-                if write == "retire":
-                    self._run(d, do_apply=True, force=True)
-                    new = "deprecated"
-                else:
-                    R.author._write_frontmatter_status(
-                        R.load_requirements(rd)["AREA-R-001"], "draft")
-                    new = "draft"
-                with open(path, "rb") as f:
-                    got = f.read().decode("utf-8")
-            self.assertEqual(text.replace("status: confirmed", "status: " + new), got)
-
-    def test_json_stdout_is_one_document(self):  # verifies: REQ-RETIRE-961#CASE-5
-        with tempfile.TemporaryDirectory() as d:
-            self._seed(d, extra_files=False)
-            code, out = self._run(d, do_apply=True, force=True, as_json=True)
-            self.assertTrue(json.loads(out)["applied"])
-            with mock.patch.object(R.retire, "_git_dirty", return_value=True):
-                code, out = self._run(d, delete=True, do_apply=True, as_json=True)
-        self.assertEqual(1, code)
-        self.assertIn("uncommitted", json.loads(out)["refused"])
-
-
-class RetireKeepsTheLineBreak(unittest.TestCase):  # tested-by: ARCH-RETIRE-064  # tested-by: REQ-RETIRE-962
-    """`retire --delete` strips a tag out of source. It must take the tag and nothing else.
-
-    Every Retire fixture put its tag on a line of ITS OWN, so the shape SKILL.md actually
-    documents — `code()  # implements: X`, a tag trailing a line of code — was never
-    exercised. The strip regex ended in `\\s*`, `\\s` matches a newline, and these lines
-    carry their own terminator: the tag took the newline with it and the NEXT line was
-    glued into the comment. Loud here (IndentationError); silent whenever the swallowed
-    line left the file parseable."""
-
-    def _strip(self, src, name="m.py", cap="AREA-X-001"):
-        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
-        with io.open(os.path.join(d, name), "w", encoding="utf-8", newline="") as f:
-            f.write(src)
-        R._strip_member_tags(d, [{"file": name, "line": 1}], cap)
-        with io.open(os.path.join(d, name), encoding="utf-8", newline="") as f:
-            return f.read()
-
-    def test_a_tag_trailing_code_does_not_swallow_the_next_line(self):
-        got = self._strip("def f():\n"
-                          "    x = compute()  " + tag("AREA-X-001") + "\n"
-                          "    if x:\n"
-                          "        return x\n")
-        self.assertEqual(got, "def f():\n    x = compute()\n    if x:\n        return x\n")
-        compile(got, "m.py", "exec")     # the whole point: it still parses
-
-    def test_the_emptied_comment_marker_goes_with_the_tag(self):
-        self.assertEqual(self._strip("x = 1  " + tag("AREA-X-001") + "\n"), "x = 1\n")
-
-    def test_a_real_trailing_comment_survives(self):
-        got = self._strip("x = 1  " + tag("AREA-X-001") + "  # keep me\n")
-        self.assertIn("keep me", got)
-        self.assertTrue(got.endswith("\n"))
-
-    def test_a_second_tag_on_the_same_line_survives(self):
-        got = self._strip("def g():  " + tag("AREA-X-001") + "  " + tag("AREA-Y-002") + "\n"
-                          "    return 2\n")
-        self.assertIn("AREA-Y-002", got)
-        self.assertNotIn("AREA-X-001", got)
-        self.assertIn("    return 2\n", got)     # the body line is still its own line
-
-    def test_a_tag_alone_on_its_line_still_removes_the_line(self):
-        self.assertEqual(self._strip(tag("AREA-X-001") + "\ndef dead():\n    return 1\n"),
-                         "def dead():\n    return 1\n")
-
-    def test_a_js_line_comment_tag_leaves_the_code_intact(self):
-        got = self._strip("function f() {  // " + "implements" + ": AREA-X-001\n"
-                          "  return 1;\n}\n", name="m.js")
-        self.assertEqual(got, "function f() {\n  return 1;\n}\n")
-
-    def test_crlf_source_keeps_its_line_endings(self):
-        got = self._strip("def f():\r\n    x = 1  " + tag("AREA-X-001") + "\r\n    return x\r\n")
-        self.assertEqual(got, "def f():\r\n    x = 1\r\n    return x\r\n")
-
-    def test_a_comma_list_loses_only_that_id(self):  # verifies: REQ-RETIRE-962#CASE-5
-        # the scanner reads `implements: A, B, C` as three members: retiring any one of
-        # them keeps the other two as tags, and retiring the only one left drops the tag
-        src = "x = 1  # " + "implements" + ": AREA-W-001, AREA-X-001,AREA-Y-002\n"
-        self.assertEqual(self._strip(src),
-                         "x = 1  # " + "implements" + ": AREA-W-001, AREA-Y-002\n")
-        self.assertEqual(self._strip(src, cap="AREA-W-001"),
-                         "x = 1  # " + "implements" + ": AREA-X-001,AREA-Y-002\n")
-        self.assertEqual(self._strip(src, cap="AREA-Y-002"),
-                         "x = 1  # " + "implements" + ": AREA-W-001, AREA-X-001\n")
-        self.assertEqual(self._strip("x = 1  # " + "tested-by" + ": AREA-X-001\n"),
-                         "x = 1\n")
-        # an id the list only starts with is another requirement's: untouched
-        self.assertEqual(self._strip(src, cap="AREA-X-00"), src)
-
-
 class DecomposeOnGroups(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # tested-by: REQ-DECOMPOSE-994
     """`clarify <ID> --decompose` on a Description with bold group labels: one code-rung
     child per group, cases copied only on an unambiguous name match, no tags written, the
@@ -4294,7 +3841,7 @@ class PlanMatchesWritePath(unittest.TestCase):  # tested-by: REQ-PLANTAGGED-1005
         ws = R.Workspace(R.load_requirements(reqs), R.scan_members(d, reqs), reqs, d)
         buf = io.StringIO()
         with redirect_stdout(buf):
-            R.cmd_candidates(ws, None)
+            R.cmd_candidates(ws)
         return json.loads(buf.getvalue()), ws
 
     def test_a_tested_by_file_is_not_reported_as_new(self):  # verifies: REQ-PLANTAGGED-1005#CASE-1
@@ -4461,7 +4008,7 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         d, reqs = self._repo({"tests/test_a.py": "def test_a(): pass\n"})
         out = io.StringIO()
         with redirect_stdout(out):
-            R.cmd_candidates(R.Workspace({}, {}, reqs, d), None)
+            R.cmd_candidates(R.Workspace({}, {}, reqs, d))
         plan = json.loads(out.getvalue())
         self.assertEqual([c["draft_id"] for c in plan["candidates"]], [None])
         self.assertEqual(plan["pyramid"], {"architecture": [], "system": None})
@@ -4516,7 +4063,7 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         seen = []
         for _ in range(3):
             with redirect_stdout(io.StringIO()):
-                R.cmd_init(reqs, d, wipe=True)
+                R.cmd_init(reqs, d, wipe=True, apply_it=True)
             seen.append(self._read(d, "core/engine.py"))
         self.assertEqual(seen[0], seen[1])
         self.assertEqual(seen[1], seen[2])
@@ -4650,6 +4197,22 @@ class ChangelogForms(unittest.TestCase):  # tested-by: REQ-CHANGELOGFORMS-1015 @
                 R.cmd_init(reqs, d)
             self.assertEqual("# mine\n", _text(d, "CHANGELOG.md"))
             self.assertIn("CHANGELOG.md", _text(d, ".reqmapignore").splitlines())
+
+
+class StatusWriteKeepsTheText(unittest.TestCase):  # tested-by: REQ-PROMOTE-894 @unit
+    def test_a_status_write_keeps_every_other_character(self):  # verifies: REQ-PROMOTE-894#CASE-5
+        odd = "a\u2028b\x85c\x0bd\x0ce"
+        for eol in ("\n", "\r\n"):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "AREA-R-001.md")
+                text = _spec("AREA-R-001", ["`gate` writes " + odd + "."]).replace("\n", eol)
+                with open(path, "wb") as f:
+                    f.write(text.encode("utf-8"))
+                R.author._write_frontmatter_status(
+                    R.load_requirements(d)["AREA-R-001"], "draft")
+                with open(path, "rb") as f:
+                    got = f.read().decode("utf-8")
+            self.assertEqual(text.replace("status: confirmed", "status: draft"), got)
 
 
 class InitPrintsAssistantInstructions(unittest.TestCase):  # tested-by: REQ-INIT-1132 @unit
@@ -5420,20 +4983,16 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
             page = os.path.join(d, "docs", "architecture.html")
             foreign = "<body><h1>Built elsewhere</h1></body>"
             _write(page, foreign)
-            for extra in ([], ["--attach", page]):
-                old = sys.argv
-                sys.argv = ["reqmap", "sync", "--root", d] + extra
-                try:
-                    with mock.patch.object(R, "cmd_check", return_value=0), \
-                         redirect_stdout(io.StringIO()), \
-                         redirect_stderr(io.StringIO()):
-                        R.main()
-                finally:
-                    sys.argv = old
-                if not extra:
-                    self.assertEqual(_text(page), foreign)
-            self.assertIn("<!--##REQMAP:STATS##-->", _text(page))
-            self.assertIn("<h1>Built elsewhere</h1>", _text(page))
+            old = sys.argv
+            sys.argv = ["reqmap", "sync", "--root", d]
+            try:
+                with mock.patch.object(R, "cmd_check", return_value=0), \
+                     redirect_stdout(io.StringIO()), \
+                     redirect_stderr(io.StringIO()):
+                    R.main()
+            finally:
+                sys.argv = old
+            self.assertEqual(_text(page), foreign)
 
 
 class MinimalInit(unittest.TestCase):
