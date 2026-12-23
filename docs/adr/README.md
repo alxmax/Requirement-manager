@@ -86,7 +86,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0073](0073-mcp-values-stay-values.md) | An MCP value stays a value, a message is checked before it is read, and a fan-out band is checked before it is used | Accepted |
 | [0074](0074-a-baseline-is-checked-and-a-waiver-is-kept.md) | A baseline is checked before it is trusted, and a waiver is not recorded over a log that cannot keep it | Accepted |
 | [0075](0075-clarify-retires-number-without-unit.md) | `clarify` retires `number-without-unit`, and a clause-against-case count is a guess | Accepted |
-| [0076](0076-an-audit-is-a-recorded-session.md) | An audit is a recorded session: a fixed plan, one file of findings, a report with intervals | Accepted |
+| [0076](0076-an-audit-is-a-recorded-session.md) | An audit is a recorded session: a fixed plan, one file of findings, a report with intervals | Superseded by 0109 |
 | [0077](0077-a-repository-describes-its-own-trace-tags.md) | A repository describes its own trace tags, test files and requirement sources | Accepted |
 | [0078](0078-clarify-vague-term-drops-quantity-words.md) | `clarify`'s `vague-term` drops the words that count or size | Accepted |
 | [0079](0079-clarify-word-lists-are-per-repository.md) | `clarify`'s word lists are per repository | Accepted |
@@ -110,8 +110,8 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0097](0097-design-thresholds-move-to-industry-defaults.md) | The design thresholds move: seven parameters, five levels, a file warned at 750 and told to split at 1000 | Accepted |
 | [0098](0098-a-requirement-history-is-read-from-git.md) | A requirement's history is read from git, counted in contract revisions, and never stored | Accepted |
 | [0099](0099-the-map-shows-the-history-when-asked.md) | The map shows a requirement's history when `sync --history` asks, in `_map.html` only | Accepted |
-| [0100](0100-requirement-linked-mutation-testing-is-a-report-on-ask.md) | Requirement-linked mutation testing is a report on `ask` | Accepted |
-| [0101](0101-a-wipe-is-previewed-before-it-runs.md) | A wipe can be previewed, and a wipe that fails stops before drafting | Accepted |
+| [0100](0100-requirement-linked-mutation-testing-is-a-report-on-ask.md) | Requirement-linked mutation testing is a report on `ask` | Superseded by 0109 |
+| [0101](0101-a-wipe-is-previewed-before-it-runs.md) | A wipe can be previewed, and a wipe that fails stops before drafting | Accepted (point 5 superseded by 0109) |
 | [0102](0102-a-call-with-no-verb-says-what-to-run-next.md) | A call with no verb says what to run next, and help shows the everyday flags first | Accepted |
 | [0103](0103-the-core-budget-moves-to-8000.md) | The core budget moves to 8,000 | Accepted |
 | [0104](0104-no-native-backend.md) | The engine gets no native backend, and a test holds it to the standard library | Rejected |
@@ -119,6 +119,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0106](0106-the-line-ceiling-moves-to-23500.md) | The line ceiling moves to 23,500 | Accepted |
 | [0107](0107-a-draft-holds-no-placeholder-and-a-test-gets-none.md) | A draft holds no placeholder, and a test file gets no draft | Accepted |
 | [0108](0108-clause-without-case-keeps-its-one-clause-gap.md) | `clause-without-case` keeps asking at a gap of one | Accepted |
+| [0109](0109-v9-removes-the-flags-nobody-used.md) | v9.0.0 removes the flags nobody used | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

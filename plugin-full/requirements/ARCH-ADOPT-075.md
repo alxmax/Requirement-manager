@@ -1,6 +1,6 @@
 ---
 id: ARCH-ADOPT-075
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -10,28 +10,20 @@ satisfies: [SYS-SHIP-108]
 # Adoption before the whole tree is tagged
 
 ## Description
-> A team that has to tag every file before the tool says anything useful does not start.
-> The first run has to be useful on the files a change already touched, and a draft is
-> not a contract until a person has read it.
+> A team tries the tool on its own repository, with an engine it can install, before it
+> tags every file. The gate has to work there, not only in the repository that ships it.
 
 Every bullet below is binding.
-- `init --watch REF` reports code files changed since REF that no requirement claims, and the commit subjects since REF, and it writes nothing. [[REQ-WATCH-1092]]
-- `init --propose`, a command-line flag and not an MCP tool, prints one requirement draft that only a person sets to `status: confirmed`. [[REQ-PROPOSE-1093]]
 - `gate` run on a copy of a repository outside this one still reports that copy's own drift. [[REQ-EXTREPO-1094]]
 - The CLI stays six verbs, and a checkout can install that same engine with `pip install .`. [[REQ-SURFACE-1095]]
 
 ## Cases
-CASE-1 — a draft is not a confirmed contract
-  Given  `init --watch` or `init --propose`
-  When   either command finishes
-  Then   it has written no requirement file and it has not set `status: confirmed`
-
-CASE-2 — a tree outside this repository is gated on its own drift
+CASE-1 — a tree outside this repository is gated on its own drift
   Given  a copy of `examples/hello-drift` outside this checkout
   When   `gate` runs there
   Then   it reports that copy's drift and exits 0
 
-CASE-3 — the surface is six verbs and one pip package
+CASE-2 — the surface is six verbs and one pip package
   Given  the command registry and `pyproject.toml`
   When   both are read
   Then   the verbs are the six, and the package's console script is this engine's CLI
@@ -41,7 +33,7 @@ CASE-3 — the surface is six verbs and one pip package
 
 ---
 id: REQ-WATCH-1092
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -107,7 +99,7 @@ CASE-7 — an ignored path is not a suggestion
 
 ---
 id: REQ-PROPOSE-1093
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex

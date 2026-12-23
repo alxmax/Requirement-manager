@@ -1,6 +1,6 @@
 ---
 id: ARCH-CMDREGISTRY-033
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -24,7 +24,6 @@ Every bullet below is binding.
 - `gate` owns the verdict and the reports on it, and `ask` owns every other read-only question; `gate`'s old spellings of those questions run the same call with one migration line on stderr until v8.0.0. [[REQ-CMDREGISTRY-1031]]
 - The registry holds six verbs: `new` and `new --from-todo` are removed, and the template they stamped stays as the documented shape. [[REQ-NEWGONE-1034]]
 - The CLI's help is rendered from the registry: `--help` lists the six verbs, `<verb> --help` that verb's everyday flags and `--help --all` every one, and a call with no verb points to where to start and what to run next, and still fails. [[REQ-CMDREGISTRY-1085]]
-- A flag v9.0.0 removes keeps working through v8.x and says so in one stderr line that names v9.0.0 and what to use instead. [[REQ-CMDREGISTRY-1162]]
 
 ## Cases
 CASE-1
@@ -182,7 +181,7 @@ CASE-3 — each command is placed in a group
 
 ---
 id: REQ-CMDREGISTRY-1031
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -198,13 +197,12 @@ satisfies: [ARCH-CMDREGISTRY-033]
 > them run the verdict and which never do. ADR-0044 moves the questions to their own verb.
 
 Every bullet below is binding.
-- The command registry gives `gate` exactly thirteen flags: `--audit`, `--risk`, `--show`,
-  `--history`, `--all`, `--untagged`, `--badge`, `--strict`, `--json`, `--since`, `--no-lint`,
+- The command registry gives `gate` exactly twelve flags: `--audit`, `--risk`, `--show`,
+  `--history`, `--all`, `--untagged`, `--strict`, `--json`, `--since`, `--no-lint`,
   `--no-map-check` and `--full`.
-- `ask` owns `--search`, `--dupes`, `--design`, `--review`, `--i18n`, `--top`, `--threshold` and
+- `ask` owns `--search`, `--dupes`, `--design`, `--review`, `--top`, `--threshold` and
   `--json`. `ask --review` with no id plans the whole corpus.
-- `ask --design` and `ask --i18n` are accepted through v8.x and do nothing but print one stderr
-  line naming v8.2.0 and ADR-0047, exiting 0; so are `init --no-site` and `sync --attach`.
+- Since v9.0.0 a flag ADR-0109 removes is an unknown flag: the call exits 2 and runs nothing.
 - Since v8.0.0, `gate` given one of `ask`'s flags exits 2 with one stderr line naming `ask`, and
   runs nothing.
 - Every verb given a flag the registry gives another verb exits 2 with one stderr line naming the
@@ -215,7 +213,7 @@ Every bullet below is binding.
 CASE-1 — the registry splits the flags
   Given  the command registry
   When   the flags of `gate` and `ask` are read
-  Then   `gate` has thirteen, none of them a moved flag, and `ask` has every moved flag
+  Then   `gate` has twelve, none of them a moved flag, and `ask` has every moved flag
 
 CASE-2 — the old spelling is refused
   Given  a corpus and each moved spelling
@@ -237,6 +235,12 @@ CASE-5 — every verb refuses a flag it does not own
   When   `gate --wipe`, `sync --wipe`, `gate --plan`, `init --strict`, `clarify --risk` or
          `sync --search` runs
   Then   each exits 2, stderr names the verb that owns the flag, and nothing is written
+
+CASE-6 — a flag v9.0.0 removed is refused
+  Given  a corpus
+  When   `ask --i18n`, `ask --mutation X`, `sync --strict`, `sync --retire X`, `sync --attach X`,
+         `sync --audit-plan`, `gate --badge` or `init --watch HEAD` runs
+  Then   each exits 2 and every file is byte-identical afterwards
 
 --------------------
 
@@ -379,7 +383,7 @@ CASE-4 — help is written once
 
 ---
 id: REQ-CMDREGISTRY-1162
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex

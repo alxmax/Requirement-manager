@@ -17,7 +17,7 @@ def login(email, password): ...
 ```
 
 and a small Python script checks that the two never fall out of sync — then draws you a
-map of how everything connects. The engine is stdlib only, 23,204 lines across
+map of how everything connects. The engine is stdlib only, 21,251 lines across
 `scripts/reqmap.py` and the `reqmap_engine/` package beside it: Python 3.9+, no install,
 no AI SDK. Copy the two into any repo and it runs, with any assistant or none.
 From a checkout, `pip install .` installs the same engine as the `reqmap` command.
@@ -50,15 +50,14 @@ You should see `WARN RM018 HELLO-GREET-001: DRIFT` and then `gate: PASS`. The re
 changed; `hello.py` did not. That warning is the product. Details:
 [examples/hello-drift](examples/hello-drift).
 
-On your own tree, the first run does not have to tag every file:
+On your own tree:
 
 ```bash
-python scripts/reqmap.py init --watch main   # drafts for files changed since main; writes nothing
+python scripts/reqmap.py init --minimal      # drafts from the code you have
 python scripts/reqmap.py gate                # the verdict, once something is confirmed
 ```
 
-`init --watch` exits 0 even when there is nothing to say, so it can sit on a pull request
-without failing the build. A draft stays `status: draft` until a person has read it.
+A draft stays `status: draft` until a person has read it.
 
 To look at a repo without adopting the tool at all, four read-only commands scan it and
 write nothing: [Scanning a repo without adopting it](docs/commands.md#scanning-a-repo-without-adopting-it).
@@ -106,7 +105,7 @@ Run the gate on every push and pull request. Drift is advisory by default;
 set `DRIFT_SEVERITY` to `"error"` in `requirements/_config.json` to block it:
 
 ```yaml
-- uses: alxmax/requirement-manager/check@v8
+- uses: alxmax/requirement-manager/check@v9
 ```
 
 The action runs `reqmap.py gate` — also the readability lint and the map-freshness check —
@@ -134,7 +133,7 @@ every finding. **▶ [Watch the walkthrough](https://alxmax.github.io/Requiremen
 | [Internals](docs/internals.md) | how this repo is laid out, and measured numbers on a 10,000-file tree |
 | [`workflow.md`](plugin-full/skills/requirement-manager/references/workflow.md) | the skill's authoritative contract: authoring rules, statuses, the gate |
 | [Decision records](docs/adr/README.md) | why it works the way it does — including four things considered and not built |
-| [60-second path, and what stays still](docs/stability.md) | the six verbs, the two installs, `init --watch` |
+| [60-second path, and what stays still](docs/stability.md) | the six verbs, the two installs |
 | [Case studies](docs/case-studies.md) | none from outside this repo yet — a write-up of a real tree belongs here |
 
 Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) · security: [`SECURITY.md`](SECURITY.md)

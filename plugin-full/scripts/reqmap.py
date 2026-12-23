@@ -112,13 +112,11 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         from reqmap_engine.audit import cmd_audit
         return cmd_audit(ws, strict=a.strict, as_json=a.as_json)
     if a.mode_risk:
-        if a.as_badge:
-            return cmd_health(ws, False, True)
         if a.as_json:
-            return cmd_health(ws, True, False)
+            return cmd_health(ws, True)
         if a.untagged:
             return cmd_coverage(ws, False)
-        cmd_health(ws, False, False, headline_only=True)
+        cmd_health(ws, False, headline_only=True)
         from reqmap_engine.nextsteps import workspace_flags
         return cmd_next(ws, a.show_all, flags=workspace_flags(sys.argv[1:]))
     if a.mode_show is not None:
@@ -142,10 +140,6 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     # prints every readability warning, as `gate` did before v8.4.0.
     quiet = not getattr(a, "full", False)
     inputs = [("INPUT:config", m) for m in getattr(a, "config_problems", ())]
-    if os.path.isfile(os.path.join(reqs_dir, "_audit.json")):
-        # implements: REQ-AUDITRUN-1106 — loaded only while an audit runs
-        from reqmap_engine.auditrun import input_problems
-        inputs += [("INPUT:audit", m) for m in input_problems(reqs_dir)]
     if cfg.bugs_declared(reqs_dir):  # implements: REQ-BUGS-1118
         from reqmap_engine.bugs import input_problems as bug_problems
         inputs += [("INPUT:bugs", m) for m in bug_problems(code_root, reqs_dir)]
@@ -207,30 +201,10 @@ def _no_verb(argv):  # implements: REQ-NEXT-1163
     return True
 
 
-def _removed_flag(flag):  # implements: REQ-CMDREGISTRY-1031
-    """One stderr line for a flag v8.2.0 removed with its capability (ADR-0047),
-    and exit 0: through v8.x the flag is accepted and ignored, as ADR-0037's
-    alias rule gave every earlier removal one release of warning; v9.0.0 refuses
-    it."""
-    print("note: `{}` was removed in v8.2.0 (ADR-0047) and did nothing; "
-          "v9.0.0 will refuse it.".format(flag), file=sys.stderr)
-    return 0
-
-
 def _dispatch_ask(a, ws):  # implements: REQ-CMDREGISTRY-1031
     """`ask`: the read-only questions that are not the verdict (ADR-0044).
     Returns the question's exit code; with no mode, a usage line and 2."""
     reqs, members, reqs_dir = ws.reqs, ws.members, ws.reqs_dir
-    if a.mode_i18n:
-        return _removed_flag("ask --i18n")
-    if a.mode_mutation is not None:  # implements: REQ-MUTATION-1160
-        if a.mode_bugs or a.mode_design or a.mode_dupes or \
-                a.mode_search is not None or a.mode_review is not None:
-            print("usage: reqmap ask --mutation ID [--max N] [--json] "
-                  "(exactly one mode per call)")
-            return 2
-        from reqmap_engine.mutation import cmd_mutation  # loaded on use only
-        return cmd_mutation(ws, a.mode_mutation, a.mutation_max, a.as_json)
     if a.mode_bugs:  # implements: REQ-BUGS-1120
         from reqmap_engine.bugs import cmd_bugs
         return cmd_bugs(ws.code_root, reqs_dir, a.module, a.prio, a.as_json)
@@ -249,33 +223,23 @@ def _dispatch_ask(a, ws):  # implements: REQ-CMDREGISTRY-1031
         # No id plans the whole corpus: what cmd_review and the review skill
         # always said.
         from reqmap_engine.review import cmd_review
-        return cmd_review(reqs, a.mode_review or None, reqs_dir)
+        return cmd_review(reqs, a.mode_review or None)
     if a.mode_dupes:
         return cmd_similar(reqs,
                            a.threshold if a.threshold is not None
                            else cfg.SIMILAR_THRESHOLD,
                            members, top=a.top, as_json=a.as_json)
     print("usage: reqmap ask --search QUERY | --dupes | --design | "
-          "--review [ID] | --bugs | --mutation ID")
+          "--review [ID] | --bugs")
     return 2
 def _sync_write_mode(a, ws):
-    """The exit code of a `sync` write mode (`--retire`, `--release`,
-    `--audit-plan`, `--bug`, `--fix`), or None when none was asked for."""
+    """The exit code of a `sync` write mode (`--release`, `--bug`, `--fix`),
+    or None when none was asked for."""
     code_root, reqs_dir = ws.code_root, ws.reqs_dir
-    if a.mode_retire is not None:
-        if not a.mode_retire:
-            print("usage: reqmap sync --retire AREA-NAME-NNN [ID ...]")
-            return 2
-        from reqmap_engine.retire import cmd_retire
-        return cmd_retire(ws, a.mode_retire, delete=a.delete,
-                          do_apply=a.do_apply, force=a.force, as_json=a.as_json)
     if a.mode_release is not None:
         from reqmap_engine.release import cmd_release
         return cmd_release(ws, code_root, reqs_dir, version=a.mode_release,
                            apply_it=a.do_apply, as_json=a.as_json)
-    if a.audit_plan:  # implements: REQ-AUDITRUN-1105
-        from reqmap_engine.auditrun import cmd_audit_plan
-        return cmd_audit_plan(ws, a.ranked, a.audit_random, a.seed)
     if a.mode_bug is not None:  # implements: REQ-BUGS-1119
         from reqmap_engine.bugs import cmd_bug_add
         return cmd_bug_add(reqs_dir, a.mode_bug, a)
@@ -287,9 +251,6 @@ def _sync_write_mode(a, ws):
 
 def _dispatch_sync(a, ws, code_root, reqs_dir):
     """`sync` and its write modes. Returns the exit code."""
-    if a.strict:  # implements: REQ-CMDREGISTRY-1162
-        print("note: `sync --strict` is removed in v9.0.0; `gate --strict` "
-              "gives the same verdict.", file=sys.stderr)
     rc = _sync_write_mode(a, ws)
     if rc is not None:
         return rc
@@ -307,7 +268,7 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
     # drift is detected without --accept-drift. `--accept-drift` alone yields
     # True, with a reason the string, absent False; cmd_check reads all three.
     demoted = []
-    rc = cmd_check(ws, True, strict=a.strict,
+    rc = cmd_check(ws, True,
                    accept_drift=getattr(a, "accept_drift", False),
                    demoted=demoted)
     # The map is written whatever the verdict: a first check of an existing
@@ -317,7 +278,7 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
     if rc == 0:
         after_passing_sync(a, ws)
     else:
-        # Only the map is rebuilt on a failing gate; the findings digest, the
+        # Only the map is rebuilt on a failing gate; the
         # site page and the advisories wait for a passing one.
         # implements: REQ-CHECK-1133
         print("sync: gate failed — the map was written with the errors above "
@@ -406,10 +367,6 @@ def main():
     if a.cmd == "mcp":      # a long-running server: no workspace of its own
         from reqmap_engine.mcp import serve
         return serve(a)
-    if a.cmd == "init" and (a.watch or a.propose or a.propose_files):
-        # implements: REQ-WATCH-1092  # implements: REQ-PROPOSE-1093
-        from reqmap_engine.watch import dispatch_adopt
-        return dispatch_adopt(a, code_root)
     if a.cmd == "init" and not a.plan:
         from reqmap_engine.init import cmd_init  # only on init (ADR-0053)
         return cmd_init(reqs_dir, code_root, wipe=a.wipe,
@@ -422,10 +379,7 @@ def main():
     # duplicated there.
     ws = Workspace.load(reqs_dir, code_root, cache=a.cache)
     if a.cmd == "init":            # init --plan: the read-only extraction plan
-        md_globs = []
-        for g in (a.md_glob or []):
-            md_globs += [x.strip() for x in g.split(",") if x.strip()]
-        return cmd_candidates(ws, a.out, md_globs)
+        return cmd_candidates(ws)
     if a.cmd in ("gate", "ask"):
         return _dispatch_gate(a, ws, code_root, reqs_dir)
     if a.cmd == "sync":
@@ -493,12 +447,12 @@ _ENGINE_MODULES = (
 # them, so a command that never asks for them (`gate` above all) never
 # loads them. Searched
 # after every eager module, in this order.
-_LAZY_MODULES = ("retire", "retireapply", "review", "mcp", "audit", "design",
+_LAZY_MODULES = ("review", "mcp", "audit", "design",
                  "design_python", "design_brace", "design_report", "usage",
                  "plandrift", "planschema", "release",
-                 "testgaps", "init", "levelshape", "watch", "todoparse",
-                 "draftquestions", "auditrun", "customtrace", "bugs", "bugclose",
-                 "bugreqs", "sourcerows", "revisions", "mutation", "nextsteps")
+                 "testgaps", "init", "levelshape", "todoparse",
+                 "draftquestions", "customtrace", "bugs", "bugclose",
+                 "bugreqs", "sourcerows", "revisions", "nextsteps")
 
 
 def __getattr__(name):

@@ -43,10 +43,6 @@ function Summary({ ctx }) {
   }
   parts.push(t("{a} of {b} live requirements are confirmed.",
     { a: c.confirmed, b: c.total }));
-  if (c.audit) {
-    parts.push(t("An audit read {a} of the {b} planned requirements.",
-      { a: c.audit.reviewed, b: c.audit.planned }));
-  }
   parts.push(t("Open: bugs {bugs}, High questions {high}, missing trace "
     + "tags {tags}.", {
     bugs: c.bugs.open.length, high: c.questions.high,
@@ -65,14 +61,11 @@ function Summary({ ctx }) {
   );
 }
 
-/** The few numbers a reader takes away, as tiles: the audit's reach, then
- * whatever is open. */
+/** The few numbers a reader takes away, as tiles: how much code
+ * is tagged, then whatever is open. */
 function KeyNumbers({ c, t }) {
   const q = c.questions, tr = c.trace;
   const tiles = [
-    c.audit && [`${pct(c.audit.reviewed, c.audit.planned)}%`,
-      t("of planned requirements read by the audit ({a} of {b})",
-        { a: c.audit.reviewed, b: c.audit.planned })],
     c.coverage && [`${pct(c.coverage.tagged_files, c.coverage.code_files)}%`,
       t("code files with a tag")],
     [c.bugs.open.length, t("open bugs")],
@@ -97,10 +90,6 @@ function Conclusions({ ctx }) {
   const chip = chipper(ctx);
   const allQ = questionIds(qi);
   const items = [
-    c.audit && [t("{a} of {b} planned requirements read ({p}%)", {
-      a: c.audit.reviewed, b: c.audit.planned,
-      p: pct(c.audit.reviewed, c.audit.planned) }),
-    t("band {band}.", { band: c.audit.band }), []],
     c.bugs.open.length > 0 && [t("{n} open bugs.", { n: c.bugs.open.length }),
       Object.entries(c.bugs.byPrio).map(([p, n]) => `${p} ${n}`).join(", "),
       []],
@@ -164,11 +153,6 @@ function Method({ c, t }) {
         <li>{t("Test links: `implements:`, `tested-by:` and `# verifies:` tags.")}</li>
         <li>{t("`clarify`: questions read from each requirement's own text.")}</li>
         <li>{t("Bug files: the open and fixed bugs the repository keeps.")}</li>
-        {c.audit && (
-          <li>{t("Audit session: {a} of {b} planned requirements read "
-            + "(ranked by risk, plus a random sample), band {band}.",
-          { a: c.audit.reviewed, b: c.audit.planned, band: c.audit.band })}</li>
-        )}
       </ul>
     </>
   );
@@ -259,7 +243,7 @@ export function ReportView({ openSpec }) {
             <h1>{REPO ? `${REPO}: ` : ""}{t("Report")}</h1>
             <div className="rep-meta">
               {[["Date", c.method.at], ["Branch", c.method.branch],
-                ["Engine", c.method.engine], ["Audit", c.audit && c.audit.band]]
+                ["Engine", c.method.engine]]
                 .filter(([, v]) => v).map(([k, v], i) => (
                   <span key={k}>{i ? " | " : ""}<b>{t(k)}:</b> {v}</span>))}
             </div>
@@ -269,7 +253,7 @@ export function ReportView({ openSpec }) {
       </div>
       {printing && (
         <PrintDoc title={`${REPO ? `${REPO}: ` : ""}${t("Report")}`}
-          meta={[c.method.branch, c.method.engine, c.audit && c.audit.band]}>
+          meta={[c.method.branch, c.method.engine]}>
           <div className="rep-page problems"><ReportBody c={c} full /></div>
         </PrintDoc>
       )}

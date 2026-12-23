@@ -369,28 +369,6 @@ def _health_gather_signals(reqs, code_root, reqs_dir, data):
     return data, untagged, lag, design
 
 
-def _health_badge_payload(data):
-    # implements: ARCH-HEALTH-017  # implements: REQ-HEALTH-857
-    # implements: REQ-HEALTH-858  # implements: REQ-HEALTH-859
-    """The shields.io badge payload for `--badge`, red whenever `gate`
-    itself would fail with a link-sync error a green score would
-    otherwise hide."""
-    score, total, confirmed = data["score"], data["total"], data["confirmed"]
-    gate_errors = data["gate_errors"]
-    color = ("brightgreen" if score == 100 else "green" if score >= 80
-             else "yellow" if score >= 60 else "red")
-    message = "{}/{} | {}%".format(confirmed, total, score)
-    if data.get("exempt"):
-        message += " | {} exempt".format(data["exempt"])
-    # a badge cannot read "clean" while gate has link-sync errors gate itself
-    # would fail on — this is the exact false-positive RM-6 closes.
-    if gate_errors:
-        color = "red"
-        message += " | gate:{}".format(gate_errors)
-    return {"schemaVersion": 1, "label": "requirements",
-            "message": message, "color": color}
-
-
 def _print_health_report(data, design, untagged, lag, headline_only):
     # implements: ARCH-HEALTH-017  # implements: REQ-HEALTH-857
     # implements: REQ-HEALTH-858  # implements: REQ-HEALTH-859
@@ -454,7 +432,7 @@ def _print_health_report(data, design, untagged, lag, headline_only):
               "requirements/AREA-NAME-NNN.md)")
 
 
-def cmd_health(ws, as_json=False, as_badge=False, headline_only=False):
+def cmd_health(ws, as_json=False, headline_only=False):
     # implements: ARCH-HEALTH-017  # implements: REQ-HEALTH-857
     # implements: REQ-HEALTH-858  # implements: REQ-HEALTH-859
     """Print a corpus coherence snapshot: a headline score plus component
@@ -479,9 +457,6 @@ def cmd_health(ws, as_json=False, as_badge=False, headline_only=False):
     data = _health_record(reqs, members, reqs_dir)
     data, untagged, lag, design = _health_gather_signals(
         reqs, code_root, reqs_dir, data)
-    if as_badge:
-        print(json.dumps(_health_badge_payload(data)))
-        return 0
     if as_json:
         print(json.dumps(data, indent=2))
         return 0

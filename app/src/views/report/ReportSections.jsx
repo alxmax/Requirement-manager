@@ -14,7 +14,6 @@ const MONO = { fontFamily: "var(--font-mono)", fontSize: 12 };
 const PRIO_CLASS = { high: "structure", medium: "count", low: "wording" };
 export const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 const share = (a, b) => `${pct(a, b)}% (${a}/${b})`;
-const rateSub = (r) => (r && r.n ? `${r.k}/${r.n} (${pct(r.k, r.n)}%)` : null);
 
 /** The requirements whose cases a test that cannot fail closes. */
 const vacuousIds = (list) => [...new Set(list.flatMap((v) =>
@@ -63,10 +62,7 @@ export function Numbers({ ctx }) {
   const prios = Object.entries(c.bugs.byPrio).map(([p, n]) => `${p} ${n}`)
     .join(" · ");
   const rows = [
-    ...(c.audit ? [
-      ["Read by the audit", share(c.audit.reviewed, c.audit.planned)],
-      ["Agreement between runs", rateSub(c.audit.rates.agreement)],
-      ["Audit precision", rateSub(c.audit.rates.precision)],
+    ...(c.findings.length ? [
       ["Audit findings", String(c.findings.reduce((n, f) => n + f.n, 0)),
         c.findings.map((f) => chip(f.ids, f.kind))],
     ] : []),

@@ -1,6 +1,6 @@
 ---
 id: ARCH-VIEWER-007
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -33,7 +33,7 @@ Every bullet below is binding.
 - The Report's numbers carry a bug chart and a questions chart, each filtered by priority. [[REQ-VIEWER-1155]]
 - Problems and questions are listed under the module they belong to, when the map names modules. [[REQ-VIEWER-1167]]
 - On a phone every page fits the width of the screen. [[REQ-VIEWER-1168]]
-- The Report page also reads an audit: its session, its findings by kind apart from the questions, the trace's reach and test suggestions, the corpus's defects, and downloads as Markdown. [[REQ-VIEWER-1145]]
+- The Report page also reads an audit: its findings by kind apart from the questions, the trace's reach and test suggestions, the corpus's defects, and downloads as Markdown. [[REQ-VIEWER-1145]]
 - The viewer shows the engine's health and design readings as two rings in the rail, displaying the numbers it was given rather than computing its own. [[REQ-VIEWER-969]]
 - Each rail reading opens the rows behind its number in Problems, filterable by the reason each row is there. [[REQ-VIEWER-1084]]
 - Choosing a rail reading opens Problems on that reading's own tab. [[REQ-VIEWER-1090]]
@@ -208,7 +208,7 @@ CASE-6 — the neighborhood closes the spec, and there is no Map page
   where it is drawn. The spread is the trace of one rule, not several.
 ---
 id: REQ-VIEWER-943
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -270,8 +270,7 @@ CASE-6 — engine vocabulary stays literal under any locale
 CASE-7 — every bundled language translates the same strings
   Given  the Romanian and German dictionaries
   When   their English keys are compared
-  Then   both name exactly the same chrome strings, and both hold every string the Audit page
-         asks for
+  Then   both name exactly the same chrome strings
 ---
 id: REQ-VIEWER-944
 status: confirmed
@@ -1484,7 +1483,7 @@ CASE-6 — a recommendation per problem, most severe first
 
 ---
 id: REQ-VIEWER-1145
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -1502,14 +1501,12 @@ lint_exempt: [file-spread]
 Every bullet below is binding.
 - A Verify-intent bullet starting `Observed (audit, KIND)` is an audit finding: the Questions
   page leaves it out, and the Report counts findings by kind with their requirements.
-- With an audit session in the map, the Report says how many planned requirements were read, and
-  shows the agreement and precision rates as `k/n`.
 - With a `trace` block, the Report shows the share of code files with a tag and of production
   files watched for drift, the tested-by suggestions by tier with the test each names, the
   duplicates, the confirmed requirements with no clause and each design rule's hits.
 - Each list of requirements sits behind a chip that opens it; printed, every list is open.
 - `Export Markdown` downloads the same numbers and lists as a Markdown file.
-- The page opens with a title and a line naming the date, branch, engine and audit band, each
+- The page opens with a title and a line naming the date, branch and engine, each
   only when the map carries it; a contents list beside it names the seven sections, numbered,
   and marks the one in view.
 - Summary shows the key numbers as tiles and the main conclusions as bullets, each with chips
@@ -1527,11 +1524,10 @@ CASE-1 — an audit finding is not a question
   When   the Questions page and the Report are computed
   Then   the page lists only the person's question, and the Report counts one `bug` finding
 
-CASE-2 — the audit session and the trace reach are shown
-  Given  a map with an audit that read 3 of 4 planned requirements and a trace block with 2 of
-         4 code files tagged
+CASE-2 — the trace reach is shown
+  Given  a map with a trace block with 2 of 4 code files tagged
   When   the Report is rendered
-  Then   it shows 75% read, 3/4, and 50% of code files with a tag, 2/4
+  Then   it shows 50% of code files with a tag, 2/4
 
 CASE-3 — suggestions are listed by tier with their test
   Given  a trace block suggesting tier A for R-1 with `brake_test.c` and tier C for R-3
@@ -1567,7 +1563,7 @@ CASE-7 — a build stamp the map lacks is left out
 
 ---
 id: REQ-VIEWER-1153
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -1590,7 +1586,7 @@ Every bullet below is binding.
 - Problem types: every kind found, each with its count and the requirements behind it:
   missing implements, missing tested-by, unproven cases, each `clarify` rule, the gate's
   dangling tags (its `dangling tag:` lines) and drift, as the map's health record gives them.
-- Deliverables: the files the report and the audit leave behind, each with its path in the
+- Deliverables: the files the report leaves behind, each with its path in the
   repository and what it holds.
 - Every listed requirement opens its document.
 - `Export PDF` prints the page through the browser's print dialog, every list out in full.
@@ -1635,7 +1631,7 @@ CASE-6 — the PDF prints every list out in full
 
 ---
 id: REQ-VIEWER-1151
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -1650,7 +1646,7 @@ satisfies: [ARCH-VIEWER-007]
 > same page the author saw, so the export prints the page's own components, on paper.
 
 Every bullet below is binding.
-- The Questions, Audit, Health and Design pages each carry an `Export PDF` button, and a
+- The Questions, Health and Design pages each carry an `Export PDF` button, and a
   requirement's page carries one beside its status and layer badges.
 - An export prints the components the page shows, in the viewer's own styles, under a header
   naming the tool, the repository, the page and the date; the buttons are left out.
@@ -1662,8 +1658,8 @@ Every bullet below is binding.
 
 ## Cases
 CASE-1 — every list page and every requirement has the button
-  Given  the map export with an audit session
-  When   the Questions, Audit, Health and Design pages and a requirement's page are rendered
+  Given  the map export
+  When   the Questions, Health and Design pages and a requirement's page are rendered
   Then   each holds an `Export PDF` button, the requirement's beside its badges
 
 CASE-2 — the printed sheet names what it is
@@ -1684,7 +1680,7 @@ CASE-4 — a dark screen prints on paper
 CASE-5 — a row, a card or a table line is not split across sheets
   Given  the print styles and a printed bug report
   When   the page is printed
-  Then   a problem row, a bug card, an audit card, a table line and a list item each avoid a
+  Then   a problem row, a bug card, a table line and a list item each avoid a
          break inside them, and the printed bug carries the class that rule names
 
 CASE-6 — the printed count follows the filter

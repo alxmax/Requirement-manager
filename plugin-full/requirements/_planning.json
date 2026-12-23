@@ -67,15 +67,6 @@
       "progress": 0
     },
     {
-      "title": "retire: undo the cut tags on failure",
-      "roadmap": "A failed `retire --delete` leaves the member files as they were. Done when: when a later member file cannot be written, the tags already cut from earlier files are put back, and a test proves it",
-      "lane": "Feature",
-      "start": "2026-12-16",
-      "end": "2026-12-17",
-      "req": "REQ-RETIRE-1130",
-      "progress": 0
-    },
-    {
       "title": "init: the wire-the-gate path",
       "roadmap": "`init`'s \"wire the gate\" line names the engine path the repository runs. Done when: it prints the same relative or bare path as the assistant block below it, instead of a fixed `python scripts/reqmap.py gate`",
       "lane": "Feature",

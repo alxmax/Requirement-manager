@@ -12,6 +12,22 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.0.0` — 2026-12-23
+
+**Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews.**
+
+- **Breaking: removed flags** (ADR-0109). Each is now an unknown flag, exit 2:
+  - `sync --retire` and `--delete`: set `status: deprecated` in the requirement instead.
+  - `sync --audit-plan`, `--ranked`, `--random`, `--seed`: the audit session, its `_audit.json` and the viewer's Audit page. The review prompt stays in the skill.
+  - `ask --mutation` and `--max`, `ask --i18n`.
+  - `init --watch`, `--propose`, `--propose-files`, `--out` (redirect the output) and `--md-glob`.
+  - `sync --strict` (use `gate --strict`), `sync --findings`, `sync --attach`, and `gate --badge` (use `gate --risk --json`).
+- **Breaking: `init --wipe` alone writes nothing.** It lists what it would delete, names `--apply` and exits 1. `init --wipe --apply` deletes.
+- **The six verbs stay**, the MCP server and its tools included.
+- **The Action is `check@v9`.** `check@v8` stays on the last 8.x release, so change the line in your workflow to move.
+- An `AUDIT_*` key left in `_config.json` is ignored in silence, and an `_audit.json` is no longer read.
+- The engine loses about 1,900 lines; its line ceiling moves from 23,500 to 21,800.
+
 ## plugin `v8.40.1` — 2026-12-23
 
 **The 36 open bugs in the register are closed.**

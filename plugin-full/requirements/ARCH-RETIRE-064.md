@@ -1,6 +1,6 @@
 ---
 id: ARCH-RETIRE-064
-status: confirmed
+status: deprecated
 level: architecture
 layer: feature
 owner: Alex
@@ -50,7 +50,7 @@ CASE-4 — a class retires as one operation
 
 ---
 id: REQ-RETIRE-960
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -100,7 +100,7 @@ CASE-4 — a dependency left with no consumer is named
 
 ---
 id: REQ-RETIRE-961
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -160,7 +160,7 @@ CASE-6 — a refusal and an unknown id exit 1
 
 ---
 id: REQ-RETIRE-962
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -224,7 +224,7 @@ CASE-6 — a source file is never deleted for one requirement
 
 ---
 id: REQ-RETIRE-963
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -287,7 +287,7 @@ CASE-6 — two requirements of one module file are both cut, and nothing else
 
 ---
 id: REQ-RETIRE-1130
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex

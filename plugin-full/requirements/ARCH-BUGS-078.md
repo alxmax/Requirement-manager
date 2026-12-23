@@ -300,7 +300,7 @@ satisfies: [ARCH-BUGS-078]
 # `sync --bug` adds one row
 
 ## Description
-> Adding a bug is a write, and `sync` is where writes live. Like `--release` and `--audit-plan`
+> Adding a bug is a write, and `sync` is where writes live. Like `--release`
 > it runs instead of syncing, so one call changes one file.
 
 Every bullet below is binding.

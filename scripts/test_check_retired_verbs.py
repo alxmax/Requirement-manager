@@ -33,9 +33,14 @@ class LiveSurface(unittest.TestCase):
 
     def test_reads_the_parser_including_a_digit_and_a_global(self):  # verifies: REQ-SELFGATE-1011#CASE-1
         flags = C.live_flags()
-        # --i18n is the one flag whose name carries digits; a name-shaped class
-        # that forgets them silently reports a live flag as retired.
-        self.assertIn("--i18n", flags)
+        # A flag may carry digits; a name-shaped class that forgets them
+        # silently reports a live flag as retired.
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "plugin-full", "scripts"))
+            with open(os.path.join(d, "plugin-full", "scripts", "reqmap.py"), "w",
+                      encoding="utf-8") as f:
+                f.write('ap.add_argument("--l10n")\n')
+            self.assertEqual({"--l10n"}, C.live_flags(d))
         # COMMANDS omits the shared workspace flags on purpose, so a check built
         # on the registry alone would accuse four flags that work.
         for shared in ("--code", "--root", "--reqs", "--cache"):

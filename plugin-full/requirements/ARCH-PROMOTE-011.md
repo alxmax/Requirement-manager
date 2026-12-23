@@ -77,7 +77,7 @@ CASE-3
 
 ---
 id: REQ-PROMOTE-894
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -127,7 +127,7 @@ CASE-4 — the right block in a module file
 
 CASE-5 — no character is read away as a line break
   Given  a requirement holding U+2028, U+0085, `\x0b` and `\x0c`
-  When   its status is changed by `retire --apply` or by a drift demotion
+  When   its status is changed by a drift demotion
   Then   all four are still in the file
 
 

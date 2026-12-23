@@ -125,7 +125,7 @@ has been run against this engine yet.
   `.github/copilot-instructions.md` or `AGENTS.md`. `init` prints four lines to paste into either
   and writes neither ([ADR-0084](adr/0084-init-prints-what-an-assistant-reads.md)).
 - **The verdict.** A cloud agent commits without your hook, so the gate that holds for it is the
-  one in CI (`uses: alxmax/requirement-manager/check@v8`, below).
+  one in CI (`uses: alxmax/requirement-manager/check@v9`, below).
 - **Not observed yet:** the directory a stdio server starts in under the Copilot harness, the CLI
   and the cloud agent, which decides what the relative paths in the `.mcp.json` `init`
   writes resolves to; and whether Copilot expands `${CLAUDE_PLUGIN_ROOT}` in a `SKILL.md`. Until
@@ -177,7 +177,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: alxmax/requirement-manager/check@v8
+      - uses: alxmax/requirement-manager/check@v9
 ```
 
 The action runs `reqmap.py gate`, which since `v4.0.0` *is* the lint and the map
@@ -192,7 +192,7 @@ you vendored the engine, and `code` widens the scan (`--code`) when tagged code 
 outside `working-directory` — see [`check/action.yml`](../check/action.yml). Or skip the action
 entirely: `- run: python -X utf8 scripts/reqmap.py gate`.
 
-`@v8` is the current major-alias tag: it is force-moved onto every released commit, so it
+`@v9` is the current major-alias tag: it is force-moved onto every released commit, so it
 always resolves to the latest release on that interface line. Pin an exact `vX.Y.Z` tag or a
 commit SHA instead if you want a frozen ref. `@v1` still works and still runs the
 gate-only step list it always did, but it no longer moves — it needs an engine seeded

@@ -3,7 +3,7 @@
 // implements: REQ-MAPSTAMP-1124
 // implements: ARCH-MAPSTAMP-079
 import {
-  REQUIREMENTS, TODOS, ROADMAP, REPO, COMMANDS as CLI, HEALTH, DESIGN, AUDIT,
+  REQUIREMENTS, TODOS, ROADMAP, REPO, COMMANDS as CLI, HEALTH, DESIGN,
   BRANCH, ENGINE_VERSION, GENERATED_AT,
 } from "../lib/data.js";
 import { Icon } from "../lib/icons.jsx";
@@ -19,8 +19,6 @@ const NAV = [
   { key: "roadmap", label: "Roadmap", icon: "list-checks" },
   { key: "commands", label: "Commands", icon: "terminal" },
   { key: "questions", label: "Questions", icon: "circle-help" },
-  // only while an audit runs  implements: REQ-AUDITRUN-1108
-  { key: "audit", label: "Audit", icon: "scan-line", when: () => !!AUDIT },
   // implements: REQ-VIEWER-1139
   { key: "report", label: "Report", icon: "file-text" },
 ];
@@ -72,7 +70,6 @@ function RailNav({ view, setView, problems }) {
     roadmap: todoCount,
     commands: CLI.length || null,
     questions: asked,
-    audit: AUDIT ? AUDIT.plan.ranked + AUDIT.plan.random : null,
     report: null,
   };
   return (

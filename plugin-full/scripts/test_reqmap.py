@@ -26,7 +26,6 @@ from test_reqmap_gate import *        # noqa: F401,F403
 from test_reqmap_author import *      # noqa: F401,F403
 from test_reqmap_report import *      # noqa: F401,F403
 from test_reqmap_adopt import *       # noqa: F401,F403
-from test_reqmap_auditrun import *    # noqa: F401,F403
 from test_reqmap_cfamily import *     # noqa: F401,F403
 from test_reqmap_customtrace import * # noqa: F401,F403
 from test_reqmap_bugs import *        # noqa: F401,F403
@@ -34,7 +33,6 @@ from test_reqmap_bugclose import *    # noqa: F401,F403
 from test_reqmap_bugreqs import *     # noqa: F401,F403
 from test_reqmap_verify import *      # noqa: F401,F403
 from test_reqmap_revisions import *   # noqa: F401,F403
-from test_reqmap_mutation import *    # noqa: F401,F403
 from test_reqmap_speed import *       # noqa: F401,F403
 from test_reqmap_refusals import *    # noqa: F401,F403
 from test_reqmap_regressions import * # noqa: F401,F403
