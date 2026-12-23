@@ -6,6 +6,7 @@ import { REQUIREMENTS, REQ_BY_ID } from "../lib/data.js";
 import { SpecDoc, ENFORCED } from "./SpecDoc.jsx";
 import { Icon } from "../lib/icons.jsx";
 import { useI18n } from "../lib/i18n.jsx";
+import { treeKey } from "../lib/keys.js";
 import {
   LEVELS, LEVEL_LABEL, LEVEL_SHORT, levelOf, buildHierarchy, ancestorsOf,
   defaultExpanded, allExpanded, keepSetFor, flattenTree, hasOpenQuestions,
@@ -25,7 +26,7 @@ function statusDot(s) {
     : "var(--status-draft)";
 }
 
-function Row({ row, selected, onSelect, onToggle }) {
+function Row({ row, selected, tabStop, onSelect, onToggle }) {
   const r = row.r;
   const lvl = levelOf(r);
   const cls = ["ex-row", selected ? "sel" : "", row.context ? "ctx" : ""]
@@ -36,10 +37,13 @@ function Row({ row, selected, onSelect, onToggle }) {
     : `${n} ${n === 1 ? "child" : "children"}`;
   return (
     <div className={cls} data-req-row={r.id}
+      role="treeitem" aria-level={row.depth + 1} aria-selected={selected}
+      aria-expanded={row.hasChildren ? !!row.expanded : undefined}
+      tabIndex={tabStop ? 0 : -1}
       style={{ paddingLeft: 6 + row.depth * 16 }}
       onClick={() => onSelect(r.id)}>
       {row.hasChildren
-        ? <button type="button"
+        ? <button type="button" tabIndex={-1}
             className={"ex-caret" + (row.expanded ? " open" : "")}
             aria-label={row.expanded ? "collapse" : "expand"}
             onClick={(e) => { e.stopPropagation(); onToggle(r.id); }}>
@@ -184,6 +188,26 @@ function useRevealSelection(h, selKey, setExpanded, listRef, rows) {
   }, [selKey, rows]);
 }
 
+/** One tab stop for the outline, then the arrows.
+ * implements: REQ-VIEWER-1170 */
+function treeKeys(rows, selKey, setSelId, toggle) {
+  const stop = rows.some((row) => row.id === selKey)
+    ? selKey : (rows[0] || {}).id;
+  const onTreeKey = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const act = e.key === "Enter" || e.key === " "
+      ? { select: stop } : treeKey(rows, stop, e.key);
+    if (!act) return;
+    e.preventDefault();
+    if (act.toggle) { toggle(act.toggle); return; }
+    setSelId(act.select);
+    const el = [...e.currentTarget.children]
+      .find((c) => c.dataset.reqRow === act.select);
+    if (el) el.focus();
+  };
+  return { stop, onTreeKey };
+}
+
 function Breadcrumb({ h, sel, setSelId }) {
   const crumbs = sel ? ancestorsOf(h, sel.id) : [];
   if (!sel || !crumbs.length) return null;
@@ -233,6 +257,7 @@ export function ExplorerView({ selId, setSelId, focus = null, clearFocus }) {
     if (next[id]) delete next[id]; else next[id] = true;
     return next;
   });
+  const { stop, onTreeKey } = treeKeys(rows, selKey, setSelId, toggle);
   const head = <Breadcrumb h={h} sel={sel} setSelId={setSelId} />;
   const [printing, setPrinting] = usePrinting();
   const exportPdf = (
@@ -245,9 +270,11 @@ export function ExplorerView({ selId, setSelId, focus = null, clearFocus }) {
     <div className="main explorer">
       <div className="ex-pane">
         <ExplorerFilters filters={filters} tree={tree} />
-        <div className="ex-rows" ref={listRef}>
+        <div className="ex-rows" ref={listRef} role="tree"
+             aria-label={t("Explorer")} onKeyDown={onTreeKey}>
           {rows.map((row) => (
             <Row key={row.id} row={row} selected={selKey === row.id}
+                 tabStop={stop === row.id}
                  onSelect={setSelId}
                  onToggle={toggle} />
           ))}

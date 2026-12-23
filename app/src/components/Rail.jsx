@@ -9,7 +9,9 @@ import {
 import { Icon } from "../lib/icons.jsx";
 import { useI18n } from "../lib/i18n.jsx";
 import { ENFORCED } from "../views/SpecDoc.jsx";
-import { questionCount } from "../views/QuestionsView.jsx";
+import {
+  computeQuestions, questionCount, questionTabs,
+} from "../views/QuestionsView.jsx";
 
 const NAV = [
   { key: "explorer", label: "Explorer", icon: "list-checks" },
@@ -48,8 +50,10 @@ const ERROR_BADGE = {
 function RailNav({ view, setView, problems }) {
   const { t } = useI18n();
   const errCount = problems.filter((p) => p.sev === "ERROR").length;
-  // the Questions page's All tab, counted like every other entry
-  const asked = questionCount();
+  // High and Medium only (REQ-VIEWER-1101); the tooltip names the Low ones
+  const questions = computeQuestions();
+  const asked = questionCount(questions);
+  const low = questionTabs(questions).find((tab) => tab.key === "low").n;
   /* Open work on the Roadmap tab, whichever plan the repo keeps: `TODO.md`
    * items and `ROADMAP.md` horizons. Counting only TODOS made the badge
    * read 0 the day this repo retired its own TODO.md — with ten open
@@ -77,13 +81,17 @@ function RailNav({ view, setView, problems }) {
         {t("Workspace")}
       </div>
       {NAV.filter((n) => !n.when || n.when()).map((n) => (
-        <div key={n.key}
-             className={"nav-item" + (view === n.key ? " active" : "")}
-             onClick={() => setView(n.key)}>
+        <button type="button" key={n.key}
+          className={"nav-item" + (view === n.key ? " active" : "")}
+          aria-current={view === n.key ? "page" : undefined}
+          title={n.key === "questions" && low > 0
+            ? t("{n} more, of low priority, are on the page", { n: low })
+            : undefined}
+          onClick={() => setView(n.key)}>
           <Icon name={n.icon} size={17} className="ico" />
           {t(n.label)}
           <span className="count" style={badge(n.key)}>{counts[n.key]}</span>
-        </div>
+        </button>
       ))}
     </>
   );
@@ -202,7 +210,7 @@ const FOOTER = {
 };
 const FOOTER_LINK = {
   fontSize: 10, color: "var(--fg-faint)", textDecoration: "none",
-  fontFamily: "var(--font-mono)", opacity: 0.7,
+  fontFamily: "var(--font-mono)",
 };
 
 const STAMP = { ...FOOTER_LINK, marginTop: 4, overflowWrap: "anywhere" };

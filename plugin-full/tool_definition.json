@@ -202,7 +202,7 @@
     "type": "function",
     "function": {
       "name": "reqmap_sync",
-      "description": "The write path. Rescan code members, advance the drift baseline, and regenerate the map, the findings file and the generated integration artifacts in one step. Run after editing requirement files or tagging new code members. --accept-drift is required when a confirmed or implemented contract changed. ",
+      "description": "The write path. Rescan code members, advance the drift baseline, and regenerate the map, the findings file and the generated integration artifacts in one step. Run after editing requirement files or tagging new code members. A confirmed or implemented contract that changed goes back to draft unless --accept-drift is given. ",
       "parameters": {
         "type": "object",
         "properties": {
@@ -247,7 +247,7 @@
           },
           "accept_drift": {
             "type": "string",
-            "description": "Explicitly advance the baseline when a confirmed or implemented contract changed. Required when those contracts differ from the lock; sync exits non-zero without it. Takes an optional reason, recorded in requirements/_driftlog.json so the waiver and its justification land in the diff."
+            "description": "Explicitly advance the baseline when a confirmed or implemented contract changed, keeping its status. Pass it on the first sync after the edit: a sync without it sets the requirement back to draft. Takes an optional reason, recorded in requirements/_driftlog.json so the waiver and its justification land in the diff."
           },
           "strict": {
             "type": "boolean",

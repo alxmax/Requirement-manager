@@ -92,3 +92,16 @@ export function reqLinkProps(onNav) {
     onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") go(e); },
   };
 }
+
+/** The props that make a clickable row a control: a click, Enter or Space
+ *  runs `act`. A key pressed on something inside the row is left to it.
+ * implements: REQ-VIEWER-1170 */
+export function pressable(act) {
+  return {
+    role: "button", tabIndex: 0, onClick: act,
+    onKeyDown: (e) => {
+      if (e.target !== e.currentTarget) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(e); }
+    },
+  };
+}

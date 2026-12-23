@@ -11,6 +11,7 @@ import { AuditView } from "./views/AuditView.jsx";
 import { ReportView } from "./views/ReportView.jsx";
 import { TopBar } from "./components/TopBar.jsx";
 import { Rail } from "./components/Rail.jsx";
+import { readTheme, storeTheme } from "./lib/theme.js";
 
 const HASH_RE = /^#\/req\/([A-Za-z0-9][A-Za-z0-9_-]*)$/;
 function readHashId() {
@@ -64,7 +65,7 @@ export default function App() {
   const [selId, setSelId] = useState(
     () => readHashId() || (REQUIREMENTS[0] || {}).id || null);
   const [query, setQuery] = useState("");
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState(readTheme);
   const [focus, setFocus] = useState(null);
   const [probTab, setProbTab] = useState(null);
   const problems = useMemo(() => computeProblems(), [REQUIREMENTS]);
@@ -106,7 +107,8 @@ export default function App() {
   return (
     <div className="app">
       <TopBar query={query} setQuery={setQuery} theme={theme}
-              setTheme={setTheme} onSearchPick={searchPick} />
+              setTheme={(next) => { setTheme(next); storeTheme(next); }}
+              onSearchPick={searchPick} />
       <div className="body">
         <Rail view={view} focus={focus} problems={problems}
           setView={(v) => { setProbTab(null); setView(v); }}

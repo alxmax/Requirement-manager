@@ -26,36 +26,31 @@
       "lane": "Feature",
       "start": "2026-11-27",
       "end": "2026-11-27",
-      "req": "ARCH-MCP-073",
-      "roadmap": "The words about `sync` match what it does. Done when: `docs/commands.md:62` and `mcp.py:127` say an edited confirmed contract is demoted to draft (they say `sync` refuses), and `app/scripts/sync-data.mjs:4` points to `sync`, not to `reqmap.py export`, which no longer exists"
+      "req": "ARCH-MCP-073"
     },
     {
       "title": "Release waits for the smoke test",
       "lane": "Feature",
       "start": "2026-12-01",
       "end": "2026-12-02",
-      "req": "ARCH-SELFGATE-039",
-      "roadmap": "A release waits for the published-action smoke test. Done when: `release` does not go ahead while `dogfood.yml` is red"
+      "req": "ARCH-SELFGATE-039"
     },
     {
       "title": "Read the clause-without-case questions, family by family",
       "lane": "Feature",
       "start": "2026-12-02",
       "end": "2026-12-04",
-      "req": "ARCH-CLARIFY-062",
-      "roadmap": "The `clause-without-case` questions are read family by family, as the guesses they are (ADR-0075: 7 of 20 real). Done when: ARCH-VIEWER-007's nine are read, and the next four families by count too: add the cases that are really missing with their tests, and leave a clause a case already proves as it is"
+      "req": "ARCH-CLARIFY-062"
     },
     {
       "title": "accept-drift does not report what it just accepted",
       "lane": "Feature",
       "start": "2026-11-30",
       "end": "2026-12-01",
-      "req": "ARCH-PROMOTE-011",
-      "roadmap": "`sync --accept-drift` does not report the drift it has just accepted. Done when: after `accepted drift on N confirmed contract(s)` and `lock updated.`, no RM018 line names those requirements"
+      "req": "ARCH-PROMOTE-011"
     },
     {
       "title": "Bugs tab: cases the read found missing",
-      "roadmap": "The Bugs tab's confirmed requirements close the gaps the read found. Done when: REQ-BUGS-1122's clauses 4 (a saved bug shows at once) and 6 (cancelling the picker keeps the form) each have a case and a test, and REQ-BUGS-1123's CASE-2 test filters the list instead of passing the filter label by hand",
       "lane": "Feature",
       "start": "2026-12-14",
       "end": "2026-12-15",

@@ -156,10 +156,10 @@ def _demote_drifted_confirmed(reqs, confirmed_drift, full_members):
                   % rid)
     print("  These no longer gate. Re-read the code above against the new "
           "contract,")
-    print("  change whichever is wrong, then set the status back by hand — or "
-          "re-run")
-    print("  with --accept-drift if the edit did not change what the code must "
-          "do.")
+    print("  change whichever is wrong, then set the status back by hand. To "
+          "keep a status")
+    print("  through the next edit, pass --accept-drift on the first sync "
+          "after it.")
     return kept
 
 
@@ -169,8 +169,9 @@ def demotion_summary(demoted):  # implements: REQ-PROMOTE-974
     the count a reader compares before and after."""
     if not demoted:
         return None
-    return ("Demoted %d confirmed -> draft (contract changed): %s — re-confirm "
-            "after review, or re-run with --accept-drift \"<reason>\""
+    return ("Demoted %d confirmed -> draft (contract changed): %s — after "
+            "review, set the status back by hand (--accept-drift keeps it only "
+            "on the first sync after an edit)"
             % (len(demoted), ", ".join(demoted)))
 
 

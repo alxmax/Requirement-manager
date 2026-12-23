@@ -2,7 +2,9 @@
 import { useState } from "react";
 import { Icon } from "../../lib/icons.jsx";
 import { REQ_BY_ID } from "../../lib/data.js";
-import { Pill, statusKind, mdQuestion, reqLinkProps } from "../../lib/ui.jsx";
+import {
+  Pill, statusKind, mdQuestion, reqLinkProps, pressable,
+} from "../../lib/ui.jsx";
 import { useI18n } from "../../lib/i18n.jsx";
 
 const COUNT = {
@@ -216,11 +218,12 @@ export function HealthPanel({
 }
 
 export function ProblemRow({ p, openSpec, t, onPick = null, picked = false }) {
+  const act = onPick ? () => onPick(p.id)
+    : !p.noSpec && p.id !== "—" ? () => openSpec(p.id) : null;
   return (
     <div className={"prob-row" + (p.sev === "QUESTION" ? " question-row" : "")
       + (picked ? " picked" : "")}
-      onClick={() => (onPick ? onPick(p.id)
-        : !p.noSpec && p.id !== "—" && openSpec(p.id))}>
+      {...(act ? pressable(act) : {})}>
       <span className={"prob-sev sev-" + p.sev}>
         {p.sev === "QUESTION" ? t("ASKED") : p.sev}
       </span>
@@ -255,7 +258,7 @@ const EMPTY_NOTE = {
   font: "var(--text-small)", maxWidth: 460,
 };
 
-export function ProblemsEmpty({ filter, t }) {
+export function ProblemsEmpty({ filter, t, elsewhere = null }) {
   return (
     <div className="prob-empty">
       <Icon name="shield-check" size={26}
@@ -271,6 +274,9 @@ export function ProblemsEmpty({ filter, t }) {
               + "this registry.",
             )
             : t("Other tabs may still have open items.")}
+          {filter === "ALL" && elsewhere && (elsewhere.d + elsewhere.b > 0)
+            && <div>{t("In their own tabs: {d} design suggestions, {b} bugs.",
+              elsewhere)}</div>}
         </div>
       </div>
     </div>
