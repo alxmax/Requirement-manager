@@ -17,9 +17,9 @@ Copy `plugin-full/scripts/reqmap.py` and `plugin-full/scripts/reqmap_engine/` in
 repository, under `scripts/`. That is the offline install: stdlib only, no package
 index, and it is what the CI action runs.
 
-From a checkout of this repository, `pip install .` installs the same engine as the
-`reqmap` command. It is not published to a package index by this version. The offline
-viewer template (`_map_viewer.html`) ships with the copy; without it, `sync` still
+`pip install requirement-manager` installs the same engine as the `reqmap` command, and so
+does `pip install .` from a checkout of this repository. The offline viewer template
+(`_map_viewer.html`) ships with both; without it, `sync` still
 writes `_map.md` and `_map.json`.
 
 ## What the first day looks like

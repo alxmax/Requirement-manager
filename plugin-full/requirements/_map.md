@@ -2,7 +2,7 @@
 engine: 2026-12-23.4
 nodes: 401
 edges: 132
-design pass-rate: 95% (151/159 source files without a design candidate)
+design pass-rate: 95% (152/160 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -504,8 +504,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_scan_py_256_380["plugin-full/scripts/reqmap_engine/scan.py:256-380"]
   ARCH_ACVERIFY_019 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_256_380
   ARCH_ADOPT_075["Adoption before the whole tree is tagged<br><small>ARCH-ADOPT-075</small>"]
-  f_plugin_full_scripts_test_reqmap_adopt_py_52["plugin-full/scripts/test_reqmap_adopt.py:52"]
-  ARCH_ADOPT_075 -->|tested-by| f_plugin_full_scripts_test_reqmap_adopt_py_52
+  f_plugin_full_scripts_test_reqmap_adopt_py_55["plugin-full/scripts/test_reqmap_adopt.py:55"]
+  ARCH_ADOPT_075 -->|tested-by| f_plugin_full_scripts_test_reqmap_adopt_py_55
   f_plugin_full_scripts_reqmap_engine_commands_py_13["plugin-full/scripts/reqmap_engine/commands.py:13"]
   ARCH_ADOPT_075 -->|implements| f_plugin_full_scripts_reqmap_engine_commands_py_13
   ARCH_ATOMICITY_049["Statement atomicity<br><small>ARCH-ATOMICITY-049</small>"]
@@ -1279,9 +1279,11 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  subgraph sg_misc["misc"]
+  subgraph sg_REQ["REQ"]
+    REQ_SURFACE_1095["The six verbs stay, and pip installs the same engine<br><small>REQ-SURFACE-1095</small><br>unreviewed"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
   end
+  style REQ_SURFACE_1095 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RETIRE_1130 fill:#fff9c4,stroke:#aa0,color:#550
 ```
 
@@ -1289,4 +1291,5 @@ graph LR
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
+| REQ-SURFACE-1095 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |

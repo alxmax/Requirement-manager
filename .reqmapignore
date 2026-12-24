@@ -120,6 +120,7 @@ docs/planning.md
 docs/requirements.md
 docs/case-studies.md
 docs/stability.md
+docs/pypi.md
 docs/copilot-audit.md
 plugin-full/README.md
 # The APM manifest: package metadata whose version `check_versions.py` keeps in step,

@@ -1,15 +1,15 @@
 # implements: REQ-SURFACE-1095
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "reqmap"
+name = "requirement-manager"
 version = "9.1.0"
 description = "Drift gate between a written requirement and the code that implements it."
 requires-python = ">=3.9"
-readme = "README.md"
-license = {text = "Apache-2.0"}
+readme = "docs/pypi.md"
+license = "Apache-2.0"
 authors = [{name = "Schipor Alexandru"}]
 keywords = ["requirements", "drift", "traceability"]
 

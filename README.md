@@ -20,7 +20,7 @@ and a small Python script checks that the two never fall out of sync — then dr
 map of how everything connects. The engine is stdlib only, 21,399 lines across
 `scripts/reqmap.py` and the `reqmap_engine/` package beside it: Python 3.9+, no install,
 no AI SDK. Copy the two into any repo and it runs, with any assistant or none.
-From a checkout, `pip install .` installs the same engine as the `reqmap` command.
+`pip install requirement-manager` installs the same engine as the `reqmap` command.
 The copy stays the offline install. See [docs/stability.md](docs/stability.md).
 The two skills also install into Copilot, Cursor, Codex, Gemini and others with
 [APM](docs/integrations.md#apm-agent-package-manager).
