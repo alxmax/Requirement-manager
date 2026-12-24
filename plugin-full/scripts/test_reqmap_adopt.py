@@ -6,11 +6,14 @@ Part of the `test_reqmap` suite — run it through the aggregator
 """
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reqmap as R
@@ -96,15 +99,42 @@ class Surface(unittest.TestCase):  # tested-by: REQ-SURFACE-1095 @unit
                   encoding="utf-8") as handle:
             return handle.read()
 
-    def test_the_package_metadata_names_reqmap(self):
+    def test_the_package_metadata_names_requirement_manager(self):
         # verifies: REQ-SURFACE-1095#CASE-2
         # verifies: ARCH-ADOPT-075#CASE-2
         text = self._pyproject()
-        self.assertIn('name = "reqmap"', text)
+        self.assertIn('name = "requirement-manager"', text)
         self.assertIn('requires-python = ">=3.9"', text)
         self.assertIn("reqmap:_run_cli", text)
         self.assertTrue(callable(R._run_cli))
 
     def test_the_package_licence_is_apache(self):
         # verifies: REQ-SURFACE-1095#CASE-3
-        self.assertIn('license = {text = "Apache-2.0"}', self._pyproject())
+        self.assertIn('license = "Apache-2.0"', self._pyproject())
+
+    def test_the_wheel_carries_the_viewer(self):
+        # verifies: REQ-SURFACE-1095#CASE-4
+        # setuptools is not in every Python CI runs, so a stand-in plays its part.
+        class FakeBuildPy:
+            editable_mode = False
+
+            def run(self):
+                pass
+
+        given = {}
+        fakes = {name: types.ModuleType(name) for name in (
+            "setuptools", "setuptools.command", "setuptools.command.build_py")}
+        fakes["setuptools"].setup = given.update
+        fakes["setuptools.command.build_py"].build_py = FakeBuildPy
+        before = os.getcwd()
+        with tempfile.TemporaryDirectory() as out:
+            os.chdir(_root())
+            try:
+                with mock.patch.dict(sys.modules, fakes):
+                    runpy.run_path("setup.py")
+                command = given["cmdclass"]["build_py"]()
+                command.build_lib = out
+                command.run()
+            finally:
+                os.chdir(before)
+            self.assertEqual(["_map_viewer.html"], os.listdir(out))

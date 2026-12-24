@@ -194,8 +194,9 @@ satisfies: [ARCH-ADOPT-075]
 
 Every bullet below is binding.
 - The command registry's verbs are `init`, `gate`, `sync`, `clarify`, `ask` and `mcp`.
-- `pyproject.toml` names the project `reqmap`, requires Python `>=3.9`, and its console script is `reqmap:_run_cli`.
+- `pyproject.toml` names the project `requirement-manager`, requires Python `>=3.9`, and its console script is `reqmap:_run_cli`.
 - The licence string in that file is Apache-2.0.
+- The built wheel holds `_map_viewer.html` beside `reqmap.py`.
 
 ## Cases
 CASE-1 — the verb set is the six
@@ -203,12 +204,17 @@ CASE-1 — the verb set is the six
   When   its keys are read
   Then   they are exactly `init`, `gate`, `sync`, `clarify`, `ask` and `mcp`
 
-CASE-2 — the package metadata names reqmap
+CASE-2 — the package metadata names requirement-manager
   Given  `pyproject.toml` at the repository root
   When   it is read
-  Then   it names `reqmap`, requires Python `>=3.9`, and points the console script at `reqmap:_run_cli`
+  Then   it names `requirement-manager`, requires Python `>=3.9`, and points the console script at `reqmap:_run_cli`
 
 CASE-3 — the package licence is Apache-2.0
   Given  `pyproject.toml` at the repository root
   When   its licence is read
   Then   it is Apache-2.0
+
+CASE-4 — the wheel carries the viewer
+  Given  the package's build step
+  When   it builds into an empty folder
+  Then   `_map_viewer.html` is there, beside `reqmap.py`

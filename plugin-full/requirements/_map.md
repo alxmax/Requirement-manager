@@ -2,7 +2,7 @@
 engine: 2026-12-23.4
 nodes: 401
 edges: 132
-design pass-rate: 95% (151/159 source files without a design candidate)
+design pass-rate: 95% (152/160 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -504,8 +504,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_scan_py_256_380["plugin-full/scripts/reqmap_engine/scan.py:256-380"]
   ARCH_ACVERIFY_019 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_256_380
   ARCH_ADOPT_075["Adoption before the whole tree is tagged<br><small>ARCH-ADOPT-075</small>"]
-  f_plugin_full_scripts_test_reqmap_adopt_py_52["plugin-full/scripts/test_reqmap_adopt.py:52"]
-  ARCH_ADOPT_075 -->|tested-by| f_plugin_full_scripts_test_reqmap_adopt_py_52
+  f_plugin_full_scripts_test_reqmap_adopt_py_55["plugin-full/scripts/test_reqmap_adopt.py:55"]
+  ARCH_ADOPT_075 -->|tested-by| f_plugin_full_scripts_test_reqmap_adopt_py_55
   f_plugin_full_scripts_reqmap_engine_commands_py_13["plugin-full/scripts/reqmap_engine/commands.py:13"]
   ARCH_ADOPT_075 -->|implements| f_plugin_full_scripts_reqmap_engine_commands_py_13
   ARCH_ATOMICITY_049["Statement atomicity<br><small>ARCH-ATOMICITY-049</small>"]

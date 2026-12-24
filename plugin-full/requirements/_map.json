@@ -351,7 +351,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_adopt.py:52"
+          "loc": "plugin-full/scripts/test_reqmap_adopt.py:55"
         },
         {
           "role": "implements",
@@ -477,7 +477,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_adopt.py:51"
+          "loc": "plugin-full/scripts/test_reqmap_adopt.py:54"
         },
         {
           "role": "implements",
@@ -502,13 +502,14 @@
       "intent": "Adding a verb breaks every document and every caller that lists them. A new flag on a verb that already exists does not. The copy-two-files install stays; pip is a second way to put that same engine on `PATH`.",
       "contract": [
         "The command registry's verbs are `init`, `gate`, `sync`, `clarify`, `ask` and `mcp`.",
-        "`pyproject.toml` names the project `reqmap`, requires Python `>=3.9`, and its console script is `reqmap:_run_cli`.",
-        "The licence string in that file is Apache-2.0."
+        "`pyproject.toml` names the project `requirement-manager`, requires Python `>=3.9`, and its console script is `reqmap:_run_cli`.",
+        "The licence string in that file is Apache-2.0.",
+        "The built wheel holds `_map_viewer.html` beside `reqmap.py`."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the verb set is the six\n  Given  the command registry\n  When   its keys are read\n  Then   they are exactly `init`, `gate`, `sync`, `clarify`, `ask` and `mcp`\n\nCASE-2 — the package metadata names reqmap\n  Given  `pyproject.toml` at the repository root\n  When   it is read\n  Then   it names `reqmap`, requires Python `>=3.9`, and points the console script at `reqmap:_run_cli`\n\nCASE-3 — the package licence is Apache-2.0\n  Given  `pyproject.toml` at the repository root\n  When   its licence is read\n  Then   it is Apache-2.0",
+      "accept": "CASE-1 — the verb set is the six\n  Given  the command registry\n  When   its keys are read\n  Then   they are exactly `init`, `gate`, `sync`, `clarify`, `ask` and `mcp`\n\nCASE-2 — the package metadata names requirement-manager\n  Given  `pyproject.toml` at the repository root\n  When   it is read\n  Then   it names `requirement-manager`, requires Python `>=3.9`, and points the console script at `reqmap:_run_cli`\n\nCASE-3 — the package licence is Apache-2.0\n  Given  `pyproject.toml` at the repository root\n  When   its licence is read\n  Then   it is Apache-2.0\n\nCASE-4 — the wheel carries the viewer\n  Given  the package's build step\n  When   it builds into an empty folder\n  Then   `_map_viewer.html` is there, beside `reqmap.py`",
       "input": "",
       "output": "",
       "desc": "",
@@ -524,8 +525,12 @@
           "loc": "pyproject.toml:1"
         },
         {
+          "role": "implements",
+          "loc": "setup.py:1"
+        },
+        {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_adopt.py:86"
+          "loc": "plugin-full/scripts/test_reqmap_adopt.py:89"
         },
         {
           "role": "implements",
@@ -536,19 +541,9 @@
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 3,
-      "covered": 3,
-      "clarify": [
-        {
-          "rule": "no-failure-case",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
-          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
-        }
-      ]
+      "clauses": 4,
+      "covered": 4,
+      "clarify": []
     },
     {
       "id": "ARCH-ATOMICITY-049",
@@ -32752,8 +32747,8 @@
     }
   ],
   "design": {
-    "files": 159,
-    "clean_files": 151,
+    "files": 160,
+    "clean_files": 152,
     "score": 95,
     "candidates": {
       "encapsulation": 1,
@@ -32973,10 +32968,10 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 219,
-      "tagged_files": 212,
-      "production_files": 174,
-      "drift_files": 109
+      "code_files": 221,
+      "tagged_files": 213,
+      "production_files": 176,
+      "drift_files": 110
     },
     "suggestions": {},
     "hygiene": {

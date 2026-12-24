@@ -6,8 +6,8 @@
 ### Plain CLI (any tool, or no tool)
 
 Copy `reqmap.py` and the `reqmap_engine/` package from `plugin-full/scripts/` into your
-repo's `scripts/` directory and run them directly. No AI assistant needed. From a
-checkout of this repository, `pip install .` is the same engine on `PATH`; the copy
+repo's `scripts/` directory and run them directly. No AI assistant needed. `pip install
+requirement-manager` puts the same engine on `PATH` as `reqmap`; the copy
 stays the offline install ([docs/stability.md](stability.md)).
 
 ```bash
