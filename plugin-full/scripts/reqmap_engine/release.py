@@ -163,9 +163,11 @@ def _not_ready(name, reqs_dir, code_root, base):
     """Why the milestone the plan would release next is not ready, or
     None: its `due` is still ahead, or TODO.md holds open items under it.
     Taking it anyway would name a hotfix after a version months away."""
-    entry = load_targets(reqs_dir).get("milestones", {}).get(name, {})
-    due, why = entry.get("due"), []
-    if due and due > datetime.date.today().isoformat():
+    # A bar may say `v2.0` where the plan dates `v2.0.0`: same version.
+    due, why = max([e.get("due") or "" for n, e in load_targets(
+        reqs_dir).get("milestones", {}).items()
+        if semver3(n) == semver3(name)], default=""), []
+    if due > datetime.date.today().isoformat():
         why.append("due " + due)
     left = sum(1 for it in _parse_todos(code_root) if not it.get("done")
                and semver3(it.get("milestone")) == semver3(name))

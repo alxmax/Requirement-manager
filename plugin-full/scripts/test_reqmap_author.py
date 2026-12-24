@@ -4436,6 +4436,21 @@ class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit
                 self.assertIn('"version": "1.4.0"', _text(d, "package.json"))
                 self.assertEqual("# Changelog\n", _text(d, "CHANGELOG.md"))
 
+    def test_a_due_date_holds_whichever_way_the_version_is_spelled(self):  # verifies: REQ-RELEASEREADY-1176#CASE-1
+        # `next_planned_version` picks one spelling from a set, so the answer
+        # changed with PYTHONHASHSEED: each spelling is asked for here.
+        later = {"v2.0.0": {"due": "2999-01-01"}}
+        with tempfile.TemporaryDirectory() as d:
+            reqs = _release_repo(d, "1.4.0", later, [
+                {"title": "b", "start": "2026-09-21", "milestone": "v2.0"}])
+            for name in ("v2.0", "v2.0.0", "2.0.0"):
+                self.assertIn("due 2999-01-01", R.release._not_ready(
+                    name, reqs, d, R.shipped_baseline(reqs, d)) or "", name)
+            with mock.patch.object(R.release, "next_planned_version", return_value="v2.0"):
+                rc, out = _release(d, reqs, apply_it=True)
+            self.assertEqual(2, rc, out)
+            self.assertIn('"version": "1.4.0"', _text(d, "package.json"))
+
     def test_a_named_version_or_a_ready_milestone_is_released(self):  # verifies: REQ-RELEASEREADY-1176#CASE-3
         for due, version, shipped in (("2999-01-01", "v1.4.1", "1.4.1"),
                                       ("2999-01-01", "v2.0.0", "2.0.0"),

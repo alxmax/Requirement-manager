@@ -1,4 +1,4 @@
-# ADR-0111 — A milestone that is not ready is not the next release
+# ADR-0112 — A milestone that is not ready is not the next release
 
 - **Status:** Accepted.
 - **Decided:** 2026-12-24, by the maintainer's decision.

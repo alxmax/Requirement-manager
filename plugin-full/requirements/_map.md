@@ -897,12 +897,12 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_health_py_127_325["plugin-full/scripts/reqmap_engine/health.py:127-325"]
   ARCH_REGISTRYLAG_035 -->|implements| f_plugin_full_scripts_reqmap_engine_health_py_127_325
   ARCH_RELEASE_072["Releasing from the plan<br><small>ARCH-RELEASE-072</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_4636["plugin-full/scripts/test_reqmap_author.py:4636"]
-  ARCH_RELEASE_072 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4636
+  f_plugin_full_scripts_test_reqmap_author_py_4651["plugin-full/scripts/test_reqmap_author.py:4651"]
+  ARCH_RELEASE_072 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4651
   f_plugin_full_scripts_reqmap_engine_plandrift_py_384_450["plugin-full/scripts/reqmap_engine/plandrift.py:384-450"]
   ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_plandrift_py_384_450
-  f_plugin_full_scripts_reqmap_engine_release_py_1_422["plugin-full/scripts/reqmap_engine/release.py:1-422"]
-  ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_release_py_1_422
+  f_plugin_full_scripts_reqmap_engine_release_py_1_424["plugin-full/scripts/reqmap_engine/release.py:1-424"]
+  ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_release_py_1_424
   f_plugin_full_scripts_reqmap_engine_versions_py_1_258["plugin-full/scripts/reqmap_engine/versions.py:1-258"]
   ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_versions_py_1_258
   ARCH_REPRO_041["Committed build artifacts stay re-derivable<br><small>ARCH-REPRO-041</small>"]
@@ -1035,8 +1035,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_text_py_96["plugin-full/scripts/reqmap_engine/text.py:96"]
   ARCH_SIMILAR_016 -->|implements| f_plugin_full_scripts_reqmap_engine_text_py_96
   ARCH_SITE_026["Generate & maintain a project presentation page<br><small>ARCH-SITE-026</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_4848["plugin-full/scripts/test_reqmap_author.py:4848"]
-  ARCH_SITE_026 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4848
+  f_plugin_full_scripts_test_reqmap_author_py_4863["plugin-full/scripts/test_reqmap_author.py:4863"]
+  ARCH_SITE_026 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4863
   f_plugin_full_scripts_reqmap_engine_git_py_96_115["plugin-full/scripts/reqmap_engine/git.py:96-115"]
   ARCH_SITE_026 -->|implements| f_plugin_full_scripts_reqmap_engine_git_py_96_115
   f_plugin_full_scripts_reqmap_engine_init_py_355["plugin-full/scripts/reqmap_engine/init.py:355"]

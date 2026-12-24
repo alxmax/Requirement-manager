@@ -16,9 +16,9 @@
 
 **The map no longer needs to be in git, and a release is never numbered after a milestone that is not ready.**
 
-- **`init` leaves the map out of git.** Every `sync` rebuilds `_map.json` and `_map.md`, and a committed copy makes parallel branches conflict and the gate fail for nothing but an old map. A repository that already commits its map keeps it until it decides otherwise; when that map is 1 MB or more, `sync` prints the command that untracks it. The steps are in `references/setup.md` (ADR-0110).
+- **`init` leaves the map out of git.** Every `sync` rebuilds `_map.json` and `_map.md`, and a committed copy makes parallel branches conflict and the gate fail for nothing but an old map. A repository that already commits its map keeps it until it decides otherwise; when that map is 1 MB or more, `sync` prints the command that untracks it. The steps are in `references/setup.md` (ADR-0111).
 - **An engine upgrade is told from an edited contract without the map in git**: `_memberlock.json` names the engine that wrote it. Before this, untracking the map could send confirmed requirements back to `draft` at the next upgrade.
-- **`sync --release` refuses a planned milestone that is not ready.** When it is due later, or `TODO.md` holds open items under it, the command stops and asks for the version by name (ADR-0111).
+- **`sync --release` refuses a planned milestone that is not ready.** When it is due later, or `TODO.md` holds open items under it, the command stops and asks for the version by name (ADR-0112).
 - **`sync` and `gate --audit` name a planned version whose due date passed** without a release.
 
 ## plugin `v9.1.0` — 2026-12-23

@@ -1,4 +1,4 @@
-# ADR-0110 — The map may stay out of git, and the member lock names its engine
+# ADR-0111 — The map may stay out of git, and the member lock names its engine
 
 - **Status:** Accepted.
 - **Decided:** 2026-12-24, by the maintainer's decision.

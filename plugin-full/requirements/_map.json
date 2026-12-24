@@ -10911,7 +10911,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5080"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5095"
         },
         {
           "role": "implements",
@@ -17695,7 +17695,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4636"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4651"
         },
         {
           "role": "implements",
@@ -17711,15 +17711,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:183"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:185"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:297"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:299"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:422"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:424"
         },
         {
           "role": "implements",
@@ -17848,7 +17848,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:422"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:424"
         }
       ],
       "test_exempt": null,
@@ -17962,7 +17962,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:184"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:186"
         },
         {
           "role": "implements",
@@ -18052,15 +18052,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:183"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:185"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:245"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:247"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:297"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:299"
         },
         {
           "role": "implements",
@@ -18107,7 +18107,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4545"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4560"
         },
         {
           "role": "implements",
@@ -18123,11 +18123,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:386"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:388"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:423"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:425"
         }
       ],
       "test_exempt": null,
@@ -18178,7 +18178,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/release.py:245"
+          "loc": "plugin-full/scripts/reqmap_engine/release.py:247"
         }
       ],
       "test_exempt": null,
@@ -18224,7 +18224,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4677"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4692"
         },
         {
           "role": "implements",
@@ -18295,7 +18295,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4792"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4807"
         },
         {
           "role": "implements",
@@ -19578,7 +19578,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4792"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4807"
         },
         {
           "role": "implements",
@@ -22999,7 +22999,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4848"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4863"
         },
         {
           "role": "implements",
@@ -23114,11 +23114,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4851"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4866"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5100"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5115"
         },
         {
           "role": "implements",
@@ -32468,7 +32468,7 @@
           "version": "v9.2.0",
           "date": "2026-12-24",
           "headline": "The map no longer needs to be in git, and a release is never numbered after a milestone that is not ready",
-          "body": "**The map no longer needs to be in git, and a release is never numbered after a milestone that is not ready.**\n\n- **`init` leaves the map out of git.** Every `sync` rebuilds `_map.json` and `_map.md`, and a committed copy makes parallel branches conflict and the gate fail for nothing but an old map. A repository that already commits its map keeps it until it decides otherwise; when that map is 1 MB or more, `sync` prints the command that untracks it. The steps are in `references/setup.md` (ADR-0110).\n- **An engine upgrade is told from an edited contract without the map in git**: `_memberlock.json` names the engine that wrote it. Before this, untracking the map could send confirmed requirements back to `draft` at the next upgrade.\n- **`sync --release` refuses a planned milestone that is not ready.** When it is due later, or `TODO.md` holds open items under it, the command stops and asks for the version by name (ADR-0111).\n- **`sync` and `gate --audit` name a planned version whose due date passed** without a release.",
+          "body": "**The map no longer needs to be in git, and a release is never numbered after a milestone that is not ready.**\n\n- **`init` leaves the map out of git.** Every `sync` rebuilds `_map.json` and `_map.md`, and a committed copy makes parallel branches conflict and the gate fail for nothing but an old map. A repository that already commits its map keeps it until it decides otherwise; when that map is 1 MB or more, `sync` prints the command that untracks it. The steps are in `references/setup.md` (ADR-0111).\n- **An engine upgrade is told from an edited contract without the map in git**: `_memberlock.json` names the engine that wrote it. Before this, untracking the map could send confirmed requirements back to `draft` at the next upgrade.\n- **`sync --release` refuses a planned milestone that is not ready.** When it is due later, or `TODO.md` holds open items under it, the command stops and asks for the version by name (ADR-0112).\n- **`sync` and `gate --audit` name a planned version whose due date passed** without a release.",
           "first_commit": "2026-12-24",
           "last_commit": "2026-12-24"
         },

@@ -264,7 +264,7 @@ def _ignore_generated_map(code_root, reqs_dir):
     # implements: ARCH-INIT-012  # implements: REQ-INIT-860
     # implements: REQ-MAPUNTRACKED-1175
     """Add the map files to `.gitignore`, once. Every `sync` rebuilds them
-    (ADR-0034, ADR-0110), so a committed copy only rewrites itself and
+    (ADR-0034, ADR-0111), so a committed copy only rewrites itself and
     conflicts on every parallel branch. A file git already tracks is left
     out: that repository chose to commit it. Appends; never rewrites a
     line already there. Returns the entries it added."""

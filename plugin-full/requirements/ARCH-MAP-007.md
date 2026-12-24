@@ -714,5 +714,5 @@ CASE-3 — a large tracked map names how to untrack it
   Then   only the large tracked one prints the `git rm --cached` command, once
 
 ## Context
-- The decision is ADR-0110. The engine that wrote the lock used to be read from the map in
+- The decision is ADR-0111. The engine that wrote the lock used to be read from the map in
   git; the member lock names it now ([[REQ-PROMOTE-974]], [[REQ-MEMBERDRIFT-879]]).

@@ -165,7 +165,7 @@ def save_memberlock(reqs_dir, member_hashes):
     versioned by `_schema` and kept out of `_reqlock.json` so that file
     stays a byte-stable cross-repo contract an older seeded engine still
     reads. It names the engine that wrote it, so an upgrade is told from
-    an edit without the map in git (ADR-0110); an older engine reads
+    an edit without the map in git (ADR-0111); an older engine reads
     `members` and ignores the key."""
     os.makedirs(reqs_dir, exist_ok=True)
     payload = {"_schema": MEMBERLOCK_SCHEMA,

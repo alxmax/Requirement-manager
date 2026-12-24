@@ -74,7 +74,7 @@
       "plugin-full/scripts/reqmap.py#_pipe_closed": "a1ab2573d92d8ecd966dcf89940e1d1d3d0186c4e74146967e500c5001e7808e"
     },
     "ARCH-RELEASE-072": {
-      "plugin-full/scripts/reqmap_engine/release.py": "33f2be357987ca06d310fdac2966ebb1505aa8d3cd80cc6931abac1f8966428b",
+      "plugin-full/scripts/reqmap_engine/release.py": "3c22cbc196a83be3f74a4f765dc219be1b7ab4df20b78bbf90f92785715d6b79",
       "plugin-full/scripts/reqmap_engine/versions.py": "c4acbccdf644a7dc4a4779986602a92782dd9fd61378189e432b3c9b2306f231"
     },
     "ARCH-REVIEW-022": {
@@ -549,7 +549,7 @@
       "plugin-full/scripts/reqmap_engine/versions.py#write_version_file": "21da5d844f688def60ec683fcb5eefa0229222792227bbcbe0c5fc9c137636e5"
     },
     "REQ-RELEASEREADY-1176": {
-      "plugin-full/scripts/reqmap_engine/release.py#_not_ready": "aa7ed2d6d7bae95de7ee50383e88d9dbac06e0c37bd1992b3d1c9f82fe7528e5"
+      "plugin-full/scripts/reqmap_engine/release.py#_not_ready": "5c57fa83eac1cb26664b6eb65783ac419ad043abd34fd33c7decc530c1b57307"
     },
     "REQ-RELEASEWORKFLOW-1019": {
       "plugin-full/scripts/reqmap_engine/history.py#entry_body": "59f65b50ae9f1028a1d2731269afb2ece2c1245d439e4a6fee80ed174e04e2c3",
