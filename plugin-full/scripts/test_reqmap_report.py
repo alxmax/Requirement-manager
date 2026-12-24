@@ -591,6 +591,27 @@ class ViewerInject(unittest.TestCase):  # tested-by: ARCH-VIEWERFILE-074  # test
             out = sync(d)
         self.assertEqual(1, out.count("git rm --cached requirements/_map.html"))
 
+    def test_a_large_tracked_map_names_how_to_untrack_it(self):  # tested-by: REQ-MAPUNTRACKED-1175 @unit  # verifies: REQ-MAPUNTRACKED-1175#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            rd = os.path.join(d, "requirements")
+            os.makedirs(rd)
+
+            def sync():
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    R.cmd_map(R.Workspace(R.load_requirements(rd), R.scan_members(d, rd),
+                                          rd, d), d)
+                return buf.getvalue()
+            subprocess.run(["git", "init", "-q", d], check=True, capture_output=True)
+            with mock.patch.object(R.mapcmd, "LARGE_MAP_BYTES", 1):
+                self.assertNotIn("git rm --cached", sync())      # untracked: silent
+                subprocess.run(["git", "-C", d, "add", "-f", "requirements/_map.json",
+                                "requirements/_map.md"], check=True, capture_output=True)
+                out = sync()
+            self.assertNotIn("git rm --cached", sync())          # small: silent
+        self.assertEqual(1, out.count(
+            "`git rm --cached requirements/_map.md requirements/_map.json`"), out)
+
 
 class MapInternals(unittest.TestCase):  # tested-by: ARCH-MAP-007, ARCH-CONTEXT-048  # tested-by: REQ-CONTEXT-835  # tested-by: REQ-MAP-873
     def _node(self, members):
@@ -2750,6 +2771,42 @@ class PlanStale(unittest.TestCase):  # tested-by: ARCH-ROADMAP-038  # tested-by:
         self.assertFalse([r.id for r in R.GATE_RULES if r.fn.__module__.endswith("versions")])
         with open(R.versions.__file__, encoding="utf-8") as f:
             self.assertNotIn("@gate_rule", f.read())
+
+
+class PlanOverdue(unittest.TestCase):  # tested-by: ARCH-ROADMAP-038  # tested-by: REQ-PLANOVERDUE-1177 @unit
+    """A planned version past its due date and not released is named, read-only."""
+
+    PLAN = {"v1.2": {"due": "2026-12-18"}, "v2.0": {"due": "2026-12-15", "label": "Big"},
+            "v2.1": {"due": "2026-12-24"}, "v0.9": {"due": "2026-01-01"},
+            "later": {"due": "2026-01-01"}, "v3.0": {"label": "no date"}}
+
+    def _repo(self, d, version="1.1.0"):
+        reqs = os.path.join(d, "requirements")
+        os.makedirs(reqs)
+        _write(os.path.join(reqs, "_planning.json"), json.dumps({"milestones": self.PLAN}))
+        if version:
+            _write(os.path.join(d, "package.json"), json.dumps({"version": version}))
+        return reqs
+
+    def test_the_overdue_versions_are_named_in_date_order(self):  # verifies: REQ-PLANOVERDUE-1177#CASE-1  # verifies: REQ-PLANOVERDUE-1177#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            reqs = self._repo(d)
+            self.assertEqual([("v2.0", "2026-12-15"), ("v1.2", "2026-12-18")],
+                             R.overdue_milestones(reqs, d, "2026-12-24"))
+            self.assertEqual([], R.overdue_milestones(reqs, d, "2026-12-15"))
+
+    def test_a_released_version_is_not_overdue(self):  # verifies: REQ-PLANOVERDUE-1177#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual([("v2.0", "2026-12-15")],
+                             R.overdue_milestones(self._repo(d, "1.2.0"), d, "2026-12-24"))
+
+    def test_one_line_reaches_the_audit(self):  # verifies: REQ-PLANOVERDUE-1177#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            reqs = self._repo(d)
+            lines = R._version_lines(d, reqs)
+            hit = [ln for ln in lines if "past due and not released" in ln]
+            self.assertEqual(1, len(hit), lines)
+            self.assertIn("v2.0 (2026-12-15), v1.2 (2026-12-18)", hit[0])
 
 
 class PlanVersionBar(unittest.TestCase):  # tested-by: ARCH-ROADMAP-038  # tested-by: REQ-PLANVERSIONBAR-1091 @unit

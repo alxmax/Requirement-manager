@@ -164,9 +164,12 @@ def save_memberlock(reqs_dir, member_hashes):
     """Write the member-hash sidecar for reverse-direction drift,
     versioned by `_schema` and kept out of `_reqlock.json` so that file
     stays a byte-stable cross-repo contract an older seeded engine still
-    reads."""
+    reads. It names the engine that wrote it, so an upgrade is told from
+    an edit without the map in git (ADR-0110); an older engine reads
+    `members` and ignores the key."""
     os.makedirs(reqs_dir, exist_ok=True)
-    payload = {"_schema": MEMBERLOCK_SCHEMA, "members": member_hashes}
+    payload = {"_schema": MEMBERLOCK_SCHEMA,
+               "engine_version": MAP_ENGINE_VERSION, "members": member_hashes}
     with open(_memberlock_path(reqs_dir), "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, indent=2, sort_keys=True)
 

@@ -1,6 +1,6 @@
 ---
 id: ARCH-MAP-007
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -26,6 +26,7 @@ Every bullet below is binding.
 - `sync` writes a `trace` block beside the graph: how much code the trace reaches, a probable test for each requirement with none, the corpus's own defects and a repository's design rules. [[REQ-MAP-1144]]
 - The planning sidecar may declare a release cadence; the engine computes its dates once and emits them, and nothing recomputes them downstream. [[REQ-PLANCADENCE-1000]]
 - What already shipped is read from `CHANGELOG.md` and emitted grouped by calendar month, each release carrying the first and last commit of the work, so the chart can show the past beside the plan. [[REQ-HISTORY-1003]]
+- The map may stay out of git: `init` leaves it out of a new repository, and `sync` says how to untrack a large one. [[REQ-MAPUNTRACKED-1175]]
 
 ## Cases
 CASE-1
@@ -668,3 +669,50 @@ CASE-7 — a bad design rule is reported, and hits are capped
   Then   the bad entry is named in `problems` and left out of `rules`; the good rule counts
          60 hits and keeps 50
 
+
+--------------------
+
+
+---
+id: REQ-MAPUNTRACKED-1175
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-MAP-007]
+---
+
+# The map may stay out of git
+
+## Description
+> Every `sync` rewrites the map whole. In a large repository it is many megabytes, two
+> branches that both ran `sync` always conflict on it, and the gate fails a change for
+> nothing but an old map. Everything in it can be rebuilt from the requirements and the code.
+
+Every bullet below is binding.
+- `init` lists `_map.json` and `_map.md` in `.gitignore` beside `_map.html`, and leaves out a
+  file git already tracks: that repository chose to commit it.
+- With no map in git, `gate --full` passes and says there is no committed map to check.
+- When git tracks a map of 1 MB or more, `sync` prints one line that gives its size and the
+  `git rm --cached` command that untracks it.
+- A committed map is still compared with a fresh one, as before.
+
+## Cases
+CASE-1 — a new repository gates with no map in git
+  Given  a repository set up by `init`, committed, then cloned
+  When   `gate --full` runs in the clone
+  Then   no map file is in git, the gate exits 0, and it says there is no committed map to check
+
+CASE-2 — a committed map stays the repository's choice
+  Given  a repository whose git tracks `_map.json` and `_map.md`
+  When   `init` runs
+  Then   `.gitignore` gains `_map.html` and neither of the two
+
+CASE-3 — a large tracked map names how to untrack it
+  Given  a map over the size limit, first untracked, then tracked, and a small tracked one
+  When   `sync` writes each
+  Then   only the large tracked one prints the `git rm --cached` command, once
+
+## Context
+- The decision is ADR-0110. The engine that wrote the lock used to be read from the map in
+  git; the member lock names it now ([[REQ-PROMOTE-974]], [[REQ-MEMBERDRIFT-879]]).

@@ -175,6 +175,21 @@ def demotion_summary(demoted):  # implements: REQ-PROMOTE-974
             % (len(demoted), ", ".join(demoted)))
 
 
+def _lock_writer(sha, root):  # implements: REQ-PROMOTE-974
+    """The engine that wrote the locks committed at `sha`, or None. The
+    member lock names it; a commit from before it did has the version only
+    in the map beside it."""
+    for name in ("_memberlock.json", "_map.json"):
+        try:
+            wrote = json.loads(_git(["show", sha + ":./" + name], cwd=root)
+                               or "").get("engine_version")
+        except (ValueError, AttributeError):
+            continue
+        if wrote:
+            return wrote
+    return None
+
+
 def _unchanged_since_lock(reqs, reqs_dir, rids):  # implements: REQ-PROMOTE-974
     """(the ids among `rids` whose requirement file is byte-identical to its
     copy in the commit that last wrote the lock, that commit's short sha).
@@ -185,21 +200,17 @@ def _unchanged_since_lock(reqs, reqs_dir, rids):  # implements: REQ-PROMOTE-974
     holds on the first sync after an upgrade (one consumer, 2026-09-21: 17 of
     17). That holds only if the engine changed, and the file being unchanged
     does not show it: a lock committed with a contract edit it never took up
-    leaves the same picture. The map committed beside that lock records the
-    engine that wrote it, so the exception needs that engine to differ from
+    leaves the same picture. The commit records the engine that wrote the
+    lock (`_lock_writer`), so the exception needs that engine to differ from
     this one. Fail-closed: no git, a lock never committed, a file git does not
-    track (added after the lock), or no map to read all answer "edited"."""
+    track (added after the lock), or no engine named all answer "edited"."""
     root = os.path.dirname(os.path.abspath(lock_path(reqs_dir)))
     sha = (_git(["log", "-1", "--format=%H", "--",
                  os.path.basename(lock_path(reqs_dir))],
                 cwd=root) or "").strip()
     if not sha:
         return [], ""
-    try:
-        wrote = json.loads(_git(["show", sha + ":./_map.json"], cwd=root)
-                           or "").get("engine_version")
-    except (ValueError, AttributeError):
-        wrote = None
+    wrote = _lock_writer(sha, root)
     if not wrote or wrote == MAP_ENGINE_VERSION:
         return [], ""
     same = []

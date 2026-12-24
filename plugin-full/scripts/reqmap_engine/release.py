@@ -18,8 +18,9 @@ from .git import _git
 from .history import (
     changelog_style, entry_body, parse_changelog, release_heading
 )
+from .author import _parse_todos
 from .mapdata import _read_roadmap
-from .targets import PLANNING_FILES
+from .targets import PLANNING_FILES, load_targets
 from .versions import (
     VERSION_FILE_CANDIDATES, newest_tag, next_planned_version, semver3,
     shipped_baseline, tag_form, version_files, write_version_file
@@ -157,6 +158,27 @@ def _release_notices(code_root, files, problems):
     return notices
 
 
+def _not_ready(name, reqs_dir, code_root, base):
+    # implements: REQ-RELEASEREADY-1176
+    """Why the milestone the plan would release next is not ready, or
+    None: its `due` is still ahead, or TODO.md holds open items under it.
+    Taking it anyway would name a hotfix after a version months away."""
+    entry = load_targets(reqs_dir).get("milestones", {}).get(name, {})
+    due, why = entry.get("due"), []
+    if due and due > datetime.date.today().isoformat():
+        why.append("due " + due)
+    left = sum(1 for it in _parse_todos(code_root) if not it.get("done")
+               and semver3(it.get("milestone")) == semver3(name))
+    if left:
+        why.append("{} open item(s) in TODO.md".format(left))
+    if not why:
+        return None
+    patch = base[0][:2] + (base[0][2] + 1,) if base else semver3(name)
+    return ("the next planned milestone is {} ({}) - name the version you "
+            "are releasing: sync --release {}".format(
+                name, ", ".join(why), tag_form(patch)))
+
+
 def release_plan(ws, code_root, reqs_dir, version=True):
     # implements: ARCH-RELEASE-072  # implements: REQ-RELEASECMD-1018
     # implements: REQ-NEXTVERSION-1017
@@ -196,6 +218,9 @@ def release_plan(ws, code_root, reqs_dir, version=True):
     if key is None:
         return plan
     _, name, label, bars = _released_work(reqs_dir, key)
+    if not isinstance(version, str):
+        late = _not_ready(wanted, reqs_dir, code_root, base)
+        problems.extend([late] if late else [])
     # The aliases the plan reader accepts, on a copy the plan never sees
     bars = [dict(b, title=b.get("title") or b.get("name") or "",
                  req=b.get("req") or b.get("reqId")) for b in bars]

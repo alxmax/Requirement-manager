@@ -96,7 +96,7 @@ CASE-7
 
 ---
 id: REQ-INIT-860
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -128,8 +128,9 @@ Every bullet below is binding.
   reading it.
 - "Describes itself" means `scripts/reqmap.py` carries tags whose ids match requirements
   already in the repo.
-- `init` adds the rendered viewer, `<requirements>/_map.html`, to `.gitignore` once, creating
-  the file if needed. It appends and never rewrites a line already there.
+- `init` adds the generated map, `_map.html`, `_map.json` and `_map.md` under the
+  requirements folder, to `.gitignore` once, creating the file if needed. It appends and
+  never rewrites a line already there.
 - A `.gitignore` that is not UTF-8 never stops `init`: its bytes are kept and the line is
   appended, except to a UTF-16 file, which is left as it is and named in one printed line.
 
@@ -164,11 +165,11 @@ CASE-6 — a tag pointing at no local requirement is not self-hosting
   When   `cmd_init` runs
   Then   the self-hosting exception does not fire: the written `.reqmapignore` still ignores `scripts/reqmap.py`
 
-CASE-7 — the rendered viewer is gitignored once
+CASE-7 — the generated map is gitignored once
   Given  a repo whose `.gitignore` holds `node_modules/`, separately one holding a Latin-1 byte,
          and one in UTF-16
   When   `cmd_init` runs twice on the first and once on the others
-  Then   the first still starts with `node_modules/` and lists `requirements/_map.html` once; the
+  Then   the first still starts with `node_modules/` and lists each map file once; the
          Latin-1 file keeps its bytes and gains the line; the UTF-16 file is unchanged and one
          printed line names it
 

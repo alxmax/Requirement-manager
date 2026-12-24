@@ -266,7 +266,7 @@ unknown key or mistyped value is reported on stderr and skipped, and the gate li
 | drift (confirmed contract changed vs lock, members not re-touched) | **WARN** | exit 0 |
 | missing `satisfies:` for a `need` layer requirement | **WARN** | exit 0 |
 | AC-coverage gap (one line per requirement: `N/M automatable criteria carry a verifies: tag`) | **WARN** | exit 0 |
-| committed `_map.md` / `_map.json` missing or stale | **ERROR** | exit 1 |
+| committed `_map.md` / `_map.json` missing or stale (a map that is not in git is never checked) | **ERROR** | exit 1 |
 | duplicate IDs or unreadable requirements | **ERROR** | exit 1 |
 | invalid `_config.json` entry (reported and skipped) | **WARN** (error under `--strict`) | exit 0 / 1 |
 | corrupt requirement baseline | **WARN** (error under `--strict`) | exit 0 / 1 |
