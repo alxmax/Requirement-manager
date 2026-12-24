@@ -1,6 +1,6 @@
 ---
 id: ARCH-ROADMAP-038
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -27,6 +27,7 @@ Every bullet below is binding.
 - A horizon plan in `ROADMAP.md` is read alongside the versioned `TODO.md`, and `gate --audit` reports the two claims in it that can be checked: an item pointing at an id the corpus does not have, and a parked item with no condition to bring it back. [[REQ-ROADMAP-998]]
 - A planned milestone in `_planning.json` at or below the highest version the repo has already declared is reported by `gate --audit` and `health`. [[REQ-PLANSTALE-1013]]
 - That report covers milestone keys as well as bar milestones, and is never a gate rule. [[REQ-PLANSTALE-1013]]
+- A planned version past its due date and not released is named by `sync` and `gate --audit`. [[REQ-PLANOVERDUE-1177]]
 - A value in `_planning.json` the engine drops, repairs or cannot use is a gate warning that `--strict` makes an error; a key it never reads is advice outside the gate. [[REQ-PLANINPUT-1086]]
 - An open Now or Next item that no bar in `_planning.json` schedules is counted by `sync`. [[REQ-UNPLANNED-1024]]
 - A bar that is a version rather than the work toward it is counted by `gate --audit`. [[REQ-PLANVERSIONBAR-1091]]
@@ -681,3 +682,51 @@ CASE-3 — the line reaches the audit report
 **Notes**
 - `distinct_from: REQ-PLANSTALE-1013` - `REQ-PLANSTALE-1013` names a milestone already released; this names a bar that stands for a milestone, whether or not it has shipped.
 - `distinct_from: REQ-UNPLANNED-1024` - `REQ-UNPLANNED-1024` counts ROADMAP items no bar schedules; this counts bars that schedule a version instead of an item.
+
+
+--------------------
+
+
+---
+id: REQ-PLANOVERDUE-1177
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-ROADMAP-038]
+distinct_from: [REQ-PLANSTALE-1013, REQ-PLANDATES-1022]
+---
+
+# A planned version past its due date is reported
+
+## Description
+> A milestone's date passed with the version not released, and nothing said so: the date was
+> read for the chart and by no check. A plan nobody corrects stops being read.
+
+Every bullet below is binding.
+- A milestone in `_planning.json` whose name is a version, whose `due` is before today, and
+  which is above every version already declared, is overdue.
+- `sync` and `gate --audit` name the overdue versions in one line, oldest first, each with its
+  `due`.
+- The signal is read-only: no gate rule reads it.
+
+## Cases
+CASE-1 — the overdue versions are named, oldest first
+  Given  a repository at 1.1.0 on 24 December with `v1.2` due on the 18th and `v2.0` on the 15th
+  When   the version lines `gate --audit` prints are built
+  Then   one line names `v2.0 (2026-12-15), v1.2 (2026-12-18)`
+
+CASE-2 — a version due today or later, an undated one and a name that is no version are silent
+  Given  the same plan with `v2.1` due on the 24th, `v3.0` with no date and `later` due in January
+  When   the overdue versions are asked for on the 24th, and again as of the 15th
+  Then   none of the three is named, and as of the 15th nothing is
+
+CASE-3 — a released version is not overdue
+  Given  the same plan in a repository at 1.2.0
+  When   the overdue versions are asked for
+  Then   only `v2.0` is named
+
+## Context
+**Notes**
+- `distinct_from: REQ-PLANSTALE-1013` - `REQ-PLANSTALE-1013` names a planned version already released; this names one that should have been.
+- `distinct_from: REQ-PLANDATES-1022` - `REQ-PLANDATES-1022` reads a bar's `end` and needs the bar's `req:`; this reads a milestone's `due`.

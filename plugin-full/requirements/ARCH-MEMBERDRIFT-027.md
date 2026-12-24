@@ -78,7 +78,7 @@ CASE-4
 
 ---
 id: REQ-MEMBERDRIFT-879
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -99,6 +99,8 @@ Every bullet below is binding.
 - Member content hashes live in a separate, versioned sidecar `_memberlock.json`
   (`{"_schema": N, "members": {id: {relfile: sha}}}`), so `_reqlock.json` stays a
   byte-stable cross-repo contract that an older seeded engine reads unchanged.
+- The sidecar names the engine that wrote it in `engine_version`. An older engine ignores the
+  key, so the schema number does not move.
 - The sidecar fails open (treated as empty) when absent, corrupt, or written by a
   newer `_schema` than the engine knows — degrading to "reverse-drift off this run"
   rather than crashing or mis-comparing.
@@ -134,6 +136,11 @@ CASE-4 — member hashes are stable across line-ending styles
   Given  the same member content saved once with LF endings and once with CRLF endings
   When   the member hash is computed for each
   Then   both hashes are identical
+
+CASE-5 — the sidecar names its engine
+  Given  a repo with a tagged member
+  When   `sync` writes `_memberlock.json`
+  Then   its `engine_version` is the running engine's version
 
 
 --------------------

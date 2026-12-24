@@ -136,7 +136,7 @@ CASE-5 — no character is read away as a line break
 
 ---
 id: REQ-PROMOTE-974
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -167,12 +167,13 @@ Every bullet below is binding.
   for a contract the run demoted: it was re-baselined in that run, so it is not reported as
   drift either.
 - **An unchanged file is not an edit.** A drifted requirement whose file is identical to its
-  copy in the commit that last wrote the lock keeps its status when the map committed beside
-  that lock names another engine than the one running: its hash moved because a newer
-  engine hashes differently. The run says so, and records the waiver in the drift log with
-  that commit.
-- Without git, with a lock never committed, a file git does not track, or a map that is
-  missing, unreadable or names this same engine, the requirement is demoted as before.
+  copy in the commit that last wrote the lock keeps its status when that commit names another
+  engine than the one running: its hash moved because a newer engine hashes differently. The
+  run says so, and records the waiver in the drift log with that commit.
+- The engine a commit names is the one in its `_memberlock.json`, or, in a commit from before
+  that file named one, in its `_map.json`.
+- Without git, with a lock never committed, a file git does not track, or a commit that names
+  no engine or this same one, the requirement is demoted as before.
 - The in-memory status is updated too, so the same run's own summary counts the
   requirement as a draft rather than reporting a status it has just changed.
 - A `sync` that demoted anything ends with one line giving the count and every demoted id,
@@ -203,8 +204,8 @@ CASE-4 — a new hash on unchanged text keeps the confirmation
          names the lock commit; had the file been edited after that commit, it is demoted
 
 CASE-5 — a lock written by this same engine is not an upgrade
-  Given  the same committed lock, once with a map naming the running engine and once with
-         no map at that commit
+  Given  the same committed lock, once with a map and once with a member lock naming the
+         running engine, and once with neither naming one
   When   `sync` runs
   Then   the requirement is demoted and nothing is re-baselined
 
@@ -218,3 +219,9 @@ CASE-7 — sync ends with what it demoted
   When   `sync` runs, then runs again
   Then   the first run's last line reads `Demoted 1 confirmed -> draft (contract changed):`
          with its id and `--accept-drift`, and the second run prints no such line
+
+CASE-8 — an upgrade is recognised with no map in git
+  Given  the lock of CASE-4, committed with no map, beside a `_memberlock.json` naming an
+         older engine
+  When   `sync` runs
+  Then   the status stays `confirmed` and the output says it was re-baselined

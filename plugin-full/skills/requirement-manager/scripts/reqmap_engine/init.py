@@ -8,6 +8,7 @@ from . import ENGINE_DIR
 from .draft import cmd_extract
 from .mapdata import _roadmap_signals
 from .gate import cmd_check
+from .git import _git
 from .mapcmd import cmd_map
 from .mcpconfig import seed_mcp_files
 from .versions import version_files
@@ -259,30 +260,39 @@ def _reqmapignore_seed(code_root, reqs_dir):
             "scripts/reqmap_engine/**\n")
 
 
-def _ignore_rendered_map(code_root, reqs_dir):
+def _ignore_generated_map(code_root, reqs_dir):
     # implements: ARCH-INIT-012  # implements: REQ-INIT-860
-    """Add the rendered viewer `_map.html` to `.gitignore`, once. It is
-    regenerated from `_map.json` on every `sync` (ADR-0034), so a
-    committed copy only rewrites itself and conflicts on every parallel
-    branch. Appends; never rewrites a line already there. Returns True
-    when it added the entry."""
-    entry = os.path.relpath(os.path.join(reqs_dir, "_map.html"),
-                            code_root).replace(os.sep, "/")
+    # implements: REQ-MAPUNTRACKED-1175
+    """Add the map files to `.gitignore`, once. Every `sync` rebuilds them
+    (ADR-0034, ADR-0111), so a committed copy only rewrites itself and
+    conflicts on every parallel branch. A file git already tracks is left
+    out: that repository chose to commit it. Appends; never rewrites a
+    line already there. Returns the entries it added."""
+    entries = [os.path.relpath(os.path.join(reqs_dir, name),
+                               code_root).replace(os.sep, "/")
+               for name in ("_map.html", "_map.json", "_map.md")
+               if _git(["ls-files", "--error-unmatch", "--", name],
+                       cwd=reqs_dir) is None]
+    if not entries:
+        return []
     path = os.path.join(code_root, ".gitignore")
     text = ""
     if os.path.exists(path):
         with open(path, encoding="utf-8", errors="surrogateescape") as f:
             text = f.read()
     if "\0" in text or text.startswith(("\udcff\udcfe", "\udcfe\udcff")):
-        print("note: .gitignore is UTF-16, left as it is - add " + entry)
-        return False
-    if {entry, "/" + entry} & {ln.strip() for ln in text.splitlines()}:
-        return False
+        print("note: .gitignore is UTF-16, left as it is - add "
+              + ", ".join(entries))
+        return []
+    there = {ln.strip().lstrip("/") for ln in text.splitlines()}
+    entries = [entry for entry in entries if entry not in there]
+    if not entries:
+        return []
     with open(path, "a", encoding="utf-8") as f:
         f.write(("\n" if text and not text.endswith("\n") else "")
-                + "# Rebuilt by reqmap sync from _map.json; never "
-                "committed.\n" + entry + "\n")
-    return True
+                + "# Rebuilt by every reqmap sync; never committed.\n"
+                + "\n".join(entries) + "\n")
+    return entries
 
 
 def _seed_plan_files(code_root, reqs_dir, created):
@@ -435,8 +445,8 @@ def cmd_init(reqs_dir, code_root, wipe=False, no_site=False, minimal=False,
         with open(ignore, "w", encoding="utf-8") as f:
             f.write(_reqmapignore_seed(code_root, reqs_dir))
         created.append(".reqmapignore")
-    if _ignore_rendered_map(code_root, reqs_dir):
-        created.append(".gitignore entry for _map.html")
+    if _ignore_generated_map(code_root, reqs_dir):
+        created.append(".gitignore entries for the map")
     release_notes = ([] if minimal else
                      _seed_plan_files(code_root, reqs_dir, created))
     if wipe and _wipe(reqs_dir, code_root):  # implements: REQ-INIT-1161

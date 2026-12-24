@@ -24,7 +24,7 @@ works the same from the shell.
 | What would the next release cut? | `reqmap_release_plan` | `sync --release --json` |
 
 **Resources.** `reqmap://requirement/<id>` is one requirement's dossier, and `reqmap://map`
-the committed `_map.json`. Attach a requirement as a resource when the task is "implement
+the `_map.json` the last `sync` wrote (after a fresh clone, run `sync` once). Attach a requirement as a resource when the task is "implement
 or change this requirement", so the contract is in context before any code is written.
 Claude Code and Visual Studio list resources; Copilot's other clients (VS Code, the CLI,
 the cloud agent) list only tools, so there call `reqmap_show(id)` instead.

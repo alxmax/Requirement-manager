@@ -31,17 +31,27 @@ run (`RM022 … not tracked by git`). Exclude the folder once in `.reqmapignore`
 (e.g. `notes/local/**`) rather than stashing it before each commit. An untagged
 untracked file changes nothing.
 
-**What to commit.** Commit `_map.json`, `_map.md`, `_findings.md` and the lock files:
-the gate compares them with a fresh build. Never commit `_map.html`: it is rebuilt from
-`_map.json` on every sync, so `init` adds it to `.gitignore`, and `sync` tells you how
-to stop tracking a copy that is already committed.
+**What to commit.** Commit the lock files and, where it exists, `_findings.md`. The map
+(`_map.json`, `_map.md`, `_map.html`) is rebuilt by every `sync` and need not be in git:
+`init` adds it to `.gitignore`. After a clone, run `sync` once to have it.
 
-**A merge conflict on generated files.** Two branches that both ran `sync` conflict on
-`_map.json`, `_map.md`, `_findings.md` or the locks. Do not merge the hunks by hand:
-take either side, run `sync`, commit the result, and `gate` confirms the map is fresh.
+**A repository that already commits its map.** The gate keeps comparing it with a fresh
+build. To take it out, run `sync` with engine 2026-12-24 or newer, commit the locks, then:
 
 ```bash
-git checkout --theirs requirements/_map.json requirements/_map.md   # either side
+git rm --cached requirements/_map.json requirements/_map.md   # and _map.html, if tracked
+```
+
+and add the three to `.gitignore`. Do it in that order: from that engine on the lock names
+the engine that wrote it, which `sync` used to read from the committed map. First check
+whether a script or a test of the repository reads `_map.json`; it has to run `sync` first.
+
+**A merge conflict on generated files.** Two branches that both ran `sync` conflict on
+the locks, `_findings.md` and a committed map. Do not merge the hunks by hand:
+take either side, run `sync`, commit the result, and `gate` confirms it.
+
+```bash
+git checkout --theirs requirements/_memberlock.json requirements/_reqlock.json   # either side
 python scripts/reqmap.py sync && git add requirements/
 ```
 

@@ -430,7 +430,41 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
             self._init(d)
             lines = io.open(os.path.join(d, ".gitignore"), encoding="utf-8").read().splitlines()
             self.assertEqual("node_modules/", lines[0])
-            self.assertEqual(1, lines.count("requirements/_map.html"))
+            for name in ("_map.html", "_map.json", "_map.md"):
+                self.assertEqual(1, lines.count("requirements/" + name), name)
+
+    def test_a_map_git_already_tracks_is_not_ignored(self):  # verifies: REQ-MAPUNTRACKED-1175#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "scripts", "app.py"), "def f(x):\n    return x\n")
+            for name in ("_map.json", "_map.md"):
+                _write(os.path.join(d, "requirements", name), "{}\n")
+            subprocess.run(["git", "init", "-q", d], check=True, capture_output=True)
+            subprocess.run(["git", "-C", d, "add", "requirements"],
+                           check=True, capture_output=True)
+            self._init(d)
+            lines = _text(d, ".gitignore").splitlines()
+            self.assertIn("requirements/_map.html", lines)
+            self.assertNotIn("requirements/_map.json", lines)
+            self.assertNotIn("requirements/_map.md", lines)
+
+    def test_a_new_repository_gates_with_no_map_in_git(self):  # verifies: REQ-MAPUNTRACKED-1175#CASE-1
+        engine = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
+
+        def run(cwd, *args):
+            return subprocess.run(list(args), cwd=cwd, capture_output=True, text=True,
+                                  encoding="utf-8", timeout=300)
+        with tempfile.TemporaryDirectory() as d:
+            one, two = os.path.join(d, "one"), os.path.join(d, "two")
+            _write(os.path.join(one, "scripts", "app.py"), "def f(x):\n    return x\n")
+            run(d, "git", "init", "-q", one)
+            self._init(one)
+            run(one, "git", "add", "-A")
+            run(one, "git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x")
+            self.assertNotIn("_map.", run(one, "git", "ls-files").stdout)
+            run(d, "git", "clone", "-q", one, two)
+            done = run(two, sys.executable, "-X", "utf8", engine, "gate", "--full")
+            self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+            self.assertIn("no committed map to check", done.stdout)
 
     def test_scaffolds_dir_ignore_lock_and_map(self):  # verifies: REQ-INIT-860#CASE-1  # verifies: REQ-INIT-860#CASE-3  # verifies: ARCH-INIT-012#CASE-1
         with tempfile.TemporaryDirectory() as d:
@@ -3109,10 +3143,11 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             self.assertNotIn("RM018", out)
 
 
-    def _commit_with_older_hash(self, d, rq, engine="2025-01-01"):
+    def _commit_with_older_hash(self, d, rq, engine="2025-01-01", named_in="map"):
         """A git repo whose committed lock holds a hash an older engine wrote for the
         same, unchanged text — the state a consumer is in right after re-vendoring. The
-        map committed beside it names the engine that wrote it; `None` commits no map."""
+        engine that wrote it is named in the map committed beside it (an engine before
+        2026-12-24) or in the member lock, with no map in git; `None` names it nowhere."""
         def git(*args):
             subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *args],
                            cwd=d, check=True, capture_output=True)
@@ -3124,7 +3159,14 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
         data["AREA-E-001"] = "0123456789ab"
         with open(lock, "w", encoding="utf-8") as f:
             json.dump(data, f)
-        if engine:
+        sidecar = os.path.join(rq, "_memberlock.json")
+        with open(sidecar, encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertEqual(R.MAP_ENGINE_VERSION, data.pop("engine_version"))
+        if engine and named_in == "lock":
+            data["engine_version"] = engine
+        _write(sidecar, json.dumps(data))
+        if engine and named_in == "map":
             _write(os.path.join(rq, "_map.json"),
                    json.dumps({"engine_version": engine, "nodes": []}))
         git("add", "-A")
@@ -3143,6 +3185,16 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             self.assertIn("engine upgrade", log["accepted"]["AREA-E-001"]["reason"])
             self.assertNotIn("re-baselined", self._sync(d))
 
+    def test_an_upgrade_is_recognised_with_no_map_in_git(self):  # verifies: REQ-PROMOTE-974#CASE-8  # verifies: REQ-MEMBERDRIFT-879#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            rq = self._seed(d)
+            self._commit_with_older_hash(d, rq, named_in="lock")
+            self.assertFalse(os.path.exists(os.path.join(rq, "_map.json")))
+            out = self._sync(d)
+            self.assertNotIn("demoted:", out)
+            self.assertIn("re-baselined 1 confirmed contract", out)
+            self.assertEqual(self._status(rq), "status: confirmed")
+
     def test_an_edit_after_the_lock_commit_is_still_demoted(self):  # verifies: REQ-PROMOTE-974#CASE-4
         with tempfile.TemporaryDirectory() as d:
             rq = self._seed(d)
@@ -3154,10 +3206,11 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             self.assertEqual(self._status(rq), "status: draft")
 
     def test_a_lock_written_by_this_same_engine_is_not_an_upgrade(self):  # verifies: REQ-PROMOTE-974#CASE-5
-        for engine in (R.MAP_ENGINE_VERSION, None):
+        for engine, where in ((R.MAP_ENGINE_VERSION, "map"),
+                              (R.MAP_ENGINE_VERSION, "lock"), (None, "")):
             with tempfile.TemporaryDirectory() as d:
                 rq = self._seed(d)
-                self._commit_with_older_hash(d, rq, engine=engine)
+                self._commit_with_older_hash(d, rq, engine=engine, named_in=where)
                 out = self._sync(d)
                 self.assertIn("demoted: AREA-E-001", out, engine)
                 self.assertNotIn("re-baselined", out, engine)
@@ -4319,7 +4372,7 @@ class NextVersion(unittest.TestCase):  # tested-by: REQ-NEXTVERSION-1017 @unit
             self.assertEqual("v1.4.1", R.next_planned_version(reqs, d))
 
 
-class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit  # tested-by: REQ-PLANADVANCE-1020 @unit
+class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit  # tested-by: REQ-PLANADVANCE-1020 @unit  # tested-by: REQ-RELEASEREADY-1176 @unit
     """`sync --release`: plan first, write only with --apply."""
 
     PLAN = {"v1.5.0": {"due": "2026-10-02", "label": "Export to CSV"},
@@ -4365,6 +4418,49 @@ class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit
             rc, out = _release(d, reqs, version="v1.4.0", apply_it=True)
             self.assertEqual(2, rc)
             self.assertIn("v1.4.0 is not above v1.4.0", out)
+
+    def test_a_milestone_that_is_not_ready_asks_for_the_number(self):  # verifies: REQ-RELEASEREADY-1176#CASE-1  # verifies: REQ-RELEASEREADY-1176#CASE-2
+        for due, todo, why in (
+                ("2999-01-01", None, "due 2999-01-01"),
+                ("2026-10-02", "## v2.0\n- [ ] One\n- [x] Two\n- [ ] Three\n",
+                 "2 open item(s) in TODO.md")):
+            with tempfile.TemporaryDirectory() as d:
+                reqs = _release_repo(d, "1.4.0", {"v2.0.0": {"due": due}},
+                                     changelog="# Changelog\n")
+                if todo:
+                    _write(os.path.join(d, "TODO.md"), todo)
+                rc, out = _release(d, reqs, apply_it=True)
+                self.assertEqual(2, rc, why)
+                self.assertIn("v2.0.0 (" + why + ")", out)
+                self.assertIn("sync --release v1.4.1", out)
+                self.assertIn('"version": "1.4.0"', _text(d, "package.json"))
+                self.assertEqual("# Changelog\n", _text(d, "CHANGELOG.md"))
+
+    def test_a_due_date_holds_whichever_way_the_version_is_spelled(self):  # verifies: REQ-RELEASEREADY-1176#CASE-1
+        # `next_planned_version` picks one spelling from a set, so the answer
+        # changed with PYTHONHASHSEED: each spelling is asked for here.
+        later = {"v2.0.0": {"due": "2999-01-01"}}
+        with tempfile.TemporaryDirectory() as d:
+            reqs = _release_repo(d, "1.4.0", later, [
+                {"title": "b", "start": "2026-09-21", "milestone": "v2.0"}])
+            for name in ("v2.0", "v2.0.0", "2.0.0"):
+                self.assertIn("due 2999-01-01", R.release._not_ready(
+                    name, reqs, d, R.shipped_baseline(reqs, d)) or "", name)
+            with mock.patch.object(R.release, "next_planned_version", return_value="v2.0"):
+                rc, out = _release(d, reqs, apply_it=True)
+            self.assertEqual(2, rc, out)
+            self.assertIn('"version": "1.4.0"', _text(d, "package.json"))
+
+    def test_a_named_version_or_a_ready_milestone_is_released(self):  # verifies: REQ-RELEASEREADY-1176#CASE-3
+        for due, version, shipped in (("2999-01-01", "v1.4.1", "1.4.1"),
+                                      ("2999-01-01", "v2.0.0", "2.0.0"),
+                                      ("2026-10-02", True, "2.0.0")):
+            with tempfile.TemporaryDirectory() as d:
+                reqs = _release_repo(d, "1.4.0", {"v2.0.0": {"due": due}},
+                                     changelog="# Changelog\n")
+                rc, out = _release(d, reqs, version=version, apply_it=True)
+                self.assertEqual(0, rc, out)
+                self.assertIn('"version": "{}"'.format(shipped), _text(d, "package.json"))
 
     def test_a_second_apply_does_not_write_the_entry_twice(self):  # verifies: REQ-RELEASECMD-1018#CASE-5
         with tempfile.TemporaryDirectory() as d:

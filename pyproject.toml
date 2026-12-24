@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "requirement-manager"
-version = "9.1.0"
+version = "9.2.0"
 description = "Drift gate between a written requirement and the code that implements it."
 requires-python = ">=3.9"
 readme = "docs/pypi.md"

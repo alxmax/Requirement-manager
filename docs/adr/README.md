@@ -44,13 +44,13 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0031](0031-a-tagged-corpus-can-be-given-the-rungs.md) | A corpus that was already tagged can be given the rungs | Accepted |
 | [0032](0032-the-eight-thousand-line-trigger-fired.md) | ADR-0014's line-count trigger fired; the audit is scheduled, not pre-empted | Accepted |
 | [0033](0033-the-costed-audit-the-split-is-blocked-by-one-representation.md) | The costed audit: still one file, and the split is blocked by one representation | Accepted |
-| [0034](0034-one-rendered-map-built-where-it-is-published.md) | One rendered map, built where it is published | Accepted |
+| [0034](0034-one-rendered-map-built-where-it-is-published.md) | One rendered map, built where it is published | Accepted (superseded in part by 0111) |
 | [0035](0035-the-engine-is-a-package-behind-a-thin-cli.md) | The engine is a package behind a thin CLI | Accepted |
 | [0036](0036-decomposition-builds-downward-the-system-rung-is-the-authors.md) | Decomposition builds downward; the system rung is the author's | Accepted |
 | [0037](0037-the-command-surface-is-already-five-the-cut-is-one-mode-per-release.md) | The command surface is already five; the cut is one mode per release | Accepted |
 | [0038](0038-the-retrofit-writes-the-whole-pyramid-in-inits-shape.md) | The retrofit writes the whole pyramid, in `init`'s shape | Accepted |
 | [0039](0039-the-first-recorded-criterion-that-did-not-cover-its-clause.md) | The first recorded criterion that did not cover its clause | Accepted |
-| [0040](0040-a-release-is-cut-from-the-plan.md) | A release is cut from the plan | Accepted (Decision 5 superseded in part by 0057) |
+| [0040](0040-a-release-is-cut-from-the-plan.md) | A release is cut from the plan | Accepted (Decision 5 superseded in part by 0057, the choice of milestone by 0112) |
 | [0041](0041-two-of-the-engines-four-design-findings-are-fixed.md) | Two of the engine's four design findings are fixed, two are kept | Accepted |
 | [0042](0042-file-spread-counts-directories.md) | `file-spread` counts directories, not files | Accepted |
 | [0043](0043-the-engine-is-served-over-mcp.md) | The engine is served over MCP | Accepted |
@@ -121,6 +121,8 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0108](0108-clause-without-case-keeps-its-one-clause-gap.md) | `clause-without-case` keeps asking at a gap of one | Accepted |
 | [0109](0109-v9-removes-the-flags-nobody-used.md) | v9.0.0 removes the flags nobody used | Accepted |
 | [0110](0110-the-engine-is-published-to-pypi.md) | The engine is published to PyPI as `requirement-manager` | Accepted |
+| [0111](0111-the-map-may-stay-out-of-git.md) | The map may stay out of git, and the member lock names its engine | Accepted |
+| [0112](0112-a-milestone-that-is-not-ready-is-not-released.md) | A milestone that is not ready is not the next release | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

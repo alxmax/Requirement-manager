@@ -44,6 +44,7 @@ left behind is named by `sync` and `gate --audit` (below), and stays drawn until
 `sync` then says, without writing anything:
 
 - a milestone planned at or below the version already declared — the plan describes the past;
+- a milestone whose `due` has passed and whose version is not released;
 - version files, the newest CHANGELOG entry and the newest tag that disagree;
 - a bar whose requirement is done on a different day than the bar's `end` — the date of the
   last commit to that requirement's code — or a bar past its `end` whose requirement is not;
@@ -70,7 +71,9 @@ makes each of them an error. Everything above this
 paragraph stays a report.
 
 **Cutting a release.** `sync --release` takes the lowest milestone planned above the
-declared version and shows what it would do. `sync --release --apply` does it: bumps every
+declared version and shows what it would do. When that milestone is due later, or `TODO.md`
+still holds open items under it, it stops and asks for the version by name
+(`sync --release v1.4.1`), so a fix is never numbered after a release months away. `sync --release --apply` does it: bumps every
 version file (only the version text changes), writes the dated CHANGELOG entry headed by
 the milestone's label with one bullet per bar planned on it, worded as the `ROADMAP.md`
 item the bar's `roadmap:` links or else as its title — under `## [Unreleased]` when

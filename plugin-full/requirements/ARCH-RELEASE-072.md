@@ -1,6 +1,6 @@
 ---
 id: ARCH-RELEASE-072
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -25,6 +25,7 @@ Every bullet below is binding.
 - A disagreement between the version sources never fails a command. [[REQ-VERSIONALIGN-1016]]
 - The next release's number is the lowest planned milestone above the highest version already declared. [[REQ-NEXTVERSION-1017]]
 - `sync --release` prints the release it would cut and writes the version files and the CHANGELOG entry only with `--apply`. [[REQ-RELEASECMD-1018]]
+- A planned milestone that is not ready is not released unless its version is named. [[REQ-RELEASEREADY-1176]]
 - `init` gives a GitHub repository a workflow that tags and releases the declared version once. [[REQ-RELEASEWORKFLOW-1019]]
 - Releasing a version removes its milestone and bars from the plan, so the plan never describes the past. [[REQ-PLANADVANCE-1020]]
 - `sync` suggests a new date for a bar whose work finished on another day, or ran past its end. [[REQ-PLANDATES-1022]]
@@ -539,3 +540,51 @@ CASE-4 — a bar's `roadmap:` names its item
 - `distinct_from: REQ-UNPLANNED-1024` - `REQ-UNPLANNED-1024` counts open Now/Next items no bar schedules; this names the items a released bar carried out. It matches a bar by title or any `req:`, this one by title or a `req:` only one item carries, because a tick suggestion must not guess.
 - `distinct_from: REQ-ROADMAP-998` - `REQ-ROADMAP-998` parses ROADMAP.md and checks its `req:` and `unpark:`; this reads the parsed items at release time.
 
+
+--------------------
+
+
+---
+id: REQ-RELEASEREADY-1176
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-RELEASE-072]
+---
+
+# A milestone that is not ready is not the next release
+
+## Description
+> The plan's lowest milestone is the next release only while the work goes in the plan's
+> order. A repository that ships fixes daily under a milestone months away was offered that
+> milestone's number for every fix.
+
+Every bullet below is binding.
+- `sync --release` with no version refuses the milestone it would take when its `due` is after
+  today, or when `TODO.md` holds open items under that version.
+- The refusal names the milestone, each reason, and the command with the next patch version
+  above the one already declared; with `--apply` it exits 2 and writes nothing.
+- A version named after `--release` is not held to this.
+
+## Cases
+CASE-1 — a milestone due later is refused
+  Given  a repository at 1.4.0 whose only milestone, `v2.0.0`, is due in the future
+  When   `sync --release --apply` runs
+  Then   it exits 2, names the due date and `sync --release v1.4.1`, and writes nothing
+
+CASE-2 — a milestone with open work is refused
+  Given  the same repository with the due date past and two open items under `## v2.0` in
+         `TODO.md`
+  When   `sync --release --apply` runs
+  Then   it exits 2 and names the two open items
+
+CASE-3 — a named version, or a ready milestone, is released
+  Given  the repository of CASE-1, and one whose milestone is due and has no open item
+  When   `sync --release v1.4.1 --apply` and `sync --release v2.0.0 --apply` run on the first,
+         and `sync --release --apply` on the second
+  Then   each writes its version
+
+## Context
+- Open bars and unticked `ROADMAP.md` items do not hold a release: those are the work it
+  announces, and they are ticked after it ([[REQ-RELEASEROADMAP-1023]]).
