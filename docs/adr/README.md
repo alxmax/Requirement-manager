@@ -120,6 +120,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0107](0107-a-draft-holds-no-placeholder-and-a-test-gets-none.md) | A draft holds no placeholder, and a test file gets no draft | Accepted |
 | [0108](0108-clause-without-case-keeps-its-one-clause-gap.md) | `clause-without-case` keeps asking at a gap of one | Accepted |
 | [0109](0109-v9-removes-the-flags-nobody-used.md) | v9.0.0 removes the flags nobody used | Accepted |
+| [0110](0110-the-engine-is-published-to-pypi.md) | The engine is published to PyPI as `requirement-manager` | Accepted |
 | [0111](0111-the-map-may-stay-out-of-git.md) | The map may stay out of git, and the member lock names its engine | Accepted |
 | [0112](0112-a-milestone-that-is-not-ready-is-not-released.md) | A milestone that is not ready is not the next release | Accepted |
 
