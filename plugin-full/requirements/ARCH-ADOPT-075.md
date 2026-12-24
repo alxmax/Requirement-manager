@@ -178,7 +178,7 @@ CASE-3 — --root reaches the copy from another directory
 
 ---
 id: REQ-SURFACE-1095
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

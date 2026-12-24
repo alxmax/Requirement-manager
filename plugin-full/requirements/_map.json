@@ -496,7 +496,7 @@
       "id": "REQ-SURFACE-1095",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The six verbs stay, and pip installs the same engine",
       "intent": "Adding a verb breaks every document and every caller that lists them. A new flag on a verb that already exists does not. The copy-two-files install stays; pip is a second way to put that same engine on `PATH`.",
@@ -540,12 +540,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": []
@@ -32838,30 +32833,20 @@
     "score": 100,
     "total": 401,
     "scored": 362,
-    "healthy": 361,
+    "healthy": 362,
     "exempt": 4,
     "deprecated": 39,
-    "confirmed": 361,
+    "confirmed": 362,
     "implemented": 353,
     "tested": 353,
-    "drafts": 1,
+    "drafts": 0,
     "orphans": 0,
     "untested": 1,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "reviewed_score": 100,
-    "reviewed_total": 361,
-    "unhealthy": [
-      {
-        "id": "REQ-SURFACE-1095",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      }
-    ],
+    "unhealthy": [],
     "exempt_ids": [
       {
         "id": "ARCH-BUGS-078",
