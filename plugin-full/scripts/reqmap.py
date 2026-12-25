@@ -183,11 +183,21 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
 def _verdict_line(a, rc, reqs, reqs_dir, quiet):
     # implements: REQ-CMDREGISTRY-1169  # implements: REQ-CMDREGISTRY-1174
     """The gate's last line. A run that found no requirement and no error has
-    nothing to pass, so it names the path it read instead. The counts say how
+    nothing to pass, so it names the path it read instead. One that found tags
+    but no requirement fails, and names where requirements are. The counts say how
     much of the corpus the verdict holds the code to."""
     if not rc and not reqs:
         return ("gate: nothing checked — no requirements at {}. Check the "
                 "path, or run `reqmap.py init --minimal`.".format(reqs_dir))
+    if not reqs:
+        from reqmap_engine.nextsteps import nearby_corpora
+        found = nearby_corpora(a.root)
+        return ("gate: FAIL — no requirements at {}, so every tag dangles. "
+                "{}.".format(reqs_dir, (
+                    "Requirements found: " + "; ".join(
+                        "`gate --root {} --code {}`".format(d, a.code or a.root)
+                        for d in found)) if found else
+                    "Check the path, or pass --root or --reqs"))
     held = [r["meta"].get("status") for r in reqs.values()]
     return ("gate: {} — link sync + drift + test links{}{}; {} confirmed, "
             "{} draft (text not enforced){}.").format(

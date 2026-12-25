@@ -4,6 +4,7 @@ Part of the `test_reqmap` suite — run it through the aggregator
 (`python scripts/test_reqmap.py`), or on its own with
 `python -m unittest test_reqmap_refusals`.
 """
+import json
 import os
 import subprocess
 import sys
@@ -41,6 +42,34 @@ class Refusals(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1169 @unit
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertIn("nothing checked", r.stdout)
                 self.assertNotIn("PASS", r.stdout)
+
+    def test_a_corpus_elsewhere_is_named(self):  # verifies: REQ-CMDREGISTRY-1169#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            for i in range(10):
+                with open(os.path.join(d, "m%d.py" % i), "w", encoding="utf-8") as f:
+                    f.write("# implements: AREA-X-%03d\n" % i)
+            r = _run(d, "gate")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("Check the path", r.stdout.splitlines()[-1])
+            os.makedirs(os.path.join(d, "pkg", "requirements"))
+            for i in range(10):
+                rid = "AREA-X-%03d" % i
+                with open(os.path.join(d, "pkg", "requirements", rid + ".md"), "w",
+                          encoding="utf-8") as f:
+                    f.write("---\nid: " + rid + "\nstatus: draft\nlayer: feature\n---\n\n# X\n")
+            r = _run(d, "gate")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertEqual(r.stdout.count("RM001 dangling"), 3, r.stdout)
+            self.assertIn("ERROR RM001 … and 7 more like these", r.stdout)
+            last = r.stdout.splitlines()[-1]
+            self.assertIn("no requirements at", last)
+            self.assertIn("`gate --root pkg --code .`", last)
+            r = _run(d, "gate", "--root", "pkg", "--code", ".")
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("gate: PASS", r.stdout)
+            r = _run(d, "gate", "--json")
+            found = json.loads(r.stdout)["findings"]
+            self.assertEqual(sum(f["rule"] == "RM001" for f in found), 10)
 
     def test_the_bug_register_stands_apart(self):  # verifies: REQ-CMDREGISTRY-1169#CASE-3
         rows = {line.split("`")[1]: line for line in

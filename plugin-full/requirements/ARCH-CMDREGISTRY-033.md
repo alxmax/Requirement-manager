@@ -443,6 +443,9 @@ Every bullet below is binding.
   was wrong, and the nearest verb or flag, or the help to read when none is near.
 - A text `gate` that finds no requirement and no error prints `nothing checked` with the path
   it read, never `PASS`, and exits 0.
+- A text `gate` that finds tags but no requirement exits 1. Its last line names the path it read
+  and the command for a corpus up to two directories below, when there is one.
+- With no requirement loaded, `gate` prints at most three findings of a rule and counts the rest.
 - `sync --help --all`, `ask --help --all` and the generated command table list the bug
   register's flags apart from the verb's own, under `bug register (does NOT sync)`.
 
@@ -461,6 +464,11 @@ CASE-3 — the bug register stands apart
   Given  the command registry
   When   the full help of `sync` and `ask` and the command table are rendered
   Then   each lists the bug flags after the heading and every other flag before it
+
+CASE-4 — the corpus is in another directory
+  Given  ten files, each tagged with its own requirement, and the ten under `pkg/requirements/`
+  When   `gate` runs from the root, and then the command its last line names
+  Then   the first exits 1, prints three dangling tags and counts seven more. The second passes
 
 ---
 id: REQ-CMDREGISTRY-1174

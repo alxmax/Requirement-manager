@@ -1,5 +1,5 @@
 name: requirement-manager
-version: 9.2.0
+version: 9.2.1
 description: Drift gate between a written requirement and the code that implements it.
 author: Schipor Alexandru
 license: Apache-2.0

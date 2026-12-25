@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-24",
+  "engine_version": "2026-12-25",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -1999,7 +1999,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:253"
+          "loc": "plugin-full/scripts/reqmap.py:263"
         },
         {
           "role": "tested-by",
@@ -2141,7 +2141,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:218"
+          "loc": "plugin-full/scripts/reqmap.py:228"
         },
         {
           "role": "tested-by",
@@ -2518,7 +2518,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:256"
+          "loc": "plugin-full/scripts/reqmap.py:266"
         },
         {
           "role": "tested-by",
@@ -2711,7 +2711,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:267"
+          "loc": "plugin-full/scripts/reqmap.py:277"
         },
         {
           "role": "tested-by",
@@ -3830,11 +3830,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:358"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:373"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:398"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:416"
         },
         {
           "role": "implements",
@@ -4248,11 +4248,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:359"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:374"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:399"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:417"
         }
       ],
       "test_exempt": null,
@@ -4314,11 +4314,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:359"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:374"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:399"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:417"
         }
       ],
       "test_exempt": null,
@@ -4514,11 +4514,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:286"
+          "loc": "plugin-full/scripts/reqmap.py:296"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:293"
+          "loc": "plugin-full/scripts/reqmap.py:303"
         },
         {
           "role": "tested-by",
@@ -5429,7 +5429,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:214"
+          "loc": "plugin-full/scripts/reqmap.py:224"
         },
         {
           "role": "tested-by",
@@ -5640,12 +5640,14 @@
       "contract": [
         "A call the parser refuses prints at most three lines on stderr and exits 2: the verbs, what was wrong, and the nearest verb or flag, or the help to read when none is near.",
         "A text `gate` that finds no requirement and no error prints `nothing checked` with the path it read, never `PASS`, and exits 0.",
+        "A text `gate` that finds tags but no requirement exits 1. Its last line names the path it read and the command for a corpus up to two directories below, when there is one.",
+        "With no requirement loaded, `gate` prints at most three findings of a rule and counts the rest.",
         "`sync --help --all`, `ask --help --all` and the generated command table list the bug register's flags apart from the verb's own, under `bug register (does NOT sync)`."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a mistyped verb and a mistyped flag\n  Given  any directory\n  When   the CLI gets the verb `snyc`, and then `gate` with \"show\" misspelled as \"shwo\"\n  Then   each exits 2 with at most three stderr lines, naming `sync` and `--show`\n\nCASE-2 — nothing to check\n  Given  a directory with no requirement\n  When   `gate` and `gate --full` run\n  Then   each exits 0, prints `nothing checked` and does not print `PASS`\n\nCASE-3 — the bug register stands apart\n  Given  the command registry\n  When   the full help of `sync` and `ask` and the command table are rendered\n  Then   each lists the bug flags after the heading and every other flag before it",
+      "accept": "CASE-1 — a mistyped verb and a mistyped flag\n  Given  any directory\n  When   the CLI gets the verb `snyc`, and then `gate` with \"show\" misspelled as \"shwo\"\n  Then   each exits 2 with at most three stderr lines, naming `sync` and `--show`\n\nCASE-2 — nothing to check\n  Given  a directory with no requirement\n  When   `gate` and `gate --full` run\n  Then   each exits 0, prints `nothing checked` and does not print `PASS`\n\nCASE-3 — the bug register stands apart\n  Given  the command registry\n  When   the full help of `sync` and `ask` and the command table are rendered\n  Then   each lists the bug flags after the heading and every other flag before it\n\nCASE-4 — the corpus is in another directory\n  Given  ten files, each tagged with its own requirement, and the ten under `pkg/requirements/`\n  When   `gate` runs from the root, and then the command its last line names\n  Then   the first exits 1, prints three dangling tags and counts seven more. The second passes",
       "input": "",
       "output": "",
       "desc": "",
@@ -5666,11 +5668,23 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_refusals.py:26"
+          "loc": "plugin-full/scripts/test_reqmap_refusals.py:27"
         },
         {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/commands.py:467"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:357"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:391"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/nextsteps.py:41"
         },
         {
           "role": "implements",
@@ -5689,9 +5703,19 @@
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 3,
-      "covered": 3,
-      "clarify": []
+      "clauses": 4,
+      "covered": 4,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 5 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
     },
     {
       "id": "REQ-CMDREGISTRY-1174",
@@ -5772,7 +5796,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:361"
+          "loc": "plugin-full/scripts/reqmap.py:371"
         },
         {
           "role": "tested-by",
@@ -15790,7 +15814,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:200"
+          "loc": "plugin-full/scripts/reqmap.py:210"
         },
         {
           "role": "tested-by",
@@ -15798,15 +15822,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/nextsteps.py:25"
+          "loc": "plugin-full/scripts/reqmap_engine/nextsteps.py:27"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/nextsteps.py:47"
+          "loc": "plugin-full/scripts/reqmap_engine/nextsteps.py:70"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/nextsteps.py:79"
+          "loc": "plugin-full/scripts/reqmap_engine/nextsteps.py:102"
         },
         {
           "role": "implements",
@@ -16455,11 +16479,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:401"
+          "loc": "plugin-full/scripts/reqmap.py:411"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:422"
+          "loc": "plugin-full/scripts/reqmap.py:432"
         },
         {
           "role": "tested-by",
@@ -16514,7 +16538,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:422"
+          "loc": "plugin-full/scripts/reqmap.py:432"
         },
         {
           "role": "tested-by",
@@ -16876,7 +16900,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:297"
+          "loc": "plugin-full/scripts/reqmap.py:307"
         },
         {
           "role": "tested-by",
@@ -16884,7 +16908,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_refusals.py:62"
+          "loc": "plugin-full/scripts/test_reqmap_refusals.py:91"
         },
         {
           "role": "implements",
@@ -16912,7 +16936,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:457"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:475"
         }
       ],
       "test_exempt": null,
@@ -17433,7 +17457,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:341"
+          "loc": "plugin-full/scripts/reqmap.py:351"
         },
         {
           "role": "tested-by",
@@ -19772,11 +19796,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:358"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:373"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:398"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:416"
         },
         {
           "role": "implements",
@@ -19942,11 +19966,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:360"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:375"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/gate.py:400"
+          "loc": "plugin-full/scripts/reqmap_engine/gate.py:418"
         },
         {
           "role": "implements",
@@ -32416,9 +32440,9 @@
     },
     {
       "month": "2026-12",
-      "count": 35,
+      "count": 36,
       "first": "2026-12-03",
-      "last": "2026-12-24",
+      "last": "2026-12-25",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -32454,11 +32478,20 @@
         "v8.40.1",
         "v9.0.0",
         "v9.1.0",
-        "v9.2.0"
+        "v9.2.0",
+        "v9.2.1"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.2.1",
+          "date": "2026-12-25",
+          "headline": "A gate run in the wrong directory says where the requirements are",
+          "body": "**A gate run in the wrong directory says where the requirements are.**\n\n- With no requirement loaded, every tag dangles. From this repository's root that was 358 errors\n  and a last line that did not name the cause. `gate` now prints three findings of a rule, counts the\n  rest, and ends with the command for the corpus it finds up to two directories below.\n- The exit code stays 1, so a deleted corpus still fails CI. `--json` still lists every finding.",
+          "first_commit": "2026-12-25",
+          "last_commit": "2026-12-25"
+        },
         {
           "version": "v9.2.0",
           "date": "2026-12-24",
