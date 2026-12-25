@@ -354,6 +354,21 @@ def _drift_acceptance(accept_drift):
     return accept_drift is not False, None
 
 
+def _first_per_rule(findings, keep=3):  # implements: REQ-CMDREGISTRY-1169
+    """The first `keep` findings of each rule, then one line that counts the
+    rest. With no requirement loaded every tag dangles, and one cause printed
+    hundreds of times hides itself."""
+    seen, out = {}, []
+    for f in findings:
+        seen[f["rule"]] = seen.get(f["rule"], 0) + 1
+        if seen[f["rule"]] <= keep:
+            out.append(f)
+    return out + [Finding(rule, "error" if any(
+        f["rule"] == rule and f["severity"] == "error" for f in findings)
+        else "warn", None, "… and {} more like these".format(n - keep))
+        for rule, n in seen.items() if n > keep]
+
+
 def _print_gate_verdict(as_json, errors, warns, _stale, reqs, members):
     # implements: ARCH-CHECK-006  # implements: ARCH-RULES-059
     # implements: REQ-CHECK-832  # implements: REQ-CHECK-833
@@ -372,7 +387,10 @@ def _print_gate_verdict(as_json, errors, warns, _stale, reqs, members):
         print(json.dumps(GateResult(errors + warns).payload()))
         return 1 if errors else 0
 
-    for finding in warns + errors:
+    shown = warns + errors
+    if not reqs:  # implements: REQ-CMDREGISTRY-1169
+        shown = _first_per_rule(shown)
+    for finding in shown:
         print("ERROR" if finding["severity"] == "error" else "WARN ",
               finding["rule"], str(finding))
     if _stale:

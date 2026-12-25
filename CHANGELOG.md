@@ -13,6 +13,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.2.1` — 2026-12-25
+
+**A gate run in the wrong directory says where the requirements are.**
+
+- With no requirement loaded, every tag dangles. From this repository's root that was 358 errors
+  and a last line that did not name the cause. `gate` now prints three findings of a rule, counts the
+  rest, and ends with the command for the corpus it finds up to two directories below.
+- The exit code stays 1, so a deleted corpus still fails CI. `--json` still lists every finding.
+
 ## plugin `v9.2.0` — 2026-12-24
 
 **The map no longer needs to be in git, and a release is never numbered after a milestone that is not ready.**

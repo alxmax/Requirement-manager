@@ -322,8 +322,8 @@
       "reason": "REQ-CMDREGISTRY-1085 and ARCH-NEXT-013: two-tier help and the Next block (bare call still exits 2)"
     },
     "REQ-CMDREGISTRY-1169": {
-      "hash": "a3c8daeb9a03",
-      "reason": null
+      "hash": "7bfa672ea36d",
+      "reason": "a gate that finds no requirement names where they are"
     },
     "REQ-CMDREGISTRY-834": {
       "hash": "7e6c909fe620",
