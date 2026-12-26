@@ -155,16 +155,29 @@ attempt and rejected it).
 4. **One fact, one home.** Reference ids; never copy a contract into a README.
 5. **Authority is one-directional**: requirement → code. If they disagree, the
    requirement wins (fix the code, or fix the requirement — never let code be the
-   silent truth).
+   silent truth). An assistant corrects the sentence without asking only when something
+   other than the code says the code is right (a test that names the behaviour, a dated
+   decision, a commit message, a doc) and nothing says the old rule was meant. It then adds
+   one line under Notes with the old sentence, the new one, the `file:line` and that
+   evidence, sets `status: draft`, runs `sync` without `--accept-drift`, and tells the person
+   that the other choice is to change the code. In every other case it asks (rule 7).
 6. **Authoring is bidirectional**: you may start in code (explore), but the change
    is not "done" until the requirement is updated in the *same* commit.
-7. **`## Verify intent` asks the user, not the AI.** This section is for
-   open questions that only a human reviewer can answer — contract gaps, edge cases
-   not covered, design decisions left implicit, or behaviors that may be AI accidents
-   (swallowed error, magic constant, unreachable branch). Write 1–3 specific, answerable
-   questions per requirement. "None — doc is unambiguous." is a valid answer only when
-   the contract genuinely leaves nothing open; use it sparingly. The engine treats it
-   as a placeholder and `findings` skips it. Once the human answers, fold the answer
+7. **`## Verify intent` holds only what a person has to decide.** No question is the normal
+   case: leave the section empty. A question goes in only when all three hold (ADR-0114):
+   - **Two of its answers differ in what the product does,** or in what the requirement
+     promises. If every answer leads to the same work, do the work.
+   - **You looked, and nothing says what was meant:** the tests, dated decisions, commit
+     messages, docs, and the person's earlier answers in the same file. The code alone settles
+     nothing against a confirmed rule (rule 5).
+   - **It says what stays in force until somebody answers,** on its `*Default:*` line.
+
+   Everything else has another place. A fact, a measurement or a decision already made is a
+   line under Notes. A behaviour nothing tests is a test to write; on a draft, a line under
+   Notes until then. A requirement over the size limits is not a question: split it when two
+   parts change for different reasons, or leave it. A count or a word `clarify` flagged is
+   advice for whoever edits the text, never a question by itself.
+   "None" is read as an empty section. Once the human answers, fold the answer
    into the Contract (or Notes) and delete the bullet — the section should shrink toward
    empty as the requirement matures.
    A bullet that starts `Observed` records something seen in the code; `init` writes one
