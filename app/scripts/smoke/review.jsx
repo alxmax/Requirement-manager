@@ -48,9 +48,9 @@ adopt([fresh, edited], { revisions, evidence });
   // verifies: ARCH-REVIEWUI-082#CASE-1
   const home = show({ view: "inbox" });
   test("review: the page opens on what needs the reader",
-    home.includes("2 things need you") && home.includes("Changed since you confirmed them"));
+    home.includes("2 things need you") && home.includes("then the text changed"));
   // verifies: REQ-REVIEWUI-1187#CASE-1
-  const names = ["Everything waiting", "Changed", "Not confirmed", "Tests and questions",
+  const names = ["Everything waiting", "To confirm again", "New, to confirm", "Tests and questions",
     "All requirements", "Roadmap", "Report", "Problems", "Questions", "Commands"];
   test("review: every screen is named in the menu, with nothing to open first",
     names.every((n) => home.includes(`<span>${n}</span>`)) && !home.includes("<span>Blocked</span>"));
@@ -58,7 +58,7 @@ adopt([fresh, edited], { revisions, evidence });
   const part = show({ view: "changed" });
   test("review: a list in the menu holds its own items and is marked",
     part.includes("Title of PAY-1") && !part.includes("Title of PAY-2")
-    && /aria-current="page"[^>]*>.{0,900}?<span>Changed<\/span>/s.test(part));
+    && /aria-current="page"[^>]*>.{0,900}?<span>To confirm again<\/span>/s.test(part));
   // verifies: REQ-REVIEWUI-1184#CASE-1
   const [line, ...rest] = clauseChanges([OLD], [NEW]);
   const marked = (op) => line.parts.filter((p) => p.op === op).map((p) => p.text).join();

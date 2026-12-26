@@ -76,7 +76,7 @@ Every bullet below is binding.
 - A tag on a definition, or on the comment lines right above it, gives that definition.
 - A tag at the top of a file gives the definitions in that file that the requirement's text
   names in backticks, and the file's own beginning when it names none.
-- An excerpt leaves out comments and the docstring, holds at most 26 lines and says how many
+- An excerpt leaves out comments and the docstring, holds at most 60 lines and says how many
   lines were left out. A requirement has at most 4 excerpts.
 - An unreadable file gives no excerpt and does not stop the `sync`.
 
@@ -92,9 +92,9 @@ CASE-2 - a tag on the whole file
   Then   the excerpt is `pay`
 
 CASE-3 - a long function
-  Given  a tagged function with 40 lines of code
+  Given  a tagged function with 80 lines of code
   When   the evidence is built
-  Then   the excerpt has 26 lines and says 14 are left out
+  Then   the excerpt has 60 lines and says 20 are left out
 
 CASE-4 - a file that is gone
   Given  a member whose file cannot be read

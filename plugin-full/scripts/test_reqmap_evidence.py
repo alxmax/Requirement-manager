@@ -46,9 +46,9 @@ class Excerpts(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1179 @unit
 
     def test_a_long_function_is_cut_and_says_so(self):
         # verifies: REQ-EVIDENCE-1179#CASE-3
-        text = "def pay():\n" + "".join("    a{0} = {0}\n".format(i) for i in range(39))
+        text = "def pay():\n" + "".join("    a{0} = {0}\n".format(i) for i in range(79))
         got = _build({"a.py": "# implements: X\n" + text}, [("a.py", 1)])["code"][0]
-        self.assertEqual((len(got["text"].split("\n")), got["more"]), (26, 14))
+        self.assertEqual((len(got["text"].split("\n")), got["more"]), (60, 20))
 
     def test_a_missing_file_gives_nothing(self):
         # verifies: REQ-EVIDENCE-1179#CASE-4

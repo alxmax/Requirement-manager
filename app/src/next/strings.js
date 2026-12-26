@@ -47,10 +47,6 @@ export const NEXT_RO = {
     "Rezolvate acum",
   "{a} of {b}":
     "{a} din {b}",
-  "You confirmed these before. Read only what moved.":
-    "Le-ai confirmat deja. Citești doar ce s-a schimbat.",
-  "Nobody has confirmed these yet.":
-    "Nu le-a confirmat nimeni încă.",
   "Loose ends":
     "Rămase de rezolvat",
   "Missing tests, and questions only you can answer.":
@@ -151,10 +147,6 @@ export const NEXT_RO = {
     "Blocat: poarta se oprește aici",
   "Fix these first. Nothing passes until they are gone.":
     "Rezolvă-le întâi. Nimic nu trece până nu dispar.",
-  "Changed since you confirmed them":
-    "Modificate de când le-ai confirmat",
-  "Not confirmed yet":
-    "Neconfirmate încă",
   "Drafts to read":
     "Schițe de citit",
   "Read the text, then the code.":
@@ -183,10 +175,6 @@ export const NEXT_RO = {
     "Tot ce așteaptă",
   "Blocked":
     "Blocate",
-  "Changed":
-    "Modificate",
-  "Not confirmed":
-    "Neconfirmate",
   "Tests and questions":
     "Teste și întrebări",
   "To do":
@@ -215,8 +203,22 @@ export const NEXT_RO = {
     "Cazul {n} spune același lucru.",
   "Says the same as rule {n}.":
     "Spune același lucru ca regula {n}.",
-  "Older":
-    "Mai vechi",
+  "To confirm again":
+    "De reconfirmat",
+  "New, to confirm":
+    "Noi, de confirmat",
+  "You confirmed these, then the text changed. Read only what moved.":
+    "Le-ai confirmat, apoi textul s-a schimbat. Citești doar ce s-a schimbat.",
+  "Nobody has confirmed these yet. Read them whole.":
+    "Nu le-a confirmat nimeni încă. Le citești întregi.",
+  "Last change":
+    "Ultima schimbare",
+  "Changes":
+    "Schimbări",
+  "Version of":
+    "Versiunea din",
+  "All of it together":
+    "Toate la un loc",
   "The question":
     "Întrebarea",
   "Case without test":
@@ -328,10 +330,6 @@ export const NEXT_DE = {
     "Jetzt erledigt",
   "{a} of {b}":
     "{a} von {b}",
-  "You confirmed these before. Read only what moved.":
-    "Schon einmal bestätigt. Lies nur, was sich geändert hat.",
-  "Nobody has confirmed these yet.":
-    "Noch von niemandem bestätigt.",
   "Loose ends":
     "Offene Enden",
   "Missing tests, and questions only you can answer.":
@@ -432,10 +430,6 @@ export const NEXT_DE = {
     "Defekt: das Gate stoppt hier",
   "Fix these first. Nothing passes until they are gone.":
     "Diese zuerst beheben. Vorher kommt nichts durch.",
-  "Changed since you confirmed them":
-    "Geändert, seit du sie bestätigt hast",
-  "Not confirmed yet":
-    "Noch nicht bestätigt",
   "Drafts to read":
     "Entwürfe zum Lesen",
   "Read the text, then the code.":
@@ -464,10 +458,6 @@ export const NEXT_DE = {
     "Alles Offene",
   "Blocked":
     "Blockiert",
-  "Changed":
-    "Geändert",
-  "Not confirmed":
-    "Unbestätigt",
   "Tests and questions":
     "Tests und Fragen",
   "To do":
@@ -496,8 +486,22 @@ export const NEXT_DE = {
     "Fall {n} sagt dasselbe.",
   "Says the same as rule {n}.":
     "Sagt dasselbe wie Regel {n}.",
-  "Older":
-    "Älter",
+  "To confirm again":
+    "Erneut bestätigen",
+  "New, to confirm":
+    "Neu, zu bestätigen",
+  "You confirmed these, then the text changed. Read only what moved.":
+    "Du hast sie bestätigt, dann hat sich der Text geändert. Lies nur die Änderung.",
+  "Nobody has confirmed these yet. Read them whole.":
+    "Noch von niemandem bestätigt. Lies sie ganz.",
+  "Last change":
+    "Letzte Änderung",
+  "Changes":
+    "Änderungen",
+  "Version of":
+    "Fassung vom",
+  "All of it together":
+    "Alles zusammen",
   "The question":
     "Die Frage",
   "Case without test":

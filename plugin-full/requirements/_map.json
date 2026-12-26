@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-26.1",
+  "engine_version": "2026-12-26.2",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -8863,13 +8863,13 @@
       "contract": [
         "A tag on a definition, or on the comment lines right above it, gives that definition.",
         "A tag at the top of a file gives the definitions in that file that the requirement's text names in backticks, and the file's own beginning when it names none.",
-        "An excerpt leaves out comments and the docstring, holds at most 26 lines and says how many lines were left out. A requirement has at most 4 excerpts.",
+        "An excerpt leaves out comments and the docstring, holds at most 60 lines and says how many lines were left out. A requirement has at most 4 excerpts.",
         "An unreadable file gives no excerpt and does not stop the `sync`."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 - a tag on a function\n  Given  a tag on the line above `def pay`, in a file with a second function\n  When   the evidence is built\n  Then   the one excerpt is `pay`, without its docstring, and names its file and line\n\nCASE-2 - a tag on the whole file\n  Given  a tag on line 1 of a file with `refund` and `pay`, and a text that names `pay`\n  When   the evidence is built\n  Then   the excerpt is `pay`\n\nCASE-3 - a long function\n  Given  a tagged function with 40 lines of code\n  When   the evidence is built\n  Then   the excerpt has 26 lines and says 14 are left out\n\nCASE-4 - a file that is gone\n  Given  a member whose file cannot be read\n  When   the evidence is built\n  Then   the requirement has no excerpt and nothing is raised",
+      "accept": "CASE-1 - a tag on a function\n  Given  a tag on the line above `def pay`, in a file with a second function\n  When   the evidence is built\n  Then   the one excerpt is `pay`, without its docstring, and names its file and line\n\nCASE-2 - a tag on the whole file\n  Given  a tag on line 1 of a file with `refund` and `pay`, and a text that names `pay`\n  When   the evidence is built\n  Then   the excerpt is `pay`\n\nCASE-3 - a long function\n  Given  a tagged function with 80 lines of code\n  When   the evidence is built\n  Then   the excerpt has 60 lines and says 20 are left out\n\nCASE-4 - a file that is gone\n  Given  a member whose file cannot be read\n  When   the evidence is built\n  Then   the requirement has no excerpt and nothing is raised",
       "input": "",
       "output": "",
       "desc": "",
@@ -19379,7 +19379,7 @@
       "title": "Text, code and tests side by side",
       "intent": "The three things that must agree are the three things on the screen.",
       "contract": [
-        "A requirement's screen shows its clauses, its code excerpts, and its cases with the tests that name them.",
+        "A requirement's screen shows its clauses with its cases under them, and beside them, wider, all its code excerpts, which stay in view while the text is read.",
         "The first case with no test opens by itself, and any case opens to show its tests.",
         "A case with no test is marked only when the requirement ties tests to single cases.",
         "A page built without `--evidence` names the command that adds the code."
@@ -19440,6 +19440,7 @@
       "intent": "Two long sentences that differ in one number are read twice to find it.",
       "contract": [
         "A removed clause and an added one that share most of their words show as one edited line, with the old words struck and the new ones marked. Others show as added or removed.",
+        "One button at the top right of the item names the version on show, the last change at first. The others are in the menu it opens, newest first, each with its commit's own words.",
         "The change since the confirmation is the net of every revision after it: a clause that came and went in between is not shown."
       ],
       "verify": [],
@@ -19480,7 +19481,17 @@
       ],
       "clauses": 2,
       "covered": 2,
-      "clarify": []
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
     },
     {
       "id": "REQ-REVIEWUI-1185",
@@ -19627,14 +19638,14 @@
       "intent": "A menu that has to be opened hides what the tool can do. A reader should see every place to go, and where they are, without clicking.",
       "contract": [
         "A sidebar names every screen, in three groups: to do, project, details. It stays in place while the page scrolls, and marks the open screen.",
-        "Each kind of waiting item has its own entry with the number left. \"Blocked\" shows only when something stops the gate.",
+        "Each kind of waiting item has its own entry with the number left, set in under the total and named for what the reader has to do: confirm again, confirm for the first time, or answer. \"Blocked\" shows only when something stops the gate.",
         "A requirement opened from a list keeps that list marked.",
         "On a narrow screen a tab bar at the bottom holds the inbox, the requirements, the search and the menu."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 - every screen is named\n  Given  a map where nothing stops the gate\n  When   the page opens\n  Then   the menu names the four lists, the requirements and the five other views, and no \"Blocked\"\n\nCASE-2 - one list\n  Given  a changed draft and a draft never confirmed\n  When   \"Changed\" is opened\n  Then   only the changed draft is listed, and \"Changed\" is marked in the menu",
+      "accept": "CASE-1 - every screen is named\n  Given  a map where nothing stops the gate\n  When   the page opens\n  Then   the menu names the four lists, the requirements and the five other views, and no \"Blocked\"\n\nCASE-2 - one list\n  Given  a changed draft and a draft never confirmed\n  When   \"To confirm again\" is opened\n  Then   only the changed draft is listed, and that entry is marked in the menu",
       "input": "",
       "output": "",
       "desc": "",
@@ -33993,7 +34004,7 @@
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/Inbox.jsx",
-        "line": 128,
+        "line": 129,
         "name": "Inbox",
         "detail": "`Inbox` takes 11 parameters (over 7)"
       },
@@ -34001,9 +34012,9 @@
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/Inbox.jsx",
-        "line": 154,
+        "line": 155,
         "name": "Inbox.jsx",
-        "detail": "1 line(s) wider than 120 columns, first at line 154"
+        "detail": "1 line(s) wider than 120 columns, first at line 155"
       },
       {
         "pillar": "encapsulation",
@@ -34025,9 +34036,9 @@
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/strings.js",
-        "line": 460,
+        "line": 454,
         "name": "strings.js",
-        "detail": "3 line(s) wider than 120 columns, first at line 460"
+        "detail": "3 line(s) wider than 120 columns, first at line 454"
       },
       {
         "pillar": "abstraction",

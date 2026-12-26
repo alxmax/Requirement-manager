@@ -8,7 +8,7 @@ import re
 
 from .scan import read_source_lines
 
-EXCERPT_LINES = 26        # lines one excerpt shows
+EXCERPT_LINES = 60        # lines one excerpt shows
 EXCERPTS = 4              # excerpts per requirement
 _WIDTH = 160              # a longer line is cut, so one minified line is not a page
 

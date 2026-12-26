@@ -80,8 +80,8 @@ satisfies: [ARCH-REVIEWUI-082]
 > The three things that must agree are the three things on the screen.
 
 Every bullet below is binding.
-- A requirement's screen shows its clauses, its code excerpts, and its cases with the tests
-  that name them.
+- A requirement's screen shows its clauses with its cases under them, and beside them, wider,
+  all its code excerpts, which stay in view while the text is read.
 - The first case with no test opens by itself, and any case opens to show its tests.
 - A case with no test is marked only when the requirement ties tests to single cases.
 - A page built without `--evidence` names the command that adds the code.
@@ -114,6 +114,8 @@ satisfies: [ARCH-REVIEWUI-082]
 Every bullet below is binding.
 - A removed clause and an added one that share most of their words show as one edited line,
   with the old words struck and the new ones marked. Others show as added or removed.
+- One button at the top right of the item names the version on show, the last change at first.
+  The others are in the menu it opens, newest first, each with its commit's own words.
 - The change since the confirmation is the net of every revision after it: a clause that came
   and went in between is not shown.
 
@@ -203,7 +205,8 @@ satisfies: [ARCH-REVIEWUI-082]
 Every bullet below is binding.
 - A sidebar names every screen, in three groups: to do, project, details. It stays in place
   while the page scrolls, and marks the open screen.
-- Each kind of waiting item has its own entry with the number left. "Blocked" shows only when
+- Each kind of waiting item has its own entry with the number left, set in under the total and
+  named for what the reader has to do: confirm again, confirm for the first time, or answer. "Blocked" shows only when
   something stops the gate.
 - A requirement opened from a list keeps that list marked.
 - On a narrow screen a tab bar at the bottom holds the inbox, the requirements, the search and
@@ -217,8 +220,8 @@ CASE-1 - every screen is named
 
 CASE-2 - one list
   Given  a changed draft and a draft never confirmed
-  When   "Changed" is opened
-  Then   only the changed draft is listed, and "Changed" is marked in the menu
+  When   "To confirm again" is opened
+  Then   only the changed draft is listed, and that entry is marked in the menu
 
 ---
 id: REQ-REVIEWUI-1188

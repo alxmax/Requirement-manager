@@ -11,9 +11,9 @@ const SHOWN = 8;
 const GROUPS = [
   ["broken", "Broken: the gate stops here",
     "Fix these first. Nothing passes until they are gone."],
-  ["edited", "Changed since you confirmed them",
-    "You confirmed these before. Read only what moved."],
-  ["fresh", "Not confirmed yet", "Nobody has confirmed these yet."],
+  ["edited", "To confirm again",
+    "You confirmed these, then the text changed. Read only what moved."],
+  ["fresh", "New, to confirm", "Nobody has confirmed these yet. Read them whole."],
   ["loose", "Loose ends", "Missing tests, and questions only you can answer."],
 ];
 
@@ -51,11 +51,8 @@ function Group({ title, sub, items, sel, done, pick }) {
   );
 }
 
-function DraftBody({ item }) {
+function DraftBody({ item, v, at }) {
   const { t, day } = useWords();
-  const versions = item.g === "edited" ? versionsOf(item.id) : [];
-  const [at, setAt] = useState(0);
-  const v = versions[at];
   if (!v) {
     return (
       <>
@@ -78,7 +75,6 @@ function DraftBody({ item }) {
   return (
     <>
       <h3 className="nx-h3">{title}</h3>
-      {versions.length > 1 && <Dates versions={versions} at={at} pick={setAt} />}
       {at > 0 && v.subject && <p className="nx-note">{v.subject}</p>}
       <Changes changes={v.changes()} first={v.first} r={at === 0 ? item.r : null} />
     </>
@@ -107,13 +103,18 @@ function LooseBody({ item }) {
 function Card({ item, open, agree, later, back }) {
   const { t } = useWords();
   const r = item.r, draft = item.g === "edited" || item.g === "fresh";
+  const versions = item.g === "edited" ? versionsOf(item.id) : [];
+  const [at, setAt] = useState(0);
   return (
     <article className="nx-card nx-card-main">
       <div className="nx-only-narrow"><Back go={back} /></div>
-      <div className="nx-id">{item.id}</div>
+      <div className="nx-card-top">
+        <span className="nx-id">{item.id}</span>
+        {versions.length > 1 && <Dates versions={versions} at={at} pick={setAt} />}
+      </div>
       <h2 className="nx-h2">{r ? <Title r={r} /> : item.id}</h2>
       {r && r.intent && <p className="nx-why"><Prose text={r.intent} /></p>}
-      {draft ? <DraftBody item={item} /> : <LooseBody item={item} />}
+      {draft ? <DraftBody item={item} v={versions[at]} at={at} /> : <LooseBody item={item} />}
       <div className="nx-actions">
         <button type="button" className="nx-btn nx-primary" onClick={agree}>
           {draft ? t("I agree, confirm it") : t("I will do it")}</button>

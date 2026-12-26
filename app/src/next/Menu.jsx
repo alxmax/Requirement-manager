@@ -12,8 +12,8 @@ import { useWords } from "./text.jsx";
 export const LISTS = {
   inbox: { name: "Everything waiting", g: null },
   broken: { name: "Blocked", g: "broken" },
-  changed: { name: "Changed", g: "edited" },
-  unconfirmed: { name: "Not confirmed", g: "fresh" },
+  changed: { name: "To confirm again", g: "edited" },
+  unconfirmed: { name: "New, to confirm", g: "fresh" },
   open: { name: "Tests and questions", g: "loose" },
 };
 export const REUSED = ["roadmap", "report", "problems", "questions", "commands"];
@@ -64,7 +64,7 @@ export function Sidebar({ at, go, left, search, theme, flip, classic, shown }) {
           <div className="nx-nav-s" key={title}>
             <h2>{t(title)}</h2>
             {rows.filter(([v]) => v !== "broken" || count(v) > 0).map(([v, icon, hue]) => (
-              <button type="button" key={v} className="nx-nav-i"
+              <button type="button" key={v} className={"nx-nav-i" + (LISTS[v] && v !== "inbox" ? " is-part" : "")}
                 aria-current={at === v ? "page" : undefined} onClick={() => go(v)}>
                 <span className={"nx-tile is-" + hue}><Icon name={icon} size={15} stroke={2} /></span>
                 <span>{t(nameOf(v))}</span>

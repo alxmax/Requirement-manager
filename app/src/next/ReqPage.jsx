@@ -2,7 +2,7 @@
 // implements: REQ-REVIEWUI-1183
 /* One requirement on one screen: what was agreed, what the code does, how it
  * is checked, and how the text got here. */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { EVIDENCE } from "../lib/data.js";
 import { clarifyQuestions } from "../lib/tree.js";
 import { Icon } from "../lib/icons.jsx";
@@ -55,29 +55,36 @@ function Agreed({ r, change }) {
 
 function Code({ r, made }) {
   const { t, count } = useWords();
-  const [at, setAt] = useState(0);
+  const box = useRef(null);
   const [places, setPlaces] = useState(false);
   const { code } = evidenceOf(r.id);
   const hits = membersOf(r, "implements");
   const files = new Set(hits.map((m) => m.loc.replace(/:\d+$/, ""))).size;
-  const c = code[at];
+  const jump = (i) => {
+    const part = box.current.children[i];
+    box.current.scrollTo({ top: part.offsetTop - box.current.offsetTop, behavior: "smooth" });
+  };
   return (
     <section className="nx-card nx-code">
       <h2 className="nx-h3">{t("What the code does")}</h2>
       {code.length > 1 && <div className="nx-places">
         {code.map((x, i) => (
-          <button type="button" key={x.loc} aria-pressed={i === at} title={x.loc}
-            onClick={() => setAt(i)}>{x.name || base(x.loc)}</button>))}
+          <button type="button" key={x.loc} title={x.loc} onClick={() => jump(i)}>
+            {x.name || base(x.loc)}</button>))}
       </div>}
-      {c && <>
-        <div className="nx-loc">{c.loc}</div>
-        {c.whole && <p className="nx-note">
-          {t("The tag covers the whole file. This is how it starts.")}</p>}
-        <pre tabIndex={0} aria-label={c.loc}>{c.text}</pre>
-        {!c.whole && c.more > 0 && <p className="nx-note">
-          {t("{x} more", { x: count(c.more, "line") })}</p>}
-      </>}
-      {!c && hits.length > 0 && !hasEvidence() && <p className="nx-note">
+      {code.length > 0 && <div className="nx-code-b" ref={box} tabIndex={0}
+        aria-label={t("What the code does")}>
+        {code.map((x) => (
+          <section key={x.loc}>
+            <div className="nx-loc">{x.loc}</div>
+            {x.whole && <p className="nx-note">
+              {t("The tag covers the whole file. This is how it starts.")}</p>}
+            <pre>{x.text}</pre>
+            {!x.whole && x.more > 0 && <p className="nx-note">
+              {t("{x} more", { x: count(x.more, "line") })}</p>}
+          </section>))}
+      </div>}
+      {!code.length && hits.length > 0 && !hasEvidence() && <p className="nx-note">
         {t("The page has no code in it. Run this to add it:")} <code>{COMMAND}</code></p>}
       {hits.length === 0
         ? <p className="nx-note">{made
@@ -150,8 +157,10 @@ function History({ r }) {
   if (!v) return null;
   return (
     <section className="nx-card nx-raised">
-      <h2 className="nx-h3">{t("How it got here")}</h2>
-      <Dates versions={versions} at={at} pick={setAt} />
+      <div className="nx-card-top">
+        <h2 className="nx-h3">{t("How it got here")}</h2>
+        <Dates versions={versions} at={at} pick={setAt} />
+      </div>
       <p className="nx-note">{v.subject} <code>{v.commit}</code></p>
       <Changes changes={v.changes()} first={v.first} />
     </section>
@@ -221,10 +230,12 @@ export function ReqPage({ r, item, mine, back, agree, copy }) {
             {asked ? t("Prompt copied") : t("Have an assistant check it")}</button>
         </div>
       </section>}
-      <div className="nx-three">
-        <Agreed r={r} change={change} />
+      <div className="nx-pair">
+        <div>
+          <Agreed r={r} change={change} />
+          <Checked r={r} />
+        </div>
         <Code r={r} made={family.made.length > 0} />
-        <Checked r={r} />
       </div>
       <History r={r} />
       <Around r={r} family={family} />

@@ -1,5 +1,5 @@
 ---
-engine: 2026-12-26.1
+engine: 2026-12-26.2
 nodes: 417
 edges: 137
 design pass-rate: 93% (160/172 source files without a design candidate)

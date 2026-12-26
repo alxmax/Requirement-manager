@@ -2,13 +2,11 @@
 // implements: REQ-REVIEWUI-1184
 // implements: REQ-REVIEWUI-1188
 /* What moved in a requirement's text, and the dates to look back through. */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "../lib/icons.jsx";
 import { stepsOf } from "./diff.js";
 import { evidenceOf, perCase } from "./model.js";
 import { Prose, useWords } from "./text.jsx";
-
-const DATES = 6;
 
 export const testLabel = (x) => (x.name || x.loc.split("/").pop()).replace(/_/g, "_\u200b");
 
@@ -80,29 +78,58 @@ export function Changes({ changes, first, r }) {
   );
 }
 
+/** The version on show, as a button; every other one is in the menu it opens,
+ * newest first, each with what its commit said. */
 export function Dates({ versions, at, pick }) {
   const { t, day } = useWords();
-  const [older, setOlder] = useState(false);
-  const shown = older ? versions : versions.slice(0, DATES);
-  // two revisions on one day are told apart by their order in it
-  const label = (v) => {
-    const same = versions.filter((x) => !x.since && x.date === v.date);
-    return day(v.date) + (same.length > 1
-      ? ` (${same.length - same.indexOf(v)})` : "");
+  const [on, setOn] = useState(false);
+  const box = useRef(null), button = useRef(null);
+  useEffect(() => {
+    if (!on) return undefined;
+    const close = (e) => {
+      if (e.key === "Escape") { setOn(false); button.current.focus(); }
+      if (e.type === "mousedown" && !box.current.contains(e.target)) setOn(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [on]);
+  const step = (e) => {
+    const move = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    const rows = [...box.current.querySelectorAll(".nx-menu button")];
+    const next = rows[rows.indexOf(document.activeElement) + move];
+    if (next) next.focus();
   };
+  // two revisions on one day are told apart by their order in it
+  const name = (v) => {
+    if (v.since) return t("Since {d}", { d: day(v.since) });
+    const same = versions.filter((x) => !x.since && x.date === v.date);
+    return day(v.date) + (same.length > 1 ? ` (${same.length - same.indexOf(v)})` : "");
+  };
+  const now = versions[at];
+  const label = now.since ? "Changes" : versions.findIndex((v) => !v.since) === at
+    ? "Last change" : "Version of";
+  if (versions.length === 1) {
+    return <div className="nx-dates"><span>{t(label)}</span> {name(now)}</div>;
+  }
   return (
-    <div className="nx-dates" role="group" aria-label={t("How it got here")}>
-      {shown.map((v, i) => (
-        <button type="button" key={v.key} aria-pressed={i === at}
-          className="nx-chip" onClick={() => pick(i)}>
-          {v.since ? t("Since {d}", { d: day(v.since) }) : label(v)}
-        </button>
-      ))}
-      {!older && versions.length > DATES && (
-        <button type="button" className="nx-quiet" onClick={() => setOlder(true)}>
-          {t("Older")} ({versions.length - DATES})
-        </button>
-      )}
+    <div className="nx-dates" ref={box} onKeyDown={on ? step : undefined}>
+      <span>{t(label)}</span>
+      <button type="button" className="nx-pop" ref={button} aria-expanded={on}
+        onClick={() => setOn(!on)}>{name(now)}<Icon name="chevron-right" size={16} /></button>
+      {on && <div className="nx-menu" role="group" aria-label={t("How it got here")}>
+        {versions.map((v, i) => (
+          <button type="button" key={v.key} aria-pressed={i === at} autoFocus={i === at}
+            onClick={() => { pick(i); setOn(false); button.current.focus(); }}>
+            <Icon name="check" size={16} stroke={2.25} />
+            <span>{name(v)}<small>{v.since ? t("All of it together") : v.subject}</small></span>
+          </button>))}
+      </div>}
     </div>
   );
 }
