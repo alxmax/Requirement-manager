@@ -63,7 +63,8 @@ def find_repo(start="."):  # implements: REQ-OPENPAGE-1193
         at = os.path.dirname(at)
     if not found:
         listed = _git(["-C", repo, "ls-files", "-z", "--", "*_reqlock.json"]) or ""
-        found = [os.path.normpath(os.path.join(repo, os.path.dirname(p))) for p in listed.split("\0") if p]
+        found = [os.path.normpath(os.path.join(repo, os.path.dirname(p)))
+                 for p in listed.split("\0") if p]
     if not found and _holds(ENGINE_DIR):
         found = [ENGINE_DIR]
         repo = os.path.realpath(_git_root(ENGINE_DIR))
