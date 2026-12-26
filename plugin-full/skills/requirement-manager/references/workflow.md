@@ -200,7 +200,10 @@ attempt and rejected it).
    translated and with a real calendar day: the question then counts as answered everywhere and the record stays where
    it was asked (ADR-0058). Another language's labels go in `_config.json` under the
    `LINT_QUESTION_*` keys. `lint` warns, never fails, on a decision question that breaks
-   the targets it can measure.
+   the targets it can measure. Give two to four options: the page `sync --open` shows offers
+   them as buttons, with a field for another answer. An answer sent there is that same line,
+   ending in `<!-- reqmap:apply -->`: `sync` lists it until the assistant has applied it
+   ([assistant-steps.md](assistant-steps.md)).
 
 **Prose files** (`.md`, `.html`) fall into three buckets — ignored, sync-only, or capability source: [references/prose-buckets.md](prose-buckets.md).
 

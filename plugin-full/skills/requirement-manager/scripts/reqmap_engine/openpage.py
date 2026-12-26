@@ -2,8 +2,9 @@
 person's yes on it is written by the engine.
 
 A page opened as a file cannot start a program. Served from here it can ask for
-two things and no more: move one requirement between `draft` and `confirmed`,
-for the text the reader was shown, and rebuild the map.
+three things and no more: move one requirement between `draft` and `confirmed`,
+for the text the reader was shown, put an answer under an open question or take
+it back, and rebuild the map.
 """
 import json
 import os
@@ -14,14 +15,64 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from . import ENGINE_DIR
+from .answers import print_waiting, write_answer
 from .author import _write_frontmatter_status
 from .evidence import text_hash
+from .git import _git, _git_root
 from .parse import load_requirements
 
 PORT = 8791               # the first free one from here; a fixed start keeps
 PORTS = 20                # what the browser remembers for the page
 MAX_BODY = 1 << 16
 MOVES = (("draft", "confirmed"), ("confirmed", "draft"))
+
+
+def _code_root(reqs_dir, repo):  # implements: REQ-OPENPAGE-1193
+    """The folder the code is scanned from. `_memberlock.json` names every
+    member relative to it, so the folder those paths exist under is the one."""
+    parent = os.path.dirname(reqs_dir)
+    try:
+        with open(os.path.join(reqs_dir, "_memberlock.json"), encoding="utf-8") as f:
+            held = json.load(f)["members"].values()
+        paths = {name.split("#")[0] for one in held for name in one}
+    except (OSError, ValueError, KeyError, AttributeError):
+        return parent
+    return max((parent, repo), key=lambda root: sum(
+        os.path.exists(os.path.join(root, p)) for p in paths))
+
+
+def _holds(folder):  # implements: REQ-OPENPAGE-1193
+    """A lock, or on a first run a requirement: not any folder of the name."""
+    return os.path.exists(os.path.join(folder, "_reqlock.json")) or bool(
+        load_requirements(folder))
+
+
+def find_repo(start="."):  # implements: REQ-OPENPAGE-1193
+    """`(reqs_dir, code_root)` of the repository around `start`, or `(None, why)`.
+    The nearest `requirements/` going up wins; else the only one git tracks
+    below the top; else the folder this engine is vendored in."""
+    here = os.path.realpath(start)
+    repo = os.path.realpath(_git_root(here))
+    found, at = [], here
+    while not found:
+        near = [at] if os.path.basename(at) == "requirements" else []
+        found = [d for d in near + [os.path.join(at, "requirements")]
+                 if _holds(d)][:1]
+        if at in (repo, os.path.dirname(at)):
+            break
+        at = os.path.dirname(at)
+    if not found:
+        listed = _git(["-C", repo, "ls-files", "-z", "--", "*_reqlock.json"]) or ""
+        found = [os.path.join(repo, os.path.dirname(p)) for p in listed.split("\0") if p]
+    if not found and _holds(ENGINE_DIR):
+        found = [ENGINE_DIR]
+        repo = os.path.realpath(_git_root(ENGINE_DIR))
+    if len(found) == 1:
+        reqs_dir = os.path.normpath(found[0])
+        return reqs_dir, _code_root(reqs_dir, repo)
+    if found:
+        return None, "several here, name one with --reqs and --code: " + ", ".join(sorted(found))
+    return None, "no requirements in {}. Run it inside the repository, or run `init`.".format(repo)
 
 
 def move_status(reqs_dir, rid, shown, was, to):  # implements: REQ-OPENPAGE-1192
@@ -43,7 +94,7 @@ def move_status(reqs_dir, rid, shown, was, to):  # implements: REQ-OPENPAGE-1192
 
 
 class _Page(BaseHTTPRequestHandler):  # implements: REQ-OPENPAGE-1191
-    """One page and two requests. A request has to name this address, which a
+    """One page and three requests. A request has to name this address, which a
     page of another site that points its name here cannot, and carry the token
     only this page was given."""
 
@@ -81,6 +132,8 @@ class _Page(BaseHTTPRequestHandler):  # implements: REQ-OPENPAGE-1191
             asked = json.loads(self.rfile.read(size) or b"{}")
             if self.path == "/status":
                 return self._send(200, self.server.status(asked))
+            if self.path == "/answer":
+                return self._send(200, self.server.answer(asked))
             if self.path == "/sync":
                 return self._send(200, {"ok": self.server.rebuild()})
         except (KeyError, TypeError, ValueError, OSError) as e:
@@ -114,6 +167,23 @@ class PageServer(HTTPServer):  # implements: REQ-OPENPAGE-1191
             self.pending.add(rid)
             print("  {}  {} -> {}".format(rid, asked["from"], asked["to"]), flush=True)
         return out
+
+    def answer(self, asked):  # implements: REQ-OPENPAGE-1194
+        """`{"line", "hash"}`: the line written or taken away, and the hash of
+        the text now, when the page knew the text before; or `{"why"}`."""
+        rid = asked["id"]
+        r = load_requirements(self.reqs_dir).get(rid)
+        if not r:
+            return {"why": "The file does not hold this requirement."}
+        known = text_hash(r["body"]) == asked.get("hash")
+        line, why = write_answer(r, asked["lines"], asked.get("text"), asked.get("line"))
+        if why:
+            return {"why": why}
+        self.pending.add(rid)
+        print("  {}  answer {}".format(rid, "taken back" if asked.get("line") else "written"),
+              flush=True)
+        now = load_requirements(self.reqs_dir)[rid]
+        return {"line": line, "hash": text_hash(now["body"]) if known else asked.get("hash")}
 
     def rebuild(self):
         """A `sync --evidence` of its own, so no state of this run leaks into
@@ -155,4 +225,5 @@ def open_page(reqs_dir, code_root, show=webbrowser.open):  # implements: ARCH-OP
     server.server_close()
     if server.pending:
         server.rebuild()
+    print_waiting(load_requirements(reqs_dir))
     return 0

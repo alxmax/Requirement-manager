@@ -282,7 +282,8 @@ COMMANDS = {
              "help": "Do what --evidence does, then open the page in the "
                      "browser for a person to review. What they confirm "
                      "there is written as `status: confirmed` in the "
-                     "requirement's file. Serves this computer only, until "
+                     "requirement's file. Finds the repository by itself, from "
+                     "any folder in it. Serves this computer only, until "
                      "Ctrl+C. Never for an assistant to answer."},
             {"name": "accept_drift", "flag": "--accept-drift",
              "consumer": [

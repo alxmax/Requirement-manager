@@ -20,8 +20,8 @@ import { ReqPage, Status } from "./ReqPage.jsx";
 import {
   LISTS, nameOf, REUSED, SearchField, Sidebar, TabBar,
 } from "./Menu.jsx";
-import { canConfirm, confirmAll, rebuild, served } from "./confirmFile.js";
-import { evidenceOf, inboxItems, readKeys, storeKeys } from "./model.js";
+import { canAnswer, canConfirm, confirmAll, rebuild, sendAnswer, served } from "./confirmFile.js";
+import { evidenceOf, inboxItems, readAnswers, readKeys, storeKeys } from "./model.js";
 import "./next.css";
 
 const REQ_RE = /^#\/req\/([A-Za-z0-9][A-Za-z0-9_.-]*)$/;
@@ -89,10 +89,11 @@ function Results({ q, open, mine, field }) {
 }
 
 const isDraft = (i) => i.g === "edited" || i.g === "fresh";
+const inAFile = (i) => isDraft(i) || !!i.q;
 
 /** What just happened to a file, with the way back; else the tasks the reader
  * took on, which no page can do for them. */
-function Tray({ items, done, written, undo, note, setNote, takeBack }) {
+function Tray({ items, done, written, undo, note, setNote, takeBack, unsend }) {
   const { t } = useWords();
   const [busy, setBusy] = useState(false);
   const mine = done.filter((k) => !written.includes(k) && items.some((i) => i.key === k));
@@ -114,9 +115,12 @@ function Tray({ items, done, written, undo, note, setNote, takeBack }) {
         ? <p className="nx-refused">{note.id && <b>{note.id} </b>}{t(note.why)}
             {note.cmd && <> <code>{note.cmd}</code></>}</p>
         : <p><Icon name="check" size={16} stroke={2.5} /> <b>{note.id}</b>{" "}
-          {t(note.back ? "is a draft again, in its file." : "is confirmed, in its file.")}{" "}
+          {t(note.sent ? "has your answer, in its file." : note.unsent ? "has an open question again."
+            : note.back ? "is a draft again, in its file." : "is confirmed, in its file.")}{" "}
           {busy ? t("Updating the map …") : !served() && t("Run sync when you finish.")}</p>}
-      {!note.why && !note.back && <button type="button" className="nx-btn" disabled={busy}
+      {note.sent && <button type="button" className="nx-btn" disabled={busy}
+        onClick={() => unsend(note.sent)}>{t("Undo the answer")}</button>}
+      {!note.why && !note.back && !note.sent && !note.unsent && <button type="button" className="nx-btn" disabled={busy}
         onClick={() => takeBack(note.id)}>{t("Undo the confirmation")}</button>}
       {!note.why && served() && <button type="button" className="nx-btn" disabled={busy}
         title={t("Reads the files again. Do it once, when you finish.")}
@@ -143,7 +147,8 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const [written, setWritten] = useState(() => readKeys("written", items));
   // a yes that reached no file is not kept as one
   const [done, setDone] = useState(() => readKeys("done", items).filter((k) => (
-    written.includes(k) || !isDraft(items.find((i) => i.key === k)))));
+    written.includes(k) || !inAFile(items.find((i) => i.key === k)))));
+  const [answers, setAnswers] = useState(() => readAnswers(items));
   const [sel, setSel] = useState((items.find((i) => !done.includes(i.key)) || {}).key);
   const [detail, setDetail] = useState(false);
   const [theme, setTheme] = useState(readTheme);
@@ -200,7 +205,39 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
     keepDone(done.filter((k) => k !== key));
     setSel(key); setNote({ id, back: true });
   };
+  /* An answer goes under its question, in the file. True once it is there. */
+  const keepAnswers = (next) => { setAnswers(next); storeKeys("answers", next); };
+  const answer = async (item, text) => {
+    if (!canAnswer(item)) {
+      setNote({ why: "This page cannot write to your files. Run this, and your answer goes straight into them:",
+        cmd: COMMAND });
+      return false;
+    }
+    try {
+      const line = await sendAnswer(item.id, item.lines, { text });
+      keepAnswers({ ...answers, [item.key]: line });
+      keepWritten([...written, item.key]); setNote({ id: item.id, sent: item.key });
+      handled(item.key);
+      return true;
+    } catch (e) {
+      setNote(e.name === "AbortError" ? { why: "No folder was chosen, so nothing was sent." }
+        : { id: item.id, why: String(e.message || e) });
+      return false;
+    }
+  };
+  const unsend = async (key) => {
+    const item = items.find((i) => i.key === key);
+    try {
+      await sendAnswer(item.id, item.lines, { line: answers[key] });
+      keepWritten(written.filter((k) => k !== key));
+      keepDone(done.filter((k) => k !== key));
+      setSel(key); setNote({ id: item.id, unsent: true });
+    } catch (e) { setNote({ id: item.id, why: String(e.message || e) }); }
+  };
   const pick = (key) => {
+    if (written.includes(key) && answers[key]) {   // its tray offers the way back
+      setNote({ id: items.find((i) => i.key === key).id, sent: key }); return;
+    }
     if (written.includes(key)) { open(items.find((i) => i.key === key).id); return; }
     if (done.includes(key)) keepDone(done.filter((k) => k !== key));
     setSel(key);
@@ -237,7 +274,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
         {searching && <Results q={q} open={open} mine={mine} field={field(view === "search")} />}
         {!searching && LISTS[view] && <Inbox key={view} items={list} done={done} written={written} sel={cur}
           title={only ? LISTS[view].name : null} g={only}
-          detail={detail} setDetail={setDetail} pick={pick} agree={agree} open={open}
+          detail={detail} setDetail={setDetail} pick={pick} agree={agree} answer={answer} open={open}
           later={() => { setSel(after(cur, done)); window.scrollTo(0, 0); }} />}
         {!searching && view === "all" && <AllView open={open} mine={mine} />}
         {!searching && r && <ReqPage key={r.id} r={r} item={draftOf(r.id)} mine={mine(r)}
@@ -255,7 +292,8 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
           {view === "commands" && <CommandsView />}
         </div>}
         {!REUSED.includes(view) && <Tray items={items} done={done}
-          written={written} undo={undo} note={note} setNote={setNote} takeBack={takeBack} />}
+          written={written} undo={undo} note={note} setNote={setNote} takeBack={takeBack}
+          unsend={unsend} />}
       </div>
       <TabBar at={searching ? "search" : view === "req" ? home.current : view} go={move}
         left={left} menu={menu} setMenu={setMenu} />

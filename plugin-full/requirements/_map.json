@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-26.4",
+  "engine_version": "2026-12-26.5",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -1222,7 +1222,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:50"
+          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:51"
         }
       ],
       "test_exempt": null,
@@ -5672,7 +5672,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/commands.py:481"
+          "loc": "plugin-full/scripts/reqmap_engine/commands.py:482"
         },
         {
           "role": "implements",
@@ -5796,7 +5796,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:375"
+          "loc": "plugin-full/scripts/reqmap.py:382"
         },
         {
           "role": "tested-by",
@@ -8742,7 +8742,8 @@
         "Each requirement carries excerpts of the code that implements it. [[REQ-EVIDENCE-1179]]",
         "Each case carries the tests that name it. [[REQ-EVIDENCE-1180]]",
         "Each history names the last revision a person confirmed. [[REQ-EVIDENCE-1181]]",
-        "Each requirement carries its file and a hash of the text it was built from. [[REQ-EVIDENCE-1189]]"
+        "Each requirement carries its file and a hash of the text it was built from. [[REQ-EVIDENCE-1189]]",
+        "Each open question carries the lines of the file that hold it. [[REQ-EVIDENCE-1195]]"
       ],
       "verify": [],
       "notes": [],
@@ -8768,7 +8769,8 @@
         "REQ-EVIDENCE-1179",
         "REQ-EVIDENCE-1180",
         "REQ-EVIDENCE-1181",
-        "REQ-EVIDENCE-1189"
+        "REQ-EVIDENCE-1189",
+        "REQ-EVIDENCE-1195"
       ],
       "members": [
         {
@@ -8777,7 +8779,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:167"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:168"
         },
         {
           "role": "implements",
@@ -8889,15 +8891,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:45"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:46"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:90"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:91"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:116"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:117"
         }
       ],
       "test_exempt": null,
@@ -8945,7 +8947,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:146"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:147"
         }
       ],
       "test_exempt": null,
@@ -9061,7 +9063,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:159"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:160"
         }
       ],
       "test_exempt": null,
@@ -9083,6 +9085,74 @@
           "where": "Cases",
           "quote": "",
           "question": "There are 2 clauses and 1 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        },
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-EVIDENCE-1195",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "A question knows where it stands in its file",
+      "intent": "The map holds a question as one folded text. To put an answer under it, a page needs the lines as the file has them.",
+      "contract": [
+        "`asks` lists each open `## Verify intent` question of a requirement: `q`, its text as the map has it, and `lines`, the lines of the file that hold it.",
+        "A question that an answer under those lines would not close is left out.",
+        "A requirement without open questions has no `asks`."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - a decision, a wrapped line and an answered one\n  Given  a question with two option lines, one that wraps, and one that has its answer\n  When   the lines are read\n  Then   the first two are listed with all their lines, and the third is not",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-EVIDENCE-081"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:83"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:21"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 1,
+      "covered": 1,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 1 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         },
         {
@@ -14801,7 +14871,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:58"
+          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:60"
         }
       ],
       "test_exempt": null,
@@ -16237,7 +16307,10 @@
       "intent": "A person who has read a requirement and agrees has nothing left to decide. Editing a status line by hand after that is work a script should do. The answer stays the person's: the engine writes it only for the text they were shown.",
       "contract": [
         "`sync --open` rebuilds the map, opens the page and answers it from this computer only. [[REQ-OPENPAGE-1191]]",
-        "A yes on the page moves that requirement's status in its own file, and nothing else. [[REQ-OPENPAGE-1192]]"
+        "A yes on the page moves that requirement's status in its own file, and nothing else. [[REQ-OPENPAGE-1192]]",
+        "It finds the repository by itself. [[REQ-OPENPAGE-1193]]",
+        "An answer sent from the page goes under its question, in the file. [[REQ-OPENPAGE-1194]]",
+        "`sync` names the answers that are not in the requirement yet. [[REQ-ANSWERS-1196]]"
       ],
       "verify": [],
       "notes": [],
@@ -16256,7 +16329,10 @@
       ],
       "satisfied_by": [
         "REQ-OPENPAGE-1191",
-        "REQ-OPENPAGE-1192"
+        "REQ-OPENPAGE-1192",
+        "REQ-OPENPAGE-1193",
+        "REQ-OPENPAGE-1194",
+        "REQ-ANSWERS-1196"
       ],
       "members": [
         {
@@ -16269,7 +16345,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:131"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:201"
         }
       ],
       "test_exempt": null,
@@ -16284,6 +16360,15 @@
       "clauses": 1,
       "covered": 1,
       "clarify": [
+        {
+          "rule": "ambiguous-actor",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "clause 3",
+          "quote": "It finds the repository by itself. [[REQ-OPENPAGE-1193]]",
+          "question": "Who performs this -- which command or component?",
+          "suggest": "Name the subject the title names, so the clause reads on its own."
+        },
         {
           "rule": "no-failure-case",
           "severity": "advisory",
@@ -16305,7 +16390,7 @@
       "intent": "Anything that can write files on request has to be sure who is asking. Other pages open in the same browser are not.",
       "contract": [
         "The server listens on `127.0.0.1` alone, on the first free port from 8791, and stops at Ctrl+C. When something was confirmed since the last map, it then rebuilds the map.",
-        "It answers one page, and two requests: move a status, and rebuild the map.",
+        "It answers one page, and three requests: move a status, write or take back an answer, and rebuild the map.",
         "A request is refused when its `Host` is not this address, or when it lacks the token that only the served page carries. The token is new on every run and never in `_map.html`."
       ],
       "verify": [],
@@ -16324,15 +16409,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:67"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:190"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:45"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:96"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:91"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:144"
         }
       ],
       "test_exempt": null,
@@ -16352,7 +16437,7 @@
           "severity": "advisory",
           "basis": "wording",
           "where": "clause 2",
-          "quote": "It answers one page, and two requests: move a status, and rebuild the map.",
+          "quote": "It answers one page, and three requests: move a status, write or take back an answer, and rebuild the map.",
           "question": "Who performs this -- which command or component?",
           "suggest": "Name the subject the title names, so the clause reads on its own."
         },
@@ -16396,11 +16481,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:40"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:42"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:27"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:78"
         }
       ],
       "test_exempt": null,
@@ -16423,6 +16508,221 @@
           "quote": "",
           "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
           "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-OPENPAGE-1193",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The repository is found, not asked for",
+      "intent": "Someone standing in a repository has already said which one they mean.",
+      "contract": [
+        "Without `--root`, `--reqs` or `--code`, `sync --open` takes the nearest `requirements/` folder that holds a `_reqlock.json` or a requirement, from the current folder up to the top of the repository. When there is none it takes the only one git tracks below the top, else the one the engine is vendored in.",
+        "The code is read from the folder under which the paths in `_memberlock.json` exist.",
+        "It prints both folders. With several candidates, or none, it exits 2, says so and writes nothing."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - from a folder deep inside\n  Given  a repository with `requirements/` at the top\n  When   the lookup starts in `src/deep`\n  Then   it returns that folder and the top of the repository\n\nCASE-2 - requirements in a sub-folder, code around it\n  Given  `tool/requirements/` whose `_memberlock.json` names `tool/a.py`\n  When   the lookup starts at the top, or in `tool`\n  Then   both times the code is read from the top\n\nCASE-3 - more than one\n  Given  `a/requirements/` and `b/requirements/`, both tracked\n  When   the lookup starts at the top\n  Then   it chooses neither and names both",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-OPENPAGE-083"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:132"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:30"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:44"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:50"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 3,
+      "covered": 3,
+      "clarify": [
+        {
+          "rule": "ambiguous-actor",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "clause 3",
+          "quote": "It prints both folders. With several candidates, or none, it exits 2, says so and writes nothing.",
+          "question": "Who performs this -- which command or component?",
+          "suggest": "Name the subject the title names, so the clause reads on its own."
+        },
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-OPENPAGE-1194",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "An answer is one line under its question",
+      "intent": "A dated `*Answer (YYYY-MM-DD):*` line already closes a question everywhere (ADR-0058). The page writes that line for the person who chose the answer, and touches nothing else.",
+      "contract": [
+        "The answer is written as one indented line right under the question: `*Answer (YYYY-MM-DD):* <answer> <!-- reqmap:apply -->`, with today's date. Line breaks in it become spaces, and it holds at most 2,000 characters.",
+        "Nothing is written when the question's lines are not in that requirement exactly once, when the question already has an answer, or when the answer is empty. The page is told which.",
+        "Taking an answer back removes that line and no other, and only while it is still as written."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - written and taken back\n  Given  the second of two requirements in a file, with an open question and Windows line endings\n  When   it is answered and the answer is taken back\n  Then   the question is closed in between, and the file is byte for byte the same after\n\nCASE-2 - the question changed\n  Given  a question that was edited after the page was built\n  When   an answer to it is sent\n  Then   the file is unchanged and the reason names the question",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-OPENPAGE-083"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:73"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:234"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:49"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:171"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        },
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-ANSWERS-1196",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "An answer waits until it is written into the rules",
+      "intent": "Closing a question is not the same as doing what the answer says. Turning \"B\" into a rule takes somebody who reads the requirement, so the engine keeps the list and leaves the writing to them.",
+      "contract": [
+        "A passing `sync`, and `sync --open` when it stops, print each answer that carries `<!-- reqmap:apply -->`: the id, the file, the question and the answer.",
+        "An answer without that mark is a record somebody chose to keep, and is not listed.",
+        "The list never changes the exit code."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - one of two is waiting\n  Given  a requirement with one answer the page wrote and one a person wrote without the mark\n  When   the waiting answers are read\n  Then   only the first is listed, with its question",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-OPENPAGE-083"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:119"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:88"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:104"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 1,
+      "covered": 1,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 1 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
     },
@@ -17046,11 +17346,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:415"
+          "loc": "plugin-full/scripts/reqmap.py:422"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:436"
+          "loc": "plugin-full/scripts/reqmap.py:443"
         },
         {
           "role": "tested-by",
@@ -17105,7 +17405,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:436"
+          "loc": "plugin-full/scripts/reqmap.py:443"
         },
         {
           "role": "tested-by",
@@ -19481,7 +19781,9 @@
         "The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]",
         "Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]",
         "A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]",
-        "The page writes the reader's confirmation into the requirement file. [[REQ-REVIEWUI-1190]]"
+        "The page writes the reader's confirmation into the requirement file. [[REQ-REVIEWUI-1190]]",
+        "Open questions have a list of their own, each with answers to choose from. [[REQ-REVIEWUI-1197]]",
+        "The page writes the reader's answer under the question it answers. [[REQ-REVIEWUI-1198]]"
       ],
       "verify": [],
       "notes": [],
@@ -19506,7 +19808,9 @@
         "REQ-REVIEWUI-1186",
         "REQ-REVIEWUI-1187",
         "REQ-REVIEWUI-1188",
-        "REQ-REVIEWUI-1190"
+        "REQ-REVIEWUI-1190",
+        "REQ-REVIEWUI-1197",
+        "REQ-REVIEWUI-1198"
       ],
       "members": [
         {
@@ -19520,6 +19824,10 @@
         {
           "role": "implements",
           "loc": "app/src/next/AllView.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/AskCard.jsx:1"
         },
         {
           "role": "implements",
@@ -19563,6 +19871,10 @@
         },
         {
           "role": "implements",
+          "loc": "app/src/next/questions.js:1"
+        },
+        {
+          "role": "implements",
           "loc": "app/src/next/strings.js:1"
         },
         {
@@ -19592,7 +19904,7 @@
       "title": "The inbox holds what only a person can settle",
       "intent": "A count of signals is not a list of work. The inbox keeps what a person has to read or decide, and says why each one is there.",
       "contract": [
-        "The groups come in this order: what stops the gate, drafts whose text changed since they were confirmed, drafts nobody confirmed, then missing tests and open questions.",
+        "The groups come in this order: what stops the gate, drafts whose text changed since they were confirmed, drafts nobody confirmed, then open questions, then missing tests.",
         "Agreeing marks the item handled and opens the next one.",
         "When git has no history to read, the page gives the reason and says nothing about what was confirmed.",
         "A handled item stays handled on the next visit until its text changes again."
@@ -19807,7 +20119,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/next/model.js:166"
+          "loc": "app/src/next/model.js:170"
         }
       ],
       "test_exempt": null,
@@ -20046,7 +20358,7 @@
       "title": "The page writes the answer, for the text that was read",
       "intent": "Copying a status line by hand after reading is a chore that loses answers. The page can write it, but an answer holds only for the text the reader saw, so a file that moved on since is left alone.",
       "contract": [
-        "Agreeing writes the answer into the requirement's file at once. A page opened by `sync --open` has the engine write it. A page opened as a file writes it itself: the browser asks for the requirements folder the first time and remembers it, and a folder without `_map.json` is refused.",
+        "Agreeing writes the answer into the requirement's file at once. A page opened by `sync --open` has the engine write it. A page opened as a file writes it itself: the browser asks for the requirements folder the first time and remembers it, and a folder without `_map.json` is refused. The page names the folder it lies in; a copy says it cannot know it.",
         "The page says which requirement was confirmed and offers to undo it, which makes the file say `draft` again.",
         "Only the word `draft` on the requirement's own `status:` line becomes `confirmed`. Every other byte stays, line endings included.",
         "A requirement whose text is not the one on the page, or that is no longer a draft, is not written and stays in the list, and the page says why.",
@@ -20096,6 +20408,144 @@
           "quote": "",
           "question": "There are 6 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1197",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "A question is something to choose from",
+      "intent": "A question in a paragraph is easy to put off. The author usually wrote the options and a recommendation into it already, so the page can show them as buttons.",
+      "contract": [
+        "The menu lists \"Questions\" apart from \"Tests\". Each open `## Verify intent` question of a requirement that is not retired is one item; an audit's findings are left out.",
+        "The options are the lettered ones in the question's text, `a)`, `(a)` or `A)`, outside code spans. The ones the text recommends are marked. When it recommends more than one, more than one can be chosen.",
+        "A recommendation that names no option is itself an option. A question without options offers yes, no and \"It stays as it is\".",
+        "The sentence that asks stands first, and the text around it below.",
+        "There is always a field for the reader's own words, alone or added to a choice. \"Send\" works once something is chosen or written."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - options written into a paragraph\n  Given  \"Who pays? Options: (A) the buyer; (B) the shop, or (C) nobody. Recommendation: B, ...\"\n  When   the page reads it\n  Then   it asks \"Who pays?\" with three options, and B is marked as recommended\n\nCASE-2 - a list of its own\n  Given  one question with options, one without, and one on a retired requirement\n  When   the page lists questions\n  Then   it holds the first two, and \"Tests\" holds none of them",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:9"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/AskCard.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/model.js:81"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/questions.js:2"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 5 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1198",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The page sends an answer into the file",
+      "intent": "An answer that stays in the browser is lost.",
+      "contract": [
+        "\"Send\" writes the answer as [[REQ-OPENPAGE-1194]] says: through the engine when it serves the page, else by the page itself in the folder the reader chose.",
+        "The page then shows the question as answered, and offers to undo the answer.",
+        "A requirement that was answered can still be confirmed on the same page.",
+        "When nothing could be written, the question stays open, the typed text stays, and the page says why."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - an answer, a confirmation, and the answer taken back\n  Given  a draft with an open question, in a file with Windows line endings\n  When   it is answered, confirmed, made a draft again, and the answer is undone\n  Then   each step is written, and at the end the file is what it was, byte for byte\n\nCASE-2 - nowhere to put it\n  Given  a question that was edited after the page was built, or already has an answer\n  When   the reader sends an answer\n  Then   the file is unchanged",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "implements",
+          "loc": "app/src/next/confirmFile.js:211"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        },
+        {
+          "signal": "untested",
+          "advice": "Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 4 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        },
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
         }
       ]
     },
@@ -24166,7 +24616,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:38"
+          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:39"
         }
       ],
       "test_exempt": null,
@@ -24295,7 +24745,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:25"
+          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:26"
         }
       ],
       "test_exempt": null,
@@ -30564,6 +31014,10 @@
       "ARCH-EVIDENCE-081"
     ],
     [
+      "REQ-EVIDENCE-1195",
+      "ARCH-EVIDENCE-081"
+    ],
+    [
       "ARCH-EXTRACT-008",
       "SYS-READ-103"
     ],
@@ -30972,6 +31426,18 @@
       "ARCH-OPENPAGE-083"
     ],
     [
+      "REQ-OPENPAGE-1193",
+      "ARCH-OPENPAGE-083"
+    ],
+    [
+      "REQ-OPENPAGE-1194",
+      "ARCH-OPENPAGE-083"
+    ],
+    [
+      "REQ-ANSWERS-1196",
+      "ARCH-OPENPAGE-083"
+    ],
+    [
       "ARCH-ORPHANCODE-034",
       "SYS-DRIFT-109"
     ],
@@ -31197,6 +31663,14 @@
     ],
     [
       "REQ-REVIEWUI-1190",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
+      "REQ-REVIEWUI-1197",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
+      "REQ-REVIEWUI-1198",
       "ARCH-REVIEWUI-082"
     ],
     [
@@ -34259,7 +34733,7 @@
         },
         {
           "flag": "--open",
-          "help": "Do what --evidence does, then open the page in the browser for a person to review. What they confirm there is written as `status: confirmed` in the requirement's file. Serves this computer only, until Ctrl+C. Never for an assistant to answer."
+          "help": "Do what --evidence does, then open the page in the browser for a person to review. What they confirm there is written as `status: confirmed` in the requirement's file. Finds the repository by itself, from any folder in it. Serves this computer only, until Ctrl+C. Never for an assistant to answer."
         },
         {
           "flag": "--accept-drift",
@@ -34361,48 +34835,56 @@
     }
   ],
   "design": {
-    "files": 174,
-    "clean_files": 161,
-    "score": 93,
+    "files": 177,
+    "clean_files": 162,
+    "score": 92,
     "candidates": {
-      "encapsulation": 4,
+      "encapsulation": 5,
       "abstraction": 8,
       "inheritance": 0,
       "polymorphism": 0,
-      "standards": 2
+      "standards": 4
     },
     "findings": [
       {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/Inbox.jsx",
-        "line": 40,
+        "line": 45,
         "name": "Inbox.jsx",
-        "detail": "4 line(s) wider than 120 columns, first at line 40"
+        "detail": "3 line(s) wider than 120 columns, first at line 45"
       },
       {
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/Inbox.jsx",
-        "line": 132,
+        "line": 129,
         "name": "Inbox",
-        "detail": "`Inbox` takes 12 parameters (over 7)"
+        "detail": "`Inbox` takes 13 parameters (over 7)"
       },
       {
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/Menu.jsx",
-        "line": 54,
+        "line": 55,
         "name": "Sidebar",
         "detail": "`Sidebar` takes 8 parameters (over 7)"
+      },
+      {
+        "pillar": "encapsulation",
+        "kind": "long-parameter-list",
+        "file": "app/src/next/NextApp.jsx",
+        "line": 96,
+        "name": "Tray",
+        "detail": "`Tray` takes 8 parameters (over 7)"
       },
       {
         "pillar": "abstraction",
         "kind": "long-function",
         "file": "app/src/next/NextApp.jsx",
-        "line": 134,
+        "line": 138,
         "name": "NextApp",
-        "detail": "`NextApp` is 131 lines (over 80)"
+        "detail": "`NextApp` is 165 lines (over 80)"
       },
       {
         "pillar": "encapsulation",
@@ -34415,10 +34897,26 @@
       {
         "pillar": "standards",
         "kind": "line-too-long",
+        "file": "app/src/next/questions.js",
+        "line": 8,
+        "name": "questions.js",
+        "detail": "3 line(s) wider than 120 columns, first at line 8"
+      },
+      {
+        "pillar": "standards",
+        "kind": "line-too-long",
         "file": "app/src/next/strings.js",
-        "line": 474,
+        "line": 512,
         "name": "strings.js",
-        "detail": "4 line(s) wider than 120 columns, first at line 474"
+        "detail": "3 line(s) wider than 120 columns, first at line 512"
+      },
+      {
+        "pillar": "standards",
+        "kind": "line-too-long",
+        "file": "app/src/next/text.jsx",
+        "line": 22,
+        "name": "text.jsx",
+        "detail": "1 line(s) wider than 120 columns, first at line 22"
       },
       {
         "pillar": "abstraction",
@@ -34494,18 +34992,18 @@
     }
   },
   "health": {
-    "score": 93,
-    "total": 422,
-    "scored": 383,
+    "score": 92,
+    "total": 428,
+    "scored": 389,
     "healthy": 356,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 356,
-    "implemented": 373,
-    "tested": 374,
-    "drafts": 27,
+    "implemented": 379,
+    "tested": 379,
+    "drafts": 33,
     "orphans": 0,
-    "untested": 1,
+    "untested": 2,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
@@ -34556,6 +35054,13 @@
         ]
       },
       {
+        "id": "REQ-ANSWERS-1196",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
         "id": "REQ-EVIDENCE-1178",
         "status": "draft",
         "why": [
@@ -34592,6 +35097,13 @@
         ]
       },
       {
+        "id": "REQ-EVIDENCE-1195",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
         "id": "REQ-INIT-860",
         "status": "draft",
         "why": [
@@ -34621,6 +35133,20 @@
       },
       {
         "id": "REQ-OPENPAGE-1192",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-OPENPAGE-1193",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-OPENPAGE-1194",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -34702,6 +35228,21 @@
         "why": [
           "not confirmed"
         ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1197",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1198",
+        "status": "draft",
+        "why": [
+          "not confirmed",
+          "not tested"
+        ]
       }
     ],
     "exempt_ids": [
@@ -34767,12 +35308,17 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 240,
-      "tagged_files": 232,
-      "production_files": 191,
-      "drift_files": 114
+      "code_files": 243,
+      "tagged_files": 235,
+      "production_files": 194,
+      "drift_files": 115
     },
-    "suggestions": {},
+    "suggestions": {
+      "REQ-REVIEWUI-1198": {
+        "tier": "C",
+        "tests": []
+      }
+    },
     "hygiene": {
       "duplicates": [],
       "title_only_confirmed": [],

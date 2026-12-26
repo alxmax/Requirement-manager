@@ -161,6 +161,29 @@
 .nx-menu small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; color: var(--fg-muted); }
 .nx-menu button:hover small, .nx-menu button:focus-visible small { color: inherit; }
 
+/* a question */
+.nx-side .nx-row-t:has(> b) { display: block; }
+.nx-side .nx-row-t > b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: inherit; }
+.nx-side .nx-row-t > small { overflow: hidden; font-family: inherit; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.nx .nx-row[aria-pressed="true"] small { color: inherit; }
+.nx-ask-q { font-size: 19px; line-height: 1.5; font-weight: 600; max-width: 72ch; overflow-wrap: anywhere; }
+.nx-around-q { max-width: 84ch; color: var(--fg-secondary); overflow-wrap: anywhere; }
+.nx-card-main form { display: flex; flex-direction: column; gap: 16px; }
+.nx-options { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.nx-options legend { padding: 0; }
+.nx-options legend, .nx-own > span { margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.nx-option { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 12px 16px; border: 1px solid var(--border-control); border-radius: var(--radius-2); cursor: pointer; }
+.nx-option:hover { background: var(--surface-hov); }
+.nx-option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.nx-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nx-option input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); }
+.nx-option > span { min-width: 0; overflow-wrap: anywhere; }
+.nx-option em { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 999px; background: var(--cov-tested-bg); color: var(--cov-tested); font-size: 13px; font-style: normal; font-weight: 600; }
+.nx-own { display: flex; flex-direction: column; }
+.nx-own textarea { width: 100%; min-height: 84px; padding: 12px 14px; border: 1px solid var(--border-control); border-radius: var(--radius-2); background: var(--surface); color: var(--fg); font: inherit; resize: vertical; }
+.nx-card-main form > .nx-actions { margin-top: 4px; padding-top: 22px; border-top: 1px solid var(--border-soft); }
+.nx .nx-primary:disabled { opacity: .45; cursor: default; }
+
 /* one requirement */
 .nx-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .nx-status { display: inline-flex; align-items: center; gap: 7px; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }

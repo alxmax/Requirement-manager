@@ -29,7 +29,9 @@ export const rebuild = () => ask("/sync", {});
 
 /** Whether this page can write the answer for `id`: something can write, and
  * the page knows the file and the text it was built from. */
-export const canConfirm = (id) => (served() || canWrite()) && !!(EVIDENCE[id] || {}).hash;
+const writes = () => served() || canWrite();
+export const canAnswer = (item) => writes() && item.lines.length > 0;
+export const canConfirm = (id) => writes() && !!(EVIDENCE[id] || {}).hash;
 
 /** The requirement `id` in a file's text: `{start, head, body}`, `head` being
  * its frontmatter. A file can hold several. */
@@ -69,10 +71,56 @@ export async function moveStatus(text, id, hash, from, to) {
   return { text: text.slice(0, at) + to + text.slice(at + from.length) };
 }
 
+const ANSWER_RE = /^\s+(?:-\s+)?\*Answer \(/;
+
+/** The engine's `write_answer`, ported: `{text, line}` or `{why}`. */
+export function answerIn(text, id, lines, { text: said, line, day }) {
+  const block = blockOf(text, id);
+  if (!block) return { why: "The file does not hold this requirement." };
+  const all = text.split("\n"), bare = all.map((s) => s.trimEnd());
+  const first = text.slice(0, block.start).split("\n").length - 1;
+  const last = first + (block.head + "\n---" + block.body).split("\n").length;
+  const spots = [];
+  for (let i = first; i + lines.length <= last; i += 1) {
+    if (lines.every((s, n) => bare[i + n] === s)) spots.push(i);
+  }
+  if (spots.length !== 1) {
+    return { why: "The question is no longer in the file as this page shows it." };
+  }
+  const after = spots[0] + lines.length;
+  if (line !== undefined) {
+    if (bare[after] !== line) {
+      return { why: "The answer is no longer in the file as this page wrote it." };
+    }
+    all.splice(after, 1);
+    return { text: all.join("\n"), line };
+  }
+  const words = said.replace(/<!--|-->/g, " ").trim().split(/\s+/).join(" ").slice(0, 2000);
+  if (!words) return { why: "The answer is empty." };
+  if (after < last && ANSWER_RE.test(bare[after] || "")) {
+    return { why: "The question already has an answer in the file." };
+  }
+  const now = new Date(), two = (n) => String(n).padStart(2, "0");
+  const date = day || `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  const put = `${/^\s*/.exec(lines[0])[0]}  *Answer (${date}):* ${words} <!-- reqmap:apply -->`;
+  const crlf = all[after - 1].endsWith("\r") || (after === all.length && all[0].endsWith("\r"));
+  if (after === all.length && crlf) { all[after - 1] += "\r"; all.push(put); }
+  else all.splice(after, 0, put + (crlf ? "\r" : ""));
+  return { text: all.join("\n"), line: put };
+}
+
 /* The folder, chosen once: kept for this page, and in the browser for the next
  * one, where a single "allow" replaces choosing it again. */
 let folder = null;
 export const needsFolder = () => !served() && !folder;
+
+/** The folder this page lies in, as the reader's system writes it, when it is
+ * the map in its own place. "" for a copy, which cannot know its repository. */
+export function ownFolder(at = window.location || {}) {
+  const m = at.protocol === "file:" && /^(.*)\/_map\.html$/.exec(decodeURIComponent(at.pathname));
+  if (!m) return "";
+  return /^\/[A-Za-z]:/.test(m[1]) ? m[1].slice(1).replace(/\//g, "\\") : m[1];
+}
 const NAME = () => "folder:" + (REPO || "local");
 
 function store(mode, act) {
@@ -120,6 +168,27 @@ async function fileIn(dir, path) {
   return at.getFileHandle(inside[inside.length - 1]);
 }
 
+/** Run `change(text)`, which gives `{text}` or `{why}`, over the file of `id`.
+ * Returns "" once the file holds the new text, else why it does not. */
+async function edit(dir, id, change) {
+  try {
+    const handle = await fileIn(dir, EVIDENCE[id].file);
+    const bytes = await (await handle.getFile()).arrayBuffer();
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    const out = await change(text);
+    if (out.why) return out.why;
+    if (out.text !== text) {
+      const to = await handle.createWritable();
+      await to.write(out.text);
+      await to.close();
+    }
+    return "";
+  } catch (e) {
+    return e.name === "NotFoundError"
+      ? "The file is not in the folder you chose." : String(e.message || e);
+  }
+}
+
 /** Move the status of each of `ids` in its own file, to confirmed unless told
  * otherwise. `{written: [id], refused: [{id, why}]}`. Cancelling the folder picker
  * throws its AbortError, and nothing is written. */
@@ -131,25 +200,36 @@ export async function confirmAll(ids, from = "draft", to = "confirmed") {
   const dir = await requirementsFolder();
   const written = [], refused = [];
   for (const id of ids) {
-    const { file, hash } = EVIDENCE[id];
-    try {
-      const handle = await fileIn(dir, file);
-      const bytes = await (await handle.getFile()).arrayBuffer();
-      const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-      const out = await moveStatus(text, id, hash, from, to);
-      if (out.why) { refused.push({ id, why: out.why }); continue; }
-      if (out.text !== text) {
-        const to = await handle.createWritable();
-        await to.write(out.text);
-        await to.close();
-      }
-      written.push(id);
-    } catch (e) {
-      refused.push({ id, why: e.name === "NotFoundError"
-        ? "The file is not in the folder you chose." : String(e.message || e) });
-    }
+    const why = await edit(dir, id, (text) => moveStatus(text, id, EVIDENCE[id].hash, from, to));
+    if (why) refused.push({ id, why }); else written.push(id);
   }
   return { written, refused };
+}
+
+/** Put `text` under the question that `lines` of the file hold, or take the
+ * answer `line` away again. The answered line, or an Error saying why not.
+ * implements: REQ-REVIEWUI-1198 */
+export async function sendAnswer(id, lines, { text, line }) {
+  const own = EVIDENCE[id];
+  if (served()) {
+    const out = await ask("/answer", { id, lines, text, line, hash: own.hash });
+    if (out.why) throw new Error(out.why);
+    own.hash = out.hash;       // the reader's own answer is no text they missed
+    return out.line;
+  }
+  const dir = await requirementsFolder();
+  let put = line, now = own.hash;
+  const why = await edit(dir, id, async (file) => {
+    const known = await textHash((blockOf(file, id) || { body: "" }).body) === own.hash;
+    const out = answerIn(file, id, lines, { text, line });
+    if (out.text === undefined) return out;
+    put = out.line;
+    if (known) now = await textHash(blockOf(out.text, id).body);
+    return out;
+  });
+  if (why) throw new Error(why);
+  own.hash = now;
+  return put;
 }
 
 /** For the smoke test, which chooses a folder of its own. */

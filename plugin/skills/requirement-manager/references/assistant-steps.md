@@ -9,6 +9,20 @@ its requirement(s), and the implementing code, then reports concrete mismatches
 it surfaces findings and never blocks a commit. The engine's deterministic drift
 flag (stale-on-change) is the hard half of doc-sync; this is the semantic half.
 
+**Applying answers (assistant step, not the engine).** `sync` ends with an `answers` list when a
+person answered questions on the page and nobody has written the answers into the requirement
+yet. Whenever you run `sync` and the list is there, apply each one:
+
+1. Read the requirement, the question with its options, and the answer. The answer decides; do
+   not argue it again. When it is unclear, or it contradicts another rule, ask the person.
+2. Write what it decides into the rules and cases, and into the code and tests when the answer
+   calls for it. An answer that keeps things as they are changes no rule.
+3. Delete the question together with its answer line. To keep a record of a "stays as it is",
+   leave both and remove only `<!-- reqmap:apply -->`.
+4. Set a confirmed requirement whose text you changed to `status: draft`, and never confirm it
+   yourself: it comes back under "To confirm again", where the person sees what you wrote.
+5. Run `sync` again. The list is empty when every answer is applied.
+
 **Advisory clarify answers (assistant step, not the engine).** `clarify` counts; it
 does not read. Its own output says so — *"There are 6 clauses and 5 cases. … This check
 compares counts, not coverage: one case may prove two clauses, so it cannot say which

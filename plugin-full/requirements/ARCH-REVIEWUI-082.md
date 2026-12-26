@@ -24,6 +24,8 @@ Every bullet below is binding.
 - Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]
 - A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]
 - The page writes the reader's confirmation into the requirement file. [[REQ-REVIEWUI-1190]]
+- Open questions have a list of their own, each with answers to choose from. [[REQ-REVIEWUI-1197]]
+- The page writes the reader's answer under the question it answers. [[REQ-REVIEWUI-1198]]
 
 ## Cases
 CASE-1 - it opens on the inbox
@@ -48,7 +50,7 @@ satisfies: [ARCH-REVIEWUI-082]
 
 Every bullet below is binding.
 - The groups come in this order: what stops the gate, drafts whose text changed since they
-  were confirmed, drafts nobody confirmed, then missing tests and open questions.
+  were confirmed, drafts nobody confirmed, then open questions, then missing tests.
 - Agreeing marks the item handled and opens the next one.
 - When git has no history to read, the page gives the reason and says nothing about what was
   confirmed.
@@ -277,7 +279,7 @@ Every bullet below is binding.
 - Agreeing writes the answer into the requirement's file at once. A page opened by `sync --open`
   has the engine write it. A page opened as a file writes it itself: the browser asks for the
   requirements folder the first time and remembers it, and a folder without `_map.json` is
-  refused.
+  refused. The page names the folder it lies in; a copy says it cannot know it.
 - The page says which requirement was confirmed and offers to undo it, which makes the file say
   `draft` again.
 - Only the word `draft` on the requirement's own `status:` line becomes `confirmed`. Every
@@ -307,3 +309,74 @@ CASE-4 - undo
   Given  a requirement the page just confirmed
   When   the reader undoes it
   Then   the file is what it was before, byte for byte
+
+---
+id: REQ-REVIEWUI-1197
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# A question is something to choose from
+
+## Description
+> A question in a paragraph is easy to put off. The author usually wrote the options and a
+> recommendation into it already, so the page can show them as buttons.
+
+Every bullet below is binding.
+- The menu lists "Questions" apart from "Tests". Each open `## Verify intent` question of a
+  requirement that is not retired is one item; an audit's findings are left out.
+- The options are the lettered ones in the question's text, `a)`, `(a)` or `A)`, outside code
+  spans. The ones the text recommends are marked. When it recommends more than one, more than
+  one can be chosen.
+- A recommendation that names no option is itself an option. A question without options offers
+  yes, no and "It stays as it is".
+- The sentence that asks stands first, and the text around it below.
+- There is always a field for the reader's own words, alone or added to a choice. "Send" works
+  once something is chosen or written.
+
+## Cases
+CASE-1 - options written into a paragraph
+  Given  "Who pays? Options: (A) the buyer; (B) the shop, or (C) nobody. Recommendation: B, ..."
+  When   the page reads it
+  Then   it asks "Who pays?" with three options, and B is marked as recommended
+
+CASE-2 - a list of its own
+  Given  one question with options, one without, and one on a retired requirement
+  When   the page lists questions
+  Then   it holds the first two, and "Tests" holds none of them
+
+---
+id: REQ-REVIEWUI-1198
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The page sends an answer into the file
+
+## Description
+> An answer that stays in the browser is lost.
+
+Every bullet below is binding.
+- "Send" writes the answer as [[REQ-OPENPAGE-1194]] says: through the engine when it serves the
+  page, else by the page itself in the folder the reader chose.
+- The page then shows the question as answered, and offers to undo the answer.
+- A requirement that was answered can still be confirmed on the same page.
+- When nothing could be written, the question stays open, the typed text stays, and the page says
+  why.
+
+## Cases
+CASE-1 - an answer, a confirmation, and the answer taken back
+  Given  a draft with an open question, in a file with Windows line endings
+  When   it is answered, confirmed, made a draft again, and the answer is undone
+  Then   each step is written, and at the end the file is what it was, byte for byte
+
+CASE-2 - nowhere to put it
+  Given  a question that was edited after the page was built, or already has an answer
+  When   the reader sends an answer
+  Then   the file is unchanged

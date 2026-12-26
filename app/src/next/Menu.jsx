@@ -14,21 +14,22 @@ export const LISTS = {
   broken: { name: "Blocked", g: "broken" },
   changed: { name: "To confirm again", g: "edited" },
   unconfirmed: { name: "New, to confirm", g: "fresh" },
-  open: { name: "Tests and questions", g: "loose" },
+  ask: { name: "Questions", g: "ask" },
+  open: { name: "Tests", g: "loose" },
 };
 export const REUSED = ["roadmap", "report", "problems", "questions", "commands"];
 
 const SECTIONS = [
   ["To do", [["inbox", "inbox", "blue"], ["broken", "triangle-alert", "red"],
     ["changed", "pencil", "amber"], ["unconfirmed", "eye", "purple"],
-    ["open", "circle-check", "green"]]],
+    ["ask", "circle-help", "blue"], ["open", "circle-check", "green"]]],
   ["Project", [["all", "grid", "blue"], ["roadmap", "calendar", "red"],
     ["report", "file-text", "grey"]]],
   ["Details", [["problems", "triangle-alert", "amber"],
-    ["questions", "circle-help", "purple"], ["commands", "terminal", "grey"]]],
+    ["questions", "search", "purple"], ["commands", "terminal", "grey"]]],
 ];
 const NAMES = { all: "All requirements", roadmap: "Roadmap", report: "Report",
-  problems: "Problems", questions: "Questions", commands: "Commands" };
+  problems: "Problems", questions: "Text checks", commands: "Commands" };
 export const nameOf = (view) => (LISTS[view] || {}).name || NAMES[view];
 
 export function SearchField({ q, setQ, first, focus }) {

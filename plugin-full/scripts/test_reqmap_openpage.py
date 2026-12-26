@@ -5,13 +5,15 @@ import http.client
 import io
 import json
 import os
+import subprocess
 import tempfile
 import threading
 import unittest
 
-from reqmap_engine import openpage
+from reqmap_engine import answers, openpage
 from reqmap_engine.evidence import text_hash
 from reqmap_engine.parse import load_requirements
+from reqmap_engine.text import _verify_bullets
 
 RID = "REQ-X-001"
 TEXT = ("---\nid: REQ-X-001\nstatus: draft\nlayer: feature\nowner: t\n---\n\n# Thing\n\n"
@@ -64,6 +66,127 @@ class MovesTheStatus(_Repo):  # tested-by: REQ-OPENPAGE-1192 @unit
         self.assertEqual(self.read(), before)
 
 
+ASKED = ("\n## Verify intent\n\n- **Who pays?**\n  a) the buyer\n  b) the shop\n\n"
+         "- Is 30 right,\n  or 50?\n- Old one?\n  *Answer (2026-01-02):* yes\n\n## Notes\n- n\n")
+
+
+class Answers(_Repo):  # tested-by: REQ-OPENPAGE-1194 @unit
+    def setUp(self):
+        super().setUp()
+        other = TEXT.replace("REQ-X-001", "REQ-X-002") + ASKED
+        self.write((TEXT + "\n" + other).replace("\n", "\r\n"))
+
+    def second(self):
+        return load_requirements(self.dir)["REQ-X-002"]
+
+    def test_where_each_question_stands(self):
+        # tested-by: REQ-EVIDENCE-1195  # verifies: REQ-EVIDENCE-1195#CASE-1
+        rows = answers.ask_rows(self.second()["body"])
+        self.assertEqual([r["lines"] for r in rows], [
+            ["- **Who pays?**", "  a) the buyer", "  b) the shop"],
+            ["- Is 30 right,", "  or 50?"]])
+        self.assertEqual([r["q"] for r in rows], _verify_bullets(self.second()["body"]))
+        self.assertEqual(answers.ask_rows(TEXT), [])
+
+    def test_written_and_taken_back(self):
+        # verifies: REQ-OPENPAGE-1194#CASE-1
+        before = self.read()
+        lines = answers.ask_rows(self.second()["body"])[0]["lines"]
+        line, why = answers.write_answer(self.second(), lines, "b) the shop\n<!-- x --> now")
+        self.assertEqual(why, "")
+        self.assertRegex(line, r"^  \*Answer \(\d{4}-\d\d-\d\d\):\* b\) the shop x now <!-- reqm")
+        self.assertEqual(self.read(), before.replace(
+            "  b) the shop\r\n", "  b) the shop\r\n" + line + "\r\n"))
+        self.assertEqual(_verify_bullets(self.second()["body"]), ["Is 30 right, or 50?"])
+        self.assertIn("already", answers.write_answer(self.second(), lines, "again")[1])
+        self.assertEqual(answers.write_answer(self.second(), lines, line=line), (line, ""))
+        self.assertEqual(self.read(), before)
+
+    def test_a_question_that_changed_gets_no_answer(self):
+        # verifies: REQ-OPENPAGE-1194#CASE-2
+        lines = answers.ask_rows(self.second()["body"])[0]["lines"]
+        self.write(self.read().replace("Who pays", "Who paid"))
+        before = self.read()
+        self.assertIn("question", answers.write_answer(self.second(), lines, "b")[1])
+        self.assertIn("empty", answers.write_answer(
+            self.second(), ["- Is 30 right,", "  or 50?"], " <!-- --> ")[1])
+        self.assertTrue(answers.write_answer(self.second(), [], "b")[1])
+        self.assertTrue(answers.write_answer(
+            self.second(), ["- Old one?"], line="  *Answer (2026-01-02):* yes")[1])
+        self.assertEqual(self.read(), before)
+
+    def test_only_an_answer_that_waits_is_listed(self):
+        # tested-by: REQ-ANSWERS-1196  # verifies: REQ-ANSWERS-1196#CASE-1
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            answers.print_waiting(load_requirements(self.dir))
+        self.assertEqual(out.getvalue(), "")
+        answers.write_answer(self.second(), ["- Is 30 right,", "  or 50?"], "50")
+        self.assertEqual([(rid, q, a) for rid, _p, q, a in answers.waiting_answers(
+            load_requirements(self.dir))], [("REQ-X-002", "Is 30 right,", "50")])
+        with contextlib.redirect_stdout(out):
+            answers.print_waiting(load_requirements(self.dir))
+        self.assertIn("> 50", out.getvalue())
+
+
+class FindsTheRepository(unittest.TestCase):  # tested-by: REQ-OPENPAGE-1193 @unit
+    def setUp(self):
+        held = tempfile.TemporaryDirectory()
+        self.addCleanup(held.cleanup)
+        self.top = os.path.realpath(held.name)
+        subprocess.check_call(["git", "init", "-q", self.top])
+
+    def corpus(self, where, member):
+        d = os.path.join(self.top, where)
+        os.makedirs(d)
+        for name, text in (("_reqlock.json", "{}"), ("_memberlock.json", json.dumps(
+                {"members": {"REQ-X-001": {member + "#f": "0"}}}))):
+            with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        code = os.path.join(self.top, member)
+        os.makedirs(os.path.dirname(code), exist_ok=True)
+        with open(code, "w", encoding="utf-8") as f:
+            f.write("")
+        subprocess.check_call(["git", "-C", self.top, "add", "-A"])
+        return os.path.normpath(d)
+
+    def test_from_a_folder_deep_inside(self):
+        # verifies: REQ-OPENPAGE-1193#CASE-1
+        reqs = self.corpus("requirements", "src/deep/a.py")
+        for start in ("src/deep", ".", "requirements"):
+            self.assertEqual(openpage.find_repo(os.path.join(self.top, start)),
+                             (reqs, self.top), start)
+
+    def test_requirements_in_a_folder_with_code_around_it(self):
+        # verifies: REQ-OPENPAGE-1193#CASE-2
+        reqs = self.corpus("tool/requirements", "tool/a.py")
+        for start in (".", "tool"):
+            self.assertEqual(openpage.find_repo(os.path.join(self.top, start)),
+                             (reqs, self.top), start)
+
+    def test_two_are_named_and_neither_is_taken(self):
+        # verifies: REQ-OPENPAGE-1193#CASE-3
+        a = self.corpus("a/requirements", "a/x.py")
+        b = self.corpus("b/requirements", "b/x.py")
+        reqs, why = openpage.find_repo(self.top)
+        self.assertIsNone(reqs)
+        self.assertIn(a, why)
+        self.assertIn(b, why)
+
+    def test_a_first_run_has_no_lock_yet(self):
+        reqs = self.corpus("requirements", "a.py")
+        subprocess.check_call(["git", "-C", self.top, "rm", "-qf", "requirements/_reqlock.json"])
+        self.assertIsNone(openpage.find_repo(self.top)[0])
+        with open(os.path.join(reqs, RID + ".md"), "w", encoding="utf-8") as f:
+            f.write(TEXT)
+        self.assertEqual(openpage.find_repo(self.top), (reqs, self.top))
+
+    def test_none_says_so(self):
+        reqs, why = openpage.find_repo(self.top)
+        self.assertIsNone(reqs)
+        self.assertIn("no requirements", why)
+
+
 class Serves(_Repo):  # tested-by: REQ-OPENPAGE-1191 @integration
     def setUp(self):
         super().setUp()
@@ -106,6 +229,26 @@ class Serves(_Repo):  # tested-by: REQ-OPENPAGE-1191 @integration
         self.assertEqual((code, json.loads(out)["written"]), (200, [RID]))
         self.assertIn("status: confirmed", self.read())
         self.assertEqual(self.server.pending, {RID})
+
+    def test_an_answer_reaches_the_file_and_the_text_stays_known(self):
+        # tested-by: REQ-OPENPAGE-1194
+        self.write(TEXT + ASKED)
+        r = load_requirements(self.dir)[RID]
+        asked = {"id": RID, "lines": ["- Is 30 right,", "  or 50?"], "text": "50",
+                 "hash": text_hash(r["body"])}
+        token = {"X-Reqmap-Token": self.server.token}
+        code, out = self.ask("POST", "/answer", asked, **token)
+        out = json.loads(out)
+        self.assertEqual(code, 200)
+        self.assertIn(out["line"] + "\n", self.read())
+        self.assertEqual(openpage.move_status(
+            self.dir, RID, out["hash"], "draft", "confirmed"), "")
+        stale = json.loads(self.ask("POST", "/answer", dict(
+            asked, line=out["line"], text=None, hash="old"), **token)[1])
+        self.assertEqual(stale["hash"], "old")
+        self.assertEqual(self.read(), (TEXT + ASKED).replace("status: draft", "status: confirmed"))
+        self.assertIn("why", json.loads(self.ask("POST", "/answer", dict(
+            asked, id="REQ-NO-1"), **token)[1]))
 
     def test_another_page_is_refused(self):
         # verifies: REQ-OPENPAGE-1191#CASE-2

@@ -370,6 +370,13 @@ def main():
     a = ap.parse_args()
     if _verb_scope(ap, a):    # a foreign flag is refused before any scan runs
         return 2
+    if a.mode_open and not (a.reqs or a.code) and a.root == ".":
+        from reqmap_engine.openpage import find_repo
+        a.reqs, a.code = find_repo()
+        if not a.reqs:
+            print("sync --open: " + a.code, file=sys.stderr)
+            return 2
+        print("Repository: {}\nRequirements: {}".format(a.code, a.reqs))
     reqs_dir = a.reqs or os.path.join(a.root, "requirements")
     code_root = a.code or a.root
     # implements: ARCH-CONFIG-060
@@ -477,7 +484,7 @@ _LAZY_MODULES = ("review", "mcp", "audit", "design",
                  "testgaps", "init", "levelshape", "todoparse",
                  "draftquestions", "customtrace", "bugs", "bugclose",
                  "bugreqs", "sourcerows", "revisions", "nextsteps", "since",
-                 "evidence", "openpage")
+                 "evidence", "openpage", "answers")
 
 
 def __getattr__(name):

@@ -3,9 +3,11 @@
 /* The list of what waits for a person, and one item at a time beside it. */
 import { useState } from "react";
 import { HEALTH, REQUIREMENTS, GENERATED_AT } from "../lib/data.js";
-import { Back, COMMAND, Prose, Title, useWords } from "./text.jsx";
+import { Back, COMMAND, FolderNote, Prose, Title, useWords } from "./text.jsx";
+import { AskCard } from "./AskCard.jsx";
 import { Changes, Dates } from "./Changes.jsx";
-import { canConfirm, needsFolder } from "./confirmFile.js";
+import { canConfirm } from "./confirmFile.js";
+import { readQuestion } from "./questions.js";
 import { gateErrors, historyState, versionsOf } from "./model.js";
 
 const SHOWN = 8;
@@ -15,7 +17,8 @@ const GROUPS = [
   ["edited", "To confirm again",
     "You confirmed these, then the text changed. Read only what moved."],
   ["fresh", "New, to confirm", "Nobody has confirmed these yet. Read them whole."],
-  ["loose", "Loose ends", "Missing tests, and questions only you can answer."],
+  ["ask", "Questions", "Only a person can answer these. Choose, or write your own answer."],
+  ["loose", "Tests", "Confirmed, but a test or the code is missing."],
 ];
 
 function Group({ title, sub, items, sel, done, written, pick }) {
@@ -35,9 +38,11 @@ function Group({ title, sub, items, sel, done, written, pick }) {
             <button type="button" key={i.key} aria-pressed={i.key === sel}
               className={"nx-row" + (over ? " is-done" : "")}
               onClick={() => pick(i.key)}>
-              <span className="nx-row-t">{i.r ? <Title r={i.r} /> : i.id}</span>
+              <span className="nx-row-t">{i.q ? <><b><Prose text={readQuestion(i.q).text} links={false} /></b>
+                <small><Title r={i.r} /></small></>
+                : i.r ? <Title r={i.r} /> : i.id}</span>
               <span className="nx-row-m">
-                {written.includes(i.key) ? t("Confirmed") : over ? t("Done") : i.meta ? t(i.meta) : i.date ? day(i.date, true) : ""}
+                {written.includes(i.key) ? t(i.q ? "Answered" : "Confirmed") : over ? t("Done") : i.meta ? t(i.meta) : i.date ? day(i.date, true) : ""}
               </span>
             </button>
           );
@@ -90,13 +95,6 @@ function LooseBody({ item }) {
       <div className="nx-box nx-todo">
         <div className="nx-line"><span className="nx-text">{t(item.todo)}</span></div>
       </div>
-      {item.asked && <>
-        <h3 className="nx-h3">{t("The question")}</h3>
-        <div className="nx-box">{item.asked.map((q, i) => (
-          <div className="nx-line" key={i}>
-            <span className="nx-text"><Prose text={q} /></span></div>))}
-        </div>
-      </>}
     </>
   );
 }
@@ -122,14 +120,13 @@ function Card({ item, open, agree, later, back }) {
         {r && <button type="button" className="nx-btn" onClick={() => open(r.id)}>
           {t("See the code and tests")}</button>}
         <button type="button" className="nx-btn nx-bare" onClick={later}>{t("Later")}</button>
-        {draft && canConfirm(item.id) && needsFolder() && <p className="nx-note">
-          {t("Your yes is written into the requirement's file. The browser asks for the requirements folder the first time.")}</p>}
+        {draft && canConfirm(item.id) && <FolderNote />}
       </div>
     </article>
   );
 }
 
-export function Inbox({ title: name, g: only, items, done, written, sel, detail, setDetail, pick, agree, later, open }) {
+export function Inbox({ title: name, g: only, items, done, written, sel, detail, setDetail, pick, agree, answer, later, open }) {
   const { t, count, day } = useWords();
   const left = items.filter((i) => !done.includes(i.key)).length;
   const now = items.find((i) => i.key === sel && !done.includes(i.key));
@@ -170,7 +167,10 @@ export function Inbox({ title: name, g: only, items, done, written, sel, detail,
                 pick={(k) => { pick(k); setDetail(true); }} />);
           })}
         </div>
-        {now
+        {now && now.q
+          ? <AskCard key={now.key} item={now} open={open} later={later}
+              send={(text) => answer(now, text)} back={() => setDetail(false)} />
+          : now
           ? <Card key={now.key} item={now} open={open} agree={() => agree(now.key)}
               later={later} back={() => setDetail(false)} />
           : <article className="nx-card nx-card-main nx-empty">

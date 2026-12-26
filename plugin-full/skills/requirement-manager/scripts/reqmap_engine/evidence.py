@@ -7,6 +7,7 @@ import hashlib
 import os
 import re
 
+from .answers import ask_rows
 from .scan import read_source_lines
 
 EXCERPT_LINES = 60        # lines one excerpt shows
@@ -166,7 +167,8 @@ def text_hash(body):  # implements: REQ-EVIDENCE-1189
 def evidence_block(code_root, reqs, members, ac_cover):
     # implements: ARCH-EVIDENCE-081
     """{id: {"file", "hash", "code": [{loc, name, text, more, whole}],
-    "tests": {case: [{name, loc}]}}}."""
+    "tests": {case: [{name, loc}]}, "asks": [{q, lines}]}}, `asks` only where
+    a question is open."""
     cache = {}
 
     def read(path):
@@ -190,4 +192,7 @@ def evidence_block(code_root, reqs, members, ac_cover):
         out[rid] = {"file": file, "hash": text_hash(r["body"]),
                     "code": _code(hits, [r["body"]], read),
                     "tests": tests}
+        asks = ask_rows(r["body"])
+        if asks:
+            out[rid]["asks"] = asks
     return out

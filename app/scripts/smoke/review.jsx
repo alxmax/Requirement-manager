@@ -6,6 +6,7 @@
 // tested-by: REQ-REVIEWUI-1186
 // tested-by: REQ-REVIEWUI-1187
 // tested-by: REQ-REVIEWUI-1188
+// tested-by: REQ-REVIEWUI-1197
 /* Render smoke test, part: the review UI. Swaps the dataset and puts it back. */
 import { renderToString } from "react-dom/server";
 import { adoptMapExport, REQUIREMENTS, REQ_BY_ID } from "../../src/lib/data.js";
@@ -13,6 +14,7 @@ import { adaptNode } from "../../src/lib/loadData.js";
 import NextApp from "../../src/next/NextApp.jsx";
 import { areasOf, changesSince, inboxItems } from "../../src/next/model.js";
 import { clauseChanges, foldCases, stepsOf } from "../../src/next/diff.js";
+import { answerText, readQuestion } from "../../src/next/questions.js";
 import { json, test } from "./harness.jsx";
 
 const rev = (n, status, added, removed = []) => ({ rev: n, commit: "c" + n,
@@ -50,7 +52,7 @@ adopt([fresh, edited], { revisions, evidence });
   test("review: the page opens on what needs the reader",
     home.includes("2 things need you") && home.includes("then the text changed"));
   // verifies: REQ-REVIEWUI-1187#CASE-1
-  const names = ["Everything waiting", "To confirm again", "New, to confirm", "Tests and questions",
+  const names = ["Everything waiting", "To confirm again", "New, to confirm", "Questions", "Tests",
     "All requirements", "Roadmap", "Report", "Problems", "Questions", "Commands"];
   test("review: every screen is named in the menu, with nothing to open first",
     names.every((n) => home.includes(`<span>${n}</span>`)) && !home.includes("<span>Blocked</span>"));
@@ -130,6 +132,34 @@ adopt([edited], { revisions: { "PAY-1": history({ rev: 1, date: "2026-12-01", co
   adopt([node("PAY-1"), node("PAY-2"), node("SHIP-1")]);
   // verifies: REQ-REVIEWUI-1185#CASE-2
   test("review: a corpus with no tree is grouped by its ids", areasOf().length === 2);
+}
+{
+  // verifies: REQ-REVIEWUI-1197#CASE-1
+  const plain = readQuestion("The code uses `(a) x`. Who pays? Options: (A) the buyer; (B) the shop, or (C) nobody. "
+    + "Recommendation: B, because (A) may leave.");
+  test("questions: the options and the recommended one come out of the text",
+    plain.text === "Who pays?" && plain.around === "The code uses `(a) x`." && !plain.many
+    && plain.options.map((o) => o.letter + o.best + o.text).join("|")
+      === "Afalsethe buyer|Btruethe shop|Cfalsenobody" && plain.why.startsWith("B, because"));
+  const both = readQuestion("Which part moves? A) one; B) two; C) none. Recomandare: A și B, separat.");
+  test("questions: two recommended options can both be chosen",
+    both.many && answerText(both.options.filter((o) => o.best), " now ") === "A) one; B) two — now");
+  const form = readQuestion("**Does it run first?**\na) Yes: same. *(recommended)*\nb) No: later.\n*Default:* stays a).");
+  test("questions: the decision form reads the same way",
+    form.text === "Does it run first?" && form.options[0].best && form.options[1].text === "No: later"
+    && form.notes === "*Default:* stays a).");
+  const open = readQuestion("Is 30 right? Recommendation: write 30 in the rule.");
+  test("questions: a recommendation without options is itself one, a note asks nothing",
+    open.options.length === 1 && open.options[0].best && !readQuestion("The value was never measured.").asks);
+  // verifies: REQ-REVIEWUI-1197#CASE-2
+  adopt([node("PAY-1", { verify: ["Who pays? (a) the buyer (b) the shop", "Observed (audit, bug): no"] }),
+    node("PAY-2", { status: "draft", verify: ["Why 30?"] }), node("PAY-3", { status: "deprecated", verify: ["Old?"] })]);
+  const items = inboxItems().filter((i) => i.g === "ask");
+  const page = show({ view: "ask" });
+  test("questions: a list of their own, one item each, with options, a field and Send",
+    items.map((i) => i.id + i.q).join("|") === "PAY-1Who pays? (a) the buyer (b) the shop|PAY-2Why 30?"
+    && (page.match(/type="radio"/g) || []).length === 2 && page.includes("<textarea")
+    && page.includes(">Send<") && !show({ view: "open" }).includes("Who pays"));
 }
 adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });
 {

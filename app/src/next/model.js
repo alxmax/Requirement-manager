@@ -68,19 +68,29 @@ const LOOSE = {
   partial: "Some of its cases have no test. Tag the test that covers them, or write it.",
   unimplemented: "It is confirmed, but no code points to it. Tag the code, or write it.",
   dangling: "Code carries this tag, but no requirement has the id. Correct the tag, or write the requirement.",
-  question: "It has a question only a person can answer. Answer it in the file, then delete the question.",
-  "unverified-intent": "It has a question only a person can answer. Answer it in the file, then delete the question.",
 };
 const SHORT = { untested: "No test", partial: "Case without test",
-  unimplemented: "No code", dangling: "Unknown tag", question: "Question",
-  "unverified-intent": "Question" };
+  unimplemented: "No code", dangling: "Unknown tag" };
 
 const latest = (id) => (revisionsOf(id)[0] || {}).date || "";
 /* The key a handled item is remembered under: a later edit makes a new one. */
 const stamp = (r) => r.id + "@" + ((revisionsOf(r.id)[0] || {}).hash || "");
 
+/** One item per open question of a live requirement, an audit's findings left
+ * out. `lines` is where the file holds it, empty when the page cannot tell.
+ * implements: REQ-REVIEWUI-1197 */
+function questionItems() {
+  return REQUIREMENTS.filter((r) => r.status !== "deprecated").flatMap((r) => {
+    const held = evidenceOf(r.id).asks || [];
+    return openQuestions(r)
+      .filter((q) => !isAuditFinding(q) && (r.status === "confirmed" || !isObserved(q)))
+      .map((q) => ({ key: r.id + "?" + q.slice(0, 160), id: r.id, r, g: "ask", q,
+        lines: (held.find((a) => a.q === q) || { lines: [] }).lines }));
+  });
+}
+
 /** Everything that waits for a person, in reading order.
- * `g` is the group: broken, edited, fresh, loose. */
+ * `g` is the group: broken, edited, fresh, ask, loose. */
 export function inboxItems() {
   const drafts = REQUIREMENTS.filter((r) => r.status === "draft");
   const byDate = (a, b) => latest(b.id).localeCompare(latest(a.id)) || a.id.localeCompare(b.id);
@@ -101,15 +111,9 @@ export function inboxItems() {
       g: p.sev === "ERROR" ? "broken" : "loose", meta: SHORT[p.signal],
       todo: LOOSE[p.signal] });
   });
-  REQUIREMENTS.forEach((r) => {
-    const asked = openQuestions(r).filter((q) => !isObserved(q) && !isAuditFinding(q));
-    if (!asked.length || seen.has(r.id) || r.status !== "confirmed") return;
-    loose.push({ key: r.id + "@question", id: r.id, r, signal: "question", g: "loose",
-      meta: SHORT.question, todo: LOOSE.question, asked });
-  });
   const of = (g, list) => list.filter((i) => i.g === g);
   return [...of("broken", loose), ...of("edited", wait), ...of("fresh", wait),
-    ...of("loose", loose)];
+    ...questionItems(), ...of("loose", loose)];
 }
 
 export const gateErrors = () => (HEALTH && typeof HEALTH.gate_errors === "number"
@@ -207,5 +211,13 @@ export function readKeys(what, items) {
 }
 export function storeKeys(what, keys) {
   try { window.localStorage.setItem(STORE(what), JSON.stringify(keys)); } catch { /* not fatal */ }
+}
+/** `{item key: the line in the file}`, for taking an answer back. */
+export function readAnswers(items) {
+  try {
+    const kept = JSON.parse(window.localStorage.getItem(STORE("answers")) || "{}");
+    return Object.fromEntries(items.filter((i) => typeof kept[i.key] === "string")
+      .map((i) => [i.key, kept[i.key]]));
+  } catch { return {}; }
 }
 export { coverageOf };

@@ -2,7 +2,7 @@
 /* Render smoke test, part: the confirmation the page writes into the files. */
 import { adoptMapExport } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
-import { confirmAll, forgetFolder, moveStatus, textHash } from "../../src/next/confirmFile.js";
+import { confirmAll, forgetFolder, moveStatus, textHash, answerIn, sendAnswer, ownFolder } from "../../src/next/confirmFile.js";
 import { json, test } from "./harness.jsx";
 
 const block = (id, text, status = "draft") => `---\nid: ${id}\nstatus: ${status}   # mine\n---\n\n${text}\n\n`;
@@ -56,6 +56,32 @@ export async function confirmChecks() {
   const undone = await confirmAll(["X-1"], "confirmed", "draft");
   test("confirm: undoing gives the file back as it was",
     undone.written.join() === "X-1" && files["A.md"] === before["A.md"]);
+  // verifies: REQ-REVIEWUI-1198#CASE-1
+  const asked = "- Who pays?\n  a) the buyer\n  b) the shop";
+  const lines = asked.split("\n");
+  files["A.md"] = block("X-1", "# One\n\n## Verify intent\n\n" + asked + "\n\n## Notes").replace(/\n/g, "\r\n");
+  const unasked = files["A.md"];
+  adoptMapExport({ evidence: { "X-1": { file: "requirements/A.md",
+    hash: await hash("# One\n\n## Verify intent\n\n" + asked + "\n\n## Notes") } } });
+  const put = await sendAnswer("X-1", lines, { text: " b) the shop\n <!-- x --> now " });
+  const answered = files["A.md"];
+  const agreed = await confirmAll(["X-1"]);
+  await confirmAll(["X-1"], "confirmed", "draft");
+  await sendAnswer("X-1", lines, { line: put });
+  test("answer: one dated line under the question, confirming still works, and it can be taken back",
+    /^ {2}\*Answer \(\d{4}-\d\d-\d\d\):\* b\) the shop x now <!-- reqmap:apply -->$/.test(put)
+    && answered === unasked.replace("b) the shop\r\n", "b) the shop\r\n" + put + "\r\n")
+    && agreed.written.join() === "X-1" && files["A.md"] === unasked);
+  // verifies: REQ-REVIEWUI-1198#CASE-2
+  test("answer: a question that changed, or is answered, gets none",
+    !!answerIn(unasked.replace("Who pays", "Who paid"), "X-1", lines, { text: "x" }).why
+    && !!answerIn(answered, "X-1", lines, { text: "x" }).why
+    && !!answerIn(unasked, "X-1", lines, { text: "  " }).why);
+  const at = (pathname) => ownFolder({ protocol: "file:", pathname });
+  test("confirm: the page names the folder it lies in, and a copy names none",
+    at("/C:/Work/My%20repo/requirements/_map.html") === "C:\\Work\\My repo\\requirements"
+    && at("/home/me/repo/requirements/_map.html") === "/home/me/repo/requirements"
+    && at("/C:/Users/me/Downloads/map_copy.html") === "");
   globalThis.window.showDirectoryPicker = kept;
   forgetFolder();
   adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });

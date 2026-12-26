@@ -47,10 +47,6 @@ export const NEXT_RO = {
     "Rezolvate acum",
   "{a} of {b}":
     "{a} din {b}",
-  "Loose ends":
-    "Rămase de rezolvat",
-  "Missing tests, and questions only you can answer.":
-    "Teste lipsă și întrebări la care doar tu poți răspunde.",
   "Done":
     "Gata",
   "No test":
@@ -165,8 +161,6 @@ export const NEXT_RO = {
     "Tot ce așteaptă",
   "Blocked":
     "Blocate",
-  "Tests and questions":
-    "Teste și întrebări",
   "To do":
     "De făcut",
   "Project":
@@ -221,8 +215,6 @@ export const NEXT_RO = {
     "Statusul din fișier nu mai e cel de pe pagină.",
   "You confirmed it, and its file says so. Run sync, so the map shows it.":
     "Ai confirmat-o, iar în fișier scrie la fel. Rulează sync, ca să apară și pe hartă.",
-  "Your yes is written into the requirement's file. The browser asks for the requirements folder the first time.":
-    "Răspunsul tău se scrie direct în fișierul cerinței. Prima dată, browserul îți cere folderul requirements.",
   "is confirmed, in its file.":
     "e confirmată, direct în fișier.",
   "Run sync when you finish.":
@@ -243,6 +235,62 @@ export const NEXT_RO = {
     "Engine-ul nu mai răspunde. Rulează din nou sync --open.",
   "Its status line could not be changed.":
     "Linia cu statusul nu a putut fi schimbată.",
+  "The browser will ask once for this folder:":
+    "Browserul îți va cere o dată folderul:",
+  "This is a copy, so it does not know where its repository is. The browser will ask for the requirements folder.":
+    "Asta e o copie, deci nu știe unde îi e repo-ul. Browserul îți va cere folderul requirements.",
+  "Not asked when you open the page from the repository with":
+    "Nu ți-l cere dacă deschizi pagina din repo cu",
+  "Only a person can answer these. Choose, or write your own answer.":
+    "Doar un om poate răspunde. Alege o variantă sau scrie răspunsul tău.",
+  "Tests":
+    "Teste",
+  "Confirmed, but a test or the code is missing.":
+    "Sunt confirmate, dar le lipsește un test sau codul.",
+  "Text checks":
+    "Verificări de text",
+  "Answered":
+    "Răspuns trimis",
+  "Choose an answer":
+    "Alege un răspuns",
+  "Choose one or more":
+    "Alege una sau mai multe",
+  "Recommended":
+    "Recomandat",
+  "Why it is recommended:":
+    "De ce e recomandat:",
+  "Or write your own answer":
+    "Sau scrie răspunsul tău",
+  "Add something, if you want":
+    "Adaugă ceva, dacă vrei",
+  "Send":
+    "Trimite",
+  "Yes":
+    "Da",
+  "No":
+    "Nu",
+  "It stays as it is":
+    "Rămâne cum e",
+  "It is settled, nothing to do":
+    "E rezolvat, nu mai e nimic de făcut",
+  "has your answer, in its file.":
+    "are răspunsul tău, direct în fișier.",
+  "has an open question again.":
+    "are din nou întrebarea deschisă.",
+  "Undo the answer":
+    "Anulează răspunsul",
+  "This page cannot write to your files. Run this, and your answer goes straight into them:":
+    "Pagina asta nu poate scrie în fișierele tale. Rulează comanda, iar răspunsul tău ajunge direct în ele:",
+  "No folder was chosen, so nothing was sent.":
+    "N-ai ales folderul, așa că nu s-a trimis nimic.",
+  "The question is no longer in the file as this page shows it.":
+    "Întrebarea nu mai e în fișier așa cum o arată pagina.",
+  "The answer is no longer in the file as this page wrote it.":
+    "Răspunsul nu mai e în fișier așa cum l-a scris pagina.",
+  "The question already has an answer in the file.":
+    "Întrebarea are deja un răspuns în fișier.",
+  "The answer is empty.":
+    "Răspunsul e gol.",
   "Last change":
     "Ultima schimbare",
   "Changes":
@@ -251,24 +299,18 @@ export const NEXT_RO = {
     "Versiunea din",
   "All of it together":
     "Toate la un loc",
-  "The question":
-    "Întrebarea",
   "Case without test":
     "Caz fără test",
   "No code":
     "Fără cod",
   "Unknown tag":
     "Tag necunoscut",
-  "Question":
-    "Întrebare",
   "Some of its cases have no test. Tag the test that covers them, or write it.":
     "Unele cazuri nu au test. Pune tag pe testul care le acoperă sau scrie-l.",
   "It is confirmed, but no code points to it. Tag the code, or write it.":
     "E confirmată, dar niciun cod nu trimite la ea. Pune tag pe cod sau scrie-l.",
   "Code carries this tag, but no requirement has the id. Correct the tag, or write the requirement.":
     "Codul are tag-ul ăsta, dar nicio cerință nu are id-ul. Corectează tag-ul sau scrie cerința.",
-  "It has a question only a person can answer. Answer it in the file, then delete the question.":
-    "Are o întrebare la care doar un om poate răspunde. Răspunde în fișier, apoi șterge întrebarea.",
   "The page has no code in it. Run this to add it:":
     "Pagina nu conține codul. Rulează asta ca să-l adaugi:",
   "The page has no history in it. Run this to see what changed:":
@@ -360,10 +402,6 @@ export const NEXT_DE = {
     "Jetzt erledigt",
   "{a} of {b}":
     "{a} von {b}",
-  "Loose ends":
-    "Offene Enden",
-  "Missing tests, and questions only you can answer.":
-    "Fehlende Tests und Fragen, die nur du beantworten kannst.",
   "Done":
     "Erledigt",
   "No test":
@@ -478,8 +516,6 @@ export const NEXT_DE = {
     "Alles Offene",
   "Blocked":
     "Blockiert",
-  "Tests and questions":
-    "Tests und Fragen",
   "To do":
     "Zu tun",
   "Project":
@@ -534,8 +570,6 @@ export const NEXT_DE = {
     "Der Status in der Datei ist nicht mehr der auf dieser Seite.",
   "You confirmed it, and its file says so. Run sync, so the map shows it.":
     "Du hast sie bestätigt, und so steht es in der Datei. Führe sync aus, damit die Karte es zeigt.",
-  "Your yes is written into the requirement's file. The browser asks for the requirements folder the first time.":
-    "Deine Antwort wird direkt in die Datei der Anforderung geschrieben. Beim ersten Mal fragt der Browser nach dem Ordner requirements.",
   "is confirmed, in its file.":
     "ist bestätigt, direkt in der Datei.",
   "Run sync when you finish.":
@@ -556,6 +590,62 @@ export const NEXT_DE = {
     "Die Engine antwortet nicht mehr. Führe sync --open erneut aus.",
   "Its status line could not be changed.":
     "Die Statuszeile konnte nicht geändert werden.",
+  "The browser will ask once for this folder:":
+    "Der Browser fragt einmal nach diesem Ordner:",
+  "This is a copy, so it does not know where its repository is. The browser will ask for the requirements folder.":
+    "Das ist eine Kopie, sie weiß nicht, wo ihr Repository liegt. Der Browser fragt nach dem Ordner requirements.",
+  "Not asked when you open the page from the repository with":
+    "Keine Frage, wenn du die Seite im Repository öffnest mit",
+  "Only a person can answer these. Choose, or write your own answer.":
+    "Das kann nur ein Mensch beantworten. Wähle aus oder schreib deine eigene Antwort.",
+  "Tests":
+    "Tests",
+  "Confirmed, but a test or the code is missing.":
+    "Bestätigt, aber ein Test oder der Code fehlt.",
+  "Text checks":
+    "Textprüfungen",
+  "Answered":
+    "Beantwortet",
+  "Choose an answer":
+    "Wähle eine Antwort",
+  "Choose one or more":
+    "Wähle eine oder mehrere",
+  "Recommended":
+    "Empfohlen",
+  "Why it is recommended:":
+    "Warum empfohlen:",
+  "Or write your own answer":
+    "Oder schreib deine eigene Antwort",
+  "Add something, if you want":
+    "Ergänze etwas, wenn du willst",
+  "Send":
+    "Senden",
+  "Yes":
+    "Ja",
+  "No":
+    "Nein",
+  "It stays as it is":
+    "Es bleibt, wie es ist",
+  "It is settled, nothing to do":
+    "Erledigt, nichts zu tun",
+  "has your answer, in its file.":
+    "hat deine Antwort, direkt in der Datei.",
+  "has an open question again.":
+    "hat die Frage wieder offen.",
+  "Undo the answer":
+    "Antwort zurücknehmen",
+  "This page cannot write to your files. Run this, and your answer goes straight into them:":
+    "Diese Seite kann nicht in deine Dateien schreiben. Führe das aus, dann landet deine Antwort direkt darin:",
+  "No folder was chosen, so nothing was sent.":
+    "Kein Ordner gewählt, also wurde nichts gesendet.",
+  "The question is no longer in the file as this page shows it.":
+    "Die Frage steht nicht mehr so in der Datei, wie diese Seite sie zeigt.",
+  "The answer is no longer in the file as this page wrote it.":
+    "Die Antwort steht nicht mehr so in der Datei, wie diese Seite sie schrieb.",
+  "The question already has an answer in the file.":
+    "Die Frage hat in der Datei schon eine Antwort.",
+  "The answer is empty.":
+    "Die Antwort ist leer.",
   "Last change":
     "Letzte Änderung",
   "Changes":
@@ -564,24 +654,18 @@ export const NEXT_DE = {
     "Fassung vom",
   "All of it together":
     "Alles zusammen",
-  "The question":
-    "Die Frage",
   "Case without test":
     "Fall ohne Test",
   "No code":
     "Kein Code",
   "Unknown tag":
     "Unbekannter Tag",
-  "Question":
-    "Frage",
   "Some of its cases have no test. Tag the test that covers them, or write it.":
     "Einige Fälle haben keinen Test. Markiere den Test, der sie abdeckt, oder schreibe ihn.",
   "It is confirmed, but no code points to it. Tag the code, or write it.":
     "Sie ist bestätigt, aber kein Code verweist darauf. Markiere den Code oder schreibe ihn.",
   "Code carries this tag, but no requirement has the id. Correct the tag, or write the requirement.":
     "Der Code trägt diesen Tag, aber keine Anforderung hat die ID. Korrigiere den Tag oder schreibe die Anforderung.",
-  "It has a question only a person can answer. Answer it in the file, then delete the question.":
-    "Sie hat eine Frage, die nur ein Mensch beantworten kann. Beantworte sie in der Datei und lösche dann die Frage.",
   "The page has no code in it. Run this to add it:":
     "Die Seite enthält keinen Code. Führe das aus, um ihn hinzuzufügen:",
   "The page has no history in it. Run this to see what changed:":

@@ -21,6 +21,7 @@ Every bullet below is binding.
 - Each case carries the tests that name it. [[REQ-EVIDENCE-1180]]
 - Each history names the last revision a person confirmed. [[REQ-EVIDENCE-1181]]
 - Each requirement carries its file and a hash of the text it was built from. [[REQ-EVIDENCE-1189]]
+- Each open question carries the lines of the file that hold it. [[REQ-EVIDENCE-1195]]
 
 ## Cases
 CASE-1 - a page for reviewing
@@ -201,3 +202,30 @@ CASE-1 - line endings, status and text
   Given  one text with Unix line endings, the same with Windows ones, and one with a word changed
   When   each is hashed
   Then   the first two are equal and the third differs
+
+---
+id: REQ-EVIDENCE-1195
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-EVIDENCE-081]
+---
+
+# A question knows where it stands in its file
+
+## Description
+> The map holds a question as one folded text. To put an answer under it, a page needs the
+> lines as the file has them.
+
+Every bullet below is binding.
+- `asks` lists each open `## Verify intent` question of a requirement: `q`, its text as the map
+  has it, and `lines`, the lines of the file that hold it.
+- A question that an answer under those lines would not close is left out.
+- A requirement without open questions has no `asks`.
+
+## Cases
+CASE-1 - a decision, a wrapped line and an answered one
+  Given  a question with two option lines, one that wraps, and one that has its answer
+  When   the lines are read
+  Then   the first two are listed with all their lines, and the third is not
