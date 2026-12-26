@@ -34380,9 +34380,9 @@
     },
     {
       "month": "2026-12",
-      "count": 36,
+      "count": 37,
       "first": "2026-12-03",
-      "last": "2026-12-25",
+      "last": "2026-12-26",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -34419,11 +34419,20 @@
         "v9.0.0",
         "v9.1.0",
         "v9.2.0",
-        "v9.2.1"
+        "v9.2.1",
+        "v9.3.0"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.3.0",
+          "date": "2026-12-26",
+          "headline": "A review page that opens on what needs you, and writes your answer into the files",
+          "body": "**A review page that opens on what needs you, and writes your answer into the files.**\n\n- **`_map.html` opens on a new page.** It lists what waits for a person: requirements whose text changed since you confirmed them, new drafts, open questions, and missing tests. A changed requirement shows the words that moved, for every version. English, Romanian and German; the previous viewer stays under \"Classic view\".\n- **`sync --open` serves that page to your computer only.** It finds the repository from any folder in it. \"I agree, confirm it\" writes `status: confirmed` in the requirement's file, for the text you were shown, and can be undone (ADR-0113).\n- **`sync --evidence` puts code, tests and history into `_map.html`**, never into the committed map. A page built with it holds source code, so publish it only on purpose.\n- **Questions are answered on the page.** Each shows the options written in its text and takes your own words. The answer goes into the file as a dated line, and `sync` lists it until the assistant has written it into the rules.\n- **A question has to earn its place (ADR-0114).** The skill asks only when two answers change what the product does or promises and nothing says which was meant. It no longer turns `clarify` output into questions.\n- **New: a Claude Code hook.** When a session starts in a repository with requirements, the plugin names the answers to apply and the questions written before this rule. The assistant handles them after what you asked for, at most 10 questions a session, and commits nothing.\n- The engine's line ceiling moves from 21,800 to 22,500 (ADR-0115). Engine `2026-12-26.6`.",
+          "first_commit": "2026-12-26",
+          "last_commit": "2026-12-26"
+        },
         {
           "version": "v9.2.1",
           "date": "2026-12-25",

@@ -13,6 +13,18 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.3.0` — 2026-12-26
+
+**A review page that opens on what needs you, and writes your answer into the files.**
+
+- **`_map.html` opens on a new page.** It lists what waits for a person: requirements whose text changed since you confirmed them, new drafts, open questions, and missing tests. A changed requirement shows the words that moved, for every version. English, Romanian and German; the previous viewer stays under "Classic view".
+- **`sync --open` serves that page to your computer only.** It finds the repository from any folder in it. "I agree, confirm it" writes `status: confirmed` in the requirement's file, for the text you were shown, and can be undone (ADR-0113).
+- **`sync --evidence` puts code, tests and history into `_map.html`**, never into the committed map. A page built with it holds source code, so publish it only on purpose.
+- **Questions are answered on the page.** Each shows the options written in its text and takes your own words. The answer goes into the file as a dated line, and `sync` lists it until the assistant has written it into the rules.
+- **A question has to earn its place (ADR-0114).** The skill asks only when two answers change what the product does or promises and nothing says which was meant. It no longer turns `clarify` output into questions.
+- **New: a Claude Code hook.** When a session starts in a repository with requirements, the plugin names the answers to apply and the questions written before this rule. The assistant handles them after what you asked for, at most 10 questions a session, and commits nothing.
+- The engine's line ceiling moves from 21,800 to 22,500 (ADR-0115). Engine `2026-12-26.6`.
+
 ## plugin `v9.2.1` — 2026-12-25
 
 **A gate run in the wrong directory says where the requirements are.**
