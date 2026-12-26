@@ -46,7 +46,9 @@ satisfies: [ARCH-EVIDENCE-081]
 
 Every bullet below is binding.
 - `sync --evidence` writes `evidence` and `revisions` into `_map.html`.
-- `_map.json` never carries `evidence`, and a `sync` without the flag writes none anywhere.
+- A `sync` without the flag writes only each requirement's `file`, `hash` and `asks` there, which
+  a page needs to put an answer into the file: no code, no test and no history.
+- `_map.json` never carries `evidence`.
 
 ## Cases
 CASE-1 - asked for, it lands in the page and not in the committed map
@@ -57,7 +59,7 @@ CASE-1 - asked for, it lands in the page and not in the committed map
 CASE-2 - a plain sync carries no source
   Given  the same repository
   When   `sync` runs without the flag
-  Then   `_map.html` has no `evidence`
+  Then   `_map.html` has the requirement's file and hash, and no `code`, `tests` or `revisions`
 
 ---
 id: REQ-EVIDENCE-1179

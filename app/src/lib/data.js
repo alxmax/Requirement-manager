@@ -78,6 +78,9 @@ export let GENERATED_AT = null;
  * written into `_map.html` only by `sync --evidence`. Empty without it.
  * implements: ARCH-REVIEWUI-082 */
 export let EVIDENCE = {};
+/* `{reqs, root}`: the engine's path from the requirements and from the code
+ * root, in `_map.html` only. implements: REQ-REVIEWUI-1203 */
+export let ENGINE_PLACE = null;
 
 function derive() {
   REQ_EDGES = REQUIREMENTS.flatMap(r => (r.deps || []).map(d => [r.id, d]));
@@ -117,6 +120,8 @@ export function adoptMapExport(data) {
   GENERATED_AT = data.generated_at || null;
   EVIDENCE = (data.evidence && typeof data.evidence === "object")
     ? data.evidence : {};
+  ENGINE_PLACE = (data.engine_place && typeof data.engine_place.root === "string")
+    ? data.engine_place : null;
   if ("commands" in data) {
     COMMANDS = Array.isArray(data.commands) ? data.commands : [];
   }

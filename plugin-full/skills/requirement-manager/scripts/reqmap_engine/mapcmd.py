@@ -47,10 +47,12 @@ def cmd_map(ws, root=".", check=False, findings=None, history=False,
     if history or evidence:  # implements: REQ-REVISION-1159 - _map.html only, on request
         from .revisions import corpus_history
         data["revisions"] = corpus_history(reqs)
-    if evidence:  # implements: ARCH-EVIDENCE-081
-        from .evidence import evidence_block
-        cover = scan_ac_verifies(root, reqs_dir) if ws.ac_cover is None else ws.ac_cover
-        data["evidence"] = evidence_block(root, reqs, ws.members or {}, cover)
+    # implements: ARCH-EVIDENCE-081 - source only on request
+    from .evidence import engine_place, evidence_block
+    cover = ws.ac_cover if ws.ac_cover is not None or not evidence else (
+        scan_ac_verifies(root, reqs_dir))
+    data["evidence"] = evidence_block(root, reqs, ws.members or {}, cover, evidence)
+    data["engine_place"] = engine_place(reqs_dir, root)
     md_out   = render_md(data, reqs_dir)
     json_out = render_json(data, reqs_dir)
     html_out = render_html(data, reqs_dir)

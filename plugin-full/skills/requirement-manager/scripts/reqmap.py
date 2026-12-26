@@ -315,7 +315,8 @@ def _force_utf8():
     """UTF-8 on stdout and stderr, whatever the console's codepage."""
     for _stream in (sys.stdout, sys.stderr):
         try:
-            _stream.reconfigure(encoding="utf-8")
+            # by the line, so a run in the background shows what it has done
+            _stream.reconfigure(encoding="utf-8", line_buffering=True)
         except (AttributeError, ValueError, OSError):
             pass
 
@@ -370,9 +371,9 @@ def main():
     a = ap.parse_args()
     if _verb_scope(ap, a):    # a foreign flag is refused before any scan runs
         return 2
-    if a.mode_open and not (a.reqs or a.code) and a.root == ".":
+    if a.mode_open and not a.code and a.root == ".":
         from reqmap_engine.openpage import find_repo
-        a.reqs, a.code = find_repo()
+        a.reqs, a.code = find_repo(a.reqs or ".")
         if not a.reqs:
             print("sync --open: " + a.code, file=sys.stderr)
             return 2

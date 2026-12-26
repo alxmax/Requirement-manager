@@ -26,6 +26,7 @@ Every bullet below is binding.
 - The page writes the reader's confirmation into the requirement file. [[REQ-REVIEWUI-1190]]
 - Open questions have a list of their own, each with answers to choose from. [[REQ-REVIEWUI-1197]]
 - The page writes the reader's answer under the question it answers. [[REQ-REVIEWUI-1198]]
+- A command the page shows can be copied and run as it stands. [[REQ-REVIEWUI-1203]]
 
 ## Cases
 CASE-1 - it opens on the inbox
@@ -287,7 +288,8 @@ Every bullet below is binding.
 - A requirement whose text is not the one on the page, or that is no longer a draft, is not
   written and stays in the list, and the page says why.
 - Cancelling the folder choice writes nothing and marks nothing.
-- Where nothing can write, the page marks nothing and names `sync --open`.
+- A page from a plain `sync` writes too. Where nothing can write, the page marks nothing, says
+  why, and shows the command that opens it through the engine.
 
 ## Cases
 CASE-1 - one of two in a file
@@ -380,3 +382,37 @@ CASE-2 - nowhere to put it
   Given  a question that was edited after the page was built, or already has an answer
   When   the reader sends an answer
   Then   the file is unchanged
+
+---
+id: REQ-REVIEWUI-1203
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The command is whole
+
+## Description
+> `reqmap.py sync --open` names no interpreter and no folder, so nobody can run it as shown.
+
+Every bullet below is binding.
+- The page shows the command with the interpreter (`python` on Windows, else `python3`), the
+  engine's path, and a button that copies it.
+- When the page lies in its own `requirements/` folder, the engine and the requirements are
+  given as full paths in quotes, so the command runs from any folder.
+- Elsewhere the engine's path is relative to the repository, and the page says to run it there.
+- `_map.html` carries that relative path as `engine_place`, and `_map.json` never does. For an
+  engine outside the repository it carries none, and the page says so.
+
+## Cases
+CASE-1 - a page in its place on Windows
+  Given  `C:\Work\My repo\requirements\_map.html` and the engine in `scripts/` beside it
+  When   the command is shown
+  Then   it is `python -X utf8 "C:\Work\My repo\scripts\reqmap.py" sync --open --reqs "C:\Work\My repo\requirements"`
+
+CASE-2 - a copy of the page, and an engine from elsewhere
+  Given  a copied page, once with the engine's place and once without
+  When   the command is shown
+  Then   the first is relative and says where to run it, and the second says the engine is not here

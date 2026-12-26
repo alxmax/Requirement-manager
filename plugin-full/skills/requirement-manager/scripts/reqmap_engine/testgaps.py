@@ -58,9 +58,21 @@ def empty_exemptions(reqs):  # implements: REQ-TESTGAPS-1088
             if key in reqs[rid]["meta"] and not reqs[rid]["meta"][key]]
 
 
+def tested_exemptions(reqs, members):  # implements: REQ-TESTGAPS-1202
+    """(rid, n) for each live requirement that is `test_exempt` and has `n`
+    tests linked: the reason covers less than it says, or nothing any more."""
+    out = []
+    for rid in sorted(reqs):
+        m = reqs[rid]["meta"]
+        n = sum(role == "tested-by" for role, *_ in members.get(rid, []))
+        if n and m.get("test_exempt") and m.get("status") != "deprecated":
+            out.append((rid, n))
+    return out
+
+
 def gap_lines(ws, show_all=False, top_n=3):
     # implements: REQ-TESTGAPS-1088
-    """The four buckets as printable lines, or [] when all are empty."""
+    """The buckets as printable lines, or [] when all are empty."""
     cover = ws.ac_cover if ws.ac_cover is not None else (scan_ac_verifies(
         ws.code_root, ws.reqs_dir) if ws.code_root else {})
     cut = (lambda xs: xs) if show_all else (lambda xs: xs[:top_n])
@@ -102,4 +114,12 @@ def gap_lines(ws, show_all=False, top_n=3):
         out += more(empty) + [
             "  -> An empty key exempts nothing. Delete it, or write the "
             "reason as its value.", ""]
+    both = tested_exemptions(ws.reqs, ws.members)
+    if both:  # implements: REQ-TESTGAPS-1202
+        out.append("Exempt, yet tested ({})".format(len(both)))
+        out += ["  {}   `test_exempt`, {} test(s) linked   {}".format(
+            rid, n, _req_file(ws.reqs, rid)) for rid, n in cut(both)]
+        out += more(both) + [
+            "  -> Its missing cases are not listed above. Narrow the reason to "
+            "the part no test reaches, or delete the key.", ""]
     return out

@@ -58,6 +58,18 @@ RISK_ADVICE = {
 }
 
 
+def risk_advice(signal, tested=False, exempt=False):  # implements: REQ-SHOW-1201
+    """The advice for one requirement. A draft whose tests are linked is not
+    told to link them, nor one that says why it has none."""
+    text = RISK_ADVICE[signal]
+    if signal != "unreviewed" or not (tested or exempt):
+        return text
+    return text.replace(
+        "review the contract, wire its `tested-by` tests, then",
+        "review the contract against the code and the tests already linked, then"
+        if tested else "review the contract (`test_exempt` says why it has no test), then")
+
+
 # ---------- core types: the records every command reads ----------
 # The engine passed bare dicts around for its whole life: a requirement was
 # {"meta", "body", "path", "block"}, a gate finding was a formatted

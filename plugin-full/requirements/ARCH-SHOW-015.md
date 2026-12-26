@@ -433,3 +433,46 @@ CASE-5 — a page without history shows none
   Given  a map with no `revisions`
   When   a spec renders
   Then   it has no history section
+
+---
+id: REQ-SHOW-1201
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-SHOW-015]
+---
+
+# The dossier says how much of a requirement is tested
+
+## Description
+> `tested-by: file, line 1` reads like a tested requirement when half of its cases have no
+> test. The worklist counts cases, but only for confirmed requirements without an exemption, and
+> a reader opens the dossier of a draft just when that is unknown.
+
+Every bullet below is binding.
+- `gate --show ID` prints how many of the requirement's automatable cases a `# verifies:` tag
+  names, of how many, for how many rules, and the labels of the others. It does so at any
+  status, with or without `test_exempt`. A requirement that owes no code gets no such line.
+- When a test is linked and names no case, it prints the tag to add.
+- When `test_exempt` has a value and a test is linked, it says so, with the reason. That is
+  advice: no exit code changes.
+- The advice for a draft asks to link tests only when none is linked and there is no
+  `test_exempt`. The map gives the same advice.
+- `--json` carries the count as `cases` and the contradiction as `exempt_yet_tested`.
+
+## Cases
+CASE-1 - a draft with one case of three tested
+  Given  a draft with three cases, `test_exempt`, and a linked test that names CASE-1
+  When   its dossier is printed
+  Then   it says 1 of 3, names the other two, and says that it is exempt yet tested
+
+CASE-2 - a linked test that names no case
+  Given  a draft with two cases and a `tested-by` line on a file without `verifies:` tags
+  When   its dossier is printed
+  Then   it says 0 of 2 and prints the tag for the first case
+
+CASE-3 - the advice for a draft
+  Given  three drafts: one with a linked test, one with `test_exempt`, one with neither
+  When   each dossier is printed
+  Then   only the third is told to wire its tests

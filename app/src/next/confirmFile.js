@@ -33,6 +33,17 @@ const writes = () => served() || canWrite();
 export const canAnswer = (item) => writes() && item.lines.length > 0;
 export const canConfirm = (id) => writes() && !!(EVIDENCE[id] || {}).hash;
 
+/** Why nothing can be written for `id`, as the tray shows it. `cmd` where
+ * opening the page through the engine is the way out. */
+export function whyNot(id) {
+  if (!(EVIDENCE[id] || {}).hash) {
+    return { id, cmd: true, why: "This page does not know where the text stands in your files. Open it again with:" };
+  }
+  return writes()
+    ? { id, why: "The page cannot tell where this question stands in its file. Answer it there, under the question." }
+    : { id, cmd: true, why: "This browser does not let a page write files; Chrome and Edge do. Opened with this command, the page writes in any browser, because the engine does it:" };
+}
+
 /** The requirement `id` in a file's text: `{start, head, body}`, `head` being
  * its frontmatter. A file can hold several. */
 export function blockOf(text, id) {
@@ -116,7 +127,7 @@ export const needsFolder = () => !served() && !folder;
 
 /** The folder this page lies in, as the reader's system writes it, when it is
  * the map in its own place. "" for a copy, which cannot know its repository. */
-export function ownFolder(at = window.location || {}) {
+export function ownFolder(at = (typeof window !== "undefined" && window.location) || {}) {
   const m = at.protocol === "file:" && /^(.*)\/_map\.html$/.exec(decodeURIComponent(at.pathname));
   if (!m) return "";
   return /^\/[A-Za-z]:/.test(m[1]) ? m[1].slice(1).replace(/\//g, "\\") : m[1];

@@ -122,6 +122,8 @@ Every bullet below is binding.
   vendored in. One that the `.reqmapignore` at the top leaves out, such as an example, does not
   count below the top.
 - The code is read from the folder under which the paths in `_memberlock.json` exist.
+- With `--reqs` alone the lookup starts at that folder, so a command with a full path runs from
+  anywhere.
 - It prints both folders. With several candidates, or none, it exits 2, says so and writes
   nothing.
 

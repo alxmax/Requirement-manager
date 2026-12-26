@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-27",
+  "engine_version": "2026-12-27.1",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -805,7 +805,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5685"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5741"
         },
         {
           "role": "implements",
@@ -1010,7 +1010,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5685"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5741"
         },
         {
           "role": "implements",
@@ -1895,7 +1895,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:146"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:148"
         },
         {
           "role": "implements",
@@ -2814,7 +2814,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:148"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:150"
         },
         {
           "role": "implements",
@@ -2911,15 +2911,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:149"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:151"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:62"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:82"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:103"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:142"
         }
       ],
       "test_exempt": null,
@@ -3854,7 +3854,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:235"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:247"
         },
         {
           "role": "implements",
@@ -4445,7 +4445,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:139"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:151"
         }
       ],
       "test_exempt": null,
@@ -4942,11 +4942,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:118"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:120"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:136"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:138"
         }
       ],
       "test_exempt": null,
@@ -5198,19 +5198,19 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4258"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4314"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5491"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5547"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6073"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6129"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6764"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6820"
         },
         {
           "role": "implements",
@@ -5285,11 +5285,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4258"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4314"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6877"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6933"
         },
         {
           "role": "implements",
@@ -5364,7 +5364,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5491"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5547"
         },
         {
           "role": "implements",
@@ -5796,7 +5796,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:382"
+          "loc": "plugin-full/scripts/reqmap.py:383"
         },
         {
           "role": "tested-by",
@@ -5804,7 +5804,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6073"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6129"
         },
         {
           "role": "implements",
@@ -5967,7 +5967,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4244"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4300"
         },
         {
           "role": "implements",
@@ -6026,7 +6026,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4244"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4300"
         },
         {
           "role": "implements",
@@ -6170,7 +6170,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4852"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4908"
         },
         {
           "role": "implements",
@@ -6233,7 +6233,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5719"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5775"
         },
         {
           "role": "implements",
@@ -6830,7 +6830,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5605"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5661"
         },
         {
           "role": "implements",
@@ -7232,15 +7232,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6102"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6158"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6463"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6519"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6594"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6650"
         },
         {
           "role": "implements",
@@ -7299,7 +7299,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6102"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6158"
         },
         {
           "role": "implements",
@@ -7385,7 +7385,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6102"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6158"
         },
         {
           "role": "implements",
@@ -7463,7 +7463,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6102"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6158"
         },
         {
           "role": "implements",
@@ -7527,7 +7527,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6102"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6158"
         },
         {
           "role": "implements",
@@ -7580,7 +7580,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6463"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6519"
         },
         {
           "role": "implements",
@@ -7592,7 +7592,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:133"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:135"
         },
         {
           "role": "implements",
@@ -7656,7 +7656,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6102"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6158"
         },
         {
           "role": "implements",
@@ -7723,7 +7723,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6464"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6520"
         },
         {
           "role": "implements",
@@ -7731,7 +7731,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:133"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:135"
         }
       ],
       "test_exempt": null,
@@ -7903,11 +7903,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6594"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6650"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:172"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:174"
         }
       ],
       "test_exempt": null,
@@ -8629,7 +8629,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4778"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4834"
         },
         {
           "role": "implements",
@@ -8687,7 +8687,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4778"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4834"
         },
         {
           "role": "implements",
@@ -8779,7 +8779,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:168"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:169"
         },
         {
           "role": "implements",
@@ -8796,7 +8796,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 1,
@@ -8823,12 +8823,13 @@
       "intent": "A page with source in it is a different thing to publish than a list of requirements. So nobody gets one by running the everyday command.",
       "contract": [
         "`sync --evidence` writes `evidence` and `revisions` into `_map.html`.",
-        "`_map.json` never carries `evidence`, and a `sync` without the flag writes none anywhere."
+        "A `sync` without the flag writes only each requirement's `file`, `hash` and `asks` there, which a page needs to put an answer into the file: no code, no test and no history.",
+        "`_map.json` never carries `evidence`."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 - asked for, it lands in the page and not in the committed map\n  Given  a repository with one tagged requirement\n  When   `sync --evidence` runs\n  Then   `_map.html` has `evidence` and `revisions`, and `_map.json` has neither\n\nCASE-2 - a plain sync carries no source\n  Given  the same repository\n  When   `sync` runs without the flag\n  Then   `_map.html` has no `evidence`",
+      "accept": "CASE-1 - asked for, it lands in the page and not in the committed map\n  Given  a repository with one tagged requirement\n  When   `sync --evidence` runs\n  Then   `_map.html` has `evidence` and `revisions`, and `_map.json` has neither\n\nCASE-2 - a plain sync carries no source\n  Given  the same repository\n  When   `sync` runs without the flag\n  Then   `_map.html` has the requirement's file and hash, and no `code`, `tests` or `revisions`",
       "input": "",
       "output": "",
       "desc": "",
@@ -8850,12 +8851,22 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
       "covered": 2,
-      "clarify": []
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
     },
     {
       "id": "REQ-EVIDENCE-1179",
@@ -8891,15 +8902,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:46"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:47"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:91"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:92"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:117"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:118"
         }
       ],
       "test_exempt": null,
@@ -8908,7 +8919,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 4,
@@ -8947,7 +8958,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:147"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:148"
         }
       ],
       "test_exempt": null,
@@ -8956,7 +8967,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 3,
@@ -9014,7 +9025,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 3,
@@ -9063,7 +9074,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:160"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:161"
         }
       ],
       "test_exempt": null,
@@ -9072,7 +9083,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 1,
@@ -9140,7 +9151,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 1,
@@ -10103,7 +10114,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4321"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4377"
         },
         {
           "role": "implements",
@@ -10119,11 +10130,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:70"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:72"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:280"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:282"
         },
         {
           "role": "implements",
@@ -10191,7 +10202,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4321"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4377"
         },
         {
           "role": "implements",
@@ -10357,7 +10368,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:256"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:258"
         }
       ],
       "test_exempt": null,
@@ -10569,11 +10580,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4466"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4522"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5605"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5661"
         },
         {
           "role": "implements",
@@ -10652,7 +10663,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4466"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4522"
         },
         {
           "role": "implements",
@@ -10712,7 +10723,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4466"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4522"
         },
         {
           "role": "implements",
@@ -10784,7 +10795,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4466"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4522"
         },
         {
           "role": "implements",
@@ -10884,7 +10895,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:140"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:142"
         },
         {
           "role": "implements",
@@ -11007,7 +11018,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6720"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6776"
         },
         {
           "role": "implements",
@@ -11216,7 +11227,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5605"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5661"
         },
         {
           "role": "implements",
@@ -11310,7 +11321,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 7,
@@ -12921,11 +12932,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4224"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4280"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5605"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5661"
         },
         {
           "role": "tested-by",
@@ -12945,23 +12956,23 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:96"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:98"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:171"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:173"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:230"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:232"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:256"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:258"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:302"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:304"
         },
         {
           "role": "implements",
@@ -12969,7 +12980,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:117"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:119"
         },
         {
           "role": "implements",
@@ -12981,7 +12992,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:167"
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:169"
         },
         {
           "role": "implements",
@@ -12989,7 +13000,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:282"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:294"
         },
         {
           "role": "implements",
@@ -13038,7 +13049,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 6,
@@ -13091,7 +13102,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6828"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6884"
         },
         {
           "role": "implements",
@@ -13099,7 +13110,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:96"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:98"
         },
         {
           "role": "implements",
@@ -13107,11 +13118,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:106"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:108"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:117"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:119"
         },
         {
           "role": "implements",
@@ -13123,7 +13134,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:167"
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:169"
         }
       ],
       "test_exempt": null,
@@ -13202,7 +13213,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6828"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6884"
         },
         {
           "role": "implements",
@@ -13214,19 +13225,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:171"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:173"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:230"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:232"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:257"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:259"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:302"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:304"
         },
         {
           "role": "implements",
@@ -13513,7 +13524,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:130"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:132"
         },
         {
           "role": "implements",
@@ -13646,7 +13657,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:154"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:156"
         },
         {
           "role": "implements",
@@ -13727,7 +13738,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:78"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:80"
         }
       ],
       "test_exempt": null,
@@ -13736,7 +13747,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 3,
@@ -13804,7 +13815,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4802"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4858"
         },
         {
           "role": "implements",
@@ -13832,11 +13843,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:345"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:347"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:356"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:358"
         }
       ],
       "test_exempt": null,
@@ -13899,11 +13910,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4802"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4858"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6828"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6884"
         },
         {
           "role": "implements",
@@ -13911,11 +13922,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:345"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:347"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:356"
+          "loc": "plugin-full/scripts/reqmap_engine/mapmd.py:358"
         }
       ],
       "test_exempt": null,
@@ -14108,7 +14119,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4802"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4858"
         },
         {
           "role": "implements",
@@ -14371,7 +14382,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5287"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5343"
         },
         {
           "role": "implements",
@@ -14437,7 +14448,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5010"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5066"
         },
         {
           "role": "implements",
@@ -14500,7 +14511,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5010"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5066"
         },
         {
           "role": "implements",
@@ -14561,7 +14572,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5219"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5275"
         },
         {
           "role": "implements",
@@ -14621,7 +14632,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5163"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5219"
         },
         {
           "role": "implements",
@@ -14817,7 +14828,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 5,
@@ -15411,7 +15422,8 @@
         "REQ-TESTGAPS-1088",
         "REQ-TESTGAPS-1146",
         "REQ-TESTGAPS-1147",
-        "REQ-NEXT-1163"
+        "REQ-NEXT-1163",
+        "REQ-TESTGAPS-1202"
       ],
       "members": [
         {
@@ -15452,7 +15464,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5829"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5885"
         },
         {
           "role": "implements",
@@ -15984,7 +15996,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5829"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5885"
         },
         {
           "role": "implements",
@@ -15992,7 +16004,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:338"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:340"
         },
         {
           "role": "implements",
@@ -16053,7 +16065,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5940"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5996"
         },
         {
           "role": "implements",
@@ -16073,7 +16085,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/testgaps.py:62"
+          "loc": "plugin-full/scripts/reqmap_engine/testgaps.py:74"
         }
       ],
       "test_exempt": null,
@@ -16135,11 +16147,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5997"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6053"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/testgaps.py:89"
+          "loc": "plugin-full/scripts/reqmap_engine/testgaps.py:101"
         },
         {
           "role": "implements",
@@ -16298,6 +16310,77 @@
       ]
     },
     {
+      "id": "REQ-TESTGAPS-1202",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The worklist names an exemption that a test contradicts",
+      "intent": "An exempt requirement leaves every count of missing tests. When a test is linked all the same, the reason has grown too wide, and the cases still without a test are hidden behind it.",
+      "contract": [
+        "`gate --risk` prints an `Exempt, yet tested` bucket: each requirement that is not deprecated, has a `test_exempt` value and at least one `tested-by` member, with how many.",
+        "It is cut and expanded like every other bucket, and is never a gate finding."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - exempt with a test, and exempt without\n  Given  one exempt requirement with a linked test and one without\n  When   the worklist is printed\n  Then   the bucket names the first, with one test, and not the second",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-NEXT-013"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4208"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/testgaps.py:61"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/testgaps.py:118"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 1,
+      "covered": 1,
+      "clarify": [
+        {
+          "rule": "ambiguous-actor",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "clause 2",
+          "quote": "It is cut and expanded like every other bucket, and is never a gate finding.",
+          "question": "Who performs this -- which command or component?",
+          "suggest": "Name the subject the title names, so the clause reads on its own."
+        },
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 2 clauses and 1 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
       "id": "ARCH-OPENPAGE-083",
       "layer": "feature",
       "level": "architecture",
@@ -16362,7 +16445,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 1,
@@ -16417,7 +16500,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:249"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:250"
         },
         {
           "role": "implements",
@@ -16434,7 +16517,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -16502,7 +16585,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 3,
@@ -16530,6 +16613,7 @@
       "contract": [
         "Without `--root`, `--reqs` or `--code`, `sync --open` takes the nearest `requirements/` folder that holds a `_reqlock.json` or a requirement, from the current folder up to the top of the repository. When there is none it takes the only one git tracks below the top, else the one the engine is vendored in. One that the `.reqmapignore` at the top leaves out, such as an example, does not count below the top.",
         "The code is read from the folder under which the paths in `_memberlock.json` exist.",
+        "With `--reqs` alone the lookup starts at that folder, so a command with a full path runs from anywhere.",
         "It prints both folders. With several candidates, or none, it exits 2, says so and writes nothing."
       ],
       "verify": [],
@@ -16569,7 +16653,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 4,
@@ -16579,7 +16663,7 @@
           "rule": "ambiguous-actor",
           "severity": "advisory",
           "basis": "wording",
-          "where": "clause 3",
+          "where": "clause 4",
           "quote": "It prints both folders. With several candidates, or none, it exits 2, says so and writes nothing.",
           "question": "Who performs this -- which command or component?",
           "suggest": "Name the subject the title names, so the clause reads on its own."
@@ -16628,7 +16712,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:293"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:294"
         },
         {
           "role": "implements",
@@ -16645,7 +16729,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -16721,7 +16805,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 1,
@@ -16784,7 +16868,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 1,
@@ -16843,7 +16927,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -17070,7 +17154,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5605"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5661"
         },
         {
           "role": "tested-by",
@@ -17086,11 +17170,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:70"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:82"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:192"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:204"
         },
         {
           "role": "implements",
@@ -17489,11 +17573,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:422"
+          "loc": "plugin-full/scripts/reqmap.py:423"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:443"
+          "loc": "plugin-full/scripts/reqmap.py:444"
         },
         {
           "role": "tested-by",
@@ -17548,7 +17632,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:443"
+          "loc": "plugin-full/scripts/reqmap.py:444"
         },
         {
           "role": "tested-by",
@@ -17957,7 +18041,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 8,
@@ -18469,7 +18553,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:355"
+          "loc": "plugin-full/scripts/reqmap.py:356"
         },
         {
           "role": "tested-by",
@@ -18587,7 +18671,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4926"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4982"
         },
         {
           "role": "implements",
@@ -18639,7 +18723,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4926"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4982"
         },
         {
           "role": "implements",
@@ -18775,7 +18859,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 3,
@@ -19383,7 +19467,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 3,
@@ -19926,7 +20010,8 @@
         "A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]",
         "The page writes the reader's confirmation into the requirement file. [[REQ-REVIEWUI-1190]]",
         "Open questions have a list of their own, each with answers to choose from. [[REQ-REVIEWUI-1197]]",
-        "The page writes the reader's answer under the question it answers. [[REQ-REVIEWUI-1198]]"
+        "The page writes the reader's answer under the question it answers. [[REQ-REVIEWUI-1198]]",
+        "A command the page shows can be copied and run as it stands. [[REQ-REVIEWUI-1203]]"
       ],
       "verify": [],
       "notes": [],
@@ -19953,7 +20038,8 @@
         "REQ-REVIEWUI-1188",
         "REQ-REVIEWUI-1190",
         "REQ-REVIEWUI-1197",
-        "REQ-REVIEWUI-1198"
+        "REQ-REVIEWUI-1198",
+        "REQ-REVIEWUI-1203"
       ],
       "members": [
         {
@@ -19975,6 +20061,10 @@
         {
           "role": "implements",
           "loc": "app/src/next/Changes.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Command.jsx:1"
         },
         {
           "role": "implements",
@@ -20031,7 +20121,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 1,
@@ -20085,7 +20175,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -20145,7 +20235,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -20208,7 +20298,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -20271,7 +20361,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -20334,7 +20424,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 1,
@@ -20403,7 +20493,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -20466,7 +20556,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -20506,7 +20596,7 @@
         "Only the word `draft` on the requirement's own `status:` line becomes `confirmed`. Every other byte stays, line endings included.",
         "A requirement whose text is not the one on the page, or that is no longer a draft, is not written and stays in the list, and the page says why.",
         "Cancelling the folder choice writes nothing and marks nothing.",
-        "Where nothing can write, the page marks nothing and names `sync --open`."
+        "A page from a plain `sync` writes too. Where nothing can write, the page marks nothing, says why, and shows the command that opens it through the engine."
       ],
       "verify": [],
       "notes": [],
@@ -20537,7 +20627,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 4,
@@ -20606,7 +20696,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 2,
@@ -20653,7 +20743,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "app/src/next/confirmFile.js:211"
+          "loc": "app/src/next/confirmFile.js:222"
         }
       ],
       "test_exempt": null,
@@ -20689,6 +20779,78 @@
           "quote": "",
           "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
           "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1203",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The command is whole",
+      "intent": "`reqmap.py sync --open` names no interpreter and no folder, so nobody can run it as shown.",
+      "contract": [
+        "The page shows the command with the interpreter (`python` on Windows, else `python3`), the engine's path, and a button that copies it.",
+        "When the page lies in its own `requirements/` folder, the engine and the requirements are given as full paths in quotes, so the command runs from any folder.",
+        "Elsewhere the engine's path is relative to the repository, and the page says to run it there.",
+        "`_map.html` carries that relative path as `engine_place`, and `_map.json` never does. For an engine outside the repository it carries none, and the page says so."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - a page in its place on Windows\n  Given  `C:\\Work\\My repo\\requirements\\_map.html` and the engine in `scripts/` beside it\n  When   the command is shown\n  Then   it is `python -X utf8 \"C:\\Work\\My repo\\scripts\\reqmap.py\" sync --open --reqs \"C:\\Work\\My repo\\requirements\"`\n\nCASE-2 - a copy of the page, and an engine from elsewhere\n  Given  a copied page, once with the engine's place and once without\n  When   the command is shown\n  Then   the first is relative and says where to run it, and the second says the engine is not here",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "implements",
+          "loc": "app/src/lib/data.js:82"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Command.jsx:2"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:145"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:207"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:160"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 4 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
     },
@@ -20776,7 +20938,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4749"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4805"
         },
         {
           "role": "implements",
@@ -20784,39 +20946,39 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:154"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:156"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:203"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:205"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:223"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:225"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:259"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:261"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:313"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:315"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:320"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:322"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:337"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:339"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:355"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:357"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:387"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:389"
         },
         {
           "role": "implements",
@@ -20845,7 +21007,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 6,
@@ -20891,7 +21053,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4749"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4805"
         },
         {
           "role": "implements",
@@ -20899,15 +21061,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:154"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:156"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:203"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:205"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:387"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:389"
         },
         {
           "role": "implements",
@@ -20980,11 +21142,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:155"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:157"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:388"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:390"
         }
       ],
       "test_exempt": null,
@@ -21059,35 +21221,35 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:125"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:127"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:223"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:225"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:244"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:246"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:259"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:261"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:313"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:315"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:320"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:322"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:337"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:339"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:355"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:357"
         },
         {
           "role": "implements",
@@ -21198,7 +21360,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:116"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:118"
         }
       ],
       "test_exempt": null,
@@ -21512,7 +21674,7 @@
       "risks": [
         {
           "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
       "clauses": 3,
@@ -21600,15 +21762,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:124"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:136"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:153"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:165"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:169"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:181"
         },
         {
           "role": "implements",
@@ -21674,7 +21836,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:169"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:181"
         },
         {
           "role": "implements",
@@ -21770,7 +21932,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:124"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:136"
         }
       ],
       "test_exempt": null,
@@ -22578,11 +22740,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4336"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4392"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5526"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5582"
         },
         {
           "role": "implements",
@@ -22672,7 +22834,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4336"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4392"
         },
         {
           "role": "implements",
@@ -22739,7 +22901,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4336"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4392"
         },
         {
           "role": "implements",
@@ -22811,7 +22973,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4336"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4392"
         },
         {
           "role": "implements",
@@ -22869,7 +23031,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4336"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4392"
         },
         {
           "role": "implements",
@@ -22939,7 +23101,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5526"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5582"
         },
         {
           "role": "implements",
@@ -23233,11 +23395,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5354"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5410"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5376"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5432"
         },
         {
           "role": "implements",
@@ -23587,11 +23749,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5354"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5410"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:5354"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:5410"
         }
       ],
       "test_exempt": null,
@@ -23797,7 +23959,8 @@
         "REQ-SHOW-919",
         "REQ-REVISION-1157",
         "REQ-REVISION-1158",
-        "REQ-REVISION-1159"
+        "REQ-REVISION-1159",
+        "REQ-SHOW-1201"
       ],
       "members": [
         {
@@ -23806,7 +23969,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4163"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4219"
         },
         {
           "role": "tested-by",
@@ -23818,11 +23981,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:11"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:26"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:109"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:148"
         }
       ],
       "test_exempt": null,
@@ -23870,15 +24033,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4163"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4219"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:12"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:27"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:66"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:104"
         },
         {
           "role": "implements",
@@ -23926,11 +24089,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:12"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:27"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:66"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:104"
         }
       ],
       "test_exempt": null,
@@ -23975,15 +24138,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4163"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4219"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:13"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:28"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:109"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:148"
         }
       ],
       "test_exempt": null,
@@ -24237,6 +24400,79 @@
       "clarify": []
     },
     {
+      "id": "REQ-SHOW-1201",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The dossier says how much of a requirement is tested",
+      "intent": "`tested-by: file, line 1` reads like a tested requirement when half of its cases have no test. The worklist counts cases, but only for confirmed requirements without an exemption, and a reader opens the dossier of a draft just when that is unknown.",
+      "contract": [
+        "`gate --show ID` prints how many of the requirement's automatable cases a `# verifies:` tag names, of how many, for how many rules, and the labels of the others. It does so at any status, with or without `test_exempt`. A requirement that owes no code gets no such line.",
+        "When a test is linked and names no case, it prints the tag to add.",
+        "When `test_exempt` has a value and a test is linked, it says so, with the reason. That is advice: no exit code changes.",
+        "The advice for a draft asks to link tests only when none is linked and there is no `test_exempt`. The map gives the same advice.",
+        "`--json` carries the count as `cases` and the contradiction as `exempt_yet_tested`."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - a draft with one case of three tested\n  Given  a draft with three cases, `test_exempt`, and a linked test that names CASE-1\n  When   its dossier is printed\n  Then   it says 1 of 3, names the other two, and says that it is exempt yet tested\n\nCASE-2 - a linked test that names no case\n  Given  a draft with two cases and a `tested-by` line on a file without `verifies:` tags\n  When   its dossier is printed\n  Then   it says 0 of 2 and prints the tag for the first case\n\nCASE-3 - the advice for a draft\n  Given  three drafts: one with a linked test, one with `test_exempt`, one with neither\n  When   each dossier is printed\n  Then   only the third is told to wire its tests",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-SHOW-015"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4163"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:61"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:12"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:75"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:86"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 3,
+      "covered": 3,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 5 clauses and 3 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
       "id": "ARCH-SIMILAR-016",
       "layer": "feature",
       "level": "architecture",
@@ -24298,7 +24534,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4615"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4671"
         },
         {
           "role": "implements",
@@ -24393,7 +24629,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4615"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4671"
         },
         {
           "role": "implements",
@@ -24458,7 +24694,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4615"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4671"
         },
         {
           "role": "implements",
@@ -24536,7 +24772,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4615"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4671"
         },
         {
           "role": "implements",
@@ -24596,7 +24832,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4615"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4671"
         },
         {
           "role": "implements",
@@ -24832,7 +25068,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:295"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:297"
         },
         {
           "role": "implements",
@@ -25785,19 +26021,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:132"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:134"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:146"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:148"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:202"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:214"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:222"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:234"
         },
         {
           "role": "implements",
@@ -25817,7 +26053,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:47"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:63"
         }
       ],
       "test_exempt": null,
@@ -25943,11 +26179,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:118"
+          "loc": "plugin-full/scripts/reqmap_engine/mapdata.py:120"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/model.py:222"
+          "loc": "plugin-full/scripts/reqmap_engine/model.py:234"
         },
         {
           "role": "implements",
@@ -25955,7 +26191,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:13"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:28"
         }
       ],
       "test_exempt": null,
@@ -26283,7 +26519,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6861"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6917"
         },
         {
           "role": "implements",
@@ -27473,7 +27709,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/data.js:91"
+          "loc": "app/src/lib/data.js:94"
         },
         {
           "role": "implements",
@@ -29076,7 +29312,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4534"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4590"
         },
         {
           "role": "implements",
@@ -29137,11 +29373,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4534"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4590"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:60"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:62"
         },
         {
           "role": "implements",
@@ -29210,7 +29446,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:4534"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:4590"
         },
         {
           "role": "implements",
@@ -29352,7 +29588,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:11"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:26"
         },
         {
           "role": "tested-by",
@@ -29512,7 +29748,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/show.py:14"
+          "loc": "plugin-full/scripts/reqmap_engine/show.py:29"
         }
       ],
       "test_exempt": null,
@@ -31557,6 +31793,10 @@
       "ARCH-NEXT-013"
     ],
     [
+      "REQ-TESTGAPS-1202",
+      "ARCH-NEXT-013"
+    ],
+    [
       "ARCH-OPENPAGE-083",
       "SYS-VISUAL-106"
     ],
@@ -31825,6 +32065,10 @@
       "ARCH-REVIEWUI-082"
     ],
     [
+      "REQ-REVIEWUI-1203",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
       "ARCH-ROADMAP-038",
       "SYS-REPORT-105"
     ],
@@ -32010,6 +32254,10 @@
     ],
     [
       "REQ-REVISION-1159",
+      "ARCH-SHOW-015"
+    ],
+    [
+      "REQ-SHOW-1201",
       "ARCH-SHOW-015"
     ],
     [
@@ -34384,7 +34632,7 @@
     },
     {
       "month": "2026-12",
-      "count": 38,
+      "count": 39,
       "first": "2026-12-03",
       "last": "2026-12-27",
       "versions": [
@@ -34425,11 +34673,20 @@
         "v9.2.0",
         "v9.2.1",
         "v9.3.0",
-        "v9.3.1"
+        "v9.3.1",
+        "v9.4.0"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.4.0",
+          "date": "2026-12-27",
+          "headline": "The dossier says how much of a requirement is tested, and the page writes answers without a special build",
+          "body": "**The dossier says how much of a requirement is tested, and the page writes answers without a special build.**\n\n- **`gate --show ID` counts the cases that have a test**, at any status and with `test_exempt` too: `Cases with a test: 1 of 5, for 12 rule(s)`, then the cases without one. A linked test that names no case gets the tag to add. In `--json` it is `cases`.\n- **`test_exempt` beside a linked test is named**, in the dossier and in a new `gate --risk` bucket, `Exempt, yet tested`. It is advice, never an error.\n- **The advice for a draft no longer asks for tests that are linked already.**\n- **A page from a plain `sync` writes confirmations and answers** in Chrome and Edge. Until now it needed `--evidence` and pointed to the server. `_map.html` now holds each requirement's file and a hash of its text; code and tests still only with `--evidence`. Where nothing can write, the page says why.\n- **The command on the page is whole**: interpreter, real path, and a Copy button. `sync --open --reqs FOLDER` works from any folder.\n- A long `sync` in the background prints line by line. Before, its output file stayed empty for as long as the map was being built.\n- Engine `2026-12-27.1`.",
+          "first_commit": "2026-12-27",
+          "last_commit": "2026-12-27"
+        },
         {
           "version": "v9.3.1",
           "date": "2026-12-27",
@@ -35004,30 +35261,38 @@
     }
   ],
   "design": {
-    "files": 178,
-    "clean_files": 162,
-    "score": 91,
+    "files": 179,
+    "clean_files": 161,
+    "score": 90,
     "candidates": {
       "encapsulation": 5,
       "abstraction": 8,
       "inheritance": 0,
       "polymorphism": 0,
-      "standards": 5
+      "standards": 7
     },
     "findings": [
       {
         "pillar": "standards",
         "kind": "line-too-long",
+        "file": "app/src/next/Command.jsx",
+        "line": 24,
+        "name": "Command.jsx",
+        "detail": "1 line(s) wider than 120 columns, first at line 24"
+      },
+      {
+        "pillar": "standards",
+        "kind": "line-too-long",
         "file": "app/src/next/Inbox.jsx",
-        "line": 45,
+        "line": 46,
         "name": "Inbox.jsx",
-        "detail": "3 line(s) wider than 120 columns, first at line 45"
+        "detail": "3 line(s) wider than 120 columns, first at line 46"
       },
       {
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/Inbox.jsx",
-        "line": 129,
+        "line": 130,
         "name": "Inbox",
         "detail": "`Inbox` takes 13 parameters (over 7)"
       },
@@ -35043,7 +35308,7 @@
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/NextApp.jsx",
-        "line": 96,
+        "line": 97,
         "name": "Tray",
         "detail": "`Tray` takes 8 parameters (over 7)"
       },
@@ -35051,17 +35316,25 @@
         "pillar": "abstraction",
         "kind": "long-function",
         "file": "app/src/next/NextApp.jsx",
-        "line": 138,
+        "line": 139,
         "name": "NextApp",
-        "detail": "`NextApp` is 165 lines (over 80)"
+        "detail": "`NextApp` is 163 lines (over 80)"
       },
       {
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/ReqPage.jsx",
-        "line": 199,
+        "line": 200,
         "name": "ReqPage",
         "detail": "`ReqPage` takes 8 parameters (over 7)"
+      },
+      {
+        "pillar": "standards",
+        "kind": "line-too-long",
+        "file": "app/src/next/confirmFile.js",
+        "line": 44,
+        "name": "confirmFile.js",
+        "detail": "1 line(s) wider than 120 columns, first at line 44"
       },
       {
         "pillar": "standards",
@@ -35075,17 +35348,17 @@
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/strings.js",
-        "line": 512,
+        "line": 296,
         "name": "strings.js",
-        "detail": "3 line(s) wider than 120 columns, first at line 512"
+        "detail": "11 line(s) wider than 120 columns, first at line 296"
       },
       {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/text.jsx",
-        "line": 22,
+        "line": 21,
         "name": "text.jsx",
-        "detail": "1 line(s) wider than 120 columns, first at line 22"
+        "detail": "1 line(s) wider than 120 columns, first at line 21"
       },
       {
         "pillar": "abstraction",
@@ -35169,16 +35442,16 @@
     }
   },
   "health": {
-    "score": 91,
-    "total": 430,
-    "scored": 391,
+    "score": 90,
+    "total": 433,
+    "scored": 394,
     "healthy": 356,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 356,
-    "implemented": 381,
-    "tested": 381,
-    "drafts": 35,
+    "implemented": 384,
+    "tested": 384,
+    "drafts": 38,
     "orphans": 0,
     "untested": 2,
     "open_intent": 0,
@@ -35434,6 +35707,27 @@
           "not confirmed",
           "not tested"
         ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1203",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-SHOW-1201",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-TESTGAPS-1202",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
       }
     ],
     "exempt_ids": [
@@ -35499,10 +35793,10 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 244,
-      "tagged_files": 236,
-      "production_files": 195,
-      "drift_files": 115
+      "code_files": 245,
+      "tagged_files": 237,
+      "production_files": 196,
+      "drift_files": 116
     },
     "suggestions": {
       "REQ-REVIEWUI-1198": {

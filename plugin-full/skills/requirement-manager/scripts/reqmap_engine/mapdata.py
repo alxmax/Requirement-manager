@@ -6,7 +6,7 @@ import os, re
 from .acceptance import _acc_blocks, _acc_items
 from .author import NOT_MILESTONE_RE, _parse_todos_from_text
 from .clarify import _clarify_questions, _domain_heads
-from .model import RISK_ADVICE, _area_of, _as_list, _satisfied_by
+from .model import _area_of, _as_list, _satisfied_by, risk_advice
 from .risk import _risk_signals
 from .sections import ACCEPTANCE_LABELS, CONTRACT_LABELS, _from_any, _has_any
 from .text import (
@@ -96,7 +96,9 @@ def _build_map_node(rid, r, used_by, satisfied_by, members, ac_cover):
         "test_exempt": m.get("test_exempt"),
         "milestone": m.get("milestone"),
         "priority": m.get("priority", ""),
-        "risks": [{"signal": s, "advice": RISK_ADVICE[s]}
+        "risks": [{"signal": s, "advice": risk_advice(
+            s, any(x[0] == "tested-by" for x in members.get(rid, [])),
+            bool(m.get("test_exempt")))}
                   for s in _risk_signals(
             {"status": m.get("status", "draft"),
              "layer": m.get("layer", "feature"),

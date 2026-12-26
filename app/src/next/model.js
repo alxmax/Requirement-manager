@@ -30,7 +30,7 @@ export function historyState() {
   return all.length ? all[0].reason || "?" : "";
 }
 
-export const evidenceOf = (id) => EVIDENCE[id] || { code: [], tests: {}, file: "" };
+export const evidenceOf = (id) => ({ code: [], tests: {}, file: "", ...EVIDENCE[id] });
 export const confirmedAt = (id) => (REVISIONS[id] || {}).confirmed || null;
 
 const split = (removed, added) => foldCases(
