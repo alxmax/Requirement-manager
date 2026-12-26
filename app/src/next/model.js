@@ -195,15 +195,17 @@ export function familyOf(r) {
 }
 
 /* ---- handled items, kept between visits ------------------------------------ */
-const STORE = () => "reqmap.review.done." + (REPO || "local");
-export function readDone(items) {
+const STORE = (what) => `reqmap.review.${what}.${REPO || "local"}`;
+/** The kept keys that still name an item of this map: "done" for what the
+ * reader handled, "written" for what is already in the files. */
+export function readKeys(what, items) {
   try {
-    const kept = JSON.parse(window.localStorage.getItem(STORE()) || "[]");
+    const kept = JSON.parse(window.localStorage.getItem(STORE(what)) || "[]");
     const live = new Set(items.map((i) => i.key));
     return Array.isArray(kept) ? kept.filter((k) => live.has(k)) : [];
   } catch { return []; }
 }
-export function storeDone(done) {
-  try { window.localStorage.setItem(STORE(), JSON.stringify(done)); } catch { /* not fatal */ }
+export function storeKeys(what, keys) {
+  try { window.localStorage.setItem(STORE(what), JSON.stringify(keys)); } catch { /* not fatal */ }
 }
 export { coverageOf };

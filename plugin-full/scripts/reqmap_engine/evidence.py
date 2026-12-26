@@ -3,6 +3,7 @@ the code still do this?" - excerpts of the code that implements it and the
 test behind each case. For `_map.html` only: the committed map never carries
 source, and a page that does should be published on purpose.
 """
+import hashlib
 import os
 import re
 
@@ -155,9 +156,16 @@ def _test_name(lines, defs, ln):  # implements: REQ-EVIDENCE-1180
     return ""       # a helper around the tag is not a test: the file is named alone
 
 
+def text_hash(body):  # implements: REQ-EVIDENCE-1189
+    """What the page compares before it writes to the file: the text a reader
+    was shown, whatever the line endings."""
+    text = body.replace("\r\n", "\n").strip()
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
 def evidence_block(code_root, reqs, members, ac_cover):
     # implements: ARCH-EVIDENCE-081
-    """{id: {"file", "code": [{loc, name, text, more, whole}],
+    """{id: {"file", "hash", "code": [{loc, name, text, more, whole}],
     "tests": {case: [{name, loc}]}}}."""
     cache = {}
 
@@ -179,6 +187,7 @@ def evidence_block(code_root, reqs, members, ac_cover):
                 if row not in tests.setdefault(case, []):
                     tests[case].append(row)
         file = os.path.relpath(r["path"], code_root).replace(os.sep, "/")
-        out[rid] = {"file": file, "code": _code(hits, [r["body"]], read),
+        out[rid] = {"file": file, "hash": text_hash(r["body"]),
+                    "code": _code(hits, [r["body"]], read),
                     "tests": tests}
     return out

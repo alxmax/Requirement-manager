@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from reqmap_engine.evidence import evidence_block
+from reqmap_engine.evidence import evidence_block, text_hash
 from reqmap_engine.revisions import requirement_history
 from test_reqmap_revisions import (
     ENGINE, REL, RID, _block, _commit, _page_data, _repo, _run,
@@ -76,6 +76,14 @@ class CaseTests(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1180 @unit
                 "def test_fails(x):\n    assert x\n")
         got = _build({"t.py": text}, cover={"CASE-1": [("t.py", 5)]})["tests"]
         self.assertEqual(got["CASE-1"][0]["name"], "test_fails")
+
+
+class TheTextItWasBuiltFrom(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1189 @unit
+    def test_line_endings_do_not_move_it_and_a_word_does(self):
+        # verifies: REQ-EVIDENCE-1189#CASE-1
+        self.assertEqual(text_hash("\n# A\n\n- one\n"), text_hash("# A\r\n\r\n- one\r\n"))
+        self.assertNotEqual(text_hash("# A\n\n- one\n"), text_hash("# A\n\n- two\n"))
+        self.assertEqual(text_hash("# A\n\n- one\n"), "5ab384f0c0a5f6ae")   # pinned: the page ports it
 
 
 class LastConfirmed(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1181 @integration

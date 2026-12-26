@@ -20,6 +20,7 @@ Every bullet below is binding.
 - Each requirement carries excerpts of the code that implements it. [[REQ-EVIDENCE-1179]]
 - Each case carries the tests that name it. [[REQ-EVIDENCE-1180]]
 - Each history names the last revision a person confirmed. [[REQ-EVIDENCE-1181]]
+- Each requirement carries its file and a hash of the text it was built from. [[REQ-EVIDENCE-1189]]
 
 ## Cases
 CASE-1 - a page for reviewing
@@ -173,3 +174,30 @@ CASE-3 - never confirmed
   Given  a text committed only as draft
   When   its history is read
   Then   it names no confirmed revision
+
+---
+id: REQ-EVIDENCE-1189
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-EVIDENCE-081]
+---
+
+# The page knows which text it was built from
+
+## Description
+> Before the page writes an answer into a file, it has to know the file still says what the
+> reader read.
+
+Every bullet below is binding.
+- `evidence` gives each requirement's file, relative to the code root, and a hash of its text
+  after the frontmatter.
+- The hash is the same for Windows and Unix line endings, and changes with any other edit to
+  that text. A change of status alone does not move it.
+
+## Cases
+CASE-1 - line endings, status and text
+  Given  one text with Unix line endings, the same with Windows ones, and one with a word changed
+  When   each is hashed
+  Then   the first two are equal and the third differs

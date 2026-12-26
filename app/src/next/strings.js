@@ -87,8 +87,6 @@ export const NEXT_RO = {
     "Mai târziu",
   "Nothing else needs you":
     "Nu mai ai nimic de făcut",
-  "Copy the edits below and apply them in the repository.":
-    "Copiază modificările de jos și aplică-le în repository.",
   "{x} changed on {d}. Does the code still do what the text says?":
     "Text schimbat pe {d} ({x}). Codul mai face ce scrie în text?",
   "Nobody has confirmed this one yet. Does the code do what the text says?":
@@ -211,6 +209,28 @@ export const NEXT_RO = {
     "Le-ai confirmat, apoi textul s-a schimbat. Citești doar ce s-a schimbat.",
   "Nobody has confirmed these yet. Read them whole.":
     "Nu le-a confirmat nimeni încă. Le citești întregi.",
+  "To confirm: {x}.":
+    "De confirmat: {x}.",
+  "Write to the files":
+    "Scrie în fișiere",
+  "Written: {x}. Run sync, so the map shows it.":
+    "Scris în fișiere: {x}. Rulează sync, ca să apară și pe hartă.",
+  "Choose the requirements folder once; only the status line changes.":
+    "Alegi o dată folderul requirements; se schimbă doar linia cu statusul.",
+  "Close":
+    "Închide",
+  "Finish below: put your answers in the files.":
+    "Termină mai jos: pune răspunsurile în fișiere.",
+  "The file does not hold this requirement.":
+    "Fișierul nu conține cerința asta.",
+  "Its status is no longer draft.":
+    "Nu mai are statusul draft.",
+  "Its text changed after this page was built. Run sync and read it again.":
+    "Textul s-a schimbat după ce a fost făcută pagina. Rulează sync și citește-l din nou.",
+  "The file is not in the folder you chose.":
+    "Fișierul nu e în folderul ales.",
+  "Choose the requirements folder, the one that holds _map.json.":
+    "Alege folderul requirements, cel în care e _map.json.",
   "Last change":
     "Ultima schimbare",
   "Changes":
@@ -370,8 +390,6 @@ export const NEXT_DE = {
     "Später",
   "Nothing else needs you":
     "Nichts mehr zu tun",
-  "Copy the edits below and apply them in the repository.":
-    "Kopiere die Änderungen unten und wende sie im Repository an.",
   "{x} changed on {d}. Does the code still do what the text says?":
     "Text geändert am {d} ({x}). Macht der Code noch, was dort steht?",
   "Nobody has confirmed this one yet. Does the code do what the text says?":
@@ -494,6 +512,28 @@ export const NEXT_DE = {
     "Du hast sie bestätigt, dann hat sich der Text geändert. Lies nur die Änderung.",
   "Nobody has confirmed these yet. Read them whole.":
     "Noch von niemandem bestätigt. Lies sie ganz.",
+  "To confirm: {x}.":
+    "Zu bestätigen: {x}.",
+  "Write to the files":
+    "In die Dateien schreiben",
+  "Written: {x}. Run sync, so the map shows it.":
+    "Geschrieben: {x}. Führe sync aus, damit die Karte es zeigt.",
+  "Choose the requirements folder once; only the status line changes.":
+    "Wähle einmal den Ordner requirements; nur die Statuszeile ändert sich.",
+  "Close":
+    "Schließen",
+  "Finish below: put your answers in the files.":
+    "Unten abschließen: Antworten in die Dateien schreiben.",
+  "The file does not hold this requirement.":
+    "Die Datei enthält diese Anforderung nicht.",
+  "Its status is no longer draft.":
+    "Ihr Status ist nicht mehr draft.",
+  "Its text changed after this page was built. Run sync and read it again.":
+    "Der Text wurde nach dem Erstellen dieser Seite geändert. Führe sync aus und lies ihn neu.",
+  "The file is not in the folder you chose.":
+    "Die Datei ist nicht im gewählten Ordner.",
+  "Choose the requirements folder, the one that holds _map.json.":
+    "Wähle den Ordner requirements, in dem _map.json liegt.",
   "Last change":
     "Letzte Änderung",
   "Changes":

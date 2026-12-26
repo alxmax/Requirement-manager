@@ -5,6 +5,7 @@
  * that are reused as they are. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { REQUIREMENTS, REQ_BY_ID } from "../lib/data.js";
+import { Icon } from "../lib/icons.jsx";
 import { searchRequirements } from "../lib/search.js";
 import { readTheme, storeTheme } from "../lib/theme.js";
 import { ProblemsView, computeProblems } from "../views/ProblemsView.jsx";
@@ -19,7 +20,8 @@ import { ReqPage, Status } from "./ReqPage.jsx";
 import {
   LISTS, nameOf, REUSED, SearchField, Sidebar, TabBar,
 } from "./Menu.jsx";
-import { evidenceOf, inboxItems, readDone, storeDone } from "./model.js";
+import { canConfirm, confirmAll } from "./confirmFile.js";
+import { evidenceOf, inboxItems, readKeys, storeKeys } from "./model.js";
 import "./next.css";
 
 const REQ_RE = /^#\/req\/([A-Za-z0-9][A-Za-z0-9_.-]*)$/;
@@ -86,25 +88,59 @@ function Results({ q, open, mine, field }) {
   );
 }
 
-function Tray({ items, done, undo, copy }) {
+const isDraft = (i) => i.g === "edited" || i.g === "fresh";
+
+/** What the reader agreed to and is not in the files yet, and what became of
+ * the last write. */
+function Tray({ items, done, written, undo, copy, wrote }) {
   const { t, count } = useWords();
   const [copied, setCopied] = useState(0);
-  if (!done.length) return null;
-  const mine = done.map((k) => items.find((i) => i.key === k)).filter(Boolean);
-  const sure = mine.filter((i) => i.g === "edited" || i.g === "fresh");
-  const text = mine.map((i) => (sure.includes(i)
+  const [out, setOut] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const mine = done.filter((k) => !written.includes(k))
+    .map((k) => items.find((i) => i.key === k)).filter(Boolean);
+  const sure = mine.filter(isDraft);
+  const direct = sure.length > 0 && sure.every((i) => canConfirm(i.id));
+  if (!mine.length && !out) return null;
+  const text = mine.map((i) => (isDraft(i)
     ? `- ${evidenceOf(i.id).file || i.id}: set \`status: confirmed\` on ${i.id}`
     : `- ${i.id}: ${i.todo}`)).join("\n");
+  const write = async () => {
+    setBusy(true);
+    try {
+      const res = await confirmAll(sure.map((i) => i.id));
+      wrote(sure.filter((i) => res.written.includes(i.id)).map((i) => i.key));
+      setOut(res);
+    } catch (e) {
+      setOut(e.name === "AbortError" ? null
+        : { written: [], refused: [{ id: "", why: String(e.message || e) }] });
+    }
+    setBusy(false);
+  };
   return (
     <footer className="nx-tray">
-      <span>{sure.length
-        ? t("To confirm: {x}. This page cannot write files, so copy the edits and apply them.",
-          { x: count(sure.length, "requirement") })
-        : t("Nothing confirmed yet, {n} on your list.", { n: mine.length })}</span>
-      <button type="button" className="nx-btn" onClick={undo}>{t("Undo last")}</button>
-      <button type="button" className="nx-btn nx-light"
-        onClick={() => { copy(text); setCopied(done.length); }}>
-        {copied === done.length ? t("Copied") : t("Copy the edits")}</button>
+      <div>
+        {out && out.written.length > 0 && <p><Icon name="check" size={16} stroke={2.5} />{" "}
+          {t("Written: {x}. Run sync, so the map shows it.",
+            { x: count(out.written.length, "requirement") })}</p>}
+        {out && out.refused.map((r) => <p key={r.id} className="nx-refused">
+          <b>{r.id}</b> {t(r.why)}</p>)}
+        {mine.length > 0 && <p>{!sure.length
+          ? t("Nothing confirmed yet, {n} on your list.", { n: mine.length })
+          : direct ? t("To confirm: {x}.", { x: count(sure.length, "requirement") })
+            : t("To confirm: {x}. This page cannot write files, so copy the edits and apply them.",
+              { x: count(sure.length, "requirement") })}</p>}
+      </div>
+      {mine.length > 0 && <button type="button" className="nx-btn" onClick={undo}>
+        {t("Undo last")}</button>}
+      {mine.length > 0 && <button type="button" className={"nx-btn" + (direct ? "" : " nx-light")}
+        onClick={() => { copy(text); setCopied(mine.length); }}>
+        {copied === mine.length ? t("Copied") : t("Copy the edits")}</button>}
+      {direct && <button type="button" className="nx-btn nx-light" disabled={busy}
+        title={t("Choose the requirements folder once; only the status line changes.")}
+        onClick={write}>{t("Write to the files")}</button>}
+      {!mine.length && <button type="button" className="nx-btn" onClick={() => setOut(null)}>
+        {t("Close")}</button>}
     </footer>
   );
 }
@@ -122,16 +158,16 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   // the menu keeps marking the list a requirement was opened from
   const home = useRef(route.view === "req" ? "all" : route.view);
   if (route.view !== "req") home.current = route.view;
-  const [done, setDone] = useState(() => readDone(items));
-  const [sel, setSel] = useState(
-    () => (items.find((i) => !readDone(items).includes(i.key)) || {}).key);
+  const [done, setDone] = useState(() => readKeys("done", items));
+  const [written, setWritten] = useState(() => readKeys("written", items));
+  const [sel, setSel] = useState((items.find((i) => !done.includes(i.key)) || {}).key);
   const [detail, setDetail] = useState(false);
   const [theme, setTheme] = useState(readTheme);
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  const keepDone = (next) => { setDone(next); storeDone(next); };
+  const keepDone = (next) => { setDone(next); storeKeys("done", next); };
   const after = (key, gone) => {
     const at = items.findIndex((i) => i.key === key);
     const g = LISTS[home.current] && LISTS[home.current].g;
@@ -146,10 +182,18 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
     else go(LISTS[home.current] ? home.current : "inbox");
   };
   const pick = (key) => {
+    if (written.includes(key)) { open(items.find((i) => i.key === key).id); return; }
     if (done.includes(key)) keepDone(done.filter((k) => k !== key));
     setSel(key);
   };
-  const undo = () => { setSel(done[done.length - 1]); keepDone(done.slice(0, -1)); };
+  const undo = () => {
+    const last = done.filter((k) => !written.includes(k)).pop();
+    setSel(last); keepDone(done.filter((k) => k !== last));
+  };
+  const wrote = (keys) => {
+    const next = [...written, ...keys];
+    setWritten(next); storeKeys("written", next);
+  };
   const open = (id) => { setQ(""); go("req/" + id); };
   const draftOf = (id) => items.find((i) => i.id === id && (i.g === "edited" || i.g === "fresh"));
   const mine = (r) => { const i = draftOf(r.id); return !!i && done.includes(i.key); };
@@ -167,7 +211,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
     first={() => { const h = find(q)[0]; if (h) open(h.r.id); }} />;
 
   return (
-    <div className={"nx" + (done.length ? " has-tray" : "") + (menu ? " has-menu" : "")}>
+    <div className={"nx" + (done.length > written.length ? " has-tray" : "") + (menu ? " has-menu" : "")}>
       <Sidebar at={searching ? null : view === "req" ? home.current : view} go={move}
         left={left} search={field(false)} theme={theme} classic={classic} shown={menu}
         flip={() => {
@@ -176,7 +220,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
         }} />
       <div className="nx-main">
         {searching && <Results q={q} open={open} mine={mine} field={field(view === "search")} />}
-        {!searching && LISTS[view] && <Inbox key={view} items={list} done={done} sel={cur}
+        {!searching && LISTS[view] && <Inbox key={view} items={list} done={done} written={written} sel={cur}
           title={only ? LISTS[view].name : null} g={only}
           detail={detail} setDetail={setDetail} pick={pick} agree={agree} open={open}
           later={() => { setSel(after(cur, done)); window.scrollTo(0, 0); }} />}
@@ -194,7 +238,8 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
           {view === "report" && <ReportView openSpec={open} />}
           {view === "commands" && <CommandsView />}
         </div>}
-        {!REUSED.includes(view) && <Tray items={items} done={done} undo={undo} copy={copy} />}
+        {!REUSED.includes(view) && <Tray items={items} done={done}
+          written={written} undo={undo} copy={copy} wrote={wrote} />}
       </div>
       <TabBar at={searching ? "search" : view === "req" ? home.current : view} go={move}
         left={left} menu={menu} setMenu={setMenu} />

@@ -246,7 +246,10 @@
 
 /* tray, reused views, the way back */
 .nx-tray { position: sticky; bottom: 0; z-index: 10; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px var(--nx-pad); background: var(--nx-ink); color: var(--nx-on-ink); border-top: 1px solid var(--border); }
-.nx-tray span { flex: 1 1 260px; }
+.nx-tray > div { flex: 1 1 260px; }
+.nx-tray .ico { vertical-align: -3px; }
+.nx-tray button:disabled { opacity: .6; }
+.nx-refused { color: var(--amber-400); }
 .nx-tray .nx-btn { min-height: 44px; border-color: var(--ink-3); }
 .nx-tray .nx-btn:hover { background: color-mix(in oklch, var(--nx-on-ink) 14%, transparent); }
 .nx .nx-tray .nx-light, .nx .nx-tray .nx-light:hover { background: var(--nx-on-ink); color: var(--nx-ink); font-weight: 600; }

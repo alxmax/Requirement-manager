@@ -23,6 +23,7 @@ Every bullet below is binding.
 - The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]
 - Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]
 - A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]
+- The page writes the reader's confirmation into the requirement file. [[REQ-REVIEWUI-1190]]
 
 ## Cases
 CASE-1 - it opens on the inbox
@@ -48,8 +49,8 @@ satisfies: [ARCH-REVIEWUI-082]
 Every bullet below is binding.
 - The groups come in this order: what stops the gate, drafts whose text changed since they
   were confirmed, drafts nobody confirmed, then missing tests and open questions.
-- Agreeing marks the item handled and opens the next one; nothing is written to a file. The
-  page gives the edits to apply as text to copy.
+- Agreeing marks the item handled and opens the next one. Nothing is written until the
+  reader says so.
 - When git has no history to read, the page gives the reason and says nothing about what was
   confirmed.
 - A handled item stays handled on the next visit until its text changes again.
@@ -256,3 +257,46 @@ CASE-2 - the case adds an example
   Given  an edited rule and an edited case with Given, When and Then
   When   the change is shown
   Then   both show, the case under its own heading with its three steps apart
+
+---
+id: REQ-REVIEWUI-1190
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The page writes the answer, for the text that was read
+
+## Description
+> Copying a status line by hand after reading is a chore that loses answers. The page can
+> write it, but an answer holds only for the text the reader saw, so a file that moved on
+> since is left alone.
+
+Every bullet below is binding.
+- After agreeing, the reader writes every answer at once with one button. The browser asks for
+  the requirements folder once per page, and a folder without `_map.json` is refused.
+- Only the word `draft` on the requirement's own `status:` line becomes `confirmed`. Every
+  other byte stays, line endings included.
+- A requirement whose text is not the one on the page, or that is no longer a draft, is not
+  written, and the page says why. The others are still written.
+- Cancelling the folder choice writes nothing and keeps the answers.
+- A browser that cannot write, and a page built without `--evidence`, offer the edits as text
+  to copy.
+
+## Cases
+CASE-1 - one of two in a file
+  Given  a file with two drafts and Windows line endings
+  When   the second is confirmed
+  Then   only the second's status changes and every line ending is kept
+
+CASE-2 - the text moved on
+  Given  a draft whose file was edited after the page was built
+  When   it is confirmed
+  Then   the file is unchanged and the page says to run `sync` and read it again
+
+CASE-3 - a wrong folder, then a cancelled choice
+  Given  two confirmations waiting
+  When   the reader picks a folder without `_map.json`, then cancels the next choice
+  Then   nothing is written either time

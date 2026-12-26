@@ -21,6 +21,7 @@ import "./smoke/modules.jsx";
 import "./smoke/keys.jsx";
 import "./smoke/review.jsx";
 import { bugFileChecks } from "./smoke/bugs.jsx";
+import { confirmChecks } from "./smoke/confirm.jsx";
 
-// The one async part: `saveBug` awaits its folder handle.
-bugFileChecks().then(finish);
+// The async parts: each awaits a folder handle.
+bugFileChecks().then(confirmChecks).then(finish);

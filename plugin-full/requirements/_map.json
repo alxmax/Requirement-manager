@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-26.2",
+  "engine_version": "2026-12-26.3",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -8741,7 +8741,8 @@
         "`sync --evidence` fills `_map.html` for reviewing, and never the committed map. [[REQ-EVIDENCE-1178]]",
         "Each requirement carries excerpts of the code that implements it. [[REQ-EVIDENCE-1179]]",
         "Each case carries the tests that name it. [[REQ-EVIDENCE-1180]]",
-        "Each history names the last revision a person confirmed. [[REQ-EVIDENCE-1181]]"
+        "Each history names the last revision a person confirmed. [[REQ-EVIDENCE-1181]]",
+        "Each requirement carries its file and a hash of the text it was built from. [[REQ-EVIDENCE-1189]]"
       ],
       "verify": [],
       "notes": [],
@@ -8765,7 +8766,8 @@
         "REQ-EVIDENCE-1178",
         "REQ-EVIDENCE-1179",
         "REQ-EVIDENCE-1180",
-        "REQ-EVIDENCE-1181"
+        "REQ-EVIDENCE-1181",
+        "REQ-EVIDENCE-1189"
       ],
       "members": [
         {
@@ -8774,7 +8776,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:159"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:167"
         },
         {
           "role": "implements",
@@ -8836,7 +8838,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:108"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:116"
         }
       ],
       "test_exempt": null,
@@ -8886,15 +8888,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:44"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:45"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:89"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:90"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:115"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:116"
         }
       ],
       "test_exempt": null,
@@ -8942,7 +8944,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:145"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:146"
         }
       ],
       "test_exempt": null,
@@ -8996,7 +8998,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:81"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:89"
         },
         {
           "role": "implements",
@@ -9023,6 +9025,73 @@
           "quote": "",
           "question": "3 of 3 Given lines open on the same word (\"text\"). Do the cases cover the other kinds of input a caller can supply?",
           "suggest": "Read the Givens in context: a repeated word need not be a repeated kind of input. Add a case from the caller's side only if a kind is missing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-EVIDENCE-1189",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The page knows which text it was built from",
+      "intent": "Before the page writes an answer into a file, it has to know the file still says what the reader read.",
+      "contract": [
+        "`evidence` gives each requirement's file, relative to the code root, and a hash of its text after the frontmatter.",
+        "The hash is the same for Windows and Unix line endings, and changes with any other edit to that text. A change of status alone does not move it."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - line endings, status and text\n  Given  one text with Unix line endings, the same with Windows ones, and one with a word changed\n  When   each is hashed\n  Then   the first two are equal and the third differs",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-EVIDENCE-081"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:81"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:159"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 1,
+      "covered": 1,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 2 clauses and 1 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        },
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
         }
       ]
     },
@@ -19209,7 +19278,8 @@
         "Every requirement is reachable by area, with drafts and retired ones visible at a glance. [[REQ-REVIEWUI-1185]]",
         "The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]",
         "Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]",
-        "A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]"
+        "A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]",
+        "The page writes the reader's confirmation into the requirement file. [[REQ-REVIEWUI-1190]]"
       ],
       "verify": [],
       "notes": [],
@@ -19233,7 +19303,8 @@
         "REQ-REVIEWUI-1185",
         "REQ-REVIEWUI-1186",
         "REQ-REVIEWUI-1187",
-        "REQ-REVIEWUI-1188"
+        "REQ-REVIEWUI-1188",
+        "REQ-REVIEWUI-1190"
       ],
       "members": [
         {
@@ -19271,6 +19342,10 @@
         {
           "role": "implements",
           "loc": "app/src/next/Shell.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/confirmFile.js:1"
         },
         {
           "role": "implements",
@@ -19316,7 +19391,7 @@
       "intent": "A count of signals is not a list of work. The inbox keeps what a person has to read or decide, and says why each one is there.",
       "contract": [
         "The groups come in this order: what stops the gate, drafts whose text changed since they were confirmed, drafts nobody confirmed, then missing tests and open questions.",
-        "Agreeing marks the item handled and opens the next one; nothing is written to a file. The page gives the edits to apply as text to copy.",
+        "Agreeing marks the item handled and opens the next one. Nothing is written until the reader says so.",
         "When git has no history to read, the page gives the reason and says nothing about what was confirmed.",
         "A handled item stays handled on the next visit until its text changes again."
       ],
@@ -19757,6 +19832,67 @@
           "quote": "",
           "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
           "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1190",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The page writes the answer, for the text that was read",
+      "intent": "Copying a status line by hand after reading is a chore that loses answers. The page can write it, but an answer holds only for the text the reader saw, so a file that moved on since is left alone.",
+      "contract": [
+        "After agreeing, the reader writes every answer at once with one button. The browser asks for the requirements folder once per page, and a folder without `_map.json` is refused.",
+        "Only the word `draft` on the requirement's own `status:` line becomes `confirmed`. Every other byte stays, line endings included.",
+        "A requirement whose text is not the one on the page, or that is no longer a draft, is not written, and the page says why. The others are still written.",
+        "Cancelling the folder choice writes nothing and keeps the answers.",
+        "A browser that cannot write, and a page built without `--evidence`, offer the edits as text to copy."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - one of two in a file\n  Given  a file with two drafts and Windows line endings\n  When   the second is confirmed\n  Then   only the second's status changes and every line ending is kept\n\nCASE-2 - the text moved on\n  Given  a draft whose file was edited after the page was built\n  When   it is confirmed\n  Then   the file is unchanged and the page says to run `sync` and read it again\n\nCASE-3 - a wrong folder, then a cancelled choice\n  Given  two confirmations waiting\n  When   the reader picks a folder without `_map.json`, then cancels the next choice\n  Then   nothing is written either time",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/confirm.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/confirmFile.js:2"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 3,
+      "covered": 3,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 5 clauses and 3 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
     },
@@ -30212,6 +30348,10 @@
       "ARCH-EVIDENCE-081"
     ],
     [
+      "REQ-EVIDENCE-1189",
+      "ARCH-EVIDENCE-081"
+    ],
+    [
       "ARCH-EXTRACT-008",
       "SYS-READ-103"
     ],
@@ -30829,6 +30969,10 @@
     ],
     [
       "REQ-REVIEWUI-1188",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
+      "REQ-REVIEWUI-1190",
       "ARCH-REVIEWUI-082"
     ],
     [
@@ -33989,8 +34133,8 @@
     }
   ],
   "design": {
-    "files": 172,
-    "clean_files": 160,
+    "files": 173,
+    "clean_files": 161,
     "score": 93,
     "candidates": {
       "encapsulation": 3,
@@ -34001,20 +34145,20 @@
     },
     "findings": [
       {
+        "pillar": "standards",
+        "kind": "line-too-long",
+        "file": "app/src/next/Inbox.jsx",
+        "line": 39,
+        "name": "Inbox.jsx",
+        "detail": "3 line(s) wider than 120 columns, first at line 39"
+      },
+      {
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/Inbox.jsx",
         "line": 129,
         "name": "Inbox",
-        "detail": "`Inbox` takes 11 parameters (over 7)"
-      },
-      {
-        "pillar": "standards",
-        "kind": "line-too-long",
-        "file": "app/src/next/Inbox.jsx",
-        "line": 155,
-        "name": "Inbox.jsx",
-        "detail": "1 line(s) wider than 120 columns, first at line 155"
+        "detail": "`Inbox` takes 12 parameters (over 7)"
       },
       {
         "pillar": "encapsulation",
@@ -34028,17 +34172,17 @@
         "pillar": "abstraction",
         "kind": "long-function",
         "file": "app/src/next/NextApp.jsx",
-        "line": 116,
+        "line": 152,
         "name": "NextApp",
-        "detail": "`NextApp` is 88 lines (over 80)"
+        "detail": "`NextApp` is 97 lines (over 80)"
       },
       {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/strings.js",
-        "line": 454,
+        "line": 472,
         "name": "strings.js",
-        "detail": "3 line(s) wider than 120 columns, first at line 454"
+        "detail": "3 line(s) wider than 120 columns, first at line 472"
       },
       {
         "pillar": "abstraction",
@@ -34115,15 +34259,15 @@
   },
   "health": {
     "score": 94,
-    "total": 417,
-    "scored": 378,
+    "total": 419,
+    "scored": 380,
     "healthy": 356,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 356,
-    "implemented": 368,
-    "tested": 369,
-    "drafts": 22,
+    "implemented": 370,
+    "tested": 371,
+    "drafts": 24,
     "orphans": 0,
     "untested": 1,
     "open_intent": 0,
@@ -34192,6 +34336,13 @@
       },
       {
         "id": "REQ-EVIDENCE-1181",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-EVIDENCE-1189",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -34287,6 +34438,13 @@
         "why": [
           "not confirmed"
         ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1190",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
       }
     ],
     "exempt_ids": [
@@ -34352,9 +34510,9 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 236,
-      "tagged_files": 228,
-      "production_files": 189,
+      "code_files": 238,
+      "tagged_files": 230,
+      "production_files": 190,
       "drift_files": 113
     },
     "suggestions": {},

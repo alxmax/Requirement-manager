@@ -17,7 +17,7 @@ const GROUPS = [
   ["loose", "Loose ends", "Missing tests, and questions only you can answer."],
 ];
 
-function Group({ title, sub, items, sel, done, pick }) {
+function Group({ title, sub, items, sel, done, written, pick }) {
   const { t, day } = useWords();
   const at = items.findIndex((i) => i.key === sel);
   const [all, setAll] = useState(!title);
@@ -36,7 +36,7 @@ function Group({ title, sub, items, sel, done, pick }) {
               onClick={() => pick(i.key)}>
               <span className="nx-row-t">{i.r ? <Title r={i.r} /> : i.id}</span>
               <span className="nx-row-m">
-                {over ? t("Done") : i.meta ? t(i.meta) : i.date ? day(i.date, true) : ""}
+                {written.includes(i.key) ? t("Confirmed") : over ? t("Done") : i.meta ? t(i.meta) : i.date ? day(i.date, true) : ""}
               </span>
             </button>
           );
@@ -126,7 +126,7 @@ function Card({ item, open, agree, later, back }) {
   );
 }
 
-export function Inbox({ title: name, g: only, items, done, sel, detail, setDetail, pick, agree, later, open }) {
+export function Inbox({ title: name, g: only, items, done, written, sel, detail, setDetail, pick, agree, later, open }) {
   const { t, count, day } = useWords();
   const left = items.filter((i) => !done.includes(i.key)).length;
   const now = items.find((i) => i.key === sel && !done.includes(i.key));
@@ -163,7 +163,7 @@ export function Inbox({ title: name, g: only, items, done, sel, detail, setDetai
             return list.length > 0 && (
               <Group key={g} title={name ? null : plain ? "Drafts to read" : title}
                 sub={plain ? "Read the text, then the code." : sub}
-                items={list} sel={now ? sel : null} done={done}
+                items={list} sel={now ? sel : null} done={done} written={written}
                 pick={(k) => { pick(k); setDetail(true); }} />);
           })}
         </div>
@@ -172,8 +172,8 @@ export function Inbox({ title: name, g: only, items, done, sel, detail, setDetai
               later={later} back={() => setDetail(false)} />
           : <article className="nx-card nx-card-main nx-empty">
               <h2 className="nx-h2">{t("Nothing else needs you")}</h2>
-              {done.length > 0 && <p className="nx-why">
-                {t("Copy the edits below and apply them in the repository.")}</p>}
+              {done.length > written.length && <p className="nx-why">
+                {t("Finish below: put your answers in the files.")}</p>}
             </article>}
       </div>
     </main>

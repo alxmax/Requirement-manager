@@ -1,8 +1,8 @@
 ---
-engine: 2026-12-26.2
-nodes: 417
+engine: 2026-12-26.3
+nodes: 419
 edges: 137
-design pass-rate: 93% (160/172 source files without a design candidate)
+design pass-rate: 93% (161/173 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -198,6 +198,7 @@ graph LR
     REQ_EVIDENCE_1179["An excerpt is the code the requirement is about<br><small>REQ-EVIDENCE-1179</small>"]
     REQ_EVIDENCE_1180["A case names its tests<br><small>REQ-EVIDENCE-1180</small>"]
     REQ_EVIDENCE_1181["The history knows what was last confirmed<br><small>REQ-EVIDENCE-1181</small>"]
+    REQ_EVIDENCE_1189["The page knows which text it was built from<br><small>REQ-EVIDENCE-1189</small>"]
     REQ_EXTRACT_849["Which files draft walks<br><small>REQ-EXTRACT-849</small>"]
     REQ_EXTRACT_850["Writing one draft proposal per file<br><small>REQ-EXTRACT-850</small>"]
     REQ_EXTRACT_851["Scoring risk and capturing an authoring hint<br><small>REQ-EXTRACT-851</small>"]
@@ -320,6 +321,7 @@ graph LR
     REQ_REVIEWUI_1186["The classic viewer stays one click away<br><small>REQ-REVIEWUI-1186</small>"]
     REQ_REVIEWUI_1187["The menu is always in view<br><small>REQ-REVIEWUI-1187</small>"]
     REQ_REVIEWUI_1188["A rule and its case are told apart<br><small>REQ-REVIEWUI-1188</small>"]
+    REQ_REVIEWUI_1190["The page writes the answer, for the text that was read<br><small>REQ-REVIEWUI-1190</small>"]
     REQ_ROADMAP_907["A behind roadmap and an unversioned heading, both read-only<br><small>REQ-ROADMAP-907</small>"]
     REQ_ROADMAP_983["The roadmap can also be ahead of the requirements<br><small>REQ-ROADMAP-983</small>"]
     REQ_ROADMAP_998["ROADMAP.md: the horizon plan, and the two claims in it that can be checked<br><small>REQ-ROADMAP-998</small>"]
@@ -692,8 +694,8 @@ graph LR
   ARCH_EVIDENCE_081["The page can carry the code and the tests behind each requirement<br><small>ARCH-EVIDENCE-081</small>"]
   f_plugin_full_scripts_test_reqmap_evidence_py_1["plugin-full/scripts/test_reqmap_evidence.py:1"]
   ARCH_EVIDENCE_081 -->|tested-by| f_plugin_full_scripts_test_reqmap_evidence_py_1
-  f_plugin_full_scripts_reqmap_engine_evidence_py_159["plugin-full/scripts/reqmap_engine/evidence.py:159"]
-  ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_evidence_py_159
+  f_plugin_full_scripts_reqmap_engine_evidence_py_167["plugin-full/scripts/reqmap_engine/evidence.py:167"]
+  ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_evidence_py_167
   f_plugin_full_scripts_reqmap_engine_mapcmd_py_50["plugin-full/scripts/reqmap_engine/mapcmd.py:50"]
   ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_50
   f_plugin_full_scripts_reqmap_engine_mapjson_py_158["plugin-full/scripts/reqmap_engine/mapjson.py:158"]
@@ -966,6 +968,8 @@ graph LR
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_ReqPage_jsx_1
   f_app_src_next_Shell_jsx_1["app/src/next/Shell.jsx:1"]
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_Shell_jsx_1
+  f_app_src_next_confirmFile_js_1["app/src/next/confirmFile.js:1"]
+  ARCH_REVIEWUI_082 -->|implements| f_app_src_next_confirmFile_js_1
   f_app_src_next_diff_js_1["app/src/next/diff.js:1"]
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_diff_js_1
   f_app_src_next_model_js_1["app/src/next/model.js:1"]
@@ -1323,7 +1327,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>75 caps</small>"]
-  a_REQ["REQ<br><small>332 caps</small>"]
+  a_REQ["REQ<br><small>334 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1349,6 +1353,7 @@ graph LR
     REQ_EVIDENCE_1179["An excerpt is the code the requirement is about<br><small>REQ-EVIDENCE-1179</small><br>unreviewed"]
     REQ_EVIDENCE_1180["A case names its tests<br><small>REQ-EVIDENCE-1180</small><br>unreviewed"]
     REQ_EVIDENCE_1181["The history knows what was last confirmed<br><small>REQ-EVIDENCE-1181</small><br>unreviewed"]
+    REQ_EVIDENCE_1189["The page knows which text it was built from<br><small>REQ-EVIDENCE-1189</small><br>unreviewed"]
     REQ_INIT_860["Scaffolding the requirements folder and a starter .reqmapignore<br><small>REQ-INIT-860</small><br>unreviewed"]
     REQ_MAPUNTRACKED_1175["The map may stay out of git<br><small>REQ-MAPUNTRACKED-1175</small><br>unreviewed"]
     REQ_MEMBERDRIFT_879["The member-hash sidecar<br><small>REQ-MEMBERDRIFT-879</small><br>unreviewed"]
@@ -1362,6 +1367,7 @@ graph LR
     REQ_REVIEWUI_1186["The classic viewer stays one click away<br><small>REQ-REVIEWUI-1186</small><br>unreviewed"]
     REQ_REVIEWUI_1187["The menu is always in view<br><small>REQ-REVIEWUI-1187</small><br>unreviewed"]
     REQ_REVIEWUI_1188["A rule and its case are told apart<br><small>REQ-REVIEWUI-1188</small><br>unreviewed"]
+    REQ_REVIEWUI_1190["The page writes the answer, for the text that was read<br><small>REQ-REVIEWUI-1190</small><br>unreviewed"]
     REQ_PLANOVERDUE_1177["A planned version past its due date is reported<br><small>REQ-PLANOVERDUE-1177</small><br>unreviewed"]
   end
   style ARCH_EVIDENCE_081 fill:#fff3cd,stroke:#a66,color:#630
@@ -1369,6 +1375,7 @@ graph LR
   style REQ_EVIDENCE_1179 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_EVIDENCE_1180 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_EVIDENCE_1181 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_EVIDENCE_1189 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_INIT_860 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_MAP_007 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MAPUNTRACKED_1175 fill:#fff3cd,stroke:#a66,color:#630
@@ -1385,6 +1392,7 @@ graph LR
   style REQ_REVIEWUI_1186 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1187 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1188 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_REVIEWUI_1190 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_ROADMAP_038 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_PLANOVERDUE_1177 fill:#fff3cd,stroke:#a66,color:#630
 ```
@@ -1398,6 +1406,7 @@ graph LR
 | REQ-EVIDENCE-1179 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-EVIDENCE-1180 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-EVIDENCE-1181 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-EVIDENCE-1189 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-INIT-860 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-MAP-007 | draft | 43 | 11 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MAPUNTRACKED-1175 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
@@ -1406,7 +1415,7 @@ graph LR
 | ARCH-RELEASE-072 | draft | 11 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RELEASEREADY-1176 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
-| ARCH-REVIEWUI-082 | draft | 14 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-REVIEWUI-082 | draft | 15 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1182 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1183 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1184 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
@@ -1414,5 +1423,6 @@ graph LR
 | REQ-REVIEWUI-1186 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1187 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1188 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-REVIEWUI-1190 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-ROADMAP-038 | draft | 21 | 2 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-PLANOVERDUE-1177 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
