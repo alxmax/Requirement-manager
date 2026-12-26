@@ -120,11 +120,22 @@
 .nx-raised { background: var(--bg-raised); display: flex; flex-direction: column; gap: 14px; }
 
 /* changes */
-.nx-changes { display: flex; flex-direction: column; gap: 12px; }
+.nx-changes { display: flex; flex-direction: column; gap: 18px; }
+.nx-changes h4 { margin-bottom: 8px; }
+.nx-changes h4 span { font-weight: 400; color: var(--fg-muted); }
+.nx-changes h4 span::before { content: "· "; }
 .nx-box { border: 1px solid var(--border); border-radius: var(--radius-2); overflow: hidden; }
 .nx-line { display: flex; gap: 14px; padding: 12px 16px; }
 .nx-line + .nx-line { border-top: 1px solid var(--border-soft); }
-.nx-tag { flex: none; width: 64px; font-size: 13px; line-height: 1.8; font-weight: 600; color: var(--fg-muted); }
+.nx-tag { flex: none; width: 72px; font-size: 13px; line-height: 1.8; font-weight: 600; color: var(--fg-muted); }
+.nx-tag b { display: block; color: var(--fg); }
+.nx-case-t, .nx-step, .nx-proof { display: block; }
+.nx-step { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
+.nx-step b { font-weight: 400; color: var(--fg-muted); }
+.nx-also { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); font-size: 14px; color: var(--fg-secondary); }
+.nx-proof { display: flex; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--fg-muted); }
+.nx-also .nx-proof { margin-top: 4px; }
+.nx-proof .ico { flex: none; margin-top: 3px; }
 .nx-num { flex: none; min-width: 20px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
 .nx-text { min-width: 0; max-width: 84ch; overflow-wrap: anywhere; }
 .nx-added .nx-tag, .nx-new .nx-tag { color: var(--cov-tested); }

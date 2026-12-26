@@ -45,11 +45,15 @@ def _definition_at(lines, defs, at):  # implements: REQ-EVIDENCE-1179
     """Index of the definition the tag on line index `at` speaks for: the one
     it sits on or right above, else the one around it. None for a tag at the
     top of a file, which speaks for the whole file."""
-    j = at
-    while j < len(lines) and (not lines[j].strip() or _COMMENT_RE.match(lines[j])
-                              or lines[j].lstrip().startswith("@")):
+    j, opened = at, 0
+    while j < len(lines):       # comments, and decorators over any number of lines
+        s = lines[j]
+        if opened or s.lstrip().startswith("@"):
+            opened += sum(map(s.count, "([{")) - sum(map(s.count, ")]}"))
+        elif s.strip() and not _COMMENT_RE.match(s):
+            break
         j += 1
-    if j < len(lines) and _def_name(lines[j]) and j - at < 12:
+    if j < len(lines) and _def_name(lines[j]):
         return j
     if j > at:
         return None if not any(i < at for i, _d, _n in defs) else _around(lines, defs, at)
@@ -148,7 +152,7 @@ def _test_name(lines, defs, ln):  # implements: REQ-EVIDENCE-1180
         call = _TEST_CALL_RE.search(s)
         if call:
             return call.group("name")
-    return name or ""
+    return ""       # a helper around the tag is not a test: the file is named alone
 
 
 def evidence_block(code_root, reqs, members, ac_cover):

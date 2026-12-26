@@ -8,7 +8,7 @@ import {
 } from "../lib/data.js";
 import { computeProblems } from "../views/ProblemsView.jsx";
 import { openQuestions, isObserved, isAuditFinding } from "../lib/tree.js";
-import { clauseChanges } from "./diff.js";
+import { clauseChanges, foldCases, plain } from "./diff.js";
 
 const CASE_RE = /^(?:CASE|AC)-\d+\b|^Scenario:/;
 const BOILERPLATE = /^Every bullet below is binding/;
@@ -33,10 +33,9 @@ export function historyState() {
 export const evidenceOf = (id) => EVIDENCE[id] || { code: [], tests: {}, file: "" };
 export const confirmedAt = (id) => (REVISIONS[id] || {}).confirmed || null;
 
-const split = (removed, added) => ({
-  rules: clauseChanges(removed.filter(isRule), added.filter(isRule)),
-  cases: clauseChanges(removed.filter(isCase), added.filter(isCase)),
-});
+const split = (removed, added) => foldCases(
+  clauseChanges(removed.filter(isRule), added.filter(isRule)),
+  clauseChanges(removed.filter(isCase), added.filter(isCase)));
 
 /** The net change over several revisions: a clause that came and went again
  * inside them is not a change. */
@@ -138,6 +137,10 @@ export function casesOf(r) {
   if (!out.length) (r.acc || []).forEach((a) => out.push({ label: "", title: a, steps: [] }));
   return out.map((c) => ({ ...c, tests: tests[c.label] || [] }));
 }
+
+/** The number of the rule a case only repeats, or 0. */
+export const repeats = (r, c) => (c.steps.length || !c.title ? 0
+  : r.contract.findIndex((u) => plain(u) === plain(c.title)) + 1);
 
 /** Whether the repository ties tests to single cases for this requirement. */
 export const perCase = (r) => Object.keys(evidenceOf(r.id).tests || {}).length > 0;

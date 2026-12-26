@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-26",
+  "engine_version": "2026-12-26.1",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -8774,7 +8774,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:155"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:159"
         },
         {
           "role": "implements",
@@ -8836,7 +8836,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:99"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:108"
         }
       ],
       "test_exempt": null,
@@ -8890,11 +8890,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:85"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:89"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:111"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:115"
         }
       ],
       "test_exempt": null,
@@ -8920,12 +8920,12 @@
       "intent": "\"Covered\" is a claim. The name of the test is something a reader can go and read.",
       "contract": [
         "For each `verifies:` tag, the case lists the test the tag belongs to, with its file and line.",
-        "A test is a function whose name starts with `test`, or the text of a `test(...)`, `it(...)` or `check(...)` call within the next 8 lines."
+        "A test is a function whose name starts with `test`, or the text of a `test(...)`, `it(...)` or `check(...)` call within the next 8 lines. Any other function is not named: the case then gives only the file and line."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 - a Python test\n  Given  a `verifies:` tag inside `def test_pays_once`\n  When   the evidence is built\n  Then   the case lists `test_pays_once` with its file and the tag's line\n\nCASE-2 - a JavaScript test\n  Given  a `verifies:` tag above `test(\"pays once\", ...)`\n  When   the evidence is built\n  Then   the case lists `pays once`",
+      "accept": "CASE-1 - a Python test\n  Given  a `verifies:` tag inside `def test_pays_once`\n  When   the evidence is built\n  Then   the case lists `test_pays_once` with its file and the tag's line\n\nCASE-2 - a JavaScript test\n  Given  a `verifies:` tag above `test(\"pays once\", ...)`\n  When   the evidence is built\n  Then   the case lists `pays once`\n\nCASE-3 - a decorator over several lines\n  Given  a `verifies:` tag above a five-line `@parametrize(...)` and `def test_fails`, with a\n         helper function defined before it\n  When   the evidence is built\n  Then   the case lists `test_fails`, not the helper",
       "input": "",
       "output": "",
       "desc": "",
@@ -8942,7 +8942,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:141"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:145"
         }
       ],
       "test_exempt": null,
@@ -8954,17 +8954,17 @@
           "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
         }
       ],
-      "clauses": 2,
-      "covered": 2,
+      "clauses": 3,
+      "covered": 3,
       "clarify": [
         {
-          "rule": "no-failure-case",
+          "rule": "case-monoculture",
           "severity": "advisory",
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
-          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+          "question": "3 of 3 Given lines open on the same word (\"verifies\"). Do the cases cover the other kinds of input a caller can supply?",
+          "suggest": "Read the Givens in context: a repeated word need not be a repeated kind of input. Add a case from the caller's side only if a kind is missing."
         }
       ]
     },
@@ -8996,7 +8996,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:72"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:81"
         },
         {
           "role": "implements",
@@ -19208,7 +19208,8 @@
         "A change shows the words that moved, for every version of the text. [[REQ-REVIEWUI-1184]]",
         "Every requirement is reachable by area, with drafts and retired ones visible at a glance. [[REQ-REVIEWUI-1185]]",
         "The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]",
-        "Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]"
+        "Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]",
+        "A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]"
       ],
       "verify": [],
       "notes": [],
@@ -19231,7 +19232,8 @@
         "REQ-REVIEWUI-1184",
         "REQ-REVIEWUI-1185",
         "REQ-REVIEWUI-1186",
-        "REQ-REVIEWUI-1187"
+        "REQ-REVIEWUI-1187",
+        "REQ-REVIEWUI-1188"
       ],
       "members": [
         {
@@ -19517,7 +19519,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/next/model.js:163"
+          "loc": "app/src/next/model.js:166"
         }
       ],
       "test_exempt": null,
@@ -19672,6 +19674,78 @@
           "quote": "",
           "question": "There are 4 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1188",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "A rule and its case are told apart",
+      "intent": "A rule says what the code must do; a case says how that is checked. Shown as two unnamed boxes, and with the same sentence in both, a reader cannot tell why there are two.",
+      "contract": [
+        "Changed rules stand under \"what it must do\" and changed cases under \"how that is checked\". A case is named by its number, and its Given, When and Then each start a line.",
+        "A case that repeats a rule's change word for word is not shown again: the rule says which case says the same.",
+        "In the current text, a case shows the tests that name it, or that none does. An older version shows no tests."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - the case repeats the rule\n  Given  a rule and `AC-3` with the same sentence, both edited in the same way\n  When   the change is shown\n  Then   it is one line that says case 3 says the same, with the test of `AC-3` under it\n\nCASE-2 - the case adds an example\n  Given  an edited rule and an edited case with Given, When and Then\n  When   the change is shown\n  Then   both show, the case under its own heading with its three steps apart",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:8"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Changes.jsx:3"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/diff.js:81"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        },
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
         }
       ]
     },
@@ -30743,6 +30817,10 @@
       "ARCH-REVIEWUI-082"
     ],
     [
+      "REQ-REVIEWUI-1188",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
       "ARCH-ROADMAP-038",
       "SYS-REPORT-105"
     ],
@@ -33947,9 +34025,9 @@
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/strings.js",
-        "line": 446,
+        "line": 460,
         "name": "strings.js",
-        "detail": "3 line(s) wider than 120 columns, first at line 446"
+        "detail": "3 line(s) wider than 120 columns, first at line 460"
       },
       {
         "pillar": "abstraction",
@@ -34026,15 +34104,15 @@
   },
   "health": {
     "score": 94,
-    "total": 416,
-    "scored": 377,
+    "total": 417,
+    "scored": 378,
     "healthy": 356,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 356,
-    "implemented": 367,
-    "tested": 368,
-    "drafts": 21,
+    "implemented": 368,
+    "tested": 369,
+    "drafts": 22,
     "orphans": 0,
     "untested": 1,
     "open_intent": 0,
@@ -34187,6 +34265,13 @@
       },
       {
         "id": "REQ-REVIEWUI-1187",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1188",
         "status": "draft",
         "why": [
           "not confirmed"

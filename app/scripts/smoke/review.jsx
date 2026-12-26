@@ -5,13 +5,14 @@
 // tested-by: REQ-REVIEWUI-1185
 // tested-by: REQ-REVIEWUI-1186
 // tested-by: REQ-REVIEWUI-1187
+// tested-by: REQ-REVIEWUI-1188
 /* Render smoke test, part: the review UI. Swaps the dataset and puts it back. */
 import { renderToString } from "react-dom/server";
 import { adoptMapExport, REQUIREMENTS, REQ_BY_ID } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
 import NextApp from "../../src/next/NextApp.jsx";
 import { areasOf, changesSince, inboxItems } from "../../src/next/model.js";
-import { clauseChanges } from "../../src/next/diff.js";
+import { clauseChanges, foldCases, stepsOf } from "../../src/next/diff.js";
 import { json, test } from "./harness.jsx";
 
 const rev = (n, status, added, removed = []) => ({ rev: n, commit: "c" + n,
@@ -75,6 +76,29 @@ adopt([fresh, edited], { revisions });
   const page = show({ view: "req", id: "PAY-1" });
   test("review: a page without evidence names the command and accuses no case",
     page.includes("sync --evidence") && !page.includes("No test is tied"));
+}
+{
+  const both = (rule, kase) => history({ rev: 1, date: "2026-12-01", commit: "c1" },
+    rev(1, "confirmed", [OLD, kase(OLD)]),
+    rev(2, "draft", [NEW, kase(NEW)], [OLD, kase(OLD)]));
+  const tests = { "PAY-1": { ...evidence["PAY-1"],
+    tests: { "AC-3": [{ name: "test_limit", loc: "tests/test_pay.py:12" }] } } };
+  const text = (html) => html.replace(/<!-- -->|\u200b/g, "");
+  // verifies: REQ-REVIEWUI-1188#CASE-1
+  adopt([edited], { evidence: tests, revisions: { "PAY-1": both(OLD, (s) => "AC-3 " + s) } });
+  const same = changesSince("PAY-1", 1), one = text(show({ view: "inbox" }));
+  test("review: a case that repeats its rule is said once, with its test",
+    same.rules.length === 1 && !same.cases.length && one.includes("Case 3 says the same.")
+    && one.includes("test_limit") && one.includes("what it must do")
+    && !one.includes("how that is checked"));
+  // verifies: REQ-REVIEWUI-1188#CASE-2
+  const gwt = (s) => `CASE-3 — a limit Given an order When it is paid Then ${s}`;
+  adopt([edited], { evidence: tests, revisions: { "PAY-1": both(OLD, gwt) } });
+  const two = changesSince("PAY-1", 1), page = text(show({ view: "inbox" }));
+  test("review: a case with an example stands under its own heading, step by step",
+    two.cases.length === 1 && page.includes("how that is checked")
+    && stepsOf(two.cases[0].parts).map((s) => s.word).join() === ",Given,When,Then"
+    && foldCases(two.rules, []).cases.length === 0);
 }
 adopt([fresh], { revisions: { "PAY-2": { available: false, reason: "shallow clone",
   revisions: [], confirmed: null } } });

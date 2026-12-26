@@ -118,7 +118,8 @@ satisfies: [ARCH-EVIDENCE-081]
 Every bullet below is binding.
 - For each `verifies:` tag, the case lists the test the tag belongs to, with its file and line.
 - A test is a function whose name starts with `test`, or the text of a `test(...)`, `it(...)`
-  or `check(...)` call within the next 8 lines.
+  or `check(...)` call within the next 8 lines. Any other function is not named: the case
+  then gives only the file and line.
 
 ## Cases
 CASE-1 - a Python test
@@ -130,6 +131,12 @@ CASE-2 - a JavaScript test
   Given  a `verifies:` tag above `test("pays once", ...)`
   When   the evidence is built
   Then   the case lists `pays once`
+
+CASE-3 - a decorator over several lines
+  Given  a `verifies:` tag above a five-line `@parametrize(...)` and `def test_fails`, with a
+         helper function defined before it
+  When   the evidence is built
+  Then   the case lists `test_fails`, not the helper
 
 ---
 id: REQ-EVIDENCE-1181

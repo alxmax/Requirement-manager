@@ -22,6 +22,7 @@ Every bullet below is binding.
 - Every requirement is reachable by area, with drafts and retired ones visible at a glance. [[REQ-REVIEWUI-1185]]
 - The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]
 - Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]
+- A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]
 
 ## Cases
 CASE-1 - it opens on the inbox
@@ -218,3 +219,37 @@ CASE-2 - one list
   Given  a changed draft and a draft never confirmed
   When   "Changed" is opened
   Then   only the changed draft is listed, and "Changed" is marked in the menu
+
+---
+id: REQ-REVIEWUI-1188
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# A rule and its case are told apart
+
+## Description
+> A rule says what the code must do; a case says how that is checked. Shown as two unnamed
+> boxes, and with the same sentence in both, a reader cannot tell why there are two.
+
+Every bullet below is binding.
+- Changed rules stand under "what it must do" and changed cases under "how that is checked".
+  A case is named by its number, and its Given, When and Then each start a line.
+- A case that repeats a rule's change word for word is not shown again: the rule says which
+  case says the same.
+- In the current text, a case shows the tests that name it, or that none does. An older
+  version shows no tests.
+
+## Cases
+CASE-1 - the case repeats the rule
+  Given  a rule and `AC-3` with the same sentence, both edited in the same way
+  When   the change is shown
+  Then   it is one line that says case 3 says the same, with the test of `AC-3` under it
+
+CASE-2 - the case adds an example
+  Given  an edited rule and an edited case with Given, When and Then
+  When   the change is shown
+  Then   both show, the case under its own heading with its three steps apart

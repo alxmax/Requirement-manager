@@ -172,7 +172,7 @@ export const NEXT_RO = {
   "Since {d}":
     "Din {d}",
   "Cases":
-    "Cazuri",
+    "Cazurile",
   "Nothing in the rules or the cases changed in this version.":
     "Nicio regulă și niciun caz nu s-a schimbat în versiunea asta.",
   "Git gives no history here ({why}), so the page cannot say what changed. For a shallow clone, run this first:":
@@ -201,6 +201,20 @@ export const NEXT_RO = {
     "Meniu",
   "Requirements":
     "Cerințe",
+  "Rule":
+    "Regula",
+  "Rules":
+    "Regulile",
+  "Case":
+    "Cazul",
+  "what it must do":
+    "ce trebuie să facă",
+  "how that is checked":
+    "cum se verifică",
+  "Case {n} says the same.":
+    "Cazul {n} spune același lucru.",
+  "Says the same as rule {n}.":
+    "Spune același lucru ca regula {n}.",
   "Older":
     "Mai vechi",
   "The question":
@@ -468,6 +482,20 @@ export const NEXT_DE = {
     "Menü",
   "Requirements":
     "Anforderungen",
+  "Rule":
+    "Regel",
+  "Rules":
+    "Regeln",
+  "Case":
+    "Fall",
+  "what it must do":
+    "was gelten muss",
+  "how that is checked":
+    "wie es geprüft wird",
+  "Case {n} says the same.":
+    "Fall {n} sagt dasselbe.",
+  "Says the same as rule {n}.":
+    "Sagt dasselbe wie Regel {n}.",
   "Older":
     "Älter",
   "The question":

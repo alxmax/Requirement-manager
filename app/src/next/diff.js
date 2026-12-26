@@ -69,3 +69,44 @@ export function clauseChanges(removed, added) {
   return [...edited, ...fresh,
     ...left.map((text) => ({ tag: "Removed", text: null, parts: all(text, "-") }))];
 }
+
+const CASE_LABEL = /^((?:CASE|AC)-(\d+))\b/;
+const DASH = /^[—–:-]+$/;
+export const plain = (text) => String(text || "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
+const shown = (line) => line.parts.map((p) => p.op + plain(p.text)).join("|");
+
+/** The rule and case lines of one change, each said once: a case carries its
+ * `label` and number apart from its text, and one that only repeats a rule's
+ * change is folded into that rule as `also`.
+ * implements: REQ-REVIEWUI-1188 */
+export function foldCases(rules, cases) {
+  const by = new Map(rules.map((l) => [shown(l), { ...l, also: [] }]));
+  const kept = [];
+  cases.forEach((line) => {
+    const m = CASE_LABEL.exec((line.parts[0] || {}).text || "");
+    if (!m) { kept.push(line); return; }
+    const rest = line.parts.slice(1);
+    if (rest[0] && DASH.test(rest[0].text)) rest.shift();
+    const own = { ...line, label: m[1], n: Number(m[2]), parts: rest };
+    const rule = by.get(shown(own));
+    if (rule) rule.also.push(own); else kept.push(own);
+  });
+  return { rules: [...by.values()], cases: kept };
+}
+
+const STEPS = ["Given", "When", "Then"];
+
+/** A case's words as `[{word, parts}]`: what comes before the first step has
+ * no word. Steps count only in their own order, so "Then" inside a sentence
+ * does not open one. */
+export function stepsOf(parts) {
+  const out = [{ word: "", parts: [] }];
+  let next = 0;
+  parts.forEach((p) => {
+    const at = STEPS.indexOf(p.text);
+    if (p.kind === "word" && p.op !== "-" && at >= next) {
+      next = at + 1; out.push({ word: p.text, parts: [] });
+    } else out[out.length - 1].parts.push(p);
+  });
+  return out.filter((s) => s.parts.length);
+}

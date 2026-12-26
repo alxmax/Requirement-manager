@@ -1,6 +1,6 @@
 ---
-engine: 2026-12-26
-nodes: 416
+engine: 2026-12-26.1
+nodes: 417
 edges: 137
 design pass-rate: 93% (160/172 source files without a design candidate)
 ---
@@ -319,6 +319,7 @@ graph LR
     REQ_REVIEWUI_1185["Areas come from the corpus's own tree<br><small>REQ-REVIEWUI-1185</small>"]
     REQ_REVIEWUI_1186["The classic viewer stays one click away<br><small>REQ-REVIEWUI-1186</small>"]
     REQ_REVIEWUI_1187["The menu is always in view<br><small>REQ-REVIEWUI-1187</small>"]
+    REQ_REVIEWUI_1188["A rule and its case are told apart<br><small>REQ-REVIEWUI-1188</small>"]
     REQ_ROADMAP_907["A behind roadmap and an unversioned heading, both read-only<br><small>REQ-ROADMAP-907</small>"]
     REQ_ROADMAP_983["The roadmap can also be ahead of the requirements<br><small>REQ-ROADMAP-983</small>"]
     REQ_ROADMAP_998["ROADMAP.md: the horizon plan, and the two claims in it that can be checked<br><small>REQ-ROADMAP-998</small>"]
@@ -691,8 +692,8 @@ graph LR
   ARCH_EVIDENCE_081["The page can carry the code and the tests behind each requirement<br><small>ARCH-EVIDENCE-081</small>"]
   f_plugin_full_scripts_test_reqmap_evidence_py_1["plugin-full/scripts/test_reqmap_evidence.py:1"]
   ARCH_EVIDENCE_081 -->|tested-by| f_plugin_full_scripts_test_reqmap_evidence_py_1
-  f_plugin_full_scripts_reqmap_engine_evidence_py_155["plugin-full/scripts/reqmap_engine/evidence.py:155"]
-  ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_evidence_py_155
+  f_plugin_full_scripts_reqmap_engine_evidence_py_159["plugin-full/scripts/reqmap_engine/evidence.py:159"]
+  ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_evidence_py_159
   f_plugin_full_scripts_reqmap_engine_mapcmd_py_50["plugin-full/scripts/reqmap_engine/mapcmd.py:50"]
   ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_50
   f_plugin_full_scripts_reqmap_engine_mapjson_py_158["plugin-full/scripts/reqmap_engine/mapjson.py:158"]
@@ -1322,7 +1323,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>75 caps</small>"]
-  a_REQ["REQ<br><small>331 caps</small>"]
+  a_REQ["REQ<br><small>332 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1360,6 +1361,7 @@ graph LR
     REQ_REVIEWUI_1185["Areas come from the corpus's own tree<br><small>REQ-REVIEWUI-1185</small><br>unreviewed"]
     REQ_REVIEWUI_1186["The classic viewer stays one click away<br><small>REQ-REVIEWUI-1186</small><br>unreviewed"]
     REQ_REVIEWUI_1187["The menu is always in view<br><small>REQ-REVIEWUI-1187</small><br>unreviewed"]
+    REQ_REVIEWUI_1188["A rule and its case are told apart<br><small>REQ-REVIEWUI-1188</small><br>unreviewed"]
     REQ_PLANOVERDUE_1177["A planned version past its due date is reported<br><small>REQ-PLANOVERDUE-1177</small><br>unreviewed"]
   end
   style ARCH_EVIDENCE_081 fill:#fff3cd,stroke:#a66,color:#630
@@ -1382,6 +1384,7 @@ graph LR
   style REQ_REVIEWUI_1185 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1186 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1187 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_REVIEWUI_1188 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_ROADMAP_038 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_PLANOVERDUE_1177 fill:#fff3cd,stroke:#a66,color:#630
 ```
@@ -1410,5 +1413,6 @@ graph LR
 | REQ-REVIEWUI-1185 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1186 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1187 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-REVIEWUI-1188 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-ROADMAP-038 | draft | 21 | 2 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-PLANOVERDUE-1177 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |

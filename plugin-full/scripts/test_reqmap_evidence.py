@@ -69,6 +69,15 @@ class CaseTests(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1180 @unit
         self.assertEqual(got["CASE-1"][0]["name"], "pays once")
 
 
+    def test_a_decorator_over_several_lines_is_passed(self):
+        # verifies: REQ-EVIDENCE-1180#CASE-3
+        text = ("def _rows(log):\n    return log\n\n\n# tag\n@mark(\"x\", [\n"
+                "    make(code=1),\n    make(code=0),\n], ids=[\"a\"])\n"
+                "def test_fails(x):\n    assert x\n")
+        got = _build({"t.py": text}, cover={"CASE-1": [("t.py", 5)]})["tests"]
+        self.assertEqual(got["CASE-1"][0]["name"], "test_fails")
+
+
 class LastConfirmed(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1181 @integration
     def _history(self, *versions):
         d = _repo(self)

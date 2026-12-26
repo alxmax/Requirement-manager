@@ -7,9 +7,9 @@ import { EVIDENCE } from "../lib/data.js";
 import { clarifyQuestions } from "../lib/tree.js";
 import { Icon } from "../lib/icons.jsx";
 import { Back, COMMAND, Prose, Title, useWords } from "./text.jsx";
-import { Changes, ChangeLines, Dates } from "./Changes.jsx";
+import { Changes, ChangeLines, Dates, testLabel } from "./Changes.jsx";
 import {
-  casesOf, evidenceOf, familyOf, historyState, membersOf, perCase, versionsOf,
+  casesOf, evidenceOf, familyOf, historyState, membersOf, perCase, repeats, versionsOf,
 } from "./model.js";
 
 export const STATUS = { confirmed: "Confirmed", draft: "Draft", deprecated: "Retired" };
@@ -93,7 +93,7 @@ function Code({ r, made }) {
   );
 }
 
-function CaseItem({ c, n, on, toggle, measured }) {
+function CaseItem({ c, n, on, toggle, measured, same }) {
   const { t } = useWords();
   const ok = c.tests.length > 0;
   return (
@@ -101,8 +101,9 @@ function CaseItem({ c, n, on, toggle, measured }) {
       <button type="button" aria-expanded={on} onClick={toggle}>
         {measured && <Icon name={ok ? "check" : "minus"} size={18}
           stroke={2.25} className={ok ? "nx-ok" : "nx-no"} />}
-        <span>{c.title ? <Prose text={c.title} links={false} />
+        <span>{c.title && !same ? <Prose text={c.title} links={false} />
           : t("Case {n}", { n: (/\d+$/.exec(c.label) || [n + 1])[0] })}
+          {same > 0 && <small>{t("Says the same as rule {n}.", { n: same })}</small>}
           {!c.title && !on && <small><Prose text={(c.steps.find(([w]) => w === "Then")
             || c.steps[0] || ["", ""])[1]} links={false} /></small>}</span>
       </button>
@@ -110,7 +111,7 @@ function CaseItem({ c, n, on, toggle, measured }) {
         <dl>{c.steps.map(([word, text], i) => (
           <div key={i}><dt>{t(word)}</dt><dd><Prose text={text} /></dd></div>))}</dl>
         {measured && (ok ? c.tests.map((x, i) => (
-          <div className="nx-test" key={i}><b>{(x.name || base(x.loc)).replace(/_/g, "_\u200b")}</b>
+          <div className="nx-test" key={i}><b>{testLabel(x)}</b>
             <span>{x.loc}</span></div>))
           : <div className="nx-test"><span>{t("No test is tied to this case")}</span></div>)}
       </div>}
@@ -133,6 +134,7 @@ function Checked({ r }) {
           : tests.length ? t("Tests are tied to the whole requirement, not to single cases.")
             : t("No test is linked to it.")}</p>
       {cases.map((c, i) => <CaseItem key={i} c={c} n={i} on={i === on} measured={measured}
+        same={repeats(r, c)}
         toggle={() => setOn(i === on ? -1 : i)} />)}
       {!measured && tests.length > 0 && <ul className="nx-locs">
         {tests.map((m, i) => <li key={i}>{m.loc}</li>)}</ul>}

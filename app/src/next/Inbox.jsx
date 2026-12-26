@@ -80,7 +80,7 @@ function DraftBody({ item }) {
       <h3 className="nx-h3">{title}</h3>
       {versions.length > 1 && <Dates versions={versions} at={at} pick={setAt} />}
       {at > 0 && v.subject && <p className="nx-note">{v.subject}</p>}
-      <Changes changes={v.changes()} first={v.first} />
+      <Changes changes={v.changes()} first={v.first} r={at === 0 ? item.r : null} />
     </>
   );
 }
