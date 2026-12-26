@@ -117,6 +117,7 @@
 .nx-card { min-width: 0; padding: 24px 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-3); }
 .nx-card-main { padding: 32px 40px; display: flex; flex-direction: column; gap: 14px; }
 .nx-card-main > .nx-h3 { margin-top: 12px; }
+.nx-actions > .nx-note { flex: 1 1 100%; }
 .nx-card-main > .nx-actions { margin-top: 10px; padding-top: 22px; border-top: 1px solid var(--border-soft); }
 .nx-raised { background: var(--bg-raised); display: flex; flex-direction: column; gap: 14px; }
 
@@ -168,6 +169,7 @@
 .nx-status.is-draft { background: var(--status-drift-bg); color: var(--status-drift); }
 .nx-status.is-deprecated { background: var(--surface-hov); color: var(--fg-secondary); }
 .nx-review { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px 24px; border-radius: var(--radius-3); background: var(--status-drift-bg); }
+.nx-review.is-ok { background: var(--cov-tested-bg); }
 .nx-review p { flex: 999 1 320px; }
 .nx-review .nx-btn:not(.nx-primary):hover { background: var(--surface); }
 /* the text and its cases on one side; the code, which needs the width, on the
@@ -246,9 +248,10 @@
 
 /* tray, reused views, the way back */
 .nx-tray { position: sticky; bottom: 0; z-index: 10; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px var(--nx-pad); background: var(--nx-ink); color: var(--nx-on-ink); border-top: 1px solid var(--border); }
-.nx-tray > div { flex: 1 1 260px; }
+.nx-tray > p { flex: 1 1 260px; }
+.nx .nx-tray .nx-bare { border-color: transparent; }
+.nx-tray button:disabled { opacity: .6; cursor: default; }
 .nx-tray .ico { vertical-align: -3px; }
-.nx-tray button:disabled { opacity: .6; }
 .nx-refused { color: var(--amber-400); }
 .nx-tray .nx-btn { min-height: 44px; border-color: var(--ink-3); }
 .nx-tray .nx-btn:hover { background: color-mix(in oklch, var(--nx-on-ink) 14%, transparent); }

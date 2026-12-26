@@ -5,6 +5,7 @@ import { useState } from "react";
 import { HEALTH, REQUIREMENTS, GENERATED_AT } from "../lib/data.js";
 import { Back, COMMAND, Prose, Title, useWords } from "./text.jsx";
 import { Changes, Dates } from "./Changes.jsx";
+import { canConfirm, needsFolder } from "./confirmFile.js";
 import { gateErrors, historyState, versionsOf } from "./model.js";
 
 const SHOWN = 8;
@@ -121,6 +122,8 @@ function Card({ item, open, agree, later, back }) {
         {r && <button type="button" className="nx-btn" onClick={() => open(r.id)}>
           {t("See the code and tests")}</button>}
         <button type="button" className="nx-btn nx-bare" onClick={later}>{t("Later")}</button>
+        {draft && canConfirm(item.id) && needsFolder() && <p className="nx-note">
+          {t("Your yes is written into the requirement's file. The browser asks for the requirements folder the first time.")}</p>}
       </div>
     </article>
   );
@@ -172,8 +175,6 @@ export function Inbox({ title: name, g: only, items, done, written, sel, detail,
               later={later} back={() => setDetail(false)} />
           : <article className="nx-card nx-card-main nx-empty">
               <h2 className="nx-h2">{t("Nothing else needs you")}</h2>
-              {done.length > written.length && <p className="nx-why">
-                {t("Finish below: put your answers in the files.")}</p>}
             </article>}
       </div>
     </main>

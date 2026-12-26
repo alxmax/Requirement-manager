@@ -49,8 +49,7 @@ satisfies: [ARCH-REVIEWUI-082]
 Every bullet below is binding.
 - The groups come in this order: what stops the gate, drafts whose text changed since they
   were confirmed, drafts nobody confirmed, then missing tests and open questions.
-- Agreeing marks the item handled and opens the next one. Nothing is written until the
-  reader says so.
+- Agreeing marks the item handled and opens the next one.
 - When git has no history to read, the page gives the reason and says nothing about what was
   confirmed.
 - A handled item stays handled on the next visit until its text changes again.
@@ -96,7 +95,7 @@ CASE-1 - with evidence
 CASE-2 - without evidence
   Given  the same requirement in a map with no `evidence`
   When   its screen renders
-  Then   it names `sync --evidence` and marks no case as untested
+  Then   it names `sync --open` and marks no case as untested
 
 ---
 id: REQ-REVIEWUI-1184
@@ -275,15 +274,18 @@ satisfies: [ARCH-REVIEWUI-082]
 > since is left alone.
 
 Every bullet below is binding.
-- After agreeing, the reader writes every answer at once with one button. The browser asks for
-  the requirements folder once per page, and a folder without `_map.json` is refused.
+- Agreeing writes the answer into the requirement's file at once. A page opened by `sync --open`
+  has the engine write it. A page opened as a file writes it itself: the browser asks for the
+  requirements folder the first time and remembers it, and a folder without `_map.json` is
+  refused.
+- The page says which requirement was confirmed and offers to undo it, which makes the file say
+  `draft` again.
 - Only the word `draft` on the requirement's own `status:` line becomes `confirmed`. Every
   other byte stays, line endings included.
 - A requirement whose text is not the one on the page, or that is no longer a draft, is not
-  written, and the page says why. The others are still written.
-- Cancelling the folder choice writes nothing and keeps the answers.
-- A browser that cannot write, and a page built without `--evidence`, offer the edits as text
-  to copy.
+  written and stays in the list, and the page says why.
+- Cancelling the folder choice writes nothing and marks nothing.
+- Where nothing can write, the page marks nothing and names `sync --open`.
 
 ## Cases
 CASE-1 - one of two in a file
@@ -297,6 +299,11 @@ CASE-2 - the text moved on
   Then   the file is unchanged and the page says to run `sync` and read it again
 
 CASE-3 - a wrong folder, then a cancelled choice
-  Given  two confirmations waiting
+  Given  a draft the reader agrees with
   When   the reader picks a folder without `_map.json`, then cancels the next choice
   Then   nothing is written either time
+
+CASE-4 - undo
+  Given  a requirement the page just confirmed
+  When   the reader undoes it
+  Then   the file is what it was before, byte for byte

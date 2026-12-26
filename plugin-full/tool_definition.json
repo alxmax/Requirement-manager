@@ -194,6 +194,10 @@
             "type": "boolean",
             "description": "Fill _map.html for reviewing: everything --history adds, plus excerpts of the code behind each requirement and the test behind each case. The page then holds source code, so publish it on purpose. Never in _map.json."
           },
+          "mode_open": {
+            "type": "boolean",
+            "description": "Do what --evidence does, then open the page in the browser for a person to review. What they confirm there is written as `status: confirmed` in the requirement's file. Serves this computer only, until Ctrl+C. Never for an assistant to answer."
+          },
           "accept_drift": {
             "type": "string",
             "description": "Explicitly advance the baseline when a confirmed or implemented contract changed, keeping its status. Pass it on the first sync after the edit: a sync without it sets the requirement back to draft. Takes an optional reason, recorded in requirements/_driftlog.json so the waiver and its justification land in the diff."

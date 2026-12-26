@@ -129,14 +129,6 @@ export const NEXT_RO = {
     "Alături",
   "What this area is for":
     "La ce servește zona",
-  "Nothing confirmed yet, {n} on your list.":
-    "Nimic confirmat încă, {n} pe lista ta.",
-  "Undo last":
-    "Anulează ultima",
-  "Copy the edits":
-    "Copiază modificările",
-  "Copied":
-    "Copiat",
   "It is confirmed and built, but no test checks it. Write one, or say why it needs none.":
     "E confirmată și implementată, dar niciun test n-o verifică. Scrie unul sau spune de ce nu e nevoie.",
   "Back":
@@ -209,28 +201,48 @@ export const NEXT_RO = {
     "Le-ai confirmat, apoi textul s-a schimbat. Citești doar ce s-a schimbat.",
   "Nobody has confirmed these yet. Read them whole.":
     "Nu le-a confirmat nimeni încă. Le citești întregi.",
-  "To confirm: {x}.":
-    "De confirmat: {x}.",
-  "Write to the files":
-    "Scrie în fișiere",
-  "Written: {x}. Run sync, so the map shows it.":
-    "Scris în fișiere: {x}. Rulează sync, ca să apară și pe hartă.",
-  "Choose the requirements folder once; only the status line changes.":
-    "Alegi o dată folderul requirements; se schimbă doar linia cu statusul.",
   "Close":
     "Închide",
-  "Finish below: put your answers in the files.":
-    "Termină mai jos: pune răspunsurile în fișiere.",
   "The file does not hold this requirement.":
     "Fișierul nu conține cerința asta.",
-  "Its status is no longer draft.":
-    "Nu mai are statusul draft.",
   "Its text changed after this page was built. Run sync and read it again.":
     "Textul s-a schimbat după ce a fost făcută pagina. Rulează sync și citește-l din nou.",
   "The file is not in the folder you chose.":
     "Fișierul nu e în folderul ales.",
   "Choose the requirements folder, the one that holds _map.json.":
     "Alege folderul requirements, cel în care e _map.json.",
+  "is a draft again, in its file.":
+    "e din nou schiță, și în fișier.",
+  "On your list: {n}.":
+    "Pe lista ta: {n}.",
+  "No folder was chosen, so nothing was confirmed.":
+    "N-ai ales folderul, așa că nu s-a confirmat nimic.",
+  "Its status is no longer the one on this page.":
+    "Statusul din fișier nu mai e cel de pe pagină.",
+  "You confirmed it, and its file says so. Run sync, so the map shows it.":
+    "Ai confirmat-o, iar în fișier scrie la fel. Rulează sync, ca să apară și pe hartă.",
+  "Your yes is written into the requirement's file. The browser asks for the requirements folder the first time.":
+    "Răspunsul tău se scrie direct în fișierul cerinței. Prima dată, browserul îți cere folderul requirements.",
+  "is confirmed, in its file.":
+    "e confirmată, direct în fișier.",
+  "Run sync when you finish.":
+    "Rulează sync când termini.",
+  "Undo the confirmation":
+    "Anulează confirmarea",
+  "Update the map":
+    "Actualizează harta",
+  "Updating the map …":
+    "Se actualizează harta …",
+  "Reads the files again. Do it once, when you finish.":
+    "Recitește fișierele. E destul o dată, când termini.",
+  "Put the last one back":
+    "Pune-l pe ultimul înapoi",
+  "This page cannot write to your files. Run this, and your yes goes straight into them:":
+    "Pagina asta nu poate scrie în fișierele tale. Rulează comanda, iar răspunsul tău ajunge direct în ele:",
+  "The engine no longer answers. Run sync --open again.":
+    "Engine-ul nu mai răspunde. Rulează din nou sync --open.",
+  "Its status line could not be changed.":
+    "Linia cu statusul nu a putut fi schimbată.",
   "Last change":
     "Ultima schimbare",
   "Changes":
@@ -285,8 +297,6 @@ export const NEXT_RO = {
     "Ascunde {x}",
   "Show {x}":
     "Arată {x}",
-  "To confirm: {x}. This page cannot write files, so copy the edits and apply them.":
-    "De confirmat: {x}. Pagina nu poate scrie fișiere, așa că le copiezi și le aplici tu.",
   "The project as a whole":
     "Proiectul în ansamblu",
   "Used by {x}":
@@ -432,14 +442,6 @@ export const NEXT_DE = {
     "Daneben",
   "What this area is for":
     "Wofür dieser Bereich da ist",
-  "Nothing confirmed yet, {n} on your list.":
-    "Noch nichts bestätigt, {n} auf deiner Liste.",
-  "Undo last":
-    "Letzte rückgängig",
-  "Copy the edits":
-    "Änderungen kopieren",
-  "Copied":
-    "Kopiert",
   "It is confirmed and built, but no test checks it. Write one, or say why it needs none.":
     "Sie ist bestätigt und umgesetzt, aber kein Test prüft sie. Schreibe einen oder begründe, warum keiner nötig ist.",
   "Back":
@@ -512,28 +514,48 @@ export const NEXT_DE = {
     "Du hast sie bestätigt, dann hat sich der Text geändert. Lies nur die Änderung.",
   "Nobody has confirmed these yet. Read them whole.":
     "Noch von niemandem bestätigt. Lies sie ganz.",
-  "To confirm: {x}.":
-    "Zu bestätigen: {x}.",
-  "Write to the files":
-    "In die Dateien schreiben",
-  "Written: {x}. Run sync, so the map shows it.":
-    "Geschrieben: {x}. Führe sync aus, damit die Karte es zeigt.",
-  "Choose the requirements folder once; only the status line changes.":
-    "Wähle einmal den Ordner requirements; nur die Statuszeile ändert sich.",
   "Close":
     "Schließen",
-  "Finish below: put your answers in the files.":
-    "Unten abschließen: Antworten in die Dateien schreiben.",
   "The file does not hold this requirement.":
     "Die Datei enthält diese Anforderung nicht.",
-  "Its status is no longer draft.":
-    "Ihr Status ist nicht mehr draft.",
   "Its text changed after this page was built. Run sync and read it again.":
     "Der Text wurde nach dem Erstellen dieser Seite geändert. Führe sync aus und lies ihn neu.",
   "The file is not in the folder you chose.":
     "Die Datei ist nicht im gewählten Ordner.",
   "Choose the requirements folder, the one that holds _map.json.":
     "Wähle den Ordner requirements, in dem _map.json liegt.",
+  "is a draft again, in its file.":
+    "ist wieder ein Entwurf, auch in der Datei.",
+  "On your list: {n}.":
+    "Auf deiner Liste: {n}.",
+  "No folder was chosen, so nothing was confirmed.":
+    "Kein Ordner gewählt, daher wurde nichts bestätigt.",
+  "Its status is no longer the one on this page.":
+    "Der Status in der Datei ist nicht mehr der auf dieser Seite.",
+  "You confirmed it, and its file says so. Run sync, so the map shows it.":
+    "Du hast sie bestätigt, und so steht es in der Datei. Führe sync aus, damit die Karte es zeigt.",
+  "Your yes is written into the requirement's file. The browser asks for the requirements folder the first time.":
+    "Deine Antwort wird direkt in die Datei der Anforderung geschrieben. Beim ersten Mal fragt der Browser nach dem Ordner requirements.",
+  "is confirmed, in its file.":
+    "ist bestätigt, direkt in der Datei.",
+  "Run sync when you finish.":
+    "Führe am Ende sync aus.",
+  "Undo the confirmation":
+    "Bestätigung zurücknehmen",
+  "Update the map":
+    "Karte aktualisieren",
+  "Updating the map …":
+    "Karte wird aktualisiert …",
+  "Reads the files again. Do it once, when you finish.":
+    "Liest die Dateien neu. Einmal am Ende genügt.",
+  "Put the last one back":
+    "Letzten Punkt zurücklegen",
+  "This page cannot write to your files. Run this, and your yes goes straight into them:":
+    "Diese Seite kann nicht in deine Dateien schreiben. Führe das aus, dann landet deine Antwort direkt darin:",
+  "The engine no longer answers. Run sync --open again.":
+    "Die Engine antwortet nicht mehr. Führe sync --open erneut aus.",
+  "Its status line could not be changed.":
+    "Die Statuszeile konnte nicht geändert werden.",
   "Last change":
     "Letzte Änderung",
   "Changes":
@@ -588,8 +610,6 @@ export const NEXT_DE = {
     "{x} ausblenden",
   "Show {x}":
     "{x} zeigen",
-  "To confirm: {x}. This page cannot write files, so copy the edits and apply them.":
-    "Zu bestätigen: {x}. Diese Seite kann keine Dateien schreiben, also kopiere die Änderungen und wende sie an.",
   "The project as a whole":
     "Das Projekt als Ganzes",
   "Used by {x}":

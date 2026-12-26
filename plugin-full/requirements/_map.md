@@ -1,8 +1,8 @@
 ---
-engine: 2026-12-26.3
-nodes: 419
-edges: 137
-design pass-rate: 93% (161/173 source files without a design candidate)
+engine: 2026-12-26.4
+nodes: 422
+edges: 139
+design pass-rate: 93% (161/174 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -54,6 +54,7 @@ graph LR
     ARCH_MUTATION_080["Requirement-linked mutation testing<br><small>ARCH-MUTATION-080</small>"]
     ARCH_NEW_004["Scaffold a requirement<br><small>ARCH-NEW-004</small>"]
     ARCH_NEXT_013["What-should-I-do-next report<br><small>ARCH-NEXT-013</small>"]
+    ARCH_OPENPAGE_083["One command opens the review, and a yes is written by the engine<br><small>ARCH-OPENPAGE-083</small>"]
     ARCH_ORPHANCODE_034["Orphan-code warning<br><small>ARCH-ORPHANCODE-034</small>"]
     ARCH_PARSE_001["Requirement reading<br><small>ARCH-PARSE-001</small>"]
     ARCH_PIPE_046["A closed output pipe ends a command quietly<br><small>ARCH-PIPE-046</small>"]
@@ -279,6 +280,8 @@ graph LR
     REQ_TESTGAPS_1146["The worklist names the tagged tests that cannot fail<br><small>REQ-TESTGAPS-1146</small>"]
     REQ_TESTGAPS_1147["C and C++ tests that cannot fail are named too<br><small>REQ-TESTGAPS-1147</small>"]
     REQ_NEXT_1163["The next commands to run, with why<br><small>REQ-NEXT-1163</small>"]
+    REQ_OPENPAGE_1191["The page is served to this computer, and only its own requests count<br><small>REQ-OPENPAGE-1191</small>"]
+    REQ_OPENPAGE_1192["A yes is written for the text that was read<br><small>REQ-OPENPAGE-1192</small>"]
     REQ_ORPHANCODE_888["Warning on a sizeable file with no requirement link<br><small>REQ-ORPHANCODE-888</small>"]
     REQ_PARSE_890["load_requirements returns one meta/body/path record per file<br><small>REQ-PARSE-890</small>"]
     REQ_PARSE_891["The hand-rolled frontmatter grammar: scalars and lists only<br><small>REQ-PARSE-891</small>"]
@@ -464,6 +467,8 @@ graph LR
   ARCH_MCP_073 --> ARCH_INIT_012
   ARCH_MUTATION_080 --> ARCH_ACVERIFY_019
   ARCH_MUTATION_080 --> ARCH_MEMBERDRIFT_027
+  ARCH_OPENPAGE_083 --> ARCH_EVIDENCE_081
+  ARCH_OPENPAGE_083 --> ARCH_PROMOTE_011
   ARCH_PIPE_046 --> ARCH_CMDREGISTRY_033
   ARCH_PLANDRIFT_069 --> ARCH_ROADMAP_038
   ARCH_PROMOTE_TODO_001 --> ARCH_NEW_004
@@ -612,8 +617,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_registry_py_15_50["plugin-full/scripts/reqmap_engine/registry.py:15-50"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_registry_py_15_50
   ARCH_CONFIG_060["Per-repo configuration file<br><small>ARCH-CONFIG-060</small>"]
-  f_plugin_full_scripts_reqmap_py_372["plugin-full/scripts/reqmap.py:372"]
-  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_372
+  f_plugin_full_scripts_reqmap_py_375["plugin-full/scripts/reqmap.py:375"]
+  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_375
   f_plugin_full_scripts_test_reqmap_report_py_3422_6059["plugin-full/scripts/test_reqmap_report.py:3422-6059"]
   ARCH_CONFIG_060 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3422_6059
   f_plugin_full_scripts_reqmap_engine_config_py_310_418["plugin-full/scripts/reqmap_engine/config.py:310-418"]
@@ -868,6 +873,13 @@ graph LR
   ARCH_NEXT_013 -->|implements| f_plugin_full_scripts_reqmap_engine_orphans_py_191
   f_plugin_full_scripts_reqmap_engine_risk_py_13_283["plugin-full/scripts/reqmap_engine/risk.py:13-283"]
   ARCH_NEXT_013 -->|implements| f_plugin_full_scripts_reqmap_engine_risk_py_13_283
+  ARCH_OPENPAGE_083["One command opens the review, and a yes is written by the engine<br><small>ARCH-OPENPAGE-083</small>"]
+  f_plugin_full_scripts_reqmap_py_310["plugin-full/scripts/reqmap.py:310"]
+  ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_py_310
+  f_plugin_full_scripts_test_reqmap_openpage_py_1["plugin-full/scripts/test_reqmap_openpage.py:1"]
+  ARCH_OPENPAGE_083 -->|tested-by| f_plugin_full_scripts_test_reqmap_openpage_py_1
+  f_plugin_full_scripts_reqmap_engine_openpage_py_131["plugin-full/scripts/reqmap_engine/openpage.py:131"]
+  ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_engine_openpage_py_131
   ARCH_ORPHANCODE_034["Orphan-code warning<br><small>ARCH-ORPHANCODE-034</small>"]
   f_plugin_full_scripts_test_reqmap_gate_py_429_3022["plugin-full/scripts/test_reqmap_gate.py:429-3022"]
   ARCH_ORPHANCODE_034 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_429_3022
@@ -885,8 +897,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_parse_py_9_130["plugin-full/scripts/reqmap_engine/parse.py:9-130"]
   ARCH_PARSE_001 -->|implements| f_plugin_full_scripts_reqmap_engine_parse_py_9_130
   ARCH_PIPE_046["A closed output pipe ends a command quietly<br><small>ARCH-PIPE-046</small>"]
-  f_plugin_full_scripts_reqmap_py_412_433["plugin-full/scripts/reqmap.py:412-433"]
-  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_412_433
+  f_plugin_full_scripts_reqmap_py_415_436["plugin-full/scripts/reqmap.py:415-436"]
+  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_415_436
   f_plugin_full_scripts_test_reqmap_gate_py_2635["plugin-full/scripts/test_reqmap_gate.py:2635"]
   ARCH_PIPE_046 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2635
   ARCH_PLANDRIFT_069["Plan items whose code has moved on without them<br><small>ARCH-PLANDRIFT-069</small>"]
@@ -1005,8 +1017,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_workspace_py_120_189["plugin-full/scripts/reqmap_engine/workspace.py:120-189"]
   ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_workspace_py_120_189
   ARCH_SCAN_002["Member discovery<br><small>ARCH-SCAN-002</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_113_1957["plugin-full/scripts/test_reqmap_scan.py:113-1957"]
-  ARCH_SCAN_002 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_113_1957
+  f_plugin_full_scripts_test_reqmap_scan_py_113_1959["plugin-full/scripts/test_reqmap_scan.py:113-1959"]
+  ARCH_SCAN_002 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_113_1959
   f_plugin_full_scripts_reqmap_engine_scan_py_26_361["plugin-full/scripts/reqmap_engine/scan.py:26-361"]
   ARCH_SCAN_002 -->|implements| f_plugin_full_scripts_reqmap_engine_scan_py_26_361
   f_plugin_full_scripts_reqmap_engine_sections_py_66["plugin-full/scripts/reqmap_engine/sections.py:66"]
@@ -1028,8 +1040,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_search_py_32_157["plugin-full/scripts/reqmap_engine/search.py:32-157"]
   ARCH_SEARCH_036 -->|implements| f_plugin_full_scripts_reqmap_engine_search_py_32_157
   ARCH_SECTIONS_068["Reading a requirement's sections<br><small>ARCH-SECTIONS-068</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_1681["plugin-full/scripts/test_reqmap_scan.py:1681"]
-  ARCH_SECTIONS_068 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1681
+  f_plugin_full_scripts_test_reqmap_scan_py_1683["plugin-full/scripts/test_reqmap_scan.py:1683"]
+  ARCH_SECTIONS_068 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1683
   f_plugin_full_scripts_reqmap_engine_sections_py_97_143["plugin-full/scripts/reqmap_engine/sections.py:97-143"]
   ARCH_SECTIONS_068 -->|implements| f_plugin_full_scripts_reqmap_engine_sections_py_97_143
   ARCH_SELFGATE_039["This repo's own gate wiring<br><small>ARCH-SELFGATE-039</small>"]
@@ -1152,8 +1164,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_i18n_py_13_94["plugin-full/scripts/reqmap_engine/i18n.py:13-94"]
   ARCH_TRANSLATE_044 -->|implements| f_plugin_full_scripts_reqmap_engine_i18n_py_13_94
   ARCH_UNREADABLE_070["Source files the scan cannot decode<br><small>ARCH-UNREADABLE-070</small>"]
-  f_plugin_full_scripts_test_reqmap_scan_py_1814_1898["plugin-full/scripts/test_reqmap_scan.py:1814-1898"]
-  ARCH_UNREADABLE_070 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1814_1898
+  f_plugin_full_scripts_test_reqmap_scan_py_1816_1900["plugin-full/scripts/test_reqmap_scan.py:1816-1900"]
+  ARCH_UNREADABLE_070 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1816_1900
   f_plugin_full_scripts_reqmap_engine_orphans_py_246["plugin-full/scripts/reqmap_engine/orphans.py:246"]
   ARCH_UNREADABLE_070 -->|implements| f_plugin_full_scripts_reqmap_engine_orphans_py_246
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_149["plugin-full/scripts/reqmap_engine/rulesrepo.py:149"]
@@ -1326,8 +1338,8 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 
 ```mermaid
 graph LR
-  a_ARCH["ARCH<br><small>75 caps</small>"]
-  a_REQ["REQ<br><small>334 caps</small>"]
+  a_ARCH["ARCH<br><small>76 caps</small>"]
+  a_REQ["REQ<br><small>336 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1344,6 +1356,7 @@ graph LR
   subgraph sg_ARCH["ARCH"]
     ARCH_EVIDENCE_081["The page can carry the code and the tests behind each requirement<br><small>ARCH-EVIDENCE-081</small><br>unreviewed"]
     ARCH_MAP_007["Requirement graph (_map.json)<br><small>ARCH-MAP-007</small><br>unreviewed"]
+    ARCH_OPENPAGE_083["One command opens the review, and a yes is written by the engine<br><small>ARCH-OPENPAGE-083</small><br>unreviewed"]
     ARCH_RELEASE_072["Releasing from the plan<br><small>ARCH-RELEASE-072</small><br>unreviewed"]
     ARCH_REVIEWUI_082["The viewer opens on what needs a person<br><small>ARCH-REVIEWUI-082</small><br>unreviewed"]
     ARCH_ROADMAP_038["Roadmap coherence signals<br><small>ARCH-ROADMAP-038</small><br>unreviewed"]
@@ -1357,6 +1370,8 @@ graph LR
     REQ_INIT_860["Scaffolding the requirements folder and a starter .reqmapignore<br><small>REQ-INIT-860</small><br>unreviewed"]
     REQ_MAPUNTRACKED_1175["The map may stay out of git<br><small>REQ-MAPUNTRACKED-1175</small><br>unreviewed"]
     REQ_MEMBERDRIFT_879["The member-hash sidecar<br><small>REQ-MEMBERDRIFT-879</small><br>unreviewed"]
+    REQ_OPENPAGE_1191["The page is served to this computer, and only its own requests count<br><small>REQ-OPENPAGE-1191</small><br>unreviewed"]
+    REQ_OPENPAGE_1192["A yes is written for the text that was read<br><small>REQ-OPENPAGE-1192</small><br>unreviewed"]
     REQ_PROMOTE_974["An edited contract loses its confirmation<br><small>REQ-PROMOTE-974</small><br>unreviewed"]
     REQ_RELEASEREADY_1176["A milestone that is not ready is not the next release<br><small>REQ-RELEASEREADY-1176</small><br>unreviewed"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
@@ -1380,6 +1395,9 @@ graph LR
   style ARCH_MAP_007 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MAPUNTRACKED_1175 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MEMBERDRIFT_879 fill:#fff3cd,stroke:#a66,color:#630
+  style ARCH_OPENPAGE_083 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_OPENPAGE_1191 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_OPENPAGE_1192 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_PROMOTE_974 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_RELEASE_072 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RELEASEREADY_1176 fill:#fff3cd,stroke:#a66,color:#630
@@ -1401,7 +1419,7 @@ graph LR
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
-| ARCH-EVIDENCE-081 | draft | 4 | 1 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-EVIDENCE-081 | draft | 4 | 2 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-EVIDENCE-1178 | draft | 1 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-EVIDENCE-1179 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-EVIDENCE-1180 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
@@ -1411,6 +1429,9 @@ graph LR
 | ARCH-MAP-007 | draft | 43 | 11 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MAPUNTRACKED-1175 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MEMBERDRIFT-879 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-OPENPAGE-083 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-OPENPAGE-1191 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-OPENPAGE-1192 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-PROMOTE-974 | draft | 10 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-RELEASE-072 | draft | 11 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RELEASEREADY-1176 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |

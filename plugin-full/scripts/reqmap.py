@@ -295,7 +295,7 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
     # repository fails, and that is when its map is read. It carries the
     # gate's errors, and the exit code stays the gate's.  # implements: REQ-CHECK-1133
     cmd_map(ws, code_root, history=getattr(a, "history", False),
-            evidence=getattr(a, "evidence", False))
+            evidence=a.evidence or a.mode_open)
     if rc == 0:
         after_passing_sync(a, ws)
     else:
@@ -307,6 +307,9 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
               file=sys.stderr)
     if demoted:  # implements: REQ-PROMOTE-974 — the last line, not lost above
         print(demotion_summary(demoted))
+    if a.mode_open:  # implements: ARCH-OPENPAGE-083
+        from reqmap_engine.openpage import open_page
+        return open_page(reqs_dir, code_root)
     return rc
 def _force_utf8():
     """UTF-8 on stdout and stderr, whatever the console's codepage."""
@@ -474,7 +477,7 @@ _LAZY_MODULES = ("review", "mcp", "audit", "design",
                  "testgaps", "init", "levelshape", "todoparse",
                  "draftquestions", "customtrace", "bugs", "bugclose",
                  "bugreqs", "sourcerows", "revisions", "nextsteps", "since",
-                 "evidence")
+                 "evidence", "openpage")
 
 
 def __getattr__(name):

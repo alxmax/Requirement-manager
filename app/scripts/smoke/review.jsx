@@ -75,7 +75,7 @@ adopt([fresh, edited], { revisions });
   // verifies: REQ-REVIEWUI-1183#CASE-2
   const page = show({ view: "req", id: "PAY-1" });
   test("review: a page without evidence names the command and accuses no case",
-    page.includes("sync --evidence") && !page.includes("No test is tied"));
+    page.includes("sync --open") && !page.includes("No test is tied"));
 }
 {
   const both = (rule, kase) => history({ rev: 1, date: "2026-12-01", commit: "c1" },

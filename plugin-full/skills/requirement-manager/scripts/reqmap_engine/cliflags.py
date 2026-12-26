@@ -60,6 +60,7 @@ def _add_todo_and_mode_flags(ap):
                     default=None, const="")
     ap.add_argument("--history", action="store_true")
     ap.add_argument("--evidence", action="store_true")
+    ap.add_argument("--open", dest="mode_open", action="store_true")
     ap.add_argument("--search",
                     dest="mode_search", metavar="QUERY", nargs="?",
                     default=None, const="")

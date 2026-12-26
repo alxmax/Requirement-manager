@@ -277,6 +277,13 @@ COMMANDS = {
                      "requirement and the test behind each case. The page "
                      "then holds source code, so publish it on purpose. "
                      "Never in _map.json."},
+            {"name": "mode_open", "flag": "--open",
+             "consumer": "docs/commands.md", "type": "bool",
+             "help": "Do what --evidence does, then open the page in the "
+                     "browser for a person to review. What they confirm "
+                     "there is written as `status: confirmed` in the "
+                     "requirement's file. Serves this computer only, until "
+                     "Ctrl+C. Never for an assistant to answer."},
             {"name": "accept_drift", "flag": "--accept-drift",
              "consumer": [
                  "plugin-full/skills/requirement-manager/SKILL.md",

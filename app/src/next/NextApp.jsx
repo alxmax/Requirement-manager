@@ -13,14 +13,14 @@ import { RoadmapView } from "../views/RoadmapView.jsx";
 import { CommandsView } from "../views/CommandsView.jsx";
 import { QuestionsView } from "../views/QuestionsView.jsx";
 import { ReportView } from "../views/ReportView.jsx";
-import { Back, Title, useWords } from "./text.jsx";
+import { Back, COMMAND, Title, useWords } from "./text.jsx";
 import { Inbox } from "./Inbox.jsx";
 import { AllView } from "./AllView.jsx";
 import { ReqPage, Status } from "./ReqPage.jsx";
 import {
   LISTS, nameOf, REUSED, SearchField, Sidebar, TabBar,
 } from "./Menu.jsx";
-import { canConfirm, confirmAll } from "./confirmFile.js";
+import { canConfirm, confirmAll, rebuild, served } from "./confirmFile.js";
 import { evidenceOf, inboxItems, readKeys, storeKeys } from "./model.js";
 import "./next.css";
 
@@ -90,57 +90,39 @@ function Results({ q, open, mine, field }) {
 
 const isDraft = (i) => i.g === "edited" || i.g === "fresh";
 
-/** What the reader agreed to and is not in the files yet, and what became of
- * the last write. */
-function Tray({ items, done, written, undo, copy, wrote }) {
-  const { t, count } = useWords();
-  const [copied, setCopied] = useState(0);
-  const [out, setOut] = useState(null);
+/** What just happened to a file, with the way back; else the tasks the reader
+ * took on, which no page can do for them. */
+function Tray({ items, done, written, undo, note, setNote, takeBack }) {
+  const { t } = useWords();
   const [busy, setBusy] = useState(false);
-  const mine = done.filter((k) => !written.includes(k))
-    .map((k) => items.find((i) => i.key === k)).filter(Boolean);
-  const sure = mine.filter(isDraft);
-  const direct = sure.length > 0 && sure.every((i) => canConfirm(i.id));
-  if (!mine.length && !out) return null;
-  const text = mine.map((i) => (isDraft(i)
-    ? `- ${evidenceOf(i.id).file || i.id}: set \`status: confirmed\` on ${i.id}`
-    : `- ${i.id}: ${i.todo}`)).join("\n");
-  const write = async () => {
+  const mine = done.filter((k) => !written.includes(k) && items.some((i) => i.key === k));
+  const refresh = async () => {
     setBusy(true);
-    try {
-      const res = await confirmAll(sure.map((i) => i.id));
-      wrote(sure.filter((i) => res.written.includes(i.id)).map((i) => i.key));
-      setOut(res);
-    } catch (e) {
-      setOut(e.name === "AbortError" ? null
-        : { written: [], refused: [{ id: "", why: String(e.message || e) }] });
+    try { await rebuild(); window.location.reload(); } catch (e) {
+      setBusy(false); setNote({ why: String(e.message || e) });
     }
-    setBusy(false);
   };
+  if (!note) {
+    return mine.length > 0 && <footer className="nx-tray">
+      <p>{t("On your list: {n}.", { n: mine.length })}</p>
+      <button type="button" className="nx-btn" onClick={undo}>{t("Put the last one back")}</button>
+    </footer>;
+  }
   return (
-    <footer className="nx-tray">
-      <div>
-        {out && out.written.length > 0 && <p><Icon name="check" size={16} stroke={2.5} />{" "}
-          {t("Written: {x}. Run sync, so the map shows it.",
-            { x: count(out.written.length, "requirement") })}</p>}
-        {out && out.refused.map((r) => <p key={r.id} className="nx-refused">
-          <b>{r.id}</b> {t(r.why)}</p>)}
-        {mine.length > 0 && <p>{!sure.length
-          ? t("Nothing confirmed yet, {n} on your list.", { n: mine.length })
-          : direct ? t("To confirm: {x}.", { x: count(sure.length, "requirement") })
-            : t("To confirm: {x}. This page cannot write files, so copy the edits and apply them.",
-              { x: count(sure.length, "requirement") })}</p>}
-      </div>
-      {mine.length > 0 && <button type="button" className="nx-btn" onClick={undo}>
-        {t("Undo last")}</button>}
-      {mine.length > 0 && <button type="button" className={"nx-btn" + (direct ? "" : " nx-light")}
-        onClick={() => { copy(text); setCopied(mine.length); }}>
-        {copied === mine.length ? t("Copied") : t("Copy the edits")}</button>}
-      {direct && <button type="button" className="nx-btn nx-light" disabled={busy}
-        title={t("Choose the requirements folder once; only the status line changes.")}
-        onClick={write}>{t("Write to the files")}</button>}
-      {!mine.length && <button type="button" className="nx-btn" onClick={() => setOut(null)}>
-        {t("Close")}</button>}
+    <footer className="nx-tray" role="status">
+      {note.why
+        ? <p className="nx-refused">{note.id && <b>{note.id} </b>}{t(note.why)}
+            {note.cmd && <> <code>{note.cmd}</code></>}</p>
+        : <p><Icon name="check" size={16} stroke={2.5} /> <b>{note.id}</b>{" "}
+          {t(note.back ? "is a draft again, in its file." : "is confirmed, in its file.")}{" "}
+          {busy ? t("Updating the map …") : !served() && t("Run sync when you finish.")}</p>}
+      {!note.why && !note.back && <button type="button" className="nx-btn" disabled={busy}
+        onClick={() => takeBack(note.id)}>{t("Undo the confirmation")}</button>}
+      {!note.why && served() && <button type="button" className="nx-btn" disabled={busy}
+        title={t("Reads the files again. Do it once, when you finish.")}
+        onClick={refresh}>{t("Update the map")}</button>}
+      <button type="button" className="nx-btn nx-bare" onClick={() => setNote(null)}>
+        {t("Close")}</button>
     </footer>
   );
 }
@@ -158,8 +140,10 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   // the menu keeps marking the list a requirement was opened from
   const home = useRef(route.view === "req" ? "all" : route.view);
   if (route.view !== "req") home.current = route.view;
-  const [done, setDone] = useState(() => readKeys("done", items));
   const [written, setWritten] = useState(() => readKeys("written", items));
+  // a yes that reached no file is not kept as one
+  const [done, setDone] = useState(() => readKeys("done", items).filter((k) => (
+    written.includes(k) || !isDraft(items.find((i) => i.key === k)))));
   const [sel, setSel] = useState((items.find((i) => !done.includes(i.key)) || {}).key);
   const [detail, setDetail] = useState(false);
   const [theme, setTheme] = useState(readTheme);
@@ -167,6 +151,8 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
+  const [note, setNote] = useState(null);
+  const keepWritten = (next) => { setWritten(next); storeKeys("written", next); };
   const keepDone = (next) => { setDone(next); storeKeys("done", next); };
   const after = (key, gone) => {
     const at = items.findIndex((i) => i.key === key);
@@ -175,11 +161,44 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
     return (left.find((i) => items.indexOf(i) > at) || left[0]
       || (gone.includes(key) ? {} : { key })).key;
   };
-  const agree = (key) => {
+  const handled = (key) => {
     const next = [...done.filter((k) => k !== key), key];
     keepDone(next); setSel(after(key, next)); setDetail(!!after(key, next));
     if (LISTS[route.view]) window.scrollTo(0, 0);
     else go(LISTS[home.current] ? home.current : "inbox");
+  };
+  /* A yes goes into the file at once. When it cannot, nothing is marked, and the
+   * reader sees why. */
+  const write = async (item) => {
+    try {
+      const res = await confirmAll([item.id]);
+      if (!res.written.length) { setNote(res.refused[0]); return false; }
+      keepWritten([...written, item.key]); setNote({ id: item.id });
+      return true;
+    } catch (e) {
+      setNote(e.name === "AbortError"
+        ? { why: "No folder was chosen, so nothing was confirmed." }
+        : { why: String(e.message || e) });
+      return false;
+    }
+  };
+  const agree = async (key) => {
+    const item = items.find((i) => i.key === key);
+    if (isDraft(item) && canConfirm(item.id)) {
+      if (await write(item)) handled(key);
+    } else if (isDraft(item)) {
+      setNote({ why: "This page cannot write to your files. Run this, and your yes goes straight into them:",
+        cmd: COMMAND });
+    } else { setNote(null); handled(key); }
+  };
+  const takeBack = async (id) => {
+    const { key } = draftOf(id);
+    const res = await confirmAll([id], "confirmed", "draft").catch((e) => (
+      { written: [], refused: [{ id, why: String(e.message || e) }] }));
+    if (!res.written.length) { setNote(res.refused[0]); return; }
+    keepWritten(written.filter((k) => k !== key));
+    keepDone(done.filter((k) => k !== key));
+    setSel(key); setNote({ id, back: true });
   };
   const pick = (key) => {
     if (written.includes(key)) { open(items.find((i) => i.key === key).id); return; }
@@ -189,10 +208,6 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const undo = () => {
     const last = done.filter((k) => !written.includes(k)).pop();
     setSel(last); keepDone(done.filter((k) => k !== last));
-  };
-  const wrote = (keys) => {
-    const next = [...written, ...keys];
-    setWritten(next); storeKeys("written", next);
   };
   const open = (id) => { setQ(""); go("req/" + id); };
   const draftOf = (id) => items.find((i) => i.id === id && (i.g === "edited" || i.g === "fresh"));
@@ -211,7 +226,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
     first={() => { const h = find(q)[0]; if (h) open(h.r.id); }} />;
 
   return (
-    <div className={"nx" + (done.length > written.length ? " has-tray" : "") + (menu ? " has-menu" : "")}>
+    <div className={"nx" + (note || done.length > written.length ? " has-tray" : "") + (menu ? " has-menu" : "")}>
       <Sidebar at={searching ? null : view === "req" ? home.current : view} go={move}
         left={left} search={field(false)} theme={theme} classic={classic} shown={menu}
         flip={() => {
@@ -226,6 +241,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
           later={() => { setSel(after(cur, done)); window.scrollTo(0, 0); }} />}
         {!searching && view === "all" && <AllView open={open} mine={mine} />}
         {!searching && r && <ReqPage key={r.id} r={r} item={draftOf(r.id)} mine={mine(r)}
+          inFile={!!draftOf(r.id) && written.includes(draftOf(r.id).key)} takeBack={takeBack}
           back={back} copy={copy} agree={() => agree(draftOf(r.id).key)} />}
         {!searching && view === "req" && !r && <main className="nx-page">
           <Back go={() => go("inbox")} />
@@ -239,7 +255,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
           {view === "commands" && <CommandsView />}
         </div>}
         {!REUSED.includes(view) && <Tray items={items} done={done}
-          written={written} undo={undo} copy={copy} wrote={wrote} />}
+          written={written} undo={undo} note={note} setNote={setNote} takeBack={takeBack} />}
       </div>
       <TabBar at={searching ? "search" : view === "req" ? home.current : view} go={move}
         left={left} menu={menu} setMenu={setMenu} />

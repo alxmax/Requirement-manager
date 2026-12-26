@@ -196,7 +196,7 @@ function Around({ r, family }) {
   );
 }
 
-export function ReqPage({ r, item, mine, back, agree, copy }) {
+export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy }) {
   const { t, count, day } = useWords();
   const [asked, setAsked] = useState(false);
   const family = familyOf(r);
@@ -229,6 +229,11 @@ export function ReqPage({ r, item, mine, back, agree, copy }) {
           <button type="button" className="nx-btn" onClick={ask}>
             {asked ? t("Prompt copied") : t("Have an assistant check it")}</button>
         </div>
+      </section>}
+      {inFile && <section className="nx-review is-ok">
+        <p>{t("You confirmed it, and its file says so. Run sync, so the map shows it.")}</p>
+        <button type="button" className="nx-btn" onClick={() => takeBack(r.id)}>
+          {t("Undo the confirmation")}</button>
       </section>}
       <div className="nx-pair">
         <div>

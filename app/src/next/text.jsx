@@ -8,7 +8,7 @@ import { tokens } from "./diff.js";
 import { WORDS } from "./strings.js";
 import { Icon } from "../lib/icons.jsx";
 
-export const COMMAND = "reqmap.py sync --evidence";
+export const COMMAND = "reqmap.py sync --open";
 
 /** `t`, plus `count(3, "rule")` and `day("2026-12-22")` in the reader's language. */
 export function useWords() {
