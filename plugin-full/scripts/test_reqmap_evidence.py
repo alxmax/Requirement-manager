@@ -1,0 +1,125 @@
+# tested-by: ARCH-EVIDENCE-081
+"""`sync --evidence`: code excerpts, test names, the last confirmed revision."""
+import json
+import os
+import tempfile
+import unittest
+
+from reqmap_engine.evidence import evidence_block
+from reqmap_engine.revisions import requirement_history
+from test_reqmap_revisions import (
+    ENGINE, REL, RID, _block, _commit, _page_data, _repo, _run,
+)
+
+BODY = {RID: {"path": "requirements/X.md", "body": "- `pay` charges once."}}
+
+
+def _build(files, hits=(), cover=None):
+    with tempfile.TemporaryDirectory() as d:
+        for name, text in files.items():
+            with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
+                fh.write(text)
+        reqs = {RID: dict(BODY[RID], path=os.path.join(d, "requirements", "X.md"))}
+        members = {RID: [("implements", p, ln) for p, ln in hits]}
+        return evidence_block(d, reqs, members, {RID: cover or {}})[RID]
+
+
+class Excerpts(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1179 @unit
+    TWO = ("def refund(x):\n    y = x\n    return -y\n\n\n{}def pay(x):\n"
+           '    """Charge."""\n    y = x  # once\n    return y\n')
+
+    def test_a_tag_on_a_function_gives_that_function(self):
+        # verifies: REQ-EVIDENCE-1179#CASE-1
+        got = _build({"a.py": self.TWO.format("# implements: X\n")}, [("a.py", 6)])["code"]
+        self.assertEqual([c["name"] for c in got], ["pay"])
+        self.assertEqual(got[0]["loc"], "a.py:7")
+        self.assertNotIn("Charge", got[0]["text"])
+
+    def test_a_tag_on_the_file_gives_what_the_text_names(self):
+        # verifies: REQ-EVIDENCE-1179#CASE-2
+        got = _build({"a.py": "# implements: X\n" + self.TWO.format("")}, [("a.py", 1)])["code"]
+        # the tag sits right above `refund`, so a blank line parts them
+        blank = _build({"a.py": "# implements: X\nimport os\n\n" + self.TWO.format("")},
+                       [("a.py", 1)])["code"]
+        self.assertEqual([c["name"] for c in got], ["refund"])
+        self.assertEqual([c["name"] for c in blank], ["pay"])
+
+    def test_a_long_function_is_cut_and_says_so(self):
+        # verifies: REQ-EVIDENCE-1179#CASE-3
+        text = "def pay():\n" + "".join("    a{0} = {0}\n".format(i) for i in range(39))
+        got = _build({"a.py": "# implements: X\n" + text}, [("a.py", 1)])["code"][0]
+        self.assertEqual((len(got["text"].split("\n")), got["more"]), (26, 14))
+
+    def test_a_missing_file_gives_nothing(self):
+        # verifies: REQ-EVIDENCE-1179#CASE-4
+        self.assertEqual(_build({}, [("gone.py", 3)])["code"], [])
+
+
+class CaseTests(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1180 @unit
+    def test_a_python_test_is_named(self):
+        # verifies: REQ-EVIDENCE-1180#CASE-1
+        text = "class T:\n    def test_pays_once(self):\n        # tag\n        pass\n"
+        got = _build({"t.py": text}, cover={"CASE-1": [("t.py", 3)]})["tests"]
+        self.assertEqual(got, {"CASE-1": [{"name": "test_pays_once", "loc": "t.py:3"}]})
+
+    def test_a_javascript_test_is_named(self):
+        # verifies: REQ-EVIDENCE-1180#CASE-2
+        text = "// tag\ntest(\"pays once\", () => {\n});\n"
+        got = _build({"t.mjs": text}, cover={"CASE-1": [("t.mjs", 1)]})["tests"]
+        self.assertEqual(got["CASE-1"][0]["name"], "pays once")
+
+
+class LastConfirmed(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1181 @integration
+    def _history(self, *versions):
+        d = _repo(self)
+        for text, status in versions:
+            block = _block(RID, text)
+            path = _commit(d, REL, block.replace("status: confirmed", "status: " + status)
+                           .replace("status: draft", "status: " + status))
+        return requirement_history(path, RID)
+
+    def test_edited_after_it_was_confirmed(self):
+        # verifies: REQ-EVIDENCE-1181#CASE-1
+        got = self._history(("A.", "confirmed"), ("B.", "draft"))
+        self.assertEqual((len(got["revisions"]), got["confirmed"]["rev"]), (2, 1))
+
+    def test_confirmed_later_without_a_change(self):
+        # verifies: REQ-EVIDENCE-1181#CASE-2
+        got = self._history(("A.", "draft"), ("A.", "confirmed"))
+        self.assertEqual((len(got["revisions"]), got["confirmed"]["rev"]), (1, 1))
+        self.assertNotEqual(got["confirmed"]["commit"], got["revisions"][0]["commit"])
+
+    def test_never_confirmed(self):
+        # verifies: REQ-EVIDENCE-1181#CASE-3
+        self.assertIsNone(self._history(("A.", "draft"))["confirmed"])
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(
+    os.path.dirname(ENGINE), "_map_viewer.html")), "no vendored viewer")
+class ThePage(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1178 @integration
+    def _synced(self, *flags):
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "`pay` charges once."))
+        _commit(d, "a.py", "# implements: {}\ndef pay(x):\n    y = x\n    return y\n".format(RID))
+        _commit(d, "test_a.py", "# tested-by: {0}\ndef test_pays_once():\n"
+                "    # verifies: {0}#CASE-1\n    assert True\n".format(RID))
+        _run(d, "sync", *flags)
+        with open(os.path.join(d, "requirements", "_map.json"), encoding="utf-8") as fh:
+            return _page_data(d), json.load(fh)
+
+    def test_asked_for_it_lands_in_the_page_only(self):
+        # verifies: ARCH-EVIDENCE-081#CASE-1  # verifies: REQ-EVIDENCE-1178#CASE-1
+        page, committed = self._synced("--evidence")
+        got = page["evidence"][RID]
+        self.assertIn("return y", got["code"][0]["text"])
+        self.assertEqual(got["tests"]["CASE-1"][0]["name"], "test_pays_once")
+        self.assertIn(RID, page["revisions"])
+        self.assertFalse({"evidence", "revisions"} & set(committed))
+
+    def test_a_plain_sync_carries_no_source(self):
+        # verifies: REQ-EVIDENCE-1178#CASE-2
+        self.assertNotIn("evidence", self._synced()[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,114 @@
+// tested-by: ARCH-REVIEWUI-082
+// tested-by: REQ-REVIEWUI-1182
+// tested-by: REQ-REVIEWUI-1183
+// tested-by: REQ-REVIEWUI-1184
+// tested-by: REQ-REVIEWUI-1185
+// tested-by: REQ-REVIEWUI-1186
+/* Render smoke test, part: the review UI. Swaps the dataset and puts it back. */
+import { renderToString } from "react-dom/server";
+import { adoptMapExport, REQUIREMENTS, REQ_BY_ID } from "../../src/lib/data.js";
+import { adaptNode } from "../../src/lib/loadData.js";
+import NextApp from "../../src/next/NextApp.jsx";
+import { areasOf, changesSince, inboxItems } from "../../src/next/model.js";
+import { clauseChanges } from "../../src/next/diff.js";
+import { json, test } from "./harness.jsx";
+
+const rev = (n, status, added, removed = []) => ({ rev: n, commit: "c" + n,
+  date: "2026-12-0" + n, subject: "edit " + n, status, hash: "h" + n, added, removed });
+const history = (confirmed, ...revisions) => ({ available: true, revisions, confirmed,
+  commits: revisions.length, trail_end: null, uncommitted: false });
+const node = (id, more = {}) => adaptNode({ id, title: "Title of " + id, status: "confirmed",
+  contract: ["It `pays` once."], accept: "", members: [], ...more });
+const adopt = (nodes, more = {}) => adoptMapExport({ nodes, ...more });
+const show = (route) => renderToString(<NextApp initialRoute={route} />);
+
+const OLD = "A discount above 50 percent is refused.";
+const NEW = "A discount above 30 percent is refused.";
+const edited = node("PAY-1", { status: "draft", contract: [NEW],
+  accept: "CASE-1 - pays\n  Given  an order\n  Then   it is paid\n\nCASE-2 - refuses\n  Then   no",
+  members: [{ role: "implements", loc: "src/pay.py:3" }] });
+const fresh = node("PAY-2", { status: "draft" });
+const revisions = {
+  "PAY-1": history({ rev: 1, date: "2026-12-01", commit: "c1" },
+    rev(1, "confirmed", [OLD]), rev(2, "draft", [NEW], [OLD])),
+  "PAY-2": history(null, rev(3, "draft", ["It `pays` once."])),
+};
+const evidence = { "PAY-1": { file: "requirements/PAY.md",
+  code: [{ loc: "src/pay.py:3", name: "pay", text: "def pay():\n    return LIMIT", more: 0 }],
+  tests: { "CASE-1": [{ name: "test_pays_once", loc: "tests/test_pay.py:9" }] } } };
+
+adopt([fresh, edited], { revisions, evidence });
+{
+  // verifies: REQ-REVIEWUI-1182#CASE-1
+  const items = inboxItems();
+  test("review: a changed draft comes before a new one, each in its group",
+    items.map((i) => i.id + ":" + i.g).join() === "PAY-1:edited,PAY-2:fresh");
+  // verifies: ARCH-REVIEWUI-082#CASE-1
+  const home = show({ view: "inbox" });
+  test("review: the page opens on what needs the reader",
+    home.includes("2 things need you") && home.includes("Changed since you confirmed them"));
+  // verifies: REQ-REVIEWUI-1184#CASE-1
+  const [line, ...rest] = clauseChanges([OLD], [NEW]);
+  const marked = (op) => line.parts.filter((p) => p.op === op).map((p) => p.text).join();
+  test("review: one changed number is one edited line with that number marked",
+    !rest.length && line.tag === "Edited" && marked("-") === "50" && marked("+") === "30");
+  // verifies: REQ-REVIEWUI-1183#CASE-1
+  const page = show({ view: "req", id: "PAY-1" });
+  test("review: text, code and tests share one screen",
+    page.includes("return LIMIT") && page.includes("No test is tied to this case")
+    && page.includes("Cases with a test: 1 of 2."));
+}
+adopt([fresh, edited], { revisions });
+{
+  // verifies: REQ-REVIEWUI-1183#CASE-2
+  const page = show({ view: "req", id: "PAY-1" });
+  test("review: a page without evidence names the command and accuses no case",
+    page.includes("sync --evidence") && !page.includes("No test is tied"));
+}
+adopt([fresh], { revisions: { "PAY-2": { available: false, reason: "shallow clone",
+  revisions: [], confirmed: null } } });
+{
+  // verifies: REQ-REVIEWUI-1182#CASE-2
+  const home = show({ view: "inbox" });
+  test("review: without git history it gives the reason and claims nothing about confirmation",
+    home.includes("shallow clone") && !home.includes("Nobody has confirmed"));
+}
+adopt([edited], { revisions: { "PAY-1": history({ rev: 1, date: "2026-12-01", commit: "c1" },
+  rev(1, "confirmed", [OLD]), rev(2, "draft", ["Passing through."]),
+  rev(3, "draft", [], ["Passing through."])) } });
+{
+  // verifies: REQ-REVIEWUI-1184#CASE-2
+  const { rules, cases } = changesSince("PAY-1", 1);
+  test("review: a clause that came and went is no change", !rules.length && !cases.length);
+}
+{
+  const tree = [node("ROOT")];
+  for (let i = 0; i < 6; i++) {
+    tree.push(node("A-" + i, { satisfies: ["ROOT"] }), node("B-" + i, { satisfies: ["A-" + i] }));
+  }
+  adopt(tree);
+  // verifies: REQ-REVIEWUI-1185#CASE-1
+  const areas = areasOf();
+  const ids = areas.flatMap((a) => (a.head ? [a.head] : []).concat(a.sets.flat())).map((r) => r.id);
+  test("review: one root opens into its children, and nothing is lost or doubled",
+    areas.length === 7 && ids.length === tree.length && new Set(ids).size === tree.length);
+  adopt([node("PAY-1"), node("PAY-2"), node("SHIP-1")]);
+  // verifies: REQ-REVIEWUI-1185#CASE-2
+  test("review: a corpus with no tree is grouped by its ids", areasOf().length === 2);
+}
+adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });
+{
+  // verifies: REQ-REVIEWUI-1186#CASE-1
+  const views = ["roadmap", "questions", "problems", "report", "commands"].map((view) => [view, show({ view })]);
+  const bad = views.filter(([, html]) => !html.includes("nx-bar") || !html.includes("nx-legacy")
+    || html.length < 4000).map(([v]) => v);
+  test("review: every reused view renders under the new bar " + bad.join(), !bad.length);
+  const all = show({ view: "all" });
+  const ids = areasOf().flatMap((a) => (a.head ? [a.head] : []).concat(a.sets.flat()));
+  test("review: this corpus is split with every requirement in one area",
+    ids.length === REQUIREMENTS.length && all.includes("nx-area"));
+  const broken = REQUIREMENTS.filter((r) => {
+    try { return !show({ view: "req", id: r.id }).includes(r.id); } catch { return true; }
+  });
+  test("review: every requirement of this corpus renders", !broken.length && !!REQ_BY_ID);
+}

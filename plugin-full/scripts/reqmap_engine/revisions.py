@@ -98,7 +98,8 @@ def _deleted_beside(top, sha, at):  # implements: REQ-REVISION-1158
 
 def _unavailable(reason):
     return {"available": False, "reason": reason, "revisions": [],
-            "commits": 0, "trail_end": None, "uncommitted": False}
+            "commits": 0, "trail_end": None, "uncommitted": False,
+            "confirmed": None}
 
 
 def _blob_texts(top, specs):  # implements: REQ-REVISION-1159
@@ -189,7 +190,7 @@ def corpus_history(reqs):  # implements: REQ-REVISION-1159
 
 def _history_in(top, commits, texts, rid, current_body):
     # implements: REQ-REVISION-1157  # implements: REQ-REVISION-1158
-    revs, found, first, gone = [], 0, None, []
+    revs, found, first, gone, confirmed = [], 0, None, [], None
     prev_ids = None
     for sha, date, subj, at in commits:
         blocks = _blocks(texts.get(sha + ":" + at))
@@ -202,7 +203,10 @@ def _history_in(top, commits, texts, rid, current_body):
             gone = sorted((prev_ids or set()) - set(blocks))
         meta, body = blocks[rid]
         h = binding_hash(body)
+        agreed = meta.get("status") == "confirmed"
         if revs and revs[-1]["hash"] == h:
+            if agreed and (confirmed or {}).get("rev") != len(revs):
+                confirmed = {"rev": len(revs), "date": date, "commit": sha}
             continue
         units = contract_units(body)
         before = revs[-1]["_units"] if revs else []
@@ -211,6 +215,8 @@ def _history_in(top, commits, texts, rid, current_body):
                      "hash": h, "_units": units,
                      "added": [u for u in units if u not in before],
                      "removed": [u for u in before if u not in units]})
+        if agreed:  # implements: REQ-EVIDENCE-1181
+            confirmed = {"rev": len(revs), "date": date, "commit": sha}
     trail_end = None
     if first is not None and first != commits[0][0]:
         trail_end = {"commit": first, "file_created": False,
@@ -226,7 +232,7 @@ def _history_in(top, commits, texts, rid, current_body):
                        and binding_hash(current_body) != revs[-1]["hash"])
     return {"available": True, "reason": None, "revisions": revs,
             "commits": found, "trail_end": trail_end,
-            "uncommitted": uncommitted}
+            "uncommitted": uncommitted, "confirmed": confirmed}
 
 
 def print_history(hist, rid):  # implements: REQ-REVISION-1158

@@ -87,6 +87,7 @@ baseline on first use remains valid.
 | *(bare)* | Rebuild everything derived: lock, `_map.*`, `_findings.md`, the integration artifacts. Then print, as suggestions only, where the plan and reality disagree — see [Planning and releasing](planning.md). |
 | `--accept-drift` | Advance the baseline for a `confirmed`/`implemented` contract you edited on purpose. Without it, `sync` demotes each edited contract to `draft`. |
 | `--history` | With `sync`: also put every requirement's contract revisions, read from git, in `_map.html`, where the spec shows them newest first. Never in `_map.json`, and a plain `sync` does not read them. About half a minute on a corpus of 85 files (ADR-0099). |
+| `--evidence` | With `sync`: fill `_map.html` for reviewing. Everything `--history` adds, plus excerpts of the code behind each requirement and the name of the test behind each case. Never in `_map.json`. The page then holds source code, so think before publishing it. |
 | `--release [vX.Y.Z]` | Cut the next version planned in `_planning.json` — the lowest milestone above the version already declared — or the one named. Prints the plan and writes nothing without `--apply`; with it, bumps the version files, writes the dated CHANGELOG entry and drops the milestone and its bars from the plan. Exit 2 when nothing is planned, the version is not above the baseline, or the gate has errors. `--json` is what a release workflow reads. |
 
 Taking a requirement out of service is not a command either: set `status: deprecated` in its

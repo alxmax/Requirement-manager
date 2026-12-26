@@ -294,7 +294,8 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
     # The map is written whatever the verdict: a first check of an existing
     # repository fails, and that is when its map is read. It carries the
     # gate's errors, and the exit code stays the gate's.  # implements: REQ-CHECK-1133
-    cmd_map(ws, code_root, history=getattr(a, "history", False))
+    cmd_map(ws, code_root, history=getattr(a, "history", False),
+            evidence=getattr(a, "evidence", False))
     if rc == 0:
         after_passing_sync(a, ws)
     else:
@@ -472,7 +473,8 @@ _LAZY_MODULES = ("review", "mcp", "audit", "design",
                  "plandrift", "planschema", "release",
                  "testgaps", "init", "levelshape", "todoparse",
                  "draftquestions", "customtrace", "bugs", "bugclose",
-                 "bugreqs", "sourcerows", "revisions", "nextsteps", "since")
+                 "bugreqs", "sourcerows", "revisions", "nextsteps", "since",
+                 "evidence")
 
 
 def __getattr__(name):

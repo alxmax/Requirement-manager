@@ -1,6 +1,6 @@
 {
-  "engine_version": "2026-12-25",
-  "repo": "alxmax/requirement-manager",
+  "engine_version": "2026-12-26",
+  "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
       "id": "ARCH-ACVERIFY-019",
@@ -1895,7 +1895,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:141"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:146"
         },
         {
           "role": "implements",
@@ -2043,7 +2043,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:72"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:73"
         }
       ],
       "test_exempt": null,
@@ -2165,7 +2165,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:72"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:73"
         }
       ],
       "test_exempt": null,
@@ -2598,7 +2598,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:81"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:82"
         }
       ],
       "test_exempt": null,
@@ -2814,7 +2814,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:143"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:148"
         },
         {
           "role": "implements",
@@ -2911,7 +2911,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:144"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:149"
         },
         {
           "role": "implements",
@@ -3084,7 +3084,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:86"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:87"
         }
       ],
       "test_exempt": null,
@@ -4518,7 +4518,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:303"
+          "loc": "plugin-full/scripts/reqmap.py:304"
         },
         {
           "role": "tested-by",
@@ -5441,11 +5441,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:102"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:103"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:116"
+          "loc": "plugin-full/scripts/reqmap_engine/cliflags.py:117"
         }
       ],
       "test_exempt": null,
@@ -5672,7 +5672,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/commands.py:467"
+          "loc": "plugin-full/scripts/reqmap_engine/commands.py:474"
         },
         {
           "role": "implements",
@@ -5796,7 +5796,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:371"
+          "loc": "plugin-full/scripts/reqmap.py:372"
         },
         {
           "role": "tested-by",
@@ -7592,7 +7592,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:128"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:133"
         },
         {
           "role": "implements",
@@ -7731,7 +7731,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:128"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:133"
         }
       ],
       "test_exempt": null,
@@ -7907,7 +7907,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:167"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:172"
         }
       ],
       "test_exempt": null,
@@ -8728,6 +8728,303 @@
           "acceptance": "CASE-1 — avertismentul de drift numește o cerință care depinde de cea cu drift\n  Given  o cerință confirmată cu drift și o a doua cerință care o are în `depends_on`\n  When   `gate` rulează\n  Then   linia de avertisment de drift include \"review dependent(s):\" urmat de al doilea id,\n         cu severitatea neschimbată — tot warn-only, promovabilă doar prin `--strict`\n\nCASE-2 — doi dependenți sunt numiți în ordine sortată pe linia de drift\n  Given  o cerință cu drift cu doi dependenți ale căror id-uri se sortează unul după altul\n  When   `gate` rulează\n  Then   lista \"review dependent(s):\" arată ambele id-uri în ordine crescătoare\n\nCASE-3 — un dependent-al-unui-dependent nu este numit pe linia de drift\n  Given  A depinde de B (cu drift), și C depinde de A (dar nu de B)\n  When   `gate` rulează\n  Then   avertismentul de drift pentru B îl numește pe A dar nu îl numește pe C\n\nCASE-4 — avertismentul unei cerințe izolate cu drift nu poartă nicio clauză de dependenți\n  Given  o cerință confirmată cu drift pe care nicio altă cerință nu o listează în `depends_on`\n  When   `gate` rulează\n  Then   linia de avertisment de drift nu conține deloc text \"review dependent(s):\""
         }
       }
+    },
+    {
+      "id": "ARCH-EVIDENCE-081",
+      "layer": "feature",
+      "level": "architecture",
+      "status": "draft",
+      "area": "ARCH",
+      "title": "The page can carry the code and the tests behind each requirement",
+      "intent": "Confirming a requirement means answering one question: does the code do this? The map gives a file and a line, so the reader leaves the page to find out. When asked, the page brings the code and the tests to the reader instead.",
+      "contract": [
+        "`sync --evidence` fills `_map.html` for reviewing, and never the committed map. [[REQ-EVIDENCE-1178]]",
+        "Each requirement carries excerpts of the code that implements it. [[REQ-EVIDENCE-1179]]",
+        "Each case carries the tests that name it. [[REQ-EVIDENCE-1180]]",
+        "Each history names the last revision a person confirmed. [[REQ-EVIDENCE-1181]]"
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - a page for reviewing\n  Given  a requirement with one tagged function and one test tagged with its case\n  When   `sync --evidence` runs\n  Then   `_map.html` carries the function's text and the test's name under that id",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [
+        "ARCH-MAP-007",
+        "ARCH-VIEWERFILE-074",
+        "ARCH-SHOW-015"
+      ],
+      "used_by": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfies": [
+        "SYS-VISUAL-106"
+      ],
+      "satisfied_by": [
+        "REQ-EVIDENCE-1178",
+        "REQ-EVIDENCE-1179",
+        "REQ-EVIDENCE-1180",
+        "REQ-EVIDENCE-1181"
+      ],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:1"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:155"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:50"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:158"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 1,
+      "covered": 1,
+      "clarify": [
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-EVIDENCE-1178",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "Source reaches the page only when asked",
+      "intent": "A page with source in it is a different thing to publish than a list of requirements. So nobody gets one by running the everyday command.",
+      "contract": [
+        "`sync --evidence` writes `evidence` and `revisions` into `_map.html`.",
+        "`_map.json` never carries `evidence`, and a `sync` without the flag writes none anywhere."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - asked for, it lands in the page and not in the committed map\n  Given  a repository with one tagged requirement\n  When   `sync --evidence` runs\n  Then   `_map.html` has `evidence` and `revisions`, and `_map.json` has neither\n\nCASE-2 - a plain sync carries no source\n  Given  the same repository\n  When   `sync` runs without the flag\n  Then   `_map.html` has no `evidence`",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-EVIDENCE-081"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:99"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": []
+    },
+    {
+      "id": "REQ-EVIDENCE-1179",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "An excerpt is the code the requirement is about",
+      "intent": "A file and a line are not an answer. The definition the tag sits on usually is; when the tag covers a whole file, the definitions the text names are.",
+      "contract": [
+        "A tag on a definition, or on the comment lines right above it, gives that definition.",
+        "A tag at the top of a file gives the definitions in that file that the requirement's text names in backticks, and the file's own beginning when it names none.",
+        "An excerpt leaves out comments and the docstring, holds at most 26 lines and says how many lines were left out. A requirement has at most 4 excerpts.",
+        "An unreadable file gives no excerpt and does not stop the `sync`."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - a tag on a function\n  Given  a tag on the line above `def pay`, in a file with a second function\n  When   the evidence is built\n  Then   the one excerpt is `pay`, without its docstring, and names its file and line\n\nCASE-2 - a tag on the whole file\n  Given  a tag on line 1 of a file with `refund` and `pay`, and a text that names `pay`\n  When   the evidence is built\n  Then   the excerpt is `pay`\n\nCASE-3 - a long function\n  Given  a tagged function with 40 lines of code\n  When   the evidence is built\n  Then   the excerpt has 26 lines and says 14 are left out\n\nCASE-4 - a file that is gone\n  Given  a member whose file cannot be read\n  When   the evidence is built\n  Then   the requirement has no excerpt and nothing is raised",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-EVIDENCE-081"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:27"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:44"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:85"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:111"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 4,
+      "covered": 4,
+      "clarify": []
+    },
+    {
+      "id": "REQ-EVIDENCE-1180",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "A case names its tests",
+      "intent": "\"Covered\" is a claim. The name of the test is something a reader can go and read.",
+      "contract": [
+        "For each `verifies:` tag, the case lists the test the tag belongs to, with its file and line.",
+        "A test is a function whose name starts with `test`, or the text of a `test(...)`, `it(...)` or `check(...)` call within the next 8 lines."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - a Python test\n  Given  a `verifies:` tag inside `def test_pays_once`\n  When   the evidence is built\n  Then   the case lists `test_pays_once` with its file and the tag's line\n\nCASE-2 - a JavaScript test\n  Given  a `verifies:` tag above `test(\"pays once\", ...)`\n  When   the evidence is built\n  Then   the case lists `pays once`",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-EVIDENCE-081"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:58"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:141"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-EVIDENCE-1181",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The history knows what was last confirmed",
+      "intent": "\"What changed since you confirmed it\" needs the revision a person said yes to. The status in git answers that; the last revision alone does not.",
+      "contract": [
+        "A history names the newest revision that was `confirmed` at any commit, with its date and commit, including one confirmed later without a change to its text.",
+        "A requirement that was never confirmed names none."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - edited after it was confirmed\n  Given  a text committed as confirmed, then changed and set to draft\n  When   its history is read\n  Then   it has two revisions and names the first as confirmed\n\nCASE-2 - confirmed later, text unchanged\n  Given  a text committed as draft, then set to confirmed without another change\n  When   its history is read\n  Then   it has one revision, confirmed on the second commit's date\n\nCASE-3 - never confirmed\n  Given  a text committed only as draft\n  When   its history is read\n  Then   it names no confirmed revision",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-EVIDENCE-081"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:72"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:218"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 3,
+      "covered": 3,
+      "clarify": [
+        {
+          "rule": "case-monoculture",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "3 of 3 Given lines open on the same word (\"text\"). Do the cases cover the other kinds of input a caller can supply?",
+          "suggest": "Read the Givens in context: a repeated word need not be a repeated kind of input. Add a case from the caller's side only if a kind is missing."
+        }
+      ]
     },
     {
       "id": "ARCH-EXTRACT-008",
@@ -9682,11 +9979,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:65"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:70"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:275"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:280"
         },
         {
           "role": "implements",
@@ -9916,11 +10213,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:29"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:30"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:251"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:256"
         }
       ],
       "test_exempt": null,
@@ -10447,7 +10744,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:135"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:140"
         },
         {
           "role": "implements",
@@ -12397,6 +12694,7 @@
       "used_by": [
         "ARCH-BUGS-078",
         "ARCH-CONTEXT-048",
+        "ARCH-EVIDENCE-081",
         "ARCH-INIT-012",
         "ARCH-MAPDIAGRAMS-055",
         "ARCH-NEXT-013",
@@ -12503,27 +12801,27 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:29"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:30"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:91"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:96"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:166"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:171"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:225"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:230"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:251"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:256"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:297"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:302"
         },
         {
           "role": "implements",
@@ -12543,7 +12841,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:165"
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:167"
         },
         {
           "role": "implements",
@@ -12657,11 +12955,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:30"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:31"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:91"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:96"
         },
         {
           "role": "implements",
@@ -12685,7 +12983,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:165"
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:167"
         }
       ],
       "test_exempt": null,
@@ -12776,19 +13074,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:166"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:171"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:225"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:230"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:252"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:257"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:297"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:302"
         },
         {
           "role": "implements",
@@ -13075,7 +13373,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:125"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:130"
         },
         {
           "role": "implements",
@@ -13208,7 +13506,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:149"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:154"
         },
         {
           "role": "implements",
@@ -13289,7 +13587,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:73"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:78"
         }
       ],
       "test_exempt": null,
@@ -13846,11 +14144,11 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.jsx:114"
+          "loc": "app/src/lib/i18n.jsx:115"
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.jsx:127"
+          "loc": "app/src/lib/i18n.jsx:128"
         },
         {
           "role": "tested-by",
@@ -16479,11 +16777,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:411"
+          "loc": "plugin-full/scripts/reqmap.py:412"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:432"
+          "loc": "plugin-full/scripts/reqmap.py:433"
         },
         {
           "role": "tested-by",
@@ -16538,7 +16836,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:432"
+          "loc": "plugin-full/scripts/reqmap.py:433"
         },
         {
           "role": "tested-by",
@@ -16900,7 +17198,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:307"
+          "loc": "plugin-full/scripts/reqmap.py:308"
         },
         {
           "role": "tested-by",
@@ -17457,7 +17755,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:351"
+          "loc": "plugin-full/scripts/reqmap.py:352"
         },
         {
           "role": "tested-by",
@@ -18897,6 +19195,421 @@
       ]
     },
     {
+      "id": "ARCH-REVIEWUI-082",
+      "layer": "feature",
+      "level": "architecture",
+      "status": "draft",
+      "area": "ARCH",
+      "title": "The viewer opens on what needs a person",
+      "intent": "The classic viewer opens on an outline of everything, and leaves the reader to find what matters. Most visits have one purpose: see what changed, decide if it is right. The review UI starts there. It is a prototype beside the classic viewer, not a replacement yet.",
+      "contract": [
+        "The first screen lists what waits for a person, in the order to handle it. [[REQ-REVIEWUI-1182]]",
+        "One requirement shows its text, its code and its tests on one screen. [[REQ-REVIEWUI-1183]]",
+        "A change shows the words that moved, for every version of the text. [[REQ-REVIEWUI-1184]]",
+        "Every requirement is reachable by area, with drafts and retired ones visible at a glance. [[REQ-REVIEWUI-1185]]",
+        "The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]"
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - it opens on the inbox\n  Given  a map with drafts\n  When   the page opens with no address\n  Then   the first screen says how many things need the reader and lists them",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [
+        "ARCH-EVIDENCE-081",
+        "ARCH-VIEWER-007"
+      ],
+      "used_by": [],
+      "satisfies": [
+        "SYS-VISUAL-106"
+      ],
+      "satisfied_by": [
+        "REQ-REVIEWUI-1182",
+        "REQ-REVIEWUI-1183",
+        "REQ-REVIEWUI-1184",
+        "REQ-REVIEWUI-1185",
+        "REQ-REVIEWUI-1186"
+      ],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/data.js:79"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/AllView.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Changes.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Inbox.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/NextApp.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/ReqPage.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Shell.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/diff.js:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/model.js:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/next.css:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/strings.js:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/text.jsx:1"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 1,
+      "covered": 1,
+      "clarify": []
+    },
+    {
+      "id": "REQ-REVIEWUI-1182",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The inbox holds what only a person can settle",
+      "intent": "A count of signals is not a list of work. The inbox keeps what a person has to read or decide, and says why each one is there.",
+      "contract": [
+        "The groups come in this order: what stops the gate, drafts whose text changed since they were confirmed, drafts nobody confirmed, then missing tests and open questions.",
+        "Agreeing marks the item handled and opens the next one; nothing is written to a file. The page gives the edits to apply as text to copy.",
+        "When git has no history to read, the page gives the reason and says nothing about what was confirmed.",
+        "A handled item stays handled on the next visit until its text changes again."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - a changed draft and a new one\n  Given  a draft with a confirmed revision and a later one, and a draft never confirmed\n  When   the inbox is built\n  Then   the first is under changed, the second under not confirmed, in that order\n\nCASE-2 - git cannot answer\n  Given  a page built in a shallow clone\n  When   the inbox renders\n  Then   it gives that reason and does not say whether a draft was ever confirmed",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Inbox.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/model.js:2"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 4 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1183",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "Text, code and tests side by side",
+      "intent": "The three things that must agree are the three things on the screen.",
+      "contract": [
+        "A requirement's screen shows its clauses, its code excerpts, and its cases with the tests that name them.",
+        "The first case with no test opens by itself, and any case opens to show its tests.",
+        "A case with no test is marked only when the requirement ties tests to single cases.",
+        "A page built without `--evidence` names the command that adds the code."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - with evidence\n  Given  a requirement with one excerpt, one tested case and one untested case\n  When   its screen renders\n  Then   it shows the excerpt, says 1 of 2 cases has a test, and opens the one that has none\n\nCASE-2 - without evidence\n  Given  the same requirement in a map with no `evidence`\n  When   its screen renders\n  Then   it names `sync --evidence` and marks no case as untested",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:3"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/ReqPage.jsx:2"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 4 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1184",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "A change shows the words that moved",
+      "intent": "Two long sentences that differ in one number are read twice to find it.",
+      "contract": [
+        "A removed clause and an added one that share most of their words show as one edited line, with the old words struck and the new ones marked. Others show as added or removed.",
+        "The change since the confirmation is the net of every revision after it: a clause that came and went in between is not shown."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - one number changed\n  Given  \"A discount above 50 percent is refused.\" became \"A discount above 30 percent is refused.\"\n  When   the change is shown\n  Then   it is one edited line where only 50 is struck and only 30 is marked\n\nCASE-2 - came and went\n  Given  a clause added in revision 2 and removed in revision 3, with revision 1 confirmed\n  When   the change since the confirmation is shown\n  Then   the clause is not in it",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:4"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Changes.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/diff.js:2"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": []
+    },
+    {
+      "id": "REQ-REVIEWUI-1185",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "Areas come from the corpus's own tree",
+      "intent": "A project with one root and a project with three should both split into parts a person recognises.",
+      "contract": [
+        "The tree is opened from the top until it gives at least 5 areas or cannot open further.",
+        "Every requirement is in exactly one area.",
+        "A corpus with no tree is grouped by the area in its ids."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - one root\n  Given  one root with 6 children that have children of their own\n  When   the areas are built\n  Then   there are 6 areas and one more that holds the root, and each requirement is in one\n\nCASE-2 - no tree\n  Given  requirements `PAY-1`, `PAY-2` and `SHIP-1` with no parents\n  When   the areas are built\n  Then   there are 2 areas",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:5"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/AllView.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/model.js:163"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1186",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The classic viewer stays one click away",
+      "intent": "Whether the new screens are better is settled by using both on the same repository.",
+      "contract": [
+        "\"Classic view\" in the menu opens the classic viewer, unchanged, and \"New view\" comes back.",
+        "The browser remembers the last choice.",
+        "The roadmap, questions, problems, report and commands views open inside the review UI as they are."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - the reused views render\n  Given  a map with requirements\n  When   each reused view is opened in the review UI\n  Then   it renders with the review UI's own bar above it",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:6"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/NextApp.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Shell.jsx:2"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 1,
+      "covered": 1,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 1 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        },
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
       "id": "ARCH-ROADMAP-038",
       "layer": "feature",
       "level": "architecture",
@@ -19263,7 +19976,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:120"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:125"
         },
         {
           "role": "implements",
@@ -19402,7 +20115,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:111"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:116"
         }
       ],
       "test_exempt": null,
@@ -21989,7 +22702,9 @@
         "ARCH-PARSE-001",
         "ARCH-SCAN-002"
       ],
-      "used_by": [],
+      "used_by": [
+        "ARCH-EVIDENCE-081"
+      ],
       "satisfies": [
         "SYS-REPORT-105"
       ],
@@ -22016,7 +22731,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:154"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:155"
         },
         {
           "role": "implements",
@@ -22247,15 +22962,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:132"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:133"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:154"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:155"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:191"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:192"
         }
       ],
       "test_exempt": null,
@@ -22324,19 +23039,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:155"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:156"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:191"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:192"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:232"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:238"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:270"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:276"
         }
       ],
       "test_exempt": null,
@@ -22415,7 +23130,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:46"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:47"
         },
         {
           "role": "implements",
@@ -22423,11 +23138,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:104"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:105"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:165"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:166"
         }
       ],
       "test_exempt": null,
@@ -23034,7 +23749,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:290"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:295"
         },
         {
           "role": "implements",
@@ -24473,7 +25188,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.jsx:80"
+          "loc": "app/src/lib/i18n.jsx:81"
         },
         {
           "role": "implements",
@@ -24993,6 +25708,7 @@
         "ARCH-AUDITRUN-076",
         "ARCH-BUGS-078",
         "ARCH-MAPSTAMP-079",
+        "ARCH-REVIEWUI-082",
         "ARCH-SITE-026",
         "ARCH-TRANSLATE-044"
       ],
@@ -25383,11 +26099,11 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.jsx:69"
+          "loc": "app/src/lib/i18n.jsx:70"
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.jsx:123"
+          "loc": "app/src/lib/i18n.jsx:124"
         },
         {
           "role": "implements",
@@ -25396,6 +26112,14 @@
         {
           "role": "implements",
           "loc": "app/src/lib/i18n.ro.js:8"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/strings.js:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/text.jsx:2"
         }
       ],
       "test_exempt": null,
@@ -25561,7 +26285,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.jsx:145"
+          "loc": "app/src/lib/i18n.jsx:146"
         },
         {
           "role": "implements",
@@ -25666,7 +26390,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/data.js:87"
+          "loc": "app/src/lib/data.js:91"
         },
         {
           "role": "implements",
@@ -27244,7 +27968,9 @@
       "depends_on": [
         "ARCH-MAP-007"
       ],
-      "used_by": [],
+      "used_by": [
+        "ARCH-EVIDENCE-081"
+      ],
       "satisfies": [
         "SYS-VISUAL-106"
       ],
@@ -27332,7 +28058,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:55"
+          "loc": "plugin-full/scripts/reqmap_engine/mapcmd.py:60"
         },
         {
           "role": "implements",
@@ -28195,9 +28921,11 @@
         "SYS-SSOT-001"
       ],
       "satisfied_by": [
+        "ARCH-EVIDENCE-081",
         "ARCH-MAP-007",
         "ARCH-MAPDIAGRAMS-055",
         "ARCH-MAPSTAMP-079",
+        "ARCH-REVIEWUI-082",
         "ARCH-SITE-026",
         "ARCH-VIEWER-007",
         "ARCH-VIEWERFILE-074"
@@ -28417,6 +29145,18 @@
     [
       "ARCH-DRIFTIMPACT-035",
       "ARCH-DRIFT-003"
+    ],
+    [
+      "ARCH-EVIDENCE-081",
+      "ARCH-MAP-007"
+    ],
+    [
+      "ARCH-EVIDENCE-081",
+      "ARCH-VIEWERFILE-074"
+    ],
+    [
+      "ARCH-EVIDENCE-081",
+      "ARCH-SHOW-015"
     ],
     [
       "ARCH-EXTRACT-008",
@@ -28649,6 +29389,14 @@
     [
       "ARCH-REVIEW-022",
       "ARCH-PARSE-001"
+    ],
+    [
+      "ARCH-REVIEWUI-082",
+      "ARCH-EVIDENCE-081"
+    ],
+    [
+      "ARCH-REVIEWUI-082",
+      "ARCH-VIEWER-007"
     ],
     [
       "ARCH-ROADMAP-038",
@@ -29293,6 +30041,26 @@
       "ARCH-DRIFTIMPACT-035"
     ],
     [
+      "ARCH-EVIDENCE-081",
+      "SYS-VISUAL-106"
+    ],
+    [
+      "REQ-EVIDENCE-1178",
+      "ARCH-EVIDENCE-081"
+    ],
+    [
+      "REQ-EVIDENCE-1179",
+      "ARCH-EVIDENCE-081"
+    ],
+    [
+      "REQ-EVIDENCE-1180",
+      "ARCH-EVIDENCE-081"
+    ],
+    [
+      "REQ-EVIDENCE-1181",
+      "ARCH-EVIDENCE-081"
+    ],
+    [
       "ARCH-EXTRACT-008",
       "SYS-READ-103"
     ],
@@ -29879,6 +30647,30 @@
     [
       "REQ-REVIEW-906",
       "ARCH-REVIEW-022"
+    ],
+    [
+      "ARCH-REVIEWUI-082",
+      "SYS-VISUAL-106"
+    ],
+    [
+      "REQ-REVIEWUI-1182",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
+      "REQ-REVIEWUI-1183",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
+      "REQ-REVIEWUI-1184",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
+      "REQ-REVIEWUI-1185",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
+      "REQ-REVIEWUI-1186",
+      "ARCH-REVIEWUI-082"
     ],
     [
       "ARCH-ROADMAP-038",
@@ -30607,7 +31399,7 @@
           "headline": "excalidraw-diagram — text-overflow gates",
           "body": "**excalidraw-diagram — text-overflow gates.** Two silent failure classes the\nshape-only overlap check missed — bound text wider than its box (label spills\nout) and two free captions/headers colliding — now have `check_text_overflow()`\nand `check_text_overlaps()` checks plus a `fit_text()` wrap-and-size helper.\n`save()` gains `overflow_check` / `text_overlap_check` (warn by default, error\nopt-in); `box()` defaults are unchanged so existing layouts don't re-flow. The\nnew per-example assertions caught real bugs (widened a box in\n`make_full_architecture.py`, fixed caption pitch in `make_explainer.py`, retired\nthe superseded `make_repo_map.py`). reqmap engine unchanged; `MAP_ENGINE_VERSION`\nstays `2026-06-15`.\n\n---",
           "first_commit": "2026-06-15",
-          "last_commit": "2026-06-16"
+          "last_commit": "2026-06-15"
         },
         {
           "version": "v2.2.0",
@@ -30768,7 +31560,7 @@
           "date": "2026-08-27",
           "headline": "`dupes` reported a requirement and its own test suite as probable duplicates",
           "body": "**`dupes` reported a requirement and its own test suite as probable duplicates.** On a consumer corpus that keeps one requirement per script *and* one per test module (`SCRIPTS-X` / `SCRIPTS-TEST-X`), 9 of 32 flagged pairs were exactly that — scores 0.42–0.60, near the top of the list — and the reviewer learned to scroll past the report. The two share vocabulary by construction, and the corpus already says so: the test requirement's `implements` file is the other's `tested-by` file.\n\n- `cmd_similar` now takes the member map (`dupes` passes it from the scan) and skips a pair linked by `tested-by`, printing `skipped N pair(s) linked by tested-by` instead. Without a member map (library callers, the existing tests) behaviour is unchanged. `REQ-SIMILAR-016` +AC-7; that corpus 32 → 23 pairs, and every pair still involving a test requirement is a genuine cross-link (e.g. two different test suites), not a suite reported against its own subject.\n- `MAP_ENGINE_VERSION` → `2026-08-27`.",
-          "first_commit": "2026-08-25",
+          "first_commit": "2026-08-27",
           "last_commit": "2026-08-27"
         },
         {
@@ -30816,7 +31608,7 @@
           "date": "2026-08-24",
           "headline": "A Contract section written in Romanian had \"shall\" in it — nothing caught that",
           "body": "**A Contract section written in Romanian had \"shall\" in it — nothing caught that.** The style rule already existed (\"Audience & writing level\" in `SKILL.md`: plain present tense, no `shall`/`must` — the section already opens with \"Every line in this section is binding.\"), but it was documentation only. A consumer repo's requirement corpus carried the anglicism in 29 files and 261 places before anyone noticed, because `lint` had no check for it.\n\n`lint` gains `redundant-modal`: it flags `shall`/`must` on a Contract clause, same shape as the existing `vague-term` check — closed word list, backticked spans stripped first, one finding per distinct term, `warn` severity. Running it against this repo's own corpus surfaced 17 pre-existing hits, left as advisory (not fixed in this release — the check's job is to make them visible, not to silently rewrite prose).\n\n`REQ-LINTCHECKS-025` documents the check with AC-10; `REQ-LINT-014`'s check-list note is updated to match.",
-          "first_commit": "2026-08-21",
+          "first_commit": "2026-08-24",
           "last_commit": "2026-08-24"
         },
         {
@@ -30824,7 +31616,7 @@
           "date": "2026-08-21",
           "headline": "The viewer speaks Romanian, and refuses to translate your requirements",
           "body": "**The viewer speaks Romanian, and refuses to translate your requirements.** The self-contained `_map.html` had exactly one language, and the interesting part of adding a second is not the dictionary — it is the line the dictionary must not cross.\n\nA locale control sits beside the theme toggle in the top bar. It translates **UI chrome only**: nav, tab labels, section headers, buttons, empty states.\n\nTwo categories are deliberately left alone:\n\n- **Requirement content.** Id, title, intent, contract clauses, acceptance criteria and member paths stay in the language their author wrote them in. They are the artifact under review; translating them would put words in the author's mouth and break the match with the `.md` file on disk.\n- **The engine's own vocabulary.** `confirmed`, `in-progress`, `draft`, `orphan`, `deprecated`, `bus`/`feature`/`need`, and the ERROR/WARN/REVIEW severities are literal values in the requirement files and in the gate's output. A reader who sees a translated status here and `status: confirmed` in the file has been handed a puzzle, not a translation.\n\nImplementation notes, because the shape was chosen against a known-bad alternative:\n\n- i18n is authored **into the JSX** (`app/src/lib/i18n.jsx` plus `t()` call sites) — not applied to the built bundle as a DOM overlay. A post-hoc patch of the built file lives outside every diff the build tracks and any rebuild silently wipes it.\n- The dictionary is keyed by the **English source string**, so the JSX stays readable in English and a missing entry degrades to English instead of to `nav.map.label`.\n- Split-node headers like `What — Contract … normative` are translated as separate strings, which is why the leading-space trap that bites exact-match DOM dictionaries cannot occur here.\n- The choice is remembered per reader via `localStorage` (guarded for SSR and for browsers that throw on the accessor) and is **never written into the generated file** — `_map.html` stays byte-identical regardless of what anyone last selected.\n\nSix assertions were added to the SSR smoke, the app's only automated check, and they test both directions: that a section header translates, and that the requirement's title, contract and status do **not**. `REQ-VIEWER-007` gains the contract clauses and AC-6.",
-          "first_commit": "2026-08-20",
+          "first_commit": "2026-08-21",
           "last_commit": "2026-08-21"
         },
         {
@@ -30872,16 +31664,16 @@
           "date": "2026-08-19",
           "headline": "The engine can finally see its own supply chain",
           "body": "**The engine can finally see its own supply chain.** `docs/`, `.github/`, `.githooks/`, and root-level `scripts/` have always been outside the scan root — this repo nests `reqmap.py` at `plugin/`, so every documented command only ever reached `plugin/`. `REQ-DOCBUNDLE-026` — built to catch a generated `docs/` HTML bundle with no `generated-from:` tag — never saw its own `docs/full_architecture.html` (99KB), and none of `.github/workflows/ci.yml`, `check/action.yml`, `.githooks/*`, or `sync_reqmap.sh` carried a single membership tag. This release closes that gap for THIS repo's own CI and dev hook only, without moving the needle for any other repo vendoring `reqmap.py` unmodified — settled by a 3-personality Trias deliberation (`.consilium/runs/2026-08-18_1640_v29-scan-root-codeexts-viewer-trias.json`) that unanimously rejected auto-widening the shared default as a silent-failure risk to consumer repos scoped to a subdirectory on purpose.\n\n- **`CODE_EXTS` gains `.sh`/`.tf`, plus exact-basename matching** for `Dockerfile`, `Makefile`, and the standard git hook names (`pre-commit`, `pre-push`, `pre-receive`, `post-receive`, `commit-msg`, `prepare-commit-msg`, `post-checkout`, `post-merge`) — behind one new `_is_code_file()` helper replacing 7 duplicated `endswith(CODE_EXTS)` call sites.\n- **`--code` reaches the repo root for this repo alone.** `.github/workflows/ci.yml` and `.githooks/pre-commit` now pass `--code ..`/`--code .`; the shared `code_root = a.code or a.root` default is untouched byte-for-byte. A NEW repo-root `.reqmapignore` (kept deliberately separate from `plugin/.reqmapignore`, not a relocation of it — moving the original would have silently broken the narrow invocation's own exclusions) covers the generated-artifact false positives the wider scan surfaces: `docs/map.html` inlines requirement prose containing literal tag-syntax examples, which reads as a phantom dangling tag once reachable.\n- **New requirement `REQ-SELFGATE-039`** tags `ci.yml`, `check/action.yml`, `.githooks/pre-commit`, `.githooks/pre-push`, and `sync_reqmap.sh` — this repo's pipeline wiring had zero membership tags until now. A confirmed requirement whose members are entirely outside `plugin/` genuinely ERRORs under the narrow `gate` invocation (not just a coverage miss) — documented in `CLAUDE.md` as an accepted, loud-not-silent consequence, since CI and the hook always run widened.\n- **`gate` gains a warn-only check on `app/src/lib/data.js`**, the viewer's hand-authored fallback fixture (13 requirements copied from the registry so the demo works with no `_map.json` present) — flags requirement IDs whose baked contract text has drifted from the live registry. Caught two of its own correctness bugs in review before shipping: a non-greedy bracket regex that truncated any contract bullet containing `[`/`]` (any bullet describing syntax — a 100% false-positive rate on real data), and an uncaught `UnicodeDecodeError` that would have crashed `gate` outright on a non-UTF-8 file instead of degrading to a warning. Both fixed and regression-tested.\n- README: lead rewritten around agent drift (an AI session silently diverging from an agreed contract) instead of generic spec rot; a real worked example (`new` → `confirm` → `sync` → drift → `gate`, actual captured terminal output); stale `~3700 lines` claim corrected; `test_reqmap.py` added to the layout tree.\n\n`MAP_ENGINE_VERSION` → `2026-08-19`.",
-          "first_commit": "2026-08-18",
-          "last_commit": "2026-08-20"
+          "first_commit": "2026-08-19",
+          "last_commit": "2026-08-19"
         },
         {
           "version": "v2.17.0",
           "date": "2026-08-17",
           "headline": "The engine now notices when its own roadmap drifts",
           "body": "**The engine now notices when its own roadmap drifts.** `TODO.md` is this project's roadmap and decision log, and nothing checked that it still matched reality. It fell behind twice — once by seven milestones — and the earlier fix, recorded in the `v1.35` section, chose manual hygiene over automation because demand was n=1. This is the read-only middle ground after n=2.\n\n`health --json` gains two signals, both absent (not empty) when the repo has no `TODO.md`, so a project that keeps none sees nothing new:\n\n- **`roadmap_behind`** — the newest roadmap milestone against the newest `milestone:` on any requirement, reported only when the roadmap is the older of the two. It compares against requirement metadata rather than a package version, because the engine owns the former in every repo and the latter is project-specific.\n- **`roadmap_unversioned_headings`** — every `## ` heading whose first token is not a version. This is the one that actually bit: `_parse_todos_from_text` keeps the *current* milestone when a heading does not parse, so items below it are filed under the section above rather than skipped. A cosmetic rename silently re-filed this repo's only open roadmap item under the wrong version, with no error anywhere.\n\nVersions compare segment by segment as numbers, so `v2.10` ranks above `v2.9` where a string compare reverses them.\n\nNeither signal is a gate: no exit code changes, and the health score is untouched.\n\nAlso in this release: `scan_test_levels` masks Python string literals and docstrings alongside its backtick guard, so prose *about* how to tag never counts as coverage. That was real behaviour with no test and no clause — now pinned by both. New requirement `REQ-ROADMAP-038`.\n\n`MAP_ENGINE_VERSION` → `2026-08-17.2`.",
-          "first_commit": "2026-08-18",
-          "last_commit": "2026-08-18"
+          "first_commit": "2026-08-17",
+          "last_commit": "2026-08-17"
         },
         {
           "version": "v2.16.1",
@@ -30912,7 +31704,7 @@
           "date": "2026-08-08",
           "headline": "Requirement clarity is now enforced, not just documented",
           "body": "**Requirement clarity is now enforced, not just documented.** `lint` mechanised the SKILL.md \"Audience & writing level\" rules, but nothing ever ran it — not CI, not the pre-commit hook — so 28 readability warnings had accumulated across the corpus unseen. `reqmap.py lint --strict` now runs in this repo's CI (`check_versions.py → gate → lint --strict → map --check → test_reqmap.py`) and in the shipped `hooks/pre-commit`, between the gate and the map-freshness check. **Consumer-visible:** a repo that installs the shipped hook now has commits blocked by error-severity lint findings (a `confirmed` requirement missing its Contract or Acceptance section) plus the `--strict`-promoted structural checks; style warnings stay advisory. The published `check@v1` GitHub Action gains a `lint` input running the same check, **on by default** like `freshness` — a check that must be opted into is documentation, not a check. It runs the consumer's own vendored `reqmap.py`, so it needs plugin v2.3.4 or newer (the release that added the `lint_exempt:` escape hatch); `lint: 'false'` skips it. Re-seed the engine in any repo below that floor before moving the `@v1` tag onto this commit.\n\nThe engine is untouched — no new checks, no new flags, `MAP_ENGINE_VERSION` unchanged. What changed is that the existing rules now execute.\n\nThe corpus was cleaned to pass: 25 prose findings rewritten across `REQ-SEARCH-036`, `REQ-REGISTRYLAG-035`, `REQ-NEXT-013`, `REQ-TESTLINK-018`, `REQ-INIT-012`, `REQ-FINDINGS-010`, `REQ-SIMILAR-016`, `REQ-REVIEW-022` and `REQ-PROMOTE-011` — long sentences and stacked `and`/`or` clauses split into atomic normative bullets, with rationale moved to each requirement's Notes section where it belongs. No contract changed meaning; the lock was advanced with `sync --accept-drift`. The two structural findings were resolved as documented exemptions rather than splits: `REQ-CHECK-006` (`ac-count-high`, `over-scoped`) is the gate's severity table, and every check it classifies already owns a separate requirement; `REQ-MEMBERDRIFT-027` (`ac-count-high`) has eight criteria that are the branch table of one decision. Both record the reasoning in their Notes, so the exemption is reviewable instead of silent.",
-          "first_commit": "2026-07-05",
+          "first_commit": "2026-08-08",
           "last_commit": "2026-08-08"
         }
       ]
@@ -31095,7 +31887,7 @@
           "date": "2026-09-29",
           "headline": "A bar that waits on something is no longer read as finished by unrelated commits",
           "body": "**A bar that waits on something is no longer read as finished by unrelated commits.**\n\n- A bar tied to a requirement that was already confirmed or implemented before the bar started — say, a bar waiting for a consumer's CI to stay green — produces nothing on that requirement. `sync` used to read every later commit to that requirement's code as the bar finishing, and suggested moving its `end` to the date of an unrelated edit. The status is now read from the requirement file's last commit before the bar's `start`. For such a bar only `progress: 100` or its ticked ROADMAP items count as done, and past its `end` it is reported as overdue. When git cannot say, the older reading holds (REQ-PLANDATES-1022)",
-          "first_commit": "2026-09-28",
+          "first_commit": "2026-09-29",
           "last_commit": "2026-09-29"
         },
         {
@@ -31119,8 +31911,8 @@
           "date": "2026-09-26",
           "headline": "`gate --audit` counts the exemptions `gate --risk` counts",
           "body": "**`gate --audit` counts the exemptions `gate --risk` counts.**\n\n- The audit's exemptions list now includes `test_exempt:`, as silencing the tested-by check, with the value as its reason. On Consilium-Dev the audit read \"0 in force\" while the health line read \"21 with an exemption\": all 21 were `test_exempt` (REQ-AUDIT-971)\n- `ask --design` reports a line as too long above 120 columns, not 80. `DESIGN_LINE_MAX` still overrides it in `_config.json` (ADR-0056) (REQ-DESIGN-953)\n- The engine's core is 7,045 logical lines, and its budget with it",
-          "first_commit": "2026-09-27",
-          "last_commit": "2026-09-27"
+          "first_commit": "2026-09-26",
+          "last_commit": "2026-09-26"
         },
         {
           "version": "v8.8.2",
@@ -31151,7 +31943,7 @@
           "date": "2026-09-26",
           "headline": "One verdict in text and JSON, input the gate can trust, a smaller skill",
           "body": "**One verdict in text and JSON, input the gate can trust, a smaller skill.**\n\n- `gate --json` runs the same stages as the text gate. It used to return the rule verdict alone, skipping readability and map freshness, so the two formats could disagree on pass or fail (REQ-CHECK-1036)\n- Duplicate requirement ids, unreadable requirement files and a corrupt drift baseline under `--strict` fail the gate instead of shrinking the corpus in silence; `sync` does not advance the lock over them (ADR-0054, ARCH-PARSE-001, ARCH-CHECK-006)\n- A bad `_config.json` entry is still reported and skipped, and the gate now lists it as an `INPUT:config` warning that `--strict` promotes (ADR-0054, ARCH-CONFIG-060)\n- `init --minimal` sets up requirements, locks and map without the planning, release, MCP and site scaffolding (ARCH-INIT-012)\n- `MAP_PROFILE` (`full`/`compact`) and `MAP_LOCALES` choose how much the committed map carries; full stays the default and this repository keeps it. The offline viewer embeds minified JSON and map freshness compares JSON by content (ADR-0055, ARCH-MAP-007, ARCH-MAPDIAGRAMS-055, ARCH-TRANSLATE-044)\n- The Action takes a `code` input, passed to the gate as `--code`, for a repository whose tagged code lives outside `working-directory`; this repository now gates itself through it (ARCH-SELFGATE-039)\n- The two skill entry points shrink from 72.5 KB to 18 KB by sharing `references/workflow.md`, now the skill's one authoritative contract, and a test checks every relative skill link (ARCH-CMDREGISTRY-033)\n- The MCP server, the audit report, retirement and review load only when asked for: the engine's core falls from 7,603 to 7,056 logical lines, and its budget falls with it",
-          "first_commit": "2026-09-23",
+          "first_commit": "2026-09-26",
           "last_commit": "2026-09-26"
         },
         {
@@ -31159,7 +31951,7 @@
           "date": "2026-09-23",
           "headline": "The design review and the site are back, with no exemptions",
           "body": "**The design review and the site are back, with no exemptions.**\n\n- `ask --design` works again: OOP candidates plus files of at most 500 lines and lines of at most 80 columns, advisory and outside the gate (ADR-0051) (ARCH-DESIGN-061)\n- `sync` refreshes docs/architecture.html again; `init` writes the site, `sync --attach` and `init --no-site` work again (ARCH-SITE-026)\n- The Health and Design rings open Problems on their own tabs, filterable by axis and by pillar; Health leaves out what Review already lists (ARCH-VIEWER-007)\n- Every `lint_exempt`, `test_exempt` and `gate_exempt` in this corpus is gone and the finding each one silenced is fixed\n- The engine's core is budgeted in logical lines, and its speed is reported (ADR-0052, ADR-0053)\n- The roadmap and the changelog are in English\n\nThe engine is 16,680 lines, and `ask --design` finds no candidate in its own 117 source files. `gate --full` is 27% faster. Health is 100: 285 of 306 requirements are confirmed.",
-          "first_commit": "2026-09-22",
+          "first_commit": "2026-09-23",
           "last_commit": "2026-09-23"
         },
         {
@@ -31431,8 +32223,8 @@
           "date": "2026-09-15",
           "headline": "Four numbers in this repo's own front page were wrong, and every check passed",
           "body": "**Four numbers in this repo's own front page were wrong, and every check passed.**\n`CLAUDE.md` claimed 68 architecture requirements against 63, 159 code against 191, 236\ntotal against 263, and 197-in-71-files against 263-in-72. An outside reader found it, not\na check — the exact failure this tool exists to prevent, sitting in the file every\ncontributor and every agent reads first. Three smaller things surfaced with it, each one\na number or a label that had stopped describing the code.\n\n- **New `ARCH-DOCCLAIMS-071` / `REQ-DOCCLAIMS-1012` and gate rule `RM035`**\n  (`reqmap_engine/docclaims.py`): a number a prose document marks as a corpus count is\n  re-measured against the live corpus, and the gate warns when the two disagree. Opt-in in\n  two independent ways — a document carrying no `<!--reqmap:KIND-->` marker yields nothing,\n  and the new `DOC_CLAIM_FILES` config key names which documents are read at all — so a\n  repository that wants none of it is untouched and pays one failed `open`. Warn, never\n  error: `.githooks/pre-commit` runs the gate on every commit, and an error here would\n  block every commit that adds a requirement until its author re-edited a paragraph.\n  A marker naming a kind the engine cannot count is reported rather than skipped, because\n  a mistyped kind that quietly checked nothing would be this rule's own failure mode.\n- **`DocsAreTrue.test_the_corpus_counts_in_claude_md_are_current`** is the binding half for\n  this repository: RM035 is portable but warn-only, and a warn inside a run that already\n  prints thirty-odd warnings is detection in principle. The test asserts the marker SET\n  before the numbers, so deleting a marker fails loudly instead of silently reducing what\n  is checked.\n- **The last line of a `gate` run is now the gate's own verdict.** `cmd_check` prints its\n  counts where it runs, which is FIRST — a hundred lines above the end on this corpus — so\n  the number a run finished on was the readability sub-report's. An auditor read that as\n  the gate under-reporting itself by 32 warnings; the gate's count was right and its\n  position was wrong. The sub-reports now name the check they belong to\n  (`readability: N non-draft requirement(s) linted …`) and a final `gate: PASS — …` line\n  closes the run. Nothing may print below it.\n- **`design OOP: N/100` is now `design pass-rate: N%`.** The number at\n  `design_report.py` is `round(100 * clean / files)` — the percentage of source files\n  carrying zero advisory findings of any kind. It is not an object-orientation measure and\n  not a graded score: a file with one flag and a file with fifty score identically. Renamed\n  at all four engine sites, including the `_strip_generated` prefix in `mapcmd.py` that\n  keeps the advisory number out of the map-freshness diff — changing the label without that\n  prefix would have made `RM027` fail every time the design score moved.\n- **Eight temporal terms added to `LINT_VAGUE_TERMS`**: `promptly`, `timely`,\n  `periodically`, `regularly`, `frequently`, `soon`, `eventually`, `shortly`. A deadline\n  with no unit is not testable, and the list had no temporal word at all. The obvious\n  candidates `immediately`, `later` and `recent` are deliberately excluded: measured over\n  this corpus they scored 12 hits and 12 false positives, every one positional rather than\n  temporal (\"a block starts at a `---` line immediately followed by `id:`\"). The eight\n  scored zero hits — silent here, firing on the shape that produced them.",
-          "first_commit": "2026-09-16",
-          "last_commit": "2026-09-16"
+          "first_commit": "2026-09-15",
+          "last_commit": "2026-09-15"
         },
         {
           "version": "v7.17.0",
@@ -31527,8 +32319,8 @@
           "date": "2026-09-13",
           "headline": "Plan drift: which planned items cite code that has moved on without them",
           "body": "**Plan drift: which planned items cite code that has moved on without them.**\n(`ARCH-PLANDRIFT-069`, closing §15/§16 of the Management_Dashboard feedback.)\n\nThe bridge between a plan and the code ran one way: `new --from-todo` turns a written item\ninto a requirement, and nothing ever checked the item again. The failure a consumer lived\nfour times is the other direction — the code gets fixed, the note stays written. On\n2026-09-05, fourteen of sixteen candidate items in their repo were already done; they found\nout by opening each file by hand.\n\n`gate --audit` now reads the code references an open plan item cites — file paths and\nbackticked identifiers — and reports two things:\n\n- **`sure`** — a cited path that names no file, or a cited identifier absent from the code.\n  Mechanically checkable. A human still decides what it means.\n- **worth re-reading** — every citation resolves, but a cited file was committed after the\n  item's own date. Never a reason to close anything: in the case that motivated this, the\n  path, the symbol AND the line were all still correct and the code had been fixed\n  underneath them.\n\n**Nothing here closes an item, edits a plan file, or changes an exit code.** A list that\nverifies itself is the very error this exists to catch.\n\n**Six false-positive classes, each paid for rather than theorised.** Four came from the\nconsumer's first run over their own 56-item list and are quoted in their report; two more\nwere found on this repo's plan the first time the check ran here. They are written as\nbehaviour with a test each, so removing a guard fails a test instead of quietly re-admitting\nnine false positives:\n\n1. **Extension ordering.** `ts` before `tsx` in the alternation makes\n   `EmployeeDocumentList.tsx` match `.ts`, leaving an orphan `x` and a file that \"does not\n   exist\". Nine false positives from one ordering. The list is now sorted longest-first, so\n   it can be extended without re-learning this.\n2. **A shortened path is not a wrong one.** `app/common/errors.py` for\n   `apps/api/app/common/errors.py` is benign — the cited segments are a suffix. But\n   `app/documents/x.py` for `apps/api/app/signing/x.py` is wrong: the module differs.\n   Matching whole SEGMENTS separates them; a plain `endswith` would call `errors.py` a\n   match for `my_errors.py` and quietly rehabilitate real typos.\n3. **Symbol scope is the whole tree, not the cited files.** Notes cite ambiguous paths with\n   dozens of namesakes; confronting a symbol only with the resolved files reported\n   `to_response`, `decrypt_cnp` and `EmployeeDosar` as missing when all three exist. Prose\n   files are indexed for paths and NOT for symbols — a changelog records what a name used\n   to be, and counting that as existing makes the check permanently silent.\n4. **The date is inherited from the section.** Items in an audit batch carry their date\n   once, in the opening paragraph, not per line. Without inheritance the freshness check\n   skipped exactly the items it was written for.\n5. **A version is not a date.** `\\b\\d{4}-\\d{2}-\\d{2}\\b` matches the date half of\n   `2026-06-19.1`, because `.` is a word boundary — the item was then dated off a version\n   string it merely quoted, and every file it cited looked changed since.\n6. **A plan target is not a stale reference.** `TODO.md → docs/history/TODO-archive.md`\n   cites a file the item exists in order to CREATE. One signal cannot separate that from\n   trap 2's wrong-module case, where the directory is equally absent and the report IS\n   wanted; two can. Basename elsewhere → wrong path, report. Basename gone but the\n   directory occupied → deleted, report. Neither → new ground, silent.\n\n**The limit, stated in the module's own docstring:** a fix that leaves the path, the symbol\nand the line exactly where they were is invisible to any check of form. The only signal\nthere is the date, and a date is not proof — it is a reason to read. A detector claiming\nmore would be worse than none, because it would make the list look self-verifying.\n\nAlso: `_parse_roadmap_from_text` now carries each item's trailing comment block as `context`\nand its section's first date as `section_date`, which is what lets the two rules above read\ncitations and dates from wherever the author put them. Run on this repo's own `ROADMAP.md`:\n0 sure, 0 to re-derive.",
-          "first_commit": "2026-09-14",
-          "last_commit": "2026-09-14"
+          "first_commit": "2026-09-13",
+          "last_commit": "2026-09-13"
         },
         {
           "version": "v7.6.0",
@@ -31591,8 +32383,8 @@
           "date": "2026-09-08",
           "headline": "Pass 1 of the command-surface cut: `sync --suggest-verifies` is retired",
           "body": "**Pass 1 of the command-surface cut: `sync --suggest-verifies` is retired.** The first and,\nfor now, only mode the 2026-09-08 review cleared,\nrecorded as [ADR-0037](docs/adr/0037-the-command-surface-is-already-five-the-cut-is-one-mode-per-release.md).\nIt was chosen over the smaller `gate --review` because blast radius measured in test\nfunctions missed that `--review` is the only engine command a shipped skill invokes:\n`--suggest-verifies` has zero references in the consumer repo and no surviving command\nprints its name.\n\n- **`verifies.py` deleted** (197 lines) and its registry entry removed (11 more), so\n  `reqmap_engine/` falls 11,842 → 11,634 lines. The yield is booked as a measured\n  post-condition, not a projection: had the requirements been deprecated while the line\n  count stood still, the retirement would have removed the specification and kept the\n  code, and it would have been reverted.\n- **`ARCH-SUGGESTVERIFIES-047` and its three children are `deprecated`, not deleted** —\n  `sync --retire --apply`, reversible, already exempt from the gates. `--delete` and the\n  block removal wait for the release after, per ADR-0027's own two-step. The retire plan\n  reported 0 dependents, 0 prose referrers and no `refusing:` line; `SYS-QUALITY-104` keeps\n  5 other satisfiers, so no rung is orphaned. Its `leaves_unused: ARCH-ACVERIFY-019` line\n  was **not** acted on — that requirement backs gate rule RM013 on the bare-gate path, and\n  the hint is a graph artefact of losing the last `depends_on` pointer.\n- **The flag survives one release as a no-op shim.** `sync --suggest-verifies` still parses,\n  prints one line naming what replaced it, and exits 0. `v5.0.0` shipped its fold with no\n  alias at all and a consumer met `invalid choice`; this is the window that audit asked for\n  and did not get. The shim goes in the next release, at which point the retired-name guard\n  starts reporting any instruction that still names the flag.\n- Per-pass discipline from ADR-0037, met here: 453 changed lines against a 500 cap\n  (excluding the four generated artifacts), 11 `verifies:`-tagged test functions against a\n  cap of 12, gate at 0 errors, 1067 tests green.\n\n**Not in this pass:** `clarify --levels` (needs an ADR superseding 0031, whose own revisit\ndate is 2027-03-06), `gate --review` (the `requirement-quality-review` skill's only engine\ncommand), `gate --show` (`REQ-VLEVEL-946` is confirmed with `show.py:12` as its sole member —\ndeleting it without re-pointing is RM006), and `init --plan` (one registry entry with\n`--md-glob`). `sync --retire` is permanently KEEP.",
-          "first_commit": "2026-09-09",
-          "last_commit": "2026-09-09"
+          "first_commit": "2026-09-08",
+          "last_commit": "2026-09-08"
         },
         {
           "version": "v7.2.1",
@@ -31895,7 +32687,7 @@
           "date": "2026-09-05",
           "headline": "`SKILL.md`'s command list is generated from the registry",
           "body": "**`SKILL.md`'s command list is generated from the registry.** It is the contract an assistant\nreads when it meets the engine on a fresh repo, and a blanket rename in the `v4.0.0` verb cut had\nleft it documenting `scan` after it was gone, five different verbs under the name `sync`, `gate`\ntwice (the second describing the lint), and `clarify`, `implement`, `retire`, `review` and\n`search` nowhere at all — a wrong name there is a wrong action on the user's repo. The list now\nlives in the same `<!--##REQMAP:COMMANDS##-->` region `SKILL.universal.md` already used, rendered\nfrom `COMMANDS` by `gen-integration` as a grouped bullet list, and RM028 fails the gate when it is\nstale. The hand-written prose around it is untouched. Both generated surfaces now walk one\nregion table, so adding a third is one line.\n\nThe paragraph claiming `check` \"still works\" is corrected: it was removed in `v4.0.0`.",
-          "first_commit": "2026-09-04",
+          "first_commit": "2026-09-05",
           "last_commit": "2026-09-05"
         },
         {
@@ -31967,7 +32759,7 @@
           "date": "2026-09-04",
           "headline": "The gate is a rule registry, the engine has a config file, and one walk serves every scan",
           "body": "**The gate is a rule registry, the engine has a config file, and one walk serves every scan** ([ADR-0026](docs/adr/0026-gate-rule-registry-and-config-file.md)). `cmd_check` was four hundred lines of inline checks; every other command re-derived the same facts its own way, which is how `gate`, `health`, `next` and `confirm` came to disagree twice before (ADR-0015, v3.1.0).\n\n- **`GATE_RULES`** (`ARCH-RULES-059`): each check is a function registered with `@gate_rule(\"RMnnn\", severity, strict=...)`, run over one `GateContext`. Every printed line now carries its code — `WARN  RM018 ARCH-X: DRIFT — ...` — the message text is unchanged, `gate --json` gains a `findings` list of `{rule, severity, rid, msg}` records, and a requirement can write `gate_exempt: [RM013]` to switch one rule off for itself, the way `lint_exempt:` works. `health`'s link-sync count reads RM001/RM006 from the registry. Codes are permanent: a retired rule's number is never reused.\n- **`Requirement` and `Finding`** are dict subclasses (`r[\"meta\"]` keeps working) carrying the derived facts every rule used to recompute (`status`, `level`, `impl_exempt`, `exempt_from(code)`) — the encapsulation half of the OOP request; no class hierarchy, the engine is a pipeline.\n- **`requirements/_config.json`** (`ARCH-CONFIG-060`): overrides the constants named in `CONFIG_KEYS` (`LINT_AC_MAX`, `SIMILAR_THRESHOLD`, `ORPHAN_CODE_MIN_LOC`, `LINT_FANOUT_BANDS`, ...) and `extra_code_exts`; read fail-open, an unknown or mistyped key is reported on stderr and skipped.\n- **One walk, cached.** `scan_all` is the only scanner and `--cache` now caches all three extractions (members, `verifies:` coverage, test levels); `scan_members` is a view of it. Measured before: `gate --cache` took 1.9 s against 1.5 s without, because the cached members walk was followed by two uncached coverage walks.\n- **`_is_source_repo`**: the viewer-fixture rule (RM017) runs only inside this repository; a consumer whose parent directory happened to hold an `app/src/lib/data.js` used to get a false warning.\n- **Verified bugs fixed.** `dupes | head` on Windows exited 120 with an \"Exception ignored\" line after the v2.9 fix — `_pipe_closed` now ends with `os._exit(0)`. `_map.md`'s Req→Code block passed 83,000 characters on the 197-requirement corpus (GitHub renders 50,000) — it draws the system/architecture tiers only. `next`'s header said `11 draft(s)` above a `Drafts to review (572)` bucket — it says `unreviewed` (draft + baseline) and its category count includes the advisory buckets. The untagged bucket no longer lists decision records, issue/PR templates, `SECURITY.md` or dependabot config. `dupes` skips parent-child pairs (a child restates its parent by construction) and honours `--top N`. `lint` names the module file a block lives in instead of `requirements/<id>.md`.\n- Corpus: 202 requirements (9 SYS, 64 ARCH, 129 REQ). `MAP_ENGINE_VERSION` `2026-09-03.20`.",
-          "first_commit": "2026-09-03",
+          "first_commit": "2026-09-04",
           "last_commit": "2026-09-04"
         },
         {
@@ -32086,7 +32878,7 @@
           "date": "2026-10-18",
           "headline": "`clarify` asks for a split only where `lint` warns, calls a clause-against-case count a guess, retires `number-without-unit`, and says what `sync` tracks (ADR-0075)",
           "body": "**`clarify` asks for a split only where `lint` warns, calls a clause-against-case count a guess, retires `number-without-unit`, and says what `sync` tracks (ADR-0075).**\n\n- `over-scoped` compared a requirement's clauses with `LINT_AC_MAX`, the acceptance ceiling, so it asked \"which of them is a separate requirement?\" of 28 requirements that `lint`'s rule of the same name passes. Both now run one predicate: more than `LINT_CONTRACT_MAX` clauses and more than `LINT_AC_MAX` cases. On this corpus the 28 questions go. REQ-CLARIFY-1102 CASE-5\n- `ambiguous-actor` fired on \"the system\" anywhere in a clause, so \"the system placeholder\" and a user story's \"the shape of the system\" were asked who acts. It now fires only when the clause opens with \"It\" or \"The system\" followed by a lower-case word, never on a name such as \"The System Map\". The 4 questions it asked here were all false. REQ-CLARIFY-956 CASE-6\n- `sync`'s new-question report tracks only `no-contract` and `no-cases`, but REQ-CLARIFY-975 said an edit adding a vague term or a unitless number would be reported. The text now says what the code does, and CASE-7 pins that an advisory question is not reported\n- A clean `clarify <ID>` points at `gate --show <ID>`, as ARCH-CLARIFY-062 CASE-1 now says (it named the retired `implement`), and a clean corpus run points at `gate --risk` instead of printing `<ID>`\n- `clause-without-case` moves from basis `count` to `wording`, so it leaves the viewer's \"to check\" tab for Optional. Read against their cases, 7 of 20 randomly drawn questions were real and 9 were not; the number of uncovered clauses it states was right in 4 of the 7, because one case often proves two clauses. It still asks. REQ-CLARIFY-1100 CASE-4\n- `number-without-unit` is retired: none of its 9 questions here was real (\"at line 1\", \"a score of 2\", \"4 Mermaid code blocks\"). A number asks nothing. REQ-CLARIFY-956 CASE-2; REQ-CLARIFY-1102 loses its clause about values\n- `no-failure-case` asks nothing of a `layer: need`, a story with one Scenario; 9 of its 30 questions were on needs. REQ-CLARIFY-956 CASE-3\n- REQ-CMDREGISTRY-1031 CASE-1 said `gate` has eleven flags; it has twelve, as the clause and the test say\n- `clarify` asks 177 questions on this corpus instead of 227, all of them Optional\n- Engine change: `MAP_ENGINE_VERSION` is `2026-10-18`; 18,135 physical lines in 76 files (the README says so). The core falls to 6,688 logical lines and the budget with it (ADR-0075)",
-          "first_commit": "2026-10-17",
+          "first_commit": "2026-10-18",
           "last_commit": "2026-10-18"
         },
         {
@@ -32198,7 +32990,7 @@
           "date": "2026-10-12",
           "headline": "The skills install through APM, and `requirement-quality-review` loads under a strict YAML parser",
           "body": "**The skills install through APM, and `requirement-quality-review` loads under a strict YAML parser.**\n\n- `plugin/apm.yml` is the [APM](https://github.com/microsoft/apm) manifest for the two skills: `apm install alxmax/requirement-manager/plugin` deploys them into whichever agents APM detects. It carries `name`, `version`, `description`, `author` and `license`\n- The frontmatter `description` of `requirement-quality-review` was a plain scalar holding `Trigger words: ...`, which a strict parser rejects (`mapping values are not allowed here`). It is a `>` block now, like `requirement-manager`'s\n- Every skill `description` is ASCII-only (APM rejects anything else; there was one `—` in each) and says it works with any assistant that can run shell commands\n- `check_versions.py` also asserts `plugin/apm.yml`'s `version:` equals `plugin.json`'s, and `--fix` rewrites it\n- `plugin.json` and `marketplace.json` descriptions say the engine is driven by any assistant, not only Claude Code\n- No engine change: `MAP_ENGINE_VERSION` is unchanged",
-          "first_commit": "2026-10-11",
+          "first_commit": "2026-10-12",
           "last_commit": "2026-10-12"
         },
         {
@@ -32214,7 +33006,7 @@
           "date": "2026-10-11",
           "headline": "A plan version lists the `TODO.md` items filed under it, and the shipped band stops stretching a series over weeks",
           "body": "**A plan version lists the `TODO.md` items filed under it, and the shipped band stops stretching a series over weeks.**\n\n- `todos` in `_map.json` carries an item's indented lines as `detail`, dedented. An item with none has no `detail` key, so a `TODO.md` without indented lines produces the same map as before (REQ-MAP-871#CASE-8)\n- A version opened on the Plan lists its open `TODO.md` items in file order; an item with a `detail` opens to show it. Done items and other versions' items are not listed (REQ-PLANCADENCE-1000#CASE-8)\n- **The shipped band no longer stretches a patch series over weeks it did not ship in.** Patch releases of one minor version are drawn one block per ISO week, from the first to the last of their changelog dates; a series that runs over several weeks is labelled `v3.2.0-v3.2.3`, `v3.2.4-v3.2.9`, and a week with no release draws nothing. The commit dates stay on each release in the note. A release with no sibling is drawn as before (REQ-HISTORYWEEK-1098)\n- **A `|` inside an item's title stays in its name.** Only trailing `| key: value` segments are metadata, so `` - [ ] Split on `a|b` `` is no longer cut to ``Split on `a``. One behaviour change: a trailing `| text` that is not `key: value` used to be dropped from the name and is now part of it (REQ-MAP-871#CASE-9)\n- **One-time drift.** `REQ-HISTORY-1081` now says a `vX.Y.x` block is one ISO week on changelog dates, where it said first commit to last commit. Re-read it\n- The engine's core falls from 6,646 to 6,629 logical lines (17,819 physical lines in 75 files): TODO.md parsing moved to `todoparse.py`, which loads only where a `TODO.md` exists",
-          "first_commit": "2026-10-06",
+          "first_commit": "2026-10-11",
           "last_commit": "2026-10-11"
         },
         {
@@ -32321,7 +33113,7 @@
           "date": "2026-11-28",
           "headline": "Release v8.31.0",
           "body": "**Release v8.31.0.**\n\n**The design review's thresholds move to the looser end of common linters, and a file past 1000 lines is told to split (ADR-0097).**\n\n- `DESIGN_PARAMS_MAX` is 7 and `DESIGN_NESTING_MAX` is 5 (were 6 and 4).\n- `DESIGN_FILE_MAX_LINES` is 750 (was 500), and a new `DESIGN_FILE_SPLIT_LINES`, 1000, turns a longer file's `file-too-long` into one `file-must-split` naming that limit. Both stay advice and never enter the gate (REQ-DESIGN-953 CASE-5).\n- A `smoke/` directory is test code, like `tests/` and `e2e/`: the design review, `draft --plan` candidates and every other test-path reader skip it. A viewer's render checks under `app/scripts/smoke/` were reported as two overlong production files (REQ-CANDIDATES-827 CASE-2).\n- This repository's engine shape is checked by the suite: no file of `reqmap.py` or `reqmap_engine/` over the lines, and no line over the columns, that `CLAUDE.md` states (REQ-SELFGATE-990 CASE-6).\n- The candidates the review still named are fixed by naming a step: wide translation lines wrapped, `BugChart`'s legend and week targets as components, and `sync --fix --duplicate-of` checking against the ids it already read instead of reading them again. `ask --design` reads 0 candidates in this repository.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-28`.",
-          "first_commit": "2026-11-27",
+          "first_commit": "2026-11-28",
           "last_commit": "2026-11-28"
         },
         {
@@ -32338,7 +33130,7 @@
           "headline": "Release v8.30.1",
           "body": "**Release v8.30.1.**\n\n**A fixed bug with an estimated priority is counted in the Report's chart.**\n\n- `_map.json`'s `bugs_fixed` now splits a register row's priority as it splits an open bug's: `P4*` reaches the map as `prio: P4` with `estimated: true`. The row kept the raw `P4*`, so every viewer filter on P0–P4 dropped it: the Report's bug chart, and the per-priority mix and median in Bugs → Fixed, while the weekly table, which does not filter, counted it. A register where most priorities are still estimated drew a chart far below its table (REQ-BUGS-1129 CASE-1).",
           "first_commit": "2026-11-26",
-          "last_commit": "2026-11-27"
+          "last_commit": "2026-11-26"
         },
         {
           "version": "v8.30.0",
@@ -32369,7 +33161,7 @@
           "date": "2026-11-25",
           "headline": "Release v8.29.2",
           "body": "**Release v8.29.2.**\n\n**`sync --accept-drift` no longer reports the drift it has just accepted.**\n\n- The gate rules ran against the old lock, so after `accepted drift on N confirmed contract(s)` and `lock updated.` the same run still printed RM018 for those requirements. A contract the run re-baselined (accepted, or re-baselined because only the engine's hash changed) is now dropped from that run's RM018 findings. REQ-PROMOTE-974 CASE-3 says so and its test fails without the fix. Engine change: `MAP_ENGINE_VERSION` is `2026-11-25.1`.\n- The same run printed RM019 for every member drift the member lock it was writing had just cleared. That sync now prints `member drift re-baselined: ID (file)` instead, so the change stays visible to someone who runs only `sync`, and a gate after it is quiet. REQ-MEMBERDRIFT-880 CASE-5.\n\n**A release waits for the published-action smoke test.**\n\n- The Action smoke test (`published-action`, running this repository's gate through `./check`) moves from its own `dogfood.yml` workflow into `ci.yml`, and `release` now needs it: a workflow cannot wait on a job in another workflow, so a red smoke test could still be tagged. REQ-SELFGATE-916 CASE-4.\n\n**The words about `sync` match what it does.**\n\n- `docs/commands.md` and the `reqmap_sync` MCP description said `sync` refuses an edited confirmed contract; it demotes it to draft. `app/scripts/sync-data.mjs` pointed at `reqmap.py export`, which no longer exists; it now names `sync --code ..`.",
-          "first_commit": "2026-11-23",
+          "first_commit": "2026-11-25",
           "last_commit": "2026-11-25"
         },
         {
@@ -32401,7 +33193,7 @@
           "date": "2026-11-22",
           "headline": "Release v8.27.0",
           "body": "**Release v8.27.0.**\n\n**C and C++ tests that cannot fail are named too (ADR-0093).**\n\n- The `Tests that cannot fail` bucket, `trace.vacuous` and the Report now read C and C++ tests as well as Python: a GoogleTest (`TEST`, `TEST_F`, `TEST_P`, `TYPED_TEST*`), Catch2 (`TEST_CASE`, `SCENARIO`), CppUTest (`TEST`) or Unity (`test*`) test that a `// verifies:` tag sits in or directly above is named when it asserts nothing, only a constant (`EXPECT_TRUE(true)`), or only an `EQ`/`EQUAL` macro whose two arguments are the same (`EXPECT_EQ(f(x), f(x))`). A same-file helper that asserts, or a call named `check_*`/`expect_*`/`verify_*`, counts as an assertion; comments and strings are blanked first. REQ-TESTGAPS-1147\n- The bodies come from the C/C++ brace reader of ADR-0089, loaded only when a tag sits outside Python; a file whose braces do not balance is skipped.\n- Confirmed after a clause-by-clause read against the code and tests.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-22.1`. The core rises to 7,132 logical lines (ADR-0093); 20,995 physical lines in 89 files, 5 under the ceiling.\n\n**The worklist and the map name tagged tests that cannot fail (ADR-0092).**\n\n- A `# verifies:` tag closed its case whatever the test under it did. `next` (`gate --risk`) now prints a `Tests that cannot fail` bucket: each Python `test*` function a tag sits in or directly above that asserts nothing, asserts only a constant, or only compares an expression with itself, with its file, line and the cases it closes. A call to a same-file helper that asserts counts as an assertion; a function not named `test*` and other languages are not judged. Here it names 3 tests, each an `assertEqual(f(x), f(x))` determinism check. REQ-TESTGAPS-1146\n- `sync` writes the same list as `trace.vacuous` in `_map.json`, outside the freshness comparison. The Report counts it in Results in numbers, lists it under Problem types, recommends a fix, and exports it in the Markdown. A map without it reads `not measured`. REQ-TESTGAPS-1146\n- A requirement with no negative case was measured and left out: read from the shape of the assertions it went from 58 to 15 requirements after one rule changed, and still named a test that feeds a broken corpus. ADR-0092 records why.\n- Confirmed after a clause-by-clause read against the code and tests.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-22`. The core rises to 7,129 logical lines (ADR-0092); 20,897 physical lines in 88 files.\n\n**The trace block counts the same files on every checkout.**\n\n- `coverage` in the map's `trace` block counted every file the tag scan reads, prose included, and files git ignores. A local copy holding documents kept in `.git/info/exclude` wrote different numbers into the committed `_map.json` than CI did (298 code files against 291 here). It now skips prose (`.md`, `.html`) and whatever git ignores, the same set the coverage ratio skips. Here `code_files` falls from 291 to 190: about a hundred documents were being counted as code. REQ-MAP-1144\n- The member lock is read in one place in `tracecover.py`; the core shrinks and its budget moves down with it.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-21.8`.\n\n**The Report reads an audit, and the map carries the trace's reach (ADR-0091).**\n\n- `sync` writes a `trace` block in `_map.json`: the share of code files with a tag and of production files the drift lock watches; for each requirement with code and no `tested-by:`, a suggestion by tier (A: a test paired by name already names it; B: paired by name only; C: none found); duplicates and confirmed requirements with no clause; and, with `DESIGN_RULES` in `_config.json`, each local design rule's hits with file and line. Advice only: the gate's freshness check neither computes nor compares it. REQ-MAP-1144\n- The Report page shows the audit session (read out of planned, agreement and precision), counts the audit's findings (`Observed (audit, KIND)`) by kind and no longer lists them as questions, shows the trace block, opens each list from a chip, and downloads as Markdown beside the PDF. New recommendations follow from each. REQ-VIEWER-1145\n- The Report reads as a document: a title with the build stamp, a numbered contents list that marks the section in view, key numbers as tiles, the main conclusions with chips, Results in numbers as an indicator and value table, and a seventh section, Deliverables, naming the files the report and the audit leave in the repository. A date, branch or engine the map does not carry is left out instead of reading `not measured`. REQ-VIEWER-1139 REQ-VIEWER-1145\n- Both requirements are drafts until they are read.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-21.7`. The core rises to 7,062 logical lines (ADR-0091); 20,772 physical lines in 87 files.\n\n**The viewer speaks German.**\n\n- `DE` joins `EN` and `RO` in the language switch, translating the viewer's own text (241 strings) and the command descriptions; dates follow the language. `P4`'s name, `minor`, was missing from the Romanian table and is added to both. Requirement text and engine words (`confirmed`, `draft`, the gate's severities) stay as written. REQ-VIEWER-943\n- `MAP_LANGUAGE` accepts `de`, so a repository can open its map in German. REQ-MAPSTAMP-1125\n- The Bugs tab has a legend under the priority chips: `P0` critical, `P1` high, `P2` medium, `P3` low, `P4` minor, in the colours the rows use, and `*` for a priority an assistant estimated and no user has confirmed yet. REQ-BUGS-1121\n- Every bundled language must translate the same strings: a smoke check fails when one table names a string the other does not.\n\n**Six more drafts are confirmed, each read clause by clause against its code and tests.**\n\n- REQ-BUGS-1122, REQ-BUGS-1123, REQ-CUSTOMTRACE-1137, REQ-INIT-1132, REQ-MAP-1144 and REQ-MEMBERDRIFT-1134. Every clause was traced to the code that does it and every case to a test that asserts it; confirming them adds nothing to `gate --full --strict`.\n- Two drafts passed the gate but not the read, and stay drafts. REQ-CUSTOMTRACE-1138: a JSON row whose contract is a list and has no title gets the list's Python text as its title. REQ-RETIRE-1130: \"a tag's text inside a string literal stays\" holds for Python only; in JavaScript or TypeScript the scanner reads such a literal as a tag, and `retire --delete` cuts it.\n- The other 18 drafts stay drafts for what the strict gate reports once they are confirmed: a code-level requirement tested only `@integration` (RM010, 13 of them), more than 7 cases, fewer than 3, or code spread over 3+ directories. ARCH-MAPSTAMP-079 has no code of its own (RM006).\n- Health goes from 93 to 94: 329 of 349 requirements green.\n\n**Six requirements are confirmed.**\n\n- REQ-VIEWER-1139 (the Report page) and REQ-BUGS-1121 (the Bugs tab, with Expand/Collapse all) were read and confirmed.\n- REQ-MEMBERDRIFT-1140, REQ-CANDIDATES-1141, REQ-EXTRACT-1142 and REQ-RULES-1143 were read and confirmed. REQ-RULES-1143 gains a `@unit` test of its claim grammar and definition reader beside the `@integration` one, as a confirmed code-level requirement needs.",
-          "first_commit": "2026-11-21",
+          "first_commit": "2026-11-22",
           "last_commit": "2026-11-22"
         },
         {
@@ -32417,7 +33209,7 @@
           "date": "2026-11-21",
           "headline": "Release v8.25.0",
           "body": "**Release v8.25.0.**\n\n- Retire: comments only, writes checked (ARCH-RETIRE-064)\n- Read and confirm REQ-EXTRACT-1099, REQ-VIEWER-1101, REQ-DRIFT-1103 and REQ-DRIFT-1104, the four drafts v8.24.0 to v8.24.4 shipped (REQ-DRIFT-1103)\n- An audit is a recorded session (ADR-0076). Done when: `sync --audit-plan` writes a seeded plan to `requirements/_audit.json` once, `gate --audit` reports each audit rate as k/n with a Wilson 95% interval and its band, `_map.html` has an Audit view, `reqmap_review` carries the review prompt, and the MCP tool set and the six verbs are unchanged (ARCH-AUDITRUN-076)\n- clarify knows failure words beyond its list (ARCH-CLARIFY-062)\n- The map's release history reads the same on a branch and on its merge. Done when: a release's `first_commit` does not change when its branch is merged, so a pull request's gate and the branch's agree on map freshness (PR #405 failed on it) (ARCH-MAP-007)\n- MCP docs count the tools a client sees (ARCH-MCP-073)\n- The viewer makes no network request (ARCH-VIEWER-007)\n- A repository describes its own trace convention (ADR-0077). Done when: `_config.json` can set extra tag forms (`TRACE_TAGS`), test-file globs (`TEST_FILE_PATTERNS`) and requirement sources kept as text, HTML or Markdown (`REQUIREMENT_SOURCES`), a repository written only in such a convention is read by the gate, and with no config the module is never loaded (ARCH-CUSTOMTRACE-077)\n\n**The requirement document wraps long text cleanly.**\n\n- The `depends on` list wraps only between ids: a line used to be able to start with the comma of the previous id, because each id is a button and the bare `, ` before it was a break point. Each id and its comma now sit in one unbreakable item; the last has no comma.\n- A title holding one long unbreakable token (a camelCase signal name, a path) wraps inside the sheet instead of running past its edge; the breadcrumb does the same. Viewer-only change; the engine does not change.\n\n**The skill takes \"check these folders against those requirements\" as one request.**\n\n- A seventh action, `check`, in the `requirement-manager` skill (`references/check-existing.md`): read the code folder, the requirements and the output folder from the request, refuse an output folder inside the code, write the folder's `_config.json` only when absent (otherwise show the change and ask), run `sync` and `gate --risk` with today's flags, print the absolute `_map.html` path, and end with the person's own steps. No engine change.\n- Questions relayed without a question tool (Copilot and most other assistants) come as `a)` to `d)` with the recommended one marked `(default)`; the default is never applied without the person's answer.\n\n**Requirements kept as CSV rows or a JSON list (ADR-0088).**\n\n- `REQUIREMENT_SOURCES` takes `format: csv` and `format: json` with a `fields` map (`id` required; `title`, `contract`, `cases`, `status`, `depends_on`, `satisfies`). A CSV loses its byte-order mark and takes a `delimiter`; a JSON source is a list or one under `items`. A row with no id is a problem; the rest are read. REQ-CUSTOMTRACE-1138\n- Rows marked structural (`fields.structural: {field, values}`) are layer `aggregate`, exempt from code and tests; more than half of a file marked so is reported. YAML stays parked.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-21.2`. The new `sourcerows.py` is lazy; the core does not change.\n\n**A requirement source can read from the repository (ADR-0087).**\n\n- A `REQUIREMENT_SOURCES` entry takes `\"root\": \"repo\"`: its glob is read from the repository holding the code root (the nearest folder with `.git`), so checking one folder with `--code` still finds requirements kept in `specs/`. Without `root` nothing changes. A glob that matches only from the repository is reported with that hint, never read silently. REQ-CUSTOMTRACE-1137\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-21.1`. The core does not change; `customtrace.py` stays lazy.\n\n**A guide: check an existing repository with GitHub Copilot.**\n\n- `docs/copilot-audit.md` walks a repository that already has its requirements and tags: install the skill where Copilot reads it, declare where the requirements are, `sync`, read the map, keep checking every change, audit what the engine cannot see, and let Copilot run it over MCP. Every command in it was run as written on a scratch repository. It says which difference is found by the engine and which only by the audit, and which steps stay the person's.\n\n**A copied engine is not scanned (ADR-0086).**\n\n- A skill installed where an assistant reads it (`.github/skills`, `.agents/skills`, `.claude/skills`) carries the engine, whose tags name this repository's requirements: the repository's gate failed with about 290 dangling tags. In a directory holding `reqmap.py` beside `reqmap_engine/`, the scan now skips the engine and its viewer, whatever `.reqmapignore` says; the directory's other files are scanned as before. REQ-SCAN-1136\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-21`. The core rises to 6,828 logical lines. The physical ceiling moves from 20,000 to 21,000 by the maintainer's decision (ADR-0086); the total is 20,000.\n\n**Drift holds on a repository that already has its requirements and tags (ADR-0085).**\n\n- A tag on the comment line right above a Python function (or above its decorators) now keys that function in the member lock. Such a tag used to fall back to the whole file, and a file several requirements share was dropped, so a changed function was never reported. REQ-MEMBERDRIFT-1134\n- A confirmed requirement read from a text or HTML source, edited, used to be absorbed by the next `sync`: it could not be set back to draft, and the lock advanced anyway. Its baseline is now kept and the gate reports the drift until `sync --accept-drift`. REQ-CHECK-1135\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-20.4`. The core rises to 6,825 logical lines; the physical total stays under 20,000.\n\n**The map is written when the gate fails.**\n\n- `sync` writes the map whatever the gate's verdict and keeps the gate's exit code, so a first check of an existing repository, which fails, can be read. On a failing gate only the map is rebuilt; the findings digest, the site page and the advisories wait for a passing one. REQ-CHECK-1133\n- The message no longer tells you to run `map`, a verb that no longer exists.\n- The map's health record carries the gate's link-sync error lines (`gate_error_lines`), and the Problems page shows a tag that names no requirement as an error, counted in the build-blocking banner. REQ-CHECK-1133\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-20.3`. The core does not grow: the map call moved out of the success branch.\n\n**Text stays inside its box in the Explorer.**\n\n- A tree row keeps its id and title in one block that wraps: the title stays beside the id while it has room for a few words, drops under it otherwise (it was squeezed to one letter), and shows in full on hover. A long id breaks at a hyphen instead of pushing the clause count out of the pane.\n- The tree pane is at least 380 px wide (30%), so the longest ids fit on one line.\n- In the neighbourhood graph the selected requirement's card is centred, and a long word in a card's title or id wraps inside the card.\n- A breadcrumb that wraps is left-aligned, not centred.\n\n**What Copilot reads, per surface, and the rules `init` prints for it (ADR-0084).**\n\n- `init` ends by printing four rules to paste into `.github/copilot-instructions.md` or `AGENTS.md`: run `gate --full` before finishing, read a requirement with `gate --show` first, tag code and tests, a person confirms. Each command names the engine the repository runs, no line reads as a tag, and `init` writes neither file. REQ-INIT-1132\n- `docs/integrations.md` gains a GitHub Copilot section: for each surface, where it reads the skill, the MCP server and its instructions, and what runs the gate. The server's start directory and `${CLAUDE_PLUGIN_ROOT}` in `SKILL.md` are marked not observed until a Copilot client is run against them.\n- The skill's `references/mcp.md` says resources are listed by Claude Code and Visual Studio, and that elsewhere the assistant calls `reqmap_show`.\n- `docs/integrations.md` says no Copilot surface reads `tool_definition.json`; the file stays.\n- ROADMAP's licence line names Apache-2.0 and ADR-0069.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-20.2`. `init.py` is lazy, so the core does not grow.\n\n**A requirement shows the open bugs that name it (ADR-0083).**\n\n- A bug names a requirement by writing its id whole in the title, where, why or source; no new column. `_map.json` gives each bug `reqs`. REQ-BUGS-1131\n- `gate --show ID` lists the open bugs that name `ID` under `Open bugs`, highest priority first, and its `--json` carries them as `bugs`. A bug in the register is not listed. REQ-BUGS-1131\n- A requirement's page in the map lists them too (`Buguri deschise` in Romanian). REQ-BUGS-1131\n- The gate's verdict does not move: an open bug, of any priority, still adds no finding. The warning for a confirmed requirement with an open P0 or P1 was considered and not added (ADR-0083).\n- `bugreqs.py` stays lazy; the core rises to 6,814 logical lines for the two call sites in `show.py`.\n\n**A retirement that fails says so, and the map loads nothing from the network.**\n\n- `retire --delete --apply` reports `applied` only when the tags, the block and the lock entries are all gone. A member file it cannot read or write, or a block it cannot remove, fails the step with exit 1 and leaves the requirement and its lock entries in place; the message goes to stderr, so `--json` stays a document. REQ-RETIRE-1130\n- A failed step stops a batch, so the base of a consumer whose retirement failed is not retired. REQ-RETIRE-1130\n- The tag strip cuts only what the scanner reads as a tag: a tag's text in a string literal, a fenced example or a backtick span stays. A line that held only `<!-- implements: X -->` is removed instead of left as `<!-- -->`. REQ-RETIRE-1130\n- `clarify`'s default failure words gain \" fault\", \"defect\" and \"degraded\". \" fault\" carries a leading space because the match is a substring and \"default\" is not a failure path; on this corpus the count of `no-failure-case` questions is unchanged (16).\n- `_map_viewer.html` no longer links three Google web fonts no style used; the viewer already set system fonts only.\n- `docs/commands.md` and `docs/integrations.md` say eleven read-only MCP tools, and two writing ones behind `--allow-writes`. The skill's `references/mcp.md` no longer names `reqmap_new` nor promises that no client asks before a call.\n- CI measures the engine budget on every pull request, as ADR-0053 says it does. Only a release is blocked by it (ADR-0046).\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-20`. The core stays at 6,810 logical lines.\n\n**A fixed bug leaves the list for a register (ADR-0082).**\n\n- `sync --fix ID` moves a row to `requirements/bugs/_fixed.md` with its found and fixed dates, version and commit. `--note` closes without a fix. REQ-BUGS-1127\n- A `Fixes-bug: ID` commit trailer closes the bug on the next `sync`, with that commit's SHA, date and version. `BUG_FIX_TRAILERS` renames it. REQ-BUGS-1128\n- `sync --bug` and the page write into the module's existing file, in its columns, under its priority's section, and a number is never given twice. A title the module already holds needs `--force`. REQ-BUGS-1126\n- `_map.json` gains `bugs_fixed` and, for a repository's own format, `bug_format`. The Bugs tab gains a Fixed view with found against fixed by week and the median days to fix by priority, and the export a section of the last 30 days. REQ-BUGS-1129\n- Fixed lists its rows only for a chosen week or a search, and the tab's lists come in pages of 25. REQ-BUGS-1129\n\n**Known bugs are listed by module, on the map and from the command line (ADR-0080).**\n\n- `requirements/bugs/<module>.md` holds a repository's bugs: a heading that names the module, and a table of `ID`, `Bug`, `Priority`, `Date`, `Where`, `Why it matters`, `Source`. REQ-BUGS-1116\n- `BUG_SOURCES` in `_config.json` names files a repository already keeps, and `BUG_COLUMNS` names their columns. They are read and never written. REQ-BUGS-1117\n- `sync` carries both in `_map.json` under `bugs`. With neither, `bugs.py` is not imported and the map has no `bugs` key. REQ-BUGS-1117\n- A row that cannot be read is an `INPUT:bugs` warning, an error under `--strict`. An open bug of any priority adds no finding, and bugs reach no lock. REQ-BUGS-1118\n- `sync --bug TITLE --module M` (`--prio`, `--date`, `--where`, `--why`, `--source`) adds one row instead of syncing, and `ask --bugs` (`--module`, `--prio`, `--json`) lists them. The verbs stay six. REQ-BUGS-1119, REQ-BUGS-1120\n- The skill's `references/bugs.md` makes an assistant the usual way to add a bug: check the list, check the code, add it with `--prio P2*`. The `*` marks an estimate until a person edits the row. REQ-BUGS-1119\n- Problems gains a Bugs tab (Buguri in Romanian): bugs grouped by module, with the date under the priority, priority chips and a search. REQ-BUGS-1121\n- The tab adds a bug. With the File System Access API the row goes into the module's file in a folder the reader picks; elsewhere the form prints the `sync --bug` command. REQ-BUGS-1122\n- `Export PDF` in the tab prints the filtered list with every group open and every field out, through the browser's print dialog. REQ-BUGS-1123\n- `BUG_SKIP_SECTIONS` is a regex on `##` headings whose tables are not open bugs (ADR-0081). REQ-BUGS-1116\n- Spellings of a module that differ only in case, diacritics or punctuation are one group, under the first one read. REQ-BUGS-1117\n- `ask --bugs --prio` takes a list (`P0,P1`), `--module` ignores diacritics and punctuation, and the text output ends with a total. A bug carries the line of its row, and selecting text in an open row no longer closes it. REQ-BUGS-1116, REQ-BUGS-1120, REQ-BUGS-1121\n- `MAP_LANGUAGE` in `_config.json` (`en`, `ro`) sets the language the map opens in. `LANGUAGE`, retired in ADR-0047, stays ignored, and the viewer now stores a language only when a reader changes it. REQ-MAPSTAMP-1125\n- The rail's footer shows the engine version, the branch and the time `_map.html` was written, so an old map in a second checkout can be told from a new one. `_map.json` carries neither of the last two. REQ-MAPSTAMP-1124\n- `docs/integrations.md` says a vendored engine is extended through `_config.json`, because a refresh replaces it whole\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-02.1`. The core rises to 6,788 logical lines, and `bugs.py` stays lazy\n\n**An audit is a recorded session: a fixed plan, one file of findings, and a report that gives every rate as k/n with its interval (ADR-0076).**\n\n- `sync --audit-plan` (`--ranked N`, `--random N`, `--seed S`) writes `requirements/_audit.json` once: the ranked set (untested cases, then `clarify` questions, then linked files), a seeded random set of the rest, and the decision bands from `AUDIT_BANDS`. Only confirmed requirements that carry code are planned; an existing file is never replaced. REQ-AUDITRUN-1105\n- Findings and decisions are edits to that file, as confirming a requirement is. A malformed entry, an id outside the plan or a second decision for one finding is an `INPUT:audit` warning in the bare gate, an error under `--strict`; the engine never rewrites the file. An `ok` nobody contradicts needs no decision. REQ-AUDITRUN-1106\n- `gate --audit` gains an audit section, in text and `--json` (`audit_session`): each counter, Copilot precision, the miss rate on the random set and the agreement between runs, each as k/n with a Wilson 95% interval, and the band. A finding whose runs disagree counts as unresolved; a rate on fewer than `AUDIT_MIN_POSITIVES` cases is printed and not judged. The exit code stays the gate's. REQ-AUDITRUN-1107\n- `sync` copies the section into `_map.json` under `audit`, and the viewer gains an Audit view: the plan and its seed, each requirement's state, runs and decisions, the counters and the rates. No MCP tool is added and none writes. REQ-AUDITRUN-1108\n- `ask --review` (and `reqmap_review`) carries the review prompt and each requirement's place in the plan while a session is open; the skill's `references/audit.md` holds the method for an assistant. REQ-AUDITRUN-1109\n- Engine change: `MAP_ENGINE_VERSION` is `2026-10-19.1`; 18,617 physical lines in 77 files (the README says so). The core rises to 6,706 logical lines (ADR-0076); `auditrun.py` loads only while an audit runs\n\n**A repository describes its own trace convention in `_config.json` (ADR-0077).**\n\n- `TRACE_TAGS` adds tag forms: a regex whose first group is the id, and a role (`implements`, `tested-by`, or `auto`, which is tested-by in a test file and implements elsewhere). A configured tag is a member, can be dangling (RM001) and counts against the untagged-file report. The built-in forms stay. REQ-CUSTOMTRACE-1110\n- `TEST_FILE_PATTERNS` adds globs that make a file a test file, beside the built-in convention. REQ-CUSTOMTRACE-1112\n- `REQUIREMENT_SOURCES` reads requirements kept as text, HTML or Markdown, from any folders: `start` is the regex of the line a requirement starts on, each sentence is a clause, and an HTML table row reads as one line. A text or HTML requirement is not held to the Markdown format, while every link check applies; a source file is not untagged code; a source matching no file is an `INPUT:requirements` error. REQ-CUSTOMTRACE-1113\n- A bad entry is an `INPUT:config` warning, an error under `--strict`. With none of the keys set nothing changes, and `customtrace.py` is never imported\n- Engine change: `MAP_ENGINE_VERSION` is `2026-10-19.2`; 18,888 physical lines in 78 files (the README says so). The core rises to 6,741 logical lines (ADR-0077)\n\n**`clarify`'s `vague-term` stops asking about words that count or size (ADR-0078).**\n\n- \"several\", \"many\", \"various\", \"small\" and \"large\" raise no question. They were 23 of the rule's 27 questions on this corpus, and 1 of 20 sampled questions was real, on \"best-effort\". `clarify` asks 160 questions here instead of 183. REQ-CLARIFY-1102\n- Engine change: `MAP_ENGINE_VERSION` is `2026-10-19.3`; the core stays at 6,741 logical lines\n\n**A code draft no longer observes a signal quoted in a string, and a partial scan says what it did not look for.**\n\n- `s = \"# TODO: example\"` and `t = \"# noqa\"` in Python, and `const text = \"catch (e) {}\";` in JS, each raised an `Observed at` question about a comment or handler that does not exist. A Python marker or suppression now counts only in a comment token, from `tokenize`, and none counts in a file that does not tokenize (before 3.12 an unclosed string turned the rest of its line into a comment). Elsewhere string literals are blanked before the patterns run, and comments too before an empty `catch` is looked for, so `// catch (e) {} is wrong` is prose. REQ-EXTRACT-1099\n- A Python file that does not parse, and a file in a language with no parser, returned no parsed signal exactly as a clean file did. Its draft's Context now says that swallowed errors, unnamed numbers and dead code were not looked for; the generic question stays open. REQ-EXTRACT-1099\n- Engine change: `MAP_ENGINE_VERSION` is `2026-10-19.4`; 18,928 physical lines in 78 files (the README says so). The core stays at 6,741 logical lines; `draftquestions.py` loads only when `init` drafts code\n\n**`clarify` says what its counts measure and nothing more.**\n\n- `clause-without-case` named a number of clauses with no case, from the difference of two counts; in ADR-0075's sample that number matched the real gap in 4 of 7 real questions, because one case often proves two clauses. It now reads \"There are 5 clauses and 2 cases. Does each clause have a case that proves it?\" and says the check compares counts, not coverage. REQ-CLARIFY-956\n- `case-monoculture` said \"Every case starts from the same kind of input\" while it fires at 75%. It now reads \"3 of 4 Given lines open on the same word\", and its suggestion says a repeated word need not be a repeated kind of input. REQ-CLARIFY-956\n- The skill's `references/assistant-steps.md` quotes the new wording\n- Engine change: `MAP_ENGINE_VERSION` is `2026-10-19.5`; 18,927 physical lines in 78 files (the README says so). The core drops to 6,740 logical lines\n\n**The real questions a sample of `clarify` found are answered in the requirements, and the one that needs a decision is asked.**\n\n- Seven requirements gain the case their own clause already promised, each with a test: `show` with no tagged member (REQ-SHOW-918), a draft in a language with no parser (REQ-EXTRACT-851), a link outside the Description (REQ-CHECK-1035), a small or tagged docs file (REQ-DOCBUNDLE-840), a body with no quote (REQ-MAP-873), a repository with nothing to compare (REQ-VERSIONALIGN-1016) and a body with no normative section (REQ-DRIFT-841). REQ-MAP-871 and REQ-CANDIDATES-826 replace \"best-effort\" with the order and the patterns the code follows\n- A Python file that does not parse no longer counts as clean in the design score: it is left out of `files` and the score, `design` names it on one line, `design --json` lists it under `unparsed`, and the summary record carries `unparsed` only when such a file exists, so a badge payload keeps its shape. The question was asked in REQ-DESIGN-952's Verify intent and answered there. REQ-DESIGN-952\n- Engine change: `MAP_ENGINE_VERSION` is `2026-10-19.6`; 18,938 physical lines in 78 files (the README says so). The core rises to 6,748 logical lines: the eight are the unparsed list, its key and its report line in `design_report.py`, which `sync` loads for the summary\n- `clarify` asks 149 questions here instead of 160\n\n**Choosing a question on the viewer's Questions page shows it beside the list instead of leaving the page.**\n\n- A row opened its requirement, so the reader lost the list for every question. It now opens a panel with the requirement's id, title and status, its questions as the current tab shows them (a decision question's options on their own lines), and its Description clauses and Cases. A button opens the requirement and another closes the panel; the Problems inbox still opens a requirement from its row. REQ-VIEWER-1114\n- The panel's buttons come before its questions, so a long requirement never pushes them out of sight; below 820px the panel is a sheet fixed to the bottom of the screen. Seen in a headless render at 700px, the narrow layout had put the panel under a 150-row list, where a chosen row never showed it. REQ-VIEWER-1114\n\n**`clarify`'s word lists are a repository's to set, so a corpus written in another language is not judged by English words (ADR-0079).**\n\n- `CLARIFY_HEDGES` and `CLARIFY_FAILURE_WORDS` are `_config.json` keys. A list set there replaces the default, as the `LINT_QUESTION_*` lists do, and is compared without regard to case; a value that is not a list of strings is reported and the default stays. Measured read-only on three consumer corpora written in Romanian, the English lists made `vague-term` 0 of 19 real and `no-failure-case` 5 of 20, mostly because cases proving a failure path in Romanian words or by status code were not recognised. REQ-CLARIFY-1115, a draft until it is read\n- `case-monoculture` reads a Given's head word in any script: a word with a diacritic lost its first letters. REQ-CLARIFY-1115\n- Engine change: `MAP_ENGINE_VERSION` is `2026-10-19.7`; 18,949 physical lines in 78 files (the README says so). The core rises to 6,750 logical lines: the two are the function that builds the hedge pattern from the configured list",
-          "first_commit": "2026-11-20",
+          "first_commit": "2026-11-21",
           "last_commit": "2026-11-21"
         },
         {
@@ -32425,16 +33217,16 @@
           "date": "2026-11-14",
           "headline": "`plugin/` is now the directory edition, and the engine edition moved to `plugin-full/`",
           "body": "**`plugin/` is now the directory edition, and the engine edition moved to `plugin-full/`.**\n\n- The plugin directory's submission reads `plugin/` and ignores `marketplace.json`, so v8.24.7 was refused again for the engine files there. The 12 Markdown and JSON files of the directory edition now live in `plugin/`.\n- The engine, its MCP mode, the pre-commit hook and the offline map viewer moved to `plugin-full/`. The engine path in this repository is now `plugin-full/scripts/reqmap.py`.\n- Marketplace installs are unaffected: `requirement-manager` is still the directory edition and `requirement-manager-full` the engine edition. Plugin-cache paths go by plugin name, so they do not move.\n- CI, the dev hooks, `sync_reqmap.sh`, `check/engine_staleness.py`, the root `.mcp.json` and `.vscode/mcp.json`, the packaging scripts and the docs follow the move. The Action still runs a consumer's own `scripts/reqmap.py`.\n- `scripts/check_directory_edition.py` fails CI when `plugin/` gains a file the directory refuses: code, a `#!` file, runnable configuration, or anything in `.claude-plugin/` but the manifest and images. REQ-SELFGATE-1130\n- `scripts/check_engine_bump.py` reads the engine across the move as renames, so the version bump is still seen.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-11-14`. Only the source-repo probe changed behaviour; it now looks for `plugin-full/.claude-plugin/plugin.json`.",
-          "first_commit": "2026-11-15",
-          "last_commit": "2026-11-15"
+          "first_commit": "2026-11-14",
+          "last_commit": "2026-11-14"
         },
         {
           "version": "v8.24.7",
           "date": "2026-11-14",
           "headline": "The marketplace lists two plugins: `requirement-manager` is now the directory edition, and the engine edition is `requirement-manager-full`",
           "body": "**The marketplace lists two plugins: `requirement-manager` is now the directory edition, and the engine edition is `requirement-manager-full`.**\n\n- Installs of `requirement-manager` from this marketplace now receive the directory edition (`directory-plugin/`): the two skills as Markdown, the manifest and the icon, and nothing that runs. The Claude plugin directory refuses local MCP servers, scripts and hooks from organizations that are not Verified, and it reads the plugin from this entry. The skill runs a repository's vendored engine when it has one and otherwise follows `references/manual-mode.md`, which states what it cannot do\n- The engine, its MCP mode, the pre-commit hook and the offline map viewer stay in `plugin/`, renamed `requirement-manager-full`. To keep them, install it: `/plugin install requirement-manager-full@requirement-manager`. An existing `requirement-manager` install updates to the directory edition and does not move to `requirement-manager-full` by itself\n- `sync_reqmap.sh` refreshes the engine in the `requirement-manager-full` cache directory. `plugin/README.md`, `directory-plugin/`, `docs/integrations.md` and `docs/architecture.html` name the new install line\n- `scripts/check_versions.py` also holds `directory-plugin/.claude-plugin/plugin.json` to the canonical version, `--fix` rewrites it, and its tests cover a stale directory manifest and a stale second marketplace entry\n- The GitHub Action's `@v8` alias is unaffected: the major is unchanged. No engine change; `MAP_ENGINE_VERSION` stays `2026-11-02.2`\n- This patch is cut outside the plan so the directory sees a new version. The engine changes listed under [Unreleased] are already on main, so installed copies receive them with this version; their notes stay there until the v8.25.0 milestone closes",
-          "first_commit": "2026-11-15",
-          "last_commit": "2026-11-15"
+          "first_commit": "2026-11-14",
+          "last_commit": "2026-11-14"
         }
       ]
     },
@@ -32705,7 +33497,7 @@
           "date": "2026-12-10",
           "headline": "Release v8.33.7",
           "body": "**Release v8.33.7.**\n\n**A CRLF checkout of `CHANGELOG.md` no longer makes the map stale, and the engine is never re-seeded from an older plugin.**\n\n- The release history read into `_map.json` translates line endings, so an LF and a CRLF checkout of one commit give the same map; before, `gate` failed with \"map is stale\" on whichever checkout had not run `sync`.\n- `update-engine` compares `MAP_ENGINE_VERSION` in the plugin and in the repo first and copies only when the plugin's is newer; an older plugin stops it instead of downgrading the vendored engine.\n- `gate`'s staleness notice also names the opposite case: an installed plugin older than the vendored engine says to update the plugin, not to re-seed from it.\n- `sync` writes `_map.json`, `_map.md`, `_findings.md` and the lock files with LF on every platform, so their bytes no longer depend on the machine or on `core.autocrlf`.\n- `update-engine` and the re-seed steps in `setup.md` spell the compare out: the date, then the `.N` suffix as a number; a copy seeded before v7 keeps the version in `reqmap.py`; equal versions still refresh the viewer; the old `reqmap_engine/` is deleted before the copy so it cannot nest.\n- `sync_reqmap.sh` skips a plugin cache or consumer repo whose engine is newer than the checkout it runs from, and names both versions; `--force` copies anyway.\n\nA consumer repo keeps the CRLF-dependent stale map until it re-seeds to engine `2026-12-10` or later.",
-          "first_commit": "2026-12-11",
+          "first_commit": "2026-12-09",
           "last_commit": "2026-12-11"
         },
         {
@@ -32745,7 +33537,7 @@
           "date": "2026-12-07",
           "headline": "Release v8.33.2",
           "body": "**Release v8.33.2.**\n\n**Each concept is read by one function, so surfaces that showed the same fact no longer disagree.** Fixes 17 bugs from the register.\n\n- `ask --review` gives the AI reviewer each case's text. Before this, `acceptance` was empty for every requirement. `verify_intent` lists only open questions, and `more_contract_than_acceptance` leaves out a clause that hands its cases to a child requirement, the same rule `clarify` uses.\n- `clarify` reads a requirement's cases through the same reader the case count uses, so an atomic `Scenario:` that is the failure path no longer triggers `no-failure-case`. RM013 counts a repeated case label once.\n- The prose lint skips HTML comments, code spans and the line of dashes that separates two requirements in a module file. A sentence no longer ends at `e.g.`, `i.e.`, `etc.`, `vs.` or `cf.`. The dash line no longer leaks into Context notes or the map's `accept` block.\n- `retire --delete` removes only the retired id from a tag that names several ids. `sync --bug` reads the next bug id from the ID column wherever that column sits.\n- The Req→Code diagram colours red exactly what the gate calls unimplemented: a requirement with only `tested-by:` members is red, and a need or an aggregate never is. RM018 under `--since` no longer claims that a requirement with members has none. Plan drift checks a cited path against the repository's files, so a file outside the scan is no longer reported gone.\n- Viewer: the note on a Gantt bar opens that bar's ROADMAP item. The toolbar's next due milestone uses the reader's local day, the same day the chart uses.",
-          "first_commit": "2026-12-05",
+          "first_commit": "2026-12-07",
           "last_commit": "2026-12-07"
         },
         {
@@ -32761,16 +33553,16 @@
           "date": "2026-12-04",
           "headline": "Release v8.33.0",
           "body": "**Release v8.33.0.**\n\n**`sync --history` puts each requirement's contract revisions in `_map.html`, and the map shows them under the requirement (ADR-0099).**\n\n- The spec in the viewer gains a History section: newest revision first and open, the clauses and cases each one removed and added, the trail end with the files or ids that left, an uncommitted edit, or why git could not answer. A page built without the flag shows none.\n- The record is the one `gate --show ID --history --json` returns. `_map.json` never carries it, a plain `sync` does not read git for it, and the published map has none.\n- The whole corpus is read with one `git log` per requirement file and one `git cat-file --batch` for every blob: about half a minute for this repository's 85 files, against a minute with a `git show` per commit. `gate --show ID --history` reads its blobs the same way.\n- `ROADMAP.md`'s Later item for the viewer is gone.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-12-04.1`.",
-          "first_commit": "2026-12-05",
-          "last_commit": "2026-12-05"
+          "first_commit": "2026-12-04",
+          "last_commit": "2026-12-04"
         },
         {
           "version": "v8.32.0",
           "date": "2026-12-03",
           "headline": "Release v8.32.0",
           "body": "**Release v8.32.0.**\n\n**`gate --show ID --history` shows how a requirement's contract changed, read from git and never stored (ADR-0098).**\n\n- A revision is a change of the contract hash along the first-parent history of the requirement's file; a reworded intent quote, the Context, the frontmatter or another block in the same file is not one. Revisions print newest first, each with the clauses and cases it removed and added, and the pull request title for a merge.\n- A shallow clone, a directory outside git or a file with no commit prints `History: unavailable (<reason>)`. An id that first appears in an existing file, or a file created beside deleted requirement files, prints `trail ends at <sha>` with what left in that commit, so a history that starts late never reads as complete. An uncommitted contract edit is reported.\n- `reqmap_show` takes `history`; `--json` carries it under `history`. The exit code is `--show`'s.\n- Nothing enters `_map.json`, the locks or the frontmatter, and `sync` and `gate --full` never load the module.\n- `ROADMAP.md`'s \"Not now\" line that `git log -L` was enough is gone; the release anchor, the viewer and following an old id are parked under Later.\n- Engine change: `MAP_ENGINE_VERSION` is `2026-12-04`.",
-          "first_commit": "2026-12-04",
-          "last_commit": "2026-12-04"
+          "first_commit": "2026-12-03",
+          "last_commit": "2026-12-03"
         }
       ]
     }
@@ -32935,6 +33727,10 @@
           "help": "Also put every requirement's contract revisions, read from git, in _map.html, where the viewer shows them under each requirement. Never in _map.json; a plain sync does not walk git for them."
         },
         {
+          "flag": "--evidence",
+          "help": "Fill _map.html for reviewing: everything --history adds, plus excerpts of the code behind each requirement and the test behind each case. The page then holds source code, so publish it on purpose. Never in _map.json."
+        },
+        {
           "flag": "--accept-drift",
           "help": "Explicitly advance the baseline when a confirmed or implemented contract changed, keeping its status. Pass it on the first sync after the edit: a sync without it sets the requirement back to draft. Takes an optional reason, recorded in requirements/_driftlog.json so the waiver and its justification land in the diff."
         },
@@ -33034,17 +33830,49 @@
     }
   ],
   "design": {
-    "files": 160,
-    "clean_files": 152,
-    "score": 95,
+    "files": 171,
+    "clean_files": 160,
+    "score": 94,
     "candidates": {
-      "encapsulation": 1,
+      "encapsulation": 3,
       "abstraction": 7,
       "inheritance": 0,
       "polymorphism": 0,
-      "standards": 0
+      "standards": 2
     },
     "findings": [
+      {
+        "pillar": "encapsulation",
+        "kind": "long-parameter-list",
+        "file": "app/src/next/Inbox.jsx",
+        "line": 130,
+        "name": "Inbox",
+        "detail": "`Inbox` takes 9 parameters (over 7)"
+      },
+      {
+        "pillar": "standards",
+        "kind": "line-too-long",
+        "file": "app/src/next/Inbox.jsx",
+        "line": 156,
+        "name": "Inbox.jsx",
+        "detail": "1 line(s) wider than 120 columns, first at line 156"
+      },
+      {
+        "pillar": "encapsulation",
+        "kind": "long-parameter-list",
+        "file": "app/src/next/NextApp.jsx",
+        "line": 149,
+        "name": "Bar",
+        "detail": "`Bar` takes 8 parameters (over 7)"
+      },
+      {
+        "pillar": "standards",
+        "kind": "line-too-long",
+        "file": "app/src/next/strings.js",
+        "line": 432,
+        "name": "strings.js",
+        "detail": "3 line(s) wider than 120 columns, first at line 432"
+      },
       {
         "pillar": "abstraction",
         "kind": "long-function",
@@ -33113,20 +33941,22 @@
     "advice": {
       "data-clump": "the same parameters travel through several functions: make them one object with those functions as methods",
       "deep-nesting": "nesting this deep hides the main path: return early, or extract the inner block",
-      "long-function": "a function this long hides several steps: extract each step under a name that says what it does"
+      "line-too-long": "lines wider than the limit hide their tail in every diff and side-by-side view: wrap them",
+      "long-function": "a function this long hides several steps: extract each step under a name that says what it does",
+      "long-parameter-list": "a parameter list this long is an object waiting to be named: group the parameters that travel together"
     }
   },
   "health": {
-    "score": 98,
-    "total": 404,
-    "scored": 365,
+    "score": 95,
+    "total": 415,
+    "scored": 376,
     "healthy": 356,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 356,
-    "implemented": 356,
-    "tested": 356,
-    "drafts": 9,
+    "implemented": 366,
+    "tested": 367,
+    "drafts": 20,
     "orphans": 0,
     "untested": 1,
     "open_intent": 0,
@@ -33136,6 +33966,13 @@
     "reviewed_score": 100,
     "reviewed_total": 356,
     "unhealthy": [
+      {
+        "id": "ARCH-EVIDENCE-081",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
       {
         "id": "ARCH-MAP-007",
         "status": "draft",
@@ -33151,7 +33988,43 @@
         ]
       },
       {
+        "id": "ARCH-REVIEWUI-082",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
         "id": "ARCH-ROADMAP-038",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-EVIDENCE-1178",
+        "status": "draft",
+        "why": [
+          "not confirmed",
+          "not implemented"
+        ]
+      },
+      {
+        "id": "REQ-EVIDENCE-1179",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-EVIDENCE-1180",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-EVIDENCE-1181",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -33194,6 +34067,41 @@
       },
       {
         "id": "REQ-RELEASEREADY-1176",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1182",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1183",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1184",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1185",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1186",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -33263,10 +34171,10 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 221,
-      "tagged_files": 213,
-      "production_files": 176,
-      "drift_files": 111
+      "code_files": 235,
+      "tagged_files": 227,
+      "production_files": 188,
+      "drift_files": 113
     },
     "suggestions": {},
     "hygiene": {

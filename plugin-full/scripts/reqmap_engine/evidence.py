@@ -1,0 +1,180 @@
+"""`sync --evidence`: what a reader needs beside a requirement to answer "does
+the code still do this?" - excerpts of the code that implements it and the
+test behind each case. For `_map.html` only: the committed map never carries
+source, and a page that does should be published on purpose.
+"""
+import os
+import re
+
+from .scan import read_source_lines
+
+EXCERPT_LINES = 26        # lines one excerpt shows
+EXCERPTS = 4              # excerpts per requirement
+_WIDTH = 160              # a longer line is cut, so one minified line is not a page
+
+_DEF_RE = re.compile(
+    r"^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?"
+    r"(?:(?:def|class|function\*?|fn|func)\s+(\w+)"
+    r"|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:function|\(|\w+\s*=>)"
+    r"|(?:static\s+)?(?:void|int|bool|double|float|string|long|char|datetime)\s+(\w+)\s*\()")
+_TEST_CALL_RE = re.compile(
+    r"\b(?:it|test|check|step|ok)\(\s*(?P<q>[\"'`])(?P<name>.+?)(?P=q)")
+_COMMENT_RE = re.compile(r"^\s*(?:#(?!include|define|property|if|endif)|//|/\*|\*|<!--)")
+_TAG_TAIL_RE = re.compile(
+    r"\s*(?:#|//)\s*(?:implements|tested-by|verifies|generated-from)\s*:.*$")
+_IMPORT_RE = re.compile(r"^\s*(?:import\b|from\s+\S+\s+import\b|sys\.path\.|#include\b|\)$)")
+_NAME_RE = re.compile(r"`[^`]*?([A-Za-z_]\w{2,})(?:\([^`]*\))?`")
+
+
+def _indent(line):
+    return len(line) - len(line.lstrip())
+
+
+def _def_name(line):
+    m = _DEF_RE.match(line)
+    return next((g for g in m.groups() if g), None) if m else None
+
+
+def _defs(lines):
+    """[(index, indent, name)] of every definition line, in file order."""
+    return [(i, _indent(s), n) for i, s in enumerate(lines)
+            for n in [_def_name(s)] if n]
+
+
+def _definition_at(lines, defs, at):  # implements: REQ-EVIDENCE-1179
+    """Index of the definition the tag on line index `at` speaks for: the one
+    it sits on or right above, else the one around it. None for a tag at the
+    top of a file, which speaks for the whole file."""
+    j = at
+    while j < len(lines) and (not lines[j].strip() or _COMMENT_RE.match(lines[j])
+                              or lines[j].lstrip().startswith("@")):
+        j += 1
+    if j < len(lines) and _def_name(lines[j]) and j - at < 12:
+        return j
+    if j > at:
+        return None if not any(i < at for i, _d, _n in defs) else _around(lines, defs, at)
+    return _around(lines, defs, at)
+
+
+def _around(lines, defs, at):
+    inner = _indent(lines[at]) if lines[at].strip() else 0
+    for i, depth, _name in reversed([d for d in defs if d[0] <= at]):
+        if i == at or depth < max(inner, 1):
+            return i
+    return None
+
+
+def _end(lines, start):
+    """Index after the last line of the definition at `start`, read from its
+    indentation: the first later line that is no deeper and closes nothing."""
+    depth = _indent(lines[start])
+    i, opened = start + 1, lines[start].rstrip().endswith((":", "{"))
+    while i < len(lines):
+        s = lines[i]
+        if s.strip() and _indent(s) <= depth:
+            if s.lstrip()[:1] not in ")}]{":
+                if opened:
+                    return i
+            elif s.lstrip()[0] == "}":
+                return i + 1
+        opened = opened or s.rstrip().endswith((":", "{"))
+        i += 1
+    return len(lines)
+
+
+def _excerpt(lines, start):  # implements: REQ-EVIDENCE-1179
+    """The definition at `start` without its comments and docstring, cut at
+    EXCERPT_LINES, and how many of its lines are left out by the cut."""
+    out, quote = [], None
+    stop = _end(lines, start) if _def_name(lines[start]) else len(lines)
+    for s in lines[start:stop]:
+        s = s.rstrip("\n")
+        if quote:
+            quote = None if quote in s else quote
+            continue
+        head = re.match(r"^\s*[rRfF]?(\"\"\"|''')(.*)$", s)
+        if head and (out or stop == len(lines)):
+            quote = None if head.group(1) in head.group(2) else head.group(1)
+            continue
+        if _COMMENT_RE.match(s) or (stop == len(lines) and _IMPORT_RE.match(s)):
+            continue
+        s = _TAG_TAIL_RE.sub("", s).rstrip().replace("\t", "    ")
+        if s or (out and out[-1]):
+            out.append(s[:_WIDTH])
+    while out and not out[-1]:
+        out.pop()
+    pad = min([_indent(s) for s in out if s] or [0])
+    out = [s[pad:] for s in out]
+    return "\n".join(out[:EXCERPT_LINES]), max(0, len(out) - EXCERPT_LINES)
+
+
+def _code(hits, contract, read):  # implements: REQ-EVIDENCE-1179
+    """Excerpts for one requirement. A tag on a definition shows it; a tag at
+    the top of a file shows the definitions there that the contract names."""
+    named = list(dict.fromkeys(_NAME_RE.findall(" ".join(contract))))
+    named.sort(key=lambda n: n == "main")       # an entry point says the least
+    spots = []
+    for path, ln in hits:
+        lines, defs = read(path)
+        if not lines or ln > len(lines):
+            continue
+        at = _definition_at(lines, defs, ln - 1)
+        if at is not None:
+            spots.append((0, path, at))
+            continue
+        where = {n: i for i, _d, n in reversed(defs)}
+        found = [(1 + k, path, where[n]) for k, n in enumerate(named) if n in where]
+        spots += found or [(999, path, ln - 1)]     # the file itself, from the tag on
+    out, seen = [], set()
+    for rank, path, at in sorted(spots, key=lambda s: s[0]):
+        if (path, at) in seen or len(out) == EXCERPTS:
+            continue
+        seen.add((path, at))
+        text, more = _excerpt(read(path)[0], at)
+        if text.count("\n"):
+            out.append({"loc": "{}:{}".format(path, at + 1), "text": text, "more": more,
+                        "name": _def_name(read(path)[0][at]) or "",
+                        "whole": rank == 999})
+    return out
+
+
+def _test_name(lines, defs, ln):  # implements: REQ-EVIDENCE-1180
+    """The name of the test a `verifies:` tag on line `ln` belongs to."""
+    at = _definition_at(lines, defs, ln - 1)
+    name = _def_name(lines[at]) if at is not None else None
+    if name and name.lower().startswith("test"):
+        return name
+    for s in lines[ln - 1:ln + 7]:
+        call = _TEST_CALL_RE.search(s)
+        if call:
+            return call.group("name")
+    return name or ""
+
+
+def evidence_block(code_root, reqs, members, ac_cover):
+    # implements: ARCH-EVIDENCE-081
+    """{id: {"file", "code": [{loc, name, text, more, whole}],
+    "tests": {case: [{name, loc}]}}}."""
+    cache = {}
+
+    def read(path):
+        if path not in cache:
+            lines, _problem = read_source_lines(os.path.join(code_root, path))
+            cache[path] = (lines or [], _defs(lines or []))
+        return cache[path]
+
+    out = {}
+    for rid, r in reqs.items():
+        hits = [(p, ln) for role, p, ln in members.get(rid, []) if role == "implements"]
+        tests = {}
+        for case, found in ac_cover.get(rid, {}).items():
+            for path, ln in found:
+                lines, defs = read(path)
+                row = {"name": _test_name(lines, defs, ln) if lines else "",
+                       "loc": "{}:{}".format(path, ln)}
+                if row not in tests.setdefault(case, []):
+                    tests[case].append(row)
+        file = os.path.relpath(r["path"], code_root).replace(os.sep, "/")
+        out[rid] = {"file": file, "code": _code(hits, [r["body"]], read),
+                    "tests": tests}
+    return out

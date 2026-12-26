@@ -1,0 +1,182 @@
+// implements: ARCH-REVIEWUI-082
+// implements: REQ-REVIEWUI-1182
+/* The list of what waits for a person, and one item at a time beside it. */
+import { useState } from "react";
+import { HEALTH, REQUIREMENTS, GENERATED_AT } from "../lib/data.js";
+import { Prose, Title, useWords } from "./text.jsx";
+import { Changes, Dates } from "./Changes.jsx";
+import { gateErrors, historyState, versionsOf } from "./model.js";
+
+export const COMMAND = "reqmap.py sync --evidence";
+const SHOWN = 8;
+const GROUPS = [
+  ["broken", "Broken: the gate stops here",
+    "Fix these first. Nothing passes until they are gone."],
+  ["edited", "Changed since you confirmed them",
+    "You confirmed these before. Read only what moved."],
+  ["fresh", "Not confirmed yet", "Nobody has confirmed these yet."],
+  ["loose", "Loose ends", "Missing tests, and questions only you can answer."],
+];
+
+function Group({ title, sub, items, sel, done, pick }) {
+  const { t, day } = useWords();
+  const at = items.findIndex((i) => i.key === sel);
+  const [all, setAll] = useState(false);
+  const cut = !all && items.length > SHOWN + 1;
+  const shown = cut ? items.filter((_i, n) => n < SHOWN || n === at) : items;
+  return (
+    <section>
+      <h2 className="nx-h3">{t(title)}</h2>
+      <p className="nx-note">{t(sub)}</p>
+      <div className="nx-list">
+        {shown.map((i) => {
+          const over = done.includes(i.key);
+          return (
+            <button type="button" key={i.key} aria-pressed={i.key === sel}
+              className={"nx-row" + (over ? " is-done" : "")}
+              onClick={() => pick(i.key)}>
+              <span className="nx-row-t">{i.r ? <Title r={i.r} /> : i.id}</span>
+              <span className="nx-row-m">
+                {over ? t("Done") : i.meta ? t(i.meta) : i.date ? day(i.date, true) : ""}
+              </span>
+            </button>
+          );
+        })}
+        {items.length > SHOWN + 1 && (
+          <button type="button" className="nx-row nx-row-more" onClick={() => setAll(!all)}>
+            {all ? t("Show fewer") : t("Show all {n}", { n: items.length })}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function DraftBody({ item }) {
+  const { t, day } = useWords();
+  const versions = item.g === "edited" ? versionsOf(item.id) : [];
+  const [at, setAt] = useState(0);
+  const v = versions[at];
+  if (!v) {
+    return (
+      <>
+        <h3 className="nx-h3">{t("What you would be confirming")}</h3>
+        <div className="nx-box">
+          {item.r.contract.map((u, i) => (
+            <div className="nx-line" key={i}>
+              <span className="nx-num">{i + 1}</span>
+              <span className="nx-text"><Prose text={u} /></span>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  }
+  const title = at === 0
+    ? t("What changed since {d}, when you confirmed it", { d: day(item.sure.date) })
+    : v.first ? t("First written on {d}", { d: day(v.date) })
+      : t("What changed on {d}", { d: day(v.date) });
+  return (
+    <>
+      <h3 className="nx-h3">{title}</h3>
+      {versions.length > 1 && <Dates versions={versions} at={at} pick={setAt} />}
+      {at > 0 && v.subject && <p className="nx-note">{v.subject}</p>}
+      <Changes changes={v.changes()} first={v.first} />
+    </>
+  );
+}
+
+function LooseBody({ item }) {
+  const { t } = useWords();
+  return (
+    <>
+      <h3 className="nx-h3">{t("What to do")}</h3>
+      <div className="nx-box nx-todo">
+        <div className="nx-line"><span className="nx-text">{t(item.todo)}</span></div>
+      </div>
+      {item.asked && <>
+        <h3 className="nx-h3">{t("The question")}</h3>
+        <div className="nx-box">{item.asked.map((q, i) => (
+          <div className="nx-line" key={i}>
+            <span className="nx-text"><Prose text={q} /></span></div>))}
+        </div>
+      </>}
+    </>
+  );
+}
+
+function Card({ item, open, agree, later, back }) {
+  const { t } = useWords();
+  const r = item.r, draft = item.g === "edited" || item.g === "fresh";
+  return (
+    <article className="nx-card nx-card-main">
+      <button type="button" className="nx-link nx-only-narrow" onClick={back}>
+        {t("Back")}</button>
+      <div className="nx-id">{item.id}</div>
+      <h2 className="nx-h2">{r ? <Title r={r} /> : item.id}</h2>
+      {r && r.intent && <p className="nx-why"><Prose text={r.intent} /></p>}
+      {draft ? <DraftBody item={item} /> : <LooseBody item={item} />}
+      <div className="nx-actions">
+        <button type="button" className="nx-btn nx-primary" onClick={agree}>
+          {draft ? t("I agree, confirm it") : t("I will do it")}</button>
+        {r && <button type="button" className="nx-btn" onClick={() => open(r.id)}>
+          {t("See the code and tests")}</button>}
+        <button type="button" className="nx-btn nx-bare" onClick={later}>{t("Later")}</button>
+      </div>
+    </article>
+  );
+}
+
+export function Inbox({ items, done, sel, detail, setDetail, pick, agree, later, open }) {
+  const { t, count, day } = useWords();
+  const left = items.filter((i) => !done.includes(i.key)).length;
+  const now = items.find((i) => i.key === sel && !done.includes(i.key));
+  const errors = gateErrors(), known = historyState();
+  const gate = !HEALTH ? "" : errors
+    ? t("The gate stops: {n} errors.", { n: errors })
+    : t("The gate passes: {x}, 0 errors.", { x: count(REQUIREMENTS.length, "requirement") });
+  return (
+    <main className={"nx-page nx-inbox" + (detail ? " is-detail" : "")}>
+      <header className="nx-top">
+        <div>
+          <h1 className="nx-h1">{left === 0 ? t("Nothing is waiting")
+            : left === 1 ? t("1 thing needs you")
+              : t("{n} things need you", { n: left, x: count(left, "thing") })}</h1>
+          <p className="nx-sub">{gate}{" "}
+            {GENERATED_AT && t("Map from {d}", { d: day(GENERATED_AT) }) + "."}</p>
+        </div>
+        {items.length > 0 && <div className="nx-meter">
+          <div><span>{t("Handled in this visit")}</span>
+            <span>{t("{a} of {b}", { a: items.length - left, b: items.length })}</span></div>
+          <progress max={items.length} value={items.length - left} />
+        </div>}
+      </header>
+      {known !== "ok" && REQUIREMENTS.length > 0 && (
+        <p className="nx-hint">
+          {known ? t("Git gives no history here ({why}), so the page cannot say what changed. For a shallow clone, run this first:", { why: known })
+            : t("The page has no history in it. Run this to see what changed:")}{" "}
+          <code>{known ? "git fetch --unshallow" : COMMAND}</code></p>)}
+      <div className="nx-split">
+        <div className="nx-side">
+          {GROUPS.map(([g, title, sub]) => {
+            const list = items.filter((i) => i.g === g);
+            const plain = g === "fresh" && known !== "ok";
+            return list.length > 0 && (
+              <Group key={g} title={plain ? "Drafts to read" : title}
+                sub={plain ? "Read the text, then the code." : sub}
+                items={list} sel={now ? sel : null} done={done}
+                pick={(k) => { pick(k); setDetail(true); }} />);
+          })}
+        </div>
+        {now
+          ? <Card key={now.key} item={now} open={open} agree={() => agree(now.key)}
+              later={later} back={() => setDetail(false)} />
+          : <article className="nx-card nx-card-main nx-empty">
+              <h2 className="nx-h2">{t("Nothing else needs you")}</h2>
+              {done.length > 0 && <p className="nx-why">
+                {t("Copy the edits below and apply them in the repository.")}</p>}
+            </article>}
+      </div>
+    </main>
+  );
+}

@@ -190,6 +190,10 @@
             "type": "boolean",
             "description": "Also put every requirement's contract revisions, read from git, in _map.html, where the viewer shows them under each requirement. Never in _map.json; a plain sync does not walk git for them."
           },
+          "evidence": {
+            "type": "boolean",
+            "description": "Fill _map.html for reviewing: everything --history adds, plus excerpts of the code behind each requirement and the test behind each case. The page then holds source code, so publish it on purpose. Never in _map.json."
+          },
           "accept_drift": {
             "type": "string",
             "description": "Explicitly advance the baseline when a confirmed or implemented contract changed, keeping its status. Pass it on the first sync after the edit: a sync without it sets the requirement back to draft. Takes an optional reason, recorded in requirements/_driftlog.json so the waiver and its justification land in the diff."

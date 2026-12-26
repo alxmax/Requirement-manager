@@ -270,6 +270,13 @@ COMMANDS = {
                      "from git, in _map.html, where the viewer shows them "
                      "under each requirement. Never in _map.json; a plain "
                      "sync does not walk git for them."},
+            {"name": "evidence", "flag": "--evidence",
+             "consumer": "app/src/next/model.js", "type": "bool",
+             "help": "Fill _map.html for reviewing: everything --history "
+                     "adds, plus excerpts of the code behind each "
+                     "requirement and the test behind each case. The page "
+                     "then holds source code, so publish it on purpose. "
+                     "Never in _map.json."},
             {"name": "accept_drift", "flag": "--accept-drift",
              "consumer": [
                  "plugin-full/skills/requirement-manager/SKILL.md",

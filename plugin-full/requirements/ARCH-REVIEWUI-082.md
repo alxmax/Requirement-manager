@@ -1,0 +1,184 @@
+---
+id: ARCH-REVIEWUI-082
+status: draft
+level: architecture
+layer: feature
+owner: Alex
+depends_on: [ARCH-EVIDENCE-081, ARCH-VIEWER-007]
+satisfies: [SYS-VISUAL-106]
+---
+
+# The viewer opens on what needs a person
+
+## Description
+> The classic viewer opens on an outline of everything, and leaves the reader to find what
+> matters. Most visits have one purpose: see what changed, decide if it is right. The review
+> UI starts there. It is a prototype beside the classic viewer, not a replacement yet.
+
+Every bullet below is binding.
+- The first screen lists what waits for a person, in the order to handle it. [[REQ-REVIEWUI-1182]]
+- One requirement shows its text, its code and its tests on one screen. [[REQ-REVIEWUI-1183]]
+- A change shows the words that moved, for every version of the text. [[REQ-REVIEWUI-1184]]
+- Every requirement is reachable by area, with drafts and retired ones visible at a glance. [[REQ-REVIEWUI-1185]]
+- The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]
+
+## Cases
+CASE-1 - it opens on the inbox
+  Given  a map with drafts
+  When   the page opens with no address
+  Then   the first screen says how many things need the reader and lists them
+
+---
+id: REQ-REVIEWUI-1182
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The inbox holds what only a person can settle
+
+## Description
+> A count of signals is not a list of work. The inbox keeps what a person has to read or
+> decide, and says why each one is there.
+
+Every bullet below is binding.
+- The groups come in this order: what stops the gate, drafts whose text changed since they
+  were confirmed, drafts nobody confirmed, then missing tests and open questions.
+- Agreeing marks the item handled and opens the next one; nothing is written to a file. The
+  page gives the edits to apply as text to copy.
+- When git has no history to read, the page gives the reason and says nothing about what was
+  confirmed.
+- A handled item stays handled on the next visit until its text changes again.
+
+## Cases
+CASE-1 - a changed draft and a new one
+  Given  a draft with a confirmed revision and a later one, and a draft never confirmed
+  When   the inbox is built
+  Then   the first is under changed, the second under not confirmed, in that order
+
+CASE-2 - git cannot answer
+  Given  a page built in a shallow clone
+  When   the inbox renders
+  Then   it gives that reason and does not say whether a draft was ever confirmed
+
+---
+id: REQ-REVIEWUI-1183
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Text, code and tests side by side
+
+## Description
+> The three things that must agree are the three things on the screen.
+
+Every bullet below is binding.
+- A requirement's screen shows its clauses, its code excerpts, and its cases with the tests
+  that name them.
+- The first case with no test opens by itself, and any case opens to show its tests.
+- A case with no test is marked only when the requirement ties tests to single cases.
+- A page built without `--evidence` names the command that adds the code.
+
+## Cases
+CASE-1 - with evidence
+  Given  a requirement with one excerpt, one tested case and one untested case
+  When   its screen renders
+  Then   it shows the excerpt, says 1 of 2 cases has a test, and opens the one that has none
+
+CASE-2 - without evidence
+  Given  the same requirement in a map with no `evidence`
+  When   its screen renders
+  Then   it names `sync --evidence` and marks no case as untested
+
+---
+id: REQ-REVIEWUI-1184
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# A change shows the words that moved
+
+## Description
+> Two long sentences that differ in one number are read twice to find it.
+
+Every bullet below is binding.
+- A removed clause and an added one that share most of their words show as one edited line,
+  with the old words struck and the new ones marked. Others show as added or removed.
+- The change since the confirmation is the net of every revision after it: a clause that came
+  and went in between is not shown.
+
+## Cases
+CASE-1 - one number changed
+  Given  "A discount above 50 percent is refused." became "A discount above 30 percent is refused."
+  When   the change is shown
+  Then   it is one edited line where only 50 is struck and only 30 is marked
+
+CASE-2 - came and went
+  Given  a clause added in revision 2 and removed in revision 3, with revision 1 confirmed
+  When   the change since the confirmation is shown
+  Then   the clause is not in it
+
+---
+id: REQ-REVIEWUI-1185
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Areas come from the corpus's own tree
+
+## Description
+> A project with one root and a project with three should both split into parts a person
+> recognises.
+
+Every bullet below is binding.
+- The tree is opened from the top until it gives at least 5 areas or cannot open further.
+- Every requirement is in exactly one area.
+- A corpus with no tree is grouped by the area in its ids.
+
+## Cases
+CASE-1 - one root
+  Given  one root with 6 children that have children of their own
+  When   the areas are built
+  Then   there are 6 areas and one more that holds the root, and each requirement is in one
+
+CASE-2 - no tree
+  Given  requirements `PAY-1`, `PAY-2` and `SHIP-1` with no parents
+  When   the areas are built
+  Then   there are 2 areas
+
+---
+id: REQ-REVIEWUI-1186
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The classic viewer stays one click away
+
+## Description
+> Whether the new screens are better is settled by using both on the same repository.
+
+Every bullet below is binding.
+- "Classic view" in the menu opens the classic viewer, unchanged, and "New view" comes back.
+- The browser remembers the last choice.
+- The roadmap, questions, problems, report and commands views open inside the review UI as
+  they are.
+
+## Cases
+CASE-1 - the reused views render
+  Given  a map with requirements
+  When   each reused view is opened in the review UI
+  Then   it renders with the review UI's own bar above it

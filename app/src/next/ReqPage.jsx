@@ -1,0 +1,232 @@
+// implements: ARCH-REVIEWUI-082
+// implements: REQ-REVIEWUI-1183
+/* One requirement on one screen: what was agreed, what the code does, how it
+ * is checked, and how the text got here. */
+import { useState } from "react";
+import { EVIDENCE } from "../lib/data.js";
+import { clarifyQuestions } from "../lib/tree.js";
+import { Icon } from "../lib/icons.jsx";
+import { Prose, Title, useWords } from "./text.jsx";
+import { Changes, ChangeLines, Dates } from "./Changes.jsx";
+import {
+  casesOf, evidenceOf, familyOf, historyState, membersOf, perCase, versionsOf,
+} from "./model.js";
+import { COMMAND } from "./Inbox.jsx";
+
+export const STATUS = { confirmed: "Confirmed", draft: "Draft", deprecated: "Retired" };
+const hasEvidence = () => Object.keys(EVIDENCE).length > 0;
+const base = (loc) => loc.split("/").pop();
+
+export function Status({ r, mine }) {
+  const { t } = useWords();
+  const s = mine ? "confirmed" : r.status;
+  return <span className={"nx-status is-" + s}>
+    {mine ? t("Confirmed by you") : t(STATUS[s] || "Draft")}</span>;
+}
+
+function Agreed({ r, change }) {
+  const { t, count } = useWords();
+  const moved = change ? change.rules : [];
+  const [rest, setRest] = useState(false);
+  const marked = new Map(moved.filter((l) => l.text).map((l) => [l.text, l]));
+  const gone = moved.filter((l) => !l.text);
+  const other = r.contract.length - r.contract.filter((u) => marked.has(u)).length;
+  const short = marked.size > 0 && other > 0;
+  const rules = r.contract.map((u, i) => [u, i]).filter(([u]) => !short || rest || marked.has(u));
+  return (
+    <section className="nx-card">
+      <h2 className="nx-h3">{t("What was agreed")}</h2>
+      {r.intent && <p className="nx-why"><Prose text={r.intent} /></p>}
+      <ol className="nx-rules">
+        {rules.map(([u, i]) => (
+          <li key={i}><span className="nx-num">{i + 1}</span>
+            <span className="nx-text">
+              <Prose text={u} parts={(marked.get(u) || {}).parts} />
+            </span></li>
+        ))}
+      </ol>
+      {gone.length > 0 && <div className="nx-box"><ChangeLines lines={gone} /></div>}
+      {short && <button type="button" className="nx-btn nx-wide" aria-expanded={rest}
+        onClick={() => setRest(!rest)}>
+        {rest ? t("Show only what changed")
+          : t("Show the rest ({x})", { x: count(other, "rule") })}</button>}
+    </section>
+  );
+}
+
+function Code({ r, made }) {
+  const { t, count } = useWords();
+  const [at, setAt] = useState(0);
+  const [places, setPlaces] = useState(false);
+  const { code } = evidenceOf(r.id);
+  const hits = membersOf(r, "implements");
+  const files = new Set(hits.map((m) => m.loc.replace(/:\d+$/, ""))).size;
+  const c = code[at];
+  return (
+    <section className="nx-card nx-code">
+      <h2 className="nx-h3">{t("What the code does")}</h2>
+      {code.length > 1 && <div className="nx-places">
+        {code.map((x, i) => (
+          <button type="button" key={x.loc} aria-pressed={i === at} title={x.loc}
+            onClick={() => setAt(i)}>{x.name || base(x.loc)}</button>))}
+      </div>}
+      {c && <>
+        <div className="nx-loc">{c.loc}</div>
+        {c.whole && <p className="nx-note">
+          {t("The tag covers the whole file. This is how it starts.")}</p>}
+        <pre tabIndex={0} aria-label={c.loc}>{c.text}</pre>
+        {!c.whole && c.more > 0 && <p className="nx-note">
+          {t("{x} more", { x: count(c.more, "line") })}</p>}
+      </>}
+      {!c && hits.length > 0 && !hasEvidence() && <p className="nx-note">
+        {t("The page has no code in it. Run this to add it:")} <code>{COMMAND}</code></p>}
+      {hits.length === 0
+        ? <p className="nx-note">{made
+          ? t("No code of its own. The code is in the requirements under it.")
+          : t("No code points to it.")}</p>
+        : <button type="button" className="nx-more" aria-expanded={places}
+            onClick={() => setPlaces(!places)}>
+            {t("All places")}: {t("{x}, in {y}",
+              { x: count(hits.length, "place"), y: count(files, "file") })}</button>}
+      {places && <ul className="nx-locs">
+        {hits.map((m, i) => <li key={i}>{m.loc}</li>)}</ul>}
+    </section>
+  );
+}
+
+function CaseItem({ c, n, on, toggle, measured }) {
+  const { t } = useWords();
+  const ok = c.tests.length > 0;
+  return (
+    <div className={"nx-case" + (on ? " is-on" : "")}>
+      <button type="button" aria-expanded={on} onClick={toggle}>
+        {measured && <Icon name={ok ? "check" : "minus"} size={18}
+          stroke={2.25} className={ok ? "nx-ok" : "nx-no"} />}
+        <span>{c.title ? <Prose text={c.title} links={false} />
+          : t("Case {n}", { n: (/\d+$/.exec(c.label) || [n + 1])[0] })}
+          {!c.title && !on && <small><Prose text={(c.steps.find(([w]) => w === "Then")
+            || c.steps[0] || ["", ""])[1]} links={false} /></small>}</span>
+      </button>
+      {on && <div className="nx-case-b">
+        <dl>{c.steps.map(([word, text], i) => (
+          <div key={i}><dt>{t(word)}</dt><dd><Prose text={text} /></dd></div>))}</dl>
+        {measured && (ok ? c.tests.map((x, i) => (
+          <div className="nx-test" key={i}><b>{(x.name || base(x.loc)).replace(/_/g, "_\u200b")}</b>
+            <span>{x.loc}</span></div>))
+          : <div className="nx-test"><span>{t("No test is tied to this case")}</span></div>)}
+      </div>}
+    </div>
+  );
+}
+
+function Checked({ r }) {
+  const { t } = useWords();
+  const cases = casesOf(r), measured = perCase(r);
+  const firstOpen = measured ? Math.max(0, cases.findIndex((c) => !c.tests.length)) : 0;
+  const [on, setOn] = useState(firstOpen);
+  const tests = membersOf(r, "tested-by");
+  return (
+    <section className="nx-card">
+      <h2 className="nx-h3">{t("How it is checked")}</h2>
+      <p className="nx-note">{!cases.length ? t("It has no cases.")
+        : measured ? t("Cases with a test: {a} of {b}.",
+          { a: cases.filter((c) => c.tests.length).length, b: cases.length })
+          : tests.length ? t("Tests are tied to the whole requirement, not to single cases.")
+            : t("No test is linked to it.")}</p>
+      {cases.map((c, i) => <CaseItem key={i} c={c} n={i} on={i === on} measured={measured}
+        toggle={() => setOn(i === on ? -1 : i)} />)}
+      {!measured && tests.length > 0 && <ul className="nx-locs">
+        {tests.map((m, i) => <li key={i}>{m.loc}</li>)}</ul>}
+    </section>
+  );
+}
+
+function History({ r }) {
+  const { t } = useWords();
+  const versions = versionsOf(r.id).filter((v) => !v.since);
+  const [at, setAt] = useState(0);
+  const v = versions[at];
+  if (!v) return null;
+  return (
+    <section className="nx-card nx-raised">
+      <h2 className="nx-h3">{t("How it got here")}</h2>
+      <Dates versions={versions} at={at} pick={setAt} />
+      <p className="nx-note">{v.subject} <code>{v.commit}</code></p>
+      <Changes changes={v.changes()} first={v.first} />
+    </section>
+  );
+}
+
+const Links = ({ title, list }) => list.length > 0 && (
+  <div><h2 className="nx-h4">{title}</h2>
+    {list.map((k) => <a className="nx-link" key={k.id} href={"#/req/" + k.id}>
+      <Title r={k} /></a>)}</div>);
+
+function Around({ r, family }) {
+  const { t, count } = useWords();
+  const [all, setAll] = useState(false), [hints, setHints] = useState(false);
+  const near = family.made.length ? family.made : family.near;
+  const asks = clarifyQuestions(r).map((q) => q.question);
+  const shown = all ? near : near.slice(0, 12);
+  return (
+    <section className="nx-around">
+      <Links title={t("Part of")} list={family.parent ? [family.parent] : []} />
+      <Links title={family.made.length ? t("Made of") : t("Next to it")} list={shown} />
+      {near.length > 12 && <button type="button" className="nx-quiet"
+        onClick={() => setAll(!all)}>
+        {all ? t("Show fewer") : t("Show all {n}", { n: near.length })}</button>}
+      {asks.length > 0 && <div>
+        <button type="button" className="nx-quiet" aria-expanded={hints}
+          onClick={() => setHints(!hints)}>
+          {t(hints ? "Hide {x}" : "Show {x}", { x: count(asks.length, "hint") })}</button>
+        {hints && <ul className="nx-asks">{asks.map((q, i) => (
+          <li key={i}><Prose text={q} /></li>))}</ul>}
+      </div>}
+    </section>
+  );
+}
+
+export function ReqPage({ r, item, mine, back, agree, copy }) {
+  const { t, count, day } = useWords();
+  const [asked, setAsked] = useState(false);
+  const family = familyOf(r);
+  const change = item && item.g === "edited" ? item.change : null;
+  const moved = change ? change.rules.length + change.cases.length : 0;
+  const ask = () => {
+    copy(`Read ${evidenceOf(r.id).file || "the requirements folder"}, requirement ${r.id}. `
+      + "For each rule, say whether the code and tests linked to it do what it says, with "
+      + "file and line. Do not change the status.");
+    setAsked(true);
+  };
+  return (
+    <main className="nx-page">
+      <button type="button" className="nx-link" onClick={back}>{t("Back")}</button>
+      <div className="nx-title">
+        <h1 className="nx-h1"><Title r={r} /></h1>
+        <Status r={r} mine={mine} />
+        <span className="nx-id">{r.id}</span>
+      </div>
+      {item && !mine && <section className="nx-review">
+        <p>{change
+          ? t("{x} changed on {d}. Does the code still do what the text says?",
+            { x: count(moved, "change"), d: day(item.date) })
+          : historyState() !== "ok"
+            ? t("This is a draft. Does the code do what the text says?")
+            : t("Nobody has confirmed this one yet. Does the code do what the text says?")}</p>
+        <div className="nx-actions">
+          <button type="button" className="nx-btn nx-primary" onClick={agree}>
+            {t("I agree, confirm it")}</button>
+          <button type="button" className="nx-btn" onClick={ask}>
+            {asked ? t("Prompt copied") : t("Have an assistant check it")}</button>
+        </div>
+      </section>}
+      <div className="nx-three">
+        <Agreed r={r} change={change} />
+        <Code r={r} made={family.made.length > 0} />
+        <Checked r={r} />
+      </div>
+      <History r={r} />
+      <Around r={r} family={family} />
+    </main>
+  );
+}

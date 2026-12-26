@@ -25,7 +25,8 @@ from .viewer import render_html
 LARGE_MAP_BYTES = 1000000
 
 
-def cmd_map(ws, root=".", check=False, findings=None, history=False):
+def cmd_map(ws, root=".", check=False, findings=None, history=False,
+            evidence=False):
     # implements: ARCH-MAP-007  # implements: REQ-FINDINGS-856
     # implements: REQ-MAP-870
     """Regenerate every derived view of the corpus — `_map.md`,
@@ -43,9 +44,13 @@ def cmd_map(ws, root=".", check=False, findings=None, history=False):
     if check:
         return _map_check(data, ws, root, findings)
 
-    if history:  # implements: REQ-REVISION-1159 - _map.html only, on request
+    if history or evidence:  # implements: REQ-REVISION-1159 - _map.html only, on request
         from .revisions import corpus_history
         data["revisions"] = corpus_history(reqs)
+    if evidence:  # implements: ARCH-EVIDENCE-081
+        from .evidence import evidence_block
+        cover = scan_ac_verifies(root, reqs_dir) if ws.ac_cover is None else ws.ac_cover
+        data["evidence"] = evidence_block(root, reqs, ws.members or {}, cover)
     md_out   = render_md(data, reqs_dir)
     json_out = render_json(data, reqs_dir)
     html_out = render_html(data, reqs_dir)

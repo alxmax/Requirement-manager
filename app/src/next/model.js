@@ -1,0 +1,206 @@
+// implements: ARCH-REVIEWUI-082
+// implements: REQ-REVIEWUI-1182
+/* What the review UI shows, worked out from the map: which requirements wait
+ * for a person and why, what changed since each was confirmed, and how the
+ * corpus is grouped. Pure; every function reads the live registry bindings. */
+import {
+  REQUIREMENTS, REQ_BY_ID, REVISIONS, EVIDENCE, HEALTH, REPO, coverageOf,
+} from "../lib/data.js";
+import { computeProblems } from "../views/ProblemsView.jsx";
+import { openQuestions, isObserved, isAuditFinding } from "../lib/tree.js";
+import { clauseChanges } from "./diff.js";
+
+const CASE_RE = /^(?:CASE|AC)-\d+\b|^Scenario:/;
+const BOILERPLATE = /^Every bullet below is binding/;
+export const isCase = (u) => CASE_RE.test(u);
+const isRule = (u) => !isCase(u) && !BOILERPLATE.test(u);
+
+/** Newest first; empty when the page was built without `--evidence`. */
+export function revisionsOf(id) {
+  const h = REVISIONS[id];
+  return h && h.available ? [...h.revisions].reverse() : [];
+}
+
+/** What git could tell the page: "ok", "" when it was built without
+ * `--evidence`, or git's own reason (a shallow clone) for having none.
+ * Without it nobody can say whether a draft was confirmed before. */
+export function historyState() {
+  const all = Object.values(REVISIONS);
+  if (all.some((h) => h.available)) return "ok";
+  return all.length ? all[0].reason || "?" : "";
+}
+
+export const evidenceOf = (id) => EVIDENCE[id] || { code: [], tests: {}, file: "" };
+export const confirmedAt = (id) => (REVISIONS[id] || {}).confirmed || null;
+
+const split = (removed, added) => ({
+  rules: clauseChanges(removed.filter(isRule), added.filter(isRule)),
+  cases: clauseChanges(removed.filter(isCase), added.filter(isCase)),
+});
+
+/** The net change over several revisions: a clause that came and went again
+ * inside them is not a change. */
+export function changesSince(id, rev) {
+  const removed = new Set(), added = new Set();
+  [...revisionsOf(id)].reverse().filter((v) => v.rev > rev).forEach((v) => {
+    v.removed.forEach((u) => { if (!added.delete(u)) removed.add(u); });
+    v.added.forEach((u) => { if (!removed.delete(u)) added.add(u); });
+  });
+  return split([...removed], [...added]);
+}
+
+export const changesIn = (v) => split(v.removed, v.added);
+
+/** `[{key, date, subject, changes}]`: what the history buttons open. The first
+ * is everything since the confirmation, when that is more than one revision. */
+export function versionsOf(id) {
+  const revs = revisionsOf(id), sure = confirmedAt(id);
+  const after = sure ? revs.filter((v) => v.rev > sure.rev).length : 0;
+  const list = revs.map((v) => ({ key: "r" + v.rev, first: v.rev === 1,
+    date: v.date, subject: v.subject, commit: v.commit, changes: () => changesIn(v) }));
+  return after > 1
+    ? [{ key: "since", since: sure.date, date: sure.date, subject: "",
+         changes: () => changesSince(id, sure.rev) }, ...list]
+    : list;
+}
+
+const LOOSE = {
+  untested: "It is confirmed and built, but no test checks it. Write one, or say why it needs none.",
+  partial: "Some of its cases have no test. Tag the test that covers them, or write it.",
+  unimplemented: "It is confirmed, but no code points to it. Tag the code, or write it.",
+  dangling: "Code carries this tag, but no requirement has the id. Correct the tag, or write the requirement.",
+  question: "It has a question only a person can answer. Answer it in the file, then delete the question.",
+  "unverified-intent": "It has a question only a person can answer. Answer it in the file, then delete the question.",
+};
+const SHORT = { untested: "No test", partial: "Case without test",
+  unimplemented: "No code", dangling: "Unknown tag", question: "Question",
+  "unverified-intent": "Question" };
+
+const latest = (id) => (revisionsOf(id)[0] || {}).date || "";
+/* The key a handled item is remembered under: a later edit makes a new one. */
+const stamp = (r) => r.id + "@" + ((revisionsOf(r.id)[0] || {}).hash || "");
+
+/** Everything that waits for a person, in reading order.
+ * `g` is the group: broken, edited, fresh, loose. */
+export function inboxItems() {
+  const drafts = REQUIREMENTS.filter((r) => r.status === "draft");
+  const byDate = (a, b) => latest(b.id).localeCompare(latest(a.id)) || a.id.localeCompare(b.id);
+  const wait = drafts.sort(byDate).map((r) => {
+    const sure = confirmedAt(r.id);
+    const change = sure ? changesSince(r.id, sure.rev) : null;
+    const n = change ? change.rules.length + change.cases.length : 0;
+    return { key: stamp(r), id: r.id, r, g: n ? "edited" : "fresh", change, sure,
+      date: latest(r.id) };
+  });
+  const loose = [], seen = new Set();
+  computeProblems().forEach((p) => {
+    if (!LOOSE[p.signal] || seen.has(p.id)) return;
+    const r = REQ_BY_ID[p.id];
+    if (r && r.status === "draft") return;
+    seen.add(p.id);
+    loose.push({ key: p.id + "@" + p.signal, id: p.id, r, signal: p.signal,
+      g: p.sev === "ERROR" ? "broken" : "loose", meta: SHORT[p.signal],
+      todo: LOOSE[p.signal] });
+  });
+  REQUIREMENTS.forEach((r) => {
+    const asked = openQuestions(r).filter((q) => !isObserved(q) && !isAuditFinding(q));
+    if (!asked.length || seen.has(r.id) || r.status !== "confirmed") return;
+    loose.push({ key: r.id + "@question", id: r.id, r, signal: "question", g: "loose",
+      meta: SHORT.question, todo: LOOSE.question, asked });
+  });
+  const of = (g, list) => list.filter((i) => i.g === g);
+  return [...of("broken", loose), ...of("edited", wait), ...of("fresh", wait),
+    ...of("loose", loose)];
+}
+
+export const gateErrors = () => (HEALTH && typeof HEALTH.gate_errors === "number"
+  ? HEALTH.gate_errors : 0);
+
+/* ---- cases ---------------------------------------------------------------- */
+const STEP_RE = /^\s*(Given|When|Then|And|But)\b\s*(.*)$/i;
+
+/** `[{label, title, steps: [[word, text]], tests}]` from the authored text. */
+export function casesOf(r) {
+  const tests = evidenceOf(r.id).tests || {};
+  const out = [];
+  (r.gwt || "").split("\n").forEach((line) => {
+    const s = line.trim();
+    if (!s) return;
+    const head = /^((?:CASE|AC)-\d+)\b\s*[—–:-]*\s*(.*)$/.exec(s);
+    if (head) { out.push({ label: head[1], title: head[2], steps: [] }); return; }
+    const step = STEP_RE.exec(line);
+    if (!out.length) out.push({ label: "", title: "", steps: [] });
+    const now = out[out.length - 1];
+    if (step) now.steps.push([step[1][0].toUpperCase() + step[1].slice(1).toLowerCase(), step[2]]);
+    else if (now.steps.length) now.steps[now.steps.length - 1][1] += " " + s;
+    else now.title = (now.title + " " + s.replace(/^- /, "")).trim();
+  });
+  if (!out.length) (r.acc || []).forEach((a) => out.push({ label: "", title: a, steps: [] }));
+  return out.map((c) => ({ ...c, tests: tests[c.label] || [] }));
+}
+
+/** Whether the repository ties tests to single cases for this requirement. */
+export const perCase = (r) => Object.keys(evidenceOf(r.id).tests || {}).length > 0;
+export const membersOf = (r, role) => (r.members || []).filter((m) => m.role === role);
+
+/* ---- areas ----------------------------------------------------------------- */
+const MIN_AREAS = 5;
+
+const parentOf = (r) => (r.satisfies || []).find((p) => REQ_BY_ID[p] && p !== r.id);
+function childMap() {
+  const kids = new Map();
+  REQUIREMENTS.forEach((r) => {
+    const p = parentOf(r);
+    if (p) kids.set(p, [...(kids.get(p) || []), r]);
+  });
+  return kids;
+}
+
+/** `[{key, title, head, sets}]`, each set one capability and what is under it.
+ * The tree is opened from the top until it gives at least five areas, so a
+ * corpus with one root and a corpus with three both split into parts a person
+ * recognises. A corpus with no tree is grouped by the area in its ids.
+ * implements: REQ-REVIEWUI-1185 */
+export function areasOf() {
+  const kids = childMap();
+  if (!kids.size) {
+    const by = new Map();
+    REQUIREMENTS.forEach((r) => by.set(r.area, [...(by.get(r.area) || []), r]));
+    return [...by].map(([key, list]) => ({ key, title: key, head: null, sets: [list] }));
+  }
+  let heads = REQUIREMENTS.filter((r) => !parentOf(r)), above = [];
+  while (heads.length < MIN_AREAS && heads.some((r) => kids.has(r.id))) {
+    above = above.concat(heads.filter((r) => kids.has(r.id)));
+    heads = heads.flatMap((r) => kids.get(r.id) || [r]);
+  }
+  const under = (r, seen = new Set()) => (seen.has(r.id) ? [] : (seen.add(r.id),
+    [r, ...(kids.get(r.id) || []).flatMap((k) => under(k, seen))]));
+  const areas = heads.filter((r) => kids.has(r.id)).map((r) => ({
+    key: r.id, title: r.title, head: r,
+    sets: (kids.get(r.id) || []).map((k) => under(k)),
+  }));
+  const single = heads.filter((r) => !kids.has(r.id)).concat(above);
+  return single.length
+    ? [...areas, { key: "", title: null, head: null, sets: [single] }] : areas;
+}
+
+export function familyOf(r) {
+  const kids = childMap(), up = REQ_BY_ID[parentOf(r)];
+  const own = kids.get(r.id) || [];
+  return { parent: up || null, made: own,
+    near: own.length || !up ? [] : (kids.get(up.id) || []).filter((k) => k.id !== r.id) };
+}
+
+/* ---- handled items, kept between visits ------------------------------------ */
+const STORE = () => "reqmap.review.done." + (REPO || "local");
+export function readDone(items) {
+  try {
+    const kept = JSON.parse(window.localStorage.getItem(STORE()) || "[]");
+    const live = new Set(items.map((i) => i.key));
+    return Array.isArray(kept) ? kept.filter((k) => live.has(k)) : [];
+  } catch { return []; }
+}
+export function storeDone(done) {
+  try { window.localStorage.setItem(STORE(), JSON.stringify(done)); } catch { /* not fatal */ }
+}
+export { coverageOf };
