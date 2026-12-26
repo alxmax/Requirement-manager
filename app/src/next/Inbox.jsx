@@ -3,11 +3,10 @@
 /* The list of what waits for a person, and one item at a time beside it. */
 import { useState } from "react";
 import { HEALTH, REQUIREMENTS, GENERATED_AT } from "../lib/data.js";
-import { Prose, Title, useWords } from "./text.jsx";
+import { Back, COMMAND, Prose, Title, useWords } from "./text.jsx";
 import { Changes, Dates } from "./Changes.jsx";
 import { gateErrors, historyState, versionsOf } from "./model.js";
 
-export const COMMAND = "reqmap.py sync --evidence";
 const SHOWN = 8;
 const GROUPS = [
   ["broken", "Broken: the gate stops here",
@@ -21,13 +20,13 @@ const GROUPS = [
 function Group({ title, sub, items, sel, done, pick }) {
   const { t, day } = useWords();
   const at = items.findIndex((i) => i.key === sel);
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(!title);
   const cut = !all && items.length > SHOWN + 1;
   const shown = cut ? items.filter((_i, n) => n < SHOWN || n === at) : items;
   return (
     <section>
-      <h2 className="nx-h3">{t(title)}</h2>
-      <p className="nx-note">{t(sub)}</p>
+      {title && <><h2 className="nx-h3">{t(title)}</h2>
+        <p className="nx-note">{t(sub)}</p></>}
       <div className="nx-list">
         {shown.map((i) => {
           const over = done.includes(i.key);
@@ -42,7 +41,7 @@ function Group({ title, sub, items, sel, done, pick }) {
             </button>
           );
         })}
-        {items.length > SHOWN + 1 && (
+        {title && items.length > SHOWN + 1 && (
           <button type="button" className="nx-row nx-row-more" onClick={() => setAll(!all)}>
             {all ? t("Show fewer") : t("Show all {n}", { n: items.length })}
           </button>
@@ -110,8 +109,7 @@ function Card({ item, open, agree, later, back }) {
   const r = item.r, draft = item.g === "edited" || item.g === "fresh";
   return (
     <article className="nx-card nx-card-main">
-      <button type="button" className="nx-link nx-only-narrow" onClick={back}>
-        {t("Back")}</button>
+      <div className="nx-only-narrow"><Back go={back} /></div>
       <div className="nx-id">{item.id}</div>
       <h2 className="nx-h2">{r ? <Title r={r} /> : item.id}</h2>
       {r && r.intent && <p className="nx-why"><Prose text={r.intent} /></p>}
@@ -127,7 +125,7 @@ function Card({ item, open, agree, later, back }) {
   );
 }
 
-export function Inbox({ items, done, sel, detail, setDetail, pick, agree, later, open }) {
+export function Inbox({ title: name, g: only, items, done, sel, detail, setDetail, pick, agree, later, open }) {
   const { t, count, day } = useWords();
   const left = items.filter((i) => !done.includes(i.key)).length;
   const now = items.find((i) => i.key === sel && !done.includes(i.key));
@@ -139,11 +137,11 @@ export function Inbox({ items, done, sel, detail, setDetail, pick, agree, later,
     <main className={"nx-page nx-inbox" + (detail ? " is-detail" : "")}>
       <header className="nx-top">
         <div>
-          <h1 className="nx-h1">{left === 0 ? t("Nothing is waiting")
+          <h1 className="nx-h1">{name ? t(name) : left === 0 ? t("Nothing is waiting")
             : left === 1 ? t("1 thing needs you")
               : t("{n} things need you", { n: left, x: count(left, "thing") })}</h1>
-          <p className="nx-sub">{gate}{" "}
-            {GENERATED_AT && t("Map from {d}", { d: day(GENERATED_AT) }) + "."}</p>
+          <p className="nx-sub">{name ? t(GROUPS.find(([k]) => k === only)[2]) : gate}{" "}
+            {!name && GENERATED_AT && t("Map from {d}", { d: day(GENERATED_AT) }) + "."}</p>
         </div>
         {items.length > 0 && <div className="nx-meter">
           <div><span>{t("Handled in this visit")}</span>
@@ -162,7 +160,7 @@ export function Inbox({ items, done, sel, detail, setDetail, pick, agree, later,
             const list = items.filter((i) => i.g === g);
             const plain = g === "fresh" && known !== "ok";
             return list.length > 0 && (
-              <Group key={g} title={plain ? "Drafts to read" : title}
+              <Group key={g} title={name ? null : plain ? "Drafts to read" : title}
                 sub={plain ? "Read the text, then the code." : sub}
                 items={list} sel={now ? sel : null} done={done}
                 pick={(k) => { pick(k); setDetail(true); }} />);

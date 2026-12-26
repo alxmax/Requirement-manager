@@ -4,6 +4,7 @@
 // tested-by: REQ-REVIEWUI-1184
 // tested-by: REQ-REVIEWUI-1185
 // tested-by: REQ-REVIEWUI-1186
+// tested-by: REQ-REVIEWUI-1187
 /* Render smoke test, part: the review UI. Swaps the dataset and puts it back. */
 import { renderToString } from "react-dom/server";
 import { adoptMapExport, REQUIREMENTS, REQ_BY_ID } from "../../src/lib/data.js";
@@ -47,6 +48,16 @@ adopt([fresh, edited], { revisions, evidence });
   const home = show({ view: "inbox" });
   test("review: the page opens on what needs the reader",
     home.includes("2 things need you") && home.includes("Changed since you confirmed them"));
+  // verifies: REQ-REVIEWUI-1187#CASE-1
+  const names = ["Everything waiting", "Changed", "Not confirmed", "Tests and questions",
+    "All requirements", "Roadmap", "Report", "Problems", "Questions", "Commands"];
+  test("review: every screen is named in the menu, with nothing to open first",
+    names.every((n) => home.includes(`<span>${n}</span>`)) && !home.includes("<span>Blocked</span>"));
+  // verifies: REQ-REVIEWUI-1187#CASE-2
+  const part = show({ view: "changed" });
+  test("review: a list in the menu holds its own items and is marked",
+    part.includes("Title of PAY-1") && !part.includes("Title of PAY-2")
+    && /aria-current="page"[^>]*>.{0,900}?<span>Changed<\/span>/s.test(part));
   // verifies: REQ-REVIEWUI-1184#CASE-1
   const [line, ...rest] = clauseChanges([OLD], [NEW]);
   const marked = (op) => line.parts.filter((p) => p.op === op).map((p) => p.text).join();
@@ -100,9 +111,9 @@ adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });
 {
   // verifies: REQ-REVIEWUI-1186#CASE-1
   const views = ["roadmap", "questions", "problems", "report", "commands"].map((view) => [view, show({ view })]);
-  const bad = views.filter(([, html]) => !html.includes("nx-bar") || !html.includes("nx-legacy")
+  const bad = views.filter(([, html]) => !html.includes("nx-nav") || !html.includes("nx-legacy")
     || html.length < 4000).map(([v]) => v);
-  test("review: every reused view renders under the new bar " + bad.join(), !bad.length);
+  test("review: every reused view renders beside the menu " + bad.join(), !bad.length);
   const all = show({ view: "all" });
   const ids = areasOf().flatMap((a) => (a.head ? [a.head] : []).concat(a.sets.flat()));
   test("review: this corpus is split with every requirement in one area",

@@ -21,6 +21,7 @@ Every bullet below is binding.
 - A change shows the words that moved, for every version of the text. [[REQ-REVIEWUI-1184]]
 - Every requirement is reachable by area, with drafts and retired ones visible at a glance. [[REQ-REVIEWUI-1185]]
 - The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]
+- Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]
 
 ## Cases
 CASE-1 - it opens on the inbox
@@ -172,7 +173,7 @@ satisfies: [ARCH-REVIEWUI-082]
 > Whether the new screens are better is settled by using both on the same repository.
 
 Every bullet below is binding.
-- "Classic view" in the menu opens the classic viewer, unchanged, and "New view" comes back.
+- "Classic view" at the foot of the menu opens the classic viewer, unchanged, and "New view" comes back.
 - The browser remembers the last choice.
 - The roadmap, questions, problems, report and commands views open inside the review UI as
   they are.
@@ -181,4 +182,39 @@ Every bullet below is binding.
 CASE-1 - the reused views render
   Given  a map with requirements
   When   each reused view is opened in the review UI
-  Then   it renders with the review UI's own bar above it
+  Then   it renders with the review UI's own menu beside it
+
+---
+id: REQ-REVIEWUI-1187
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The menu is always in view
+
+## Description
+> A menu that has to be opened hides what the tool can do. A reader should see every place to
+> go, and where they are, without clicking.
+
+Every bullet below is binding.
+- A sidebar names every screen, in three groups: to do, project, details. It stays in place
+  while the page scrolls, and marks the open screen.
+- Each kind of waiting item has its own entry with the number left. "Blocked" shows only when
+  something stops the gate.
+- A requirement opened from a list keeps that list marked.
+- On a narrow screen a tab bar at the bottom holds the inbox, the requirements, the search and
+  the menu.
+
+## Cases
+CASE-1 - every screen is named
+  Given  a map where nothing stops the gate
+  When   the page opens
+  Then   the menu names the four lists, the requirements and the five other views, and no "Blocked"
+
+CASE-2 - one list
+  Given  a changed draft and a draft never confirmed
+  When   "Changed" is opened
+  Then   only the changed draft is listed, and "Changed" is marked in the menu

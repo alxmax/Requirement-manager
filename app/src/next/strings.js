@@ -3,8 +3,6 @@
 /* The review UI's chrome in Romanian and German, keyed by the English text as
  * the rest of the viewer is, and the nouns it counts. */
 export const NEXT_RO = {
-  "Inbox":
-    "De făcut",
   "All requirements":
     "Toate cerințele",
   "All":
@@ -147,8 +145,6 @@ export const NEXT_RO = {
     "Copiat",
   "It is confirmed and built, but no test checks it. Write one, or say why it needs none.":
     "E confirmată și implementată, dar niciun test n-o verifică. Scrie unul sau spune de ce nu e nevoie.",
-  "More":
-    "Mai mult",
   "Back":
     "Înapoi",
   "Broken: the gate stops here":
@@ -183,6 +179,28 @@ export const NEXT_RO = {
     "Git nu dă istoricul aici ({why}), deci pagina nu poate spune ce s-a schimbat. La un clone shallow, rulează întâi:",
   "This is a draft. Does the code do what the text says?":
     "E o schiță. Codul face ce scrie în text?",
+  "Everything waiting":
+    "Tot ce așteaptă",
+  "Blocked":
+    "Blocate",
+  "Changed":
+    "Modificate",
+  "Not confirmed":
+    "Neconfirmate",
+  "Tests and questions":
+    "Teste și întrebări",
+  "To do":
+    "De făcut",
+  "Project":
+    "Proiect",
+  "Details":
+    "Detalii",
+  "Search":
+    "Caută",
+  "Menu":
+    "Meniu",
+  "Requirements":
+    "Cerințe",
   "Older":
     "Mai vechi",
   "The question":
@@ -252,8 +270,6 @@ export const NEXT_RO = {
 };
 
 export const NEXT_DE = {
-  "Inbox":
-    "Aufgaben",
   "All requirements":
     "Alle Anforderungen",
   "All":
@@ -396,8 +412,6 @@ export const NEXT_DE = {
     "Kopiert",
   "It is confirmed and built, but no test checks it. Write one, or say why it needs none.":
     "Sie ist bestätigt und umgesetzt, aber kein Test prüft sie. Schreibe einen oder begründe, warum keiner nötig ist.",
-  "More":
-    "Mehr",
   "Back":
     "Zurück",
   "Broken: the gate stops here":
@@ -432,6 +446,28 @@ export const NEXT_DE = {
     "Git liefert hier keine Historie ({why}), daher weiß die Seite nicht, was sich geändert hat. Bei einem Shallow Clone zuerst ausführen:",
   "This is a draft. Does the code do what the text says?":
     "Das ist ein Entwurf. Macht der Code, was im Text steht?",
+  "Everything waiting":
+    "Alles Offene",
+  "Blocked":
+    "Blockiert",
+  "Changed":
+    "Geändert",
+  "Not confirmed":
+    "Unbestätigt",
+  "Tests and questions":
+    "Tests und Fragen",
+  "To do":
+    "Zu tun",
+  "Project":
+    "Projekt",
+  "Details":
+    "Details",
+  "Search":
+    "Suchen",
+  "Menu":
+    "Menü",
+  "Requirements":
+    "Anforderungen",
   "Older":
     "Älter",
   "The question":

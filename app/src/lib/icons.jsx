@@ -13,7 +13,7 @@ const RM_ICON_PATHS = {
     + '<path d="M10 9H8"/>',
   "shield-check":
     '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13'
-    + 'V6a1 1 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 1'
+    + 'V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 1'
     + '7 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/>',
   "circle-help":
     '<circle cx="12" cy="12" r="10"/>'
@@ -42,6 +42,27 @@ const RM_ICON_PATHS = {
     '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  inbox:
+    '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>'
+    + '<path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89'
+    + 'A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  pencil:
+    '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'
+    + '<path d="m15 5 4 4"/>',
+  eye:
+    '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>'
+    + '<circle cx="12" cy="12" r="3"/>',
+  "circle-check": '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',
+  grid:
+    '<rect x="3" y="3" width="7" height="7" rx="1.5"/>'
+    + '<rect x="14" y="3" width="7" height="7" rx="1.5"/>'
+    + '<rect x="3" y="14" width="7" height="7" rx="1.5"/>'
+    + '<rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  calendar:
+    '<path d="M8 2v4"/><path d="M16 2v4"/>'
+    + '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/>',
+  menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+  "chevron-left": '<path d="m15 18-6-6 6-6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   minus: '<path d="M5 12h14"/>',
   "rotate-ccw":

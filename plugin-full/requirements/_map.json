@@ -1,6 +1,6 @@
 {
   "engine_version": "2026-12-26",
-  "repo": "alxmax/Requirement-manager",
+  "repo": "alxmax/requirement-manager",
   "nodes": [
     {
       "id": "ARCH-ACVERIFY-019",
@@ -19207,7 +19207,8 @@
         "One requirement shows its text, its code and its tests on one screen. [[REQ-REVIEWUI-1183]]",
         "A change shows the words that moved, for every version of the text. [[REQ-REVIEWUI-1184]]",
         "Every requirement is reachable by area, with drafts and retired ones visible at a glance. [[REQ-REVIEWUI-1185]]",
-        "The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]"
+        "The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]",
+        "Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]"
       ],
       "verify": [],
       "notes": [],
@@ -19229,7 +19230,8 @@
         "REQ-REVIEWUI-1183",
         "REQ-REVIEWUI-1184",
         "REQ-REVIEWUI-1185",
-        "REQ-REVIEWUI-1186"
+        "REQ-REVIEWUI-1186",
+        "REQ-REVIEWUI-1187"
       ],
       "members": [
         {
@@ -19251,6 +19253,10 @@
         {
           "role": "implements",
           "loc": "app/src/next/Inbox.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Menu.jsx:1"
         },
         {
           "role": "implements",
@@ -19546,14 +19552,14 @@
       "title": "The classic viewer stays one click away",
       "intent": "Whether the new screens are better is settled by using both on the same repository.",
       "contract": [
-        "\"Classic view\" in the menu opens the classic viewer, unchanged, and \"New view\" comes back.",
+        "\"Classic view\" at the foot of the menu opens the classic viewer, unchanged, and \"New view\" comes back.",
         "The browser remembers the last choice.",
         "The roadmap, questions, problems, report and commands views open inside the review UI as they are."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 - the reused views render\n  Given  a map with requirements\n  When   each reused view is opened in the review UI\n  Then   it renders with the review UI's own bar above it",
+      "accept": "CASE-1 - the reused views render\n  Given  a map with requirements\n  When   each reused view is opened in the review UI\n  Then   it renders with the review UI's own menu beside it",
       "input": "",
       "output": "",
       "desc": "",
@@ -19606,6 +19612,66 @@
           "quote": "",
           "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
           "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1187",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The menu is always in view",
+      "intent": "A menu that has to be opened hides what the tool can do. A reader should see every place to go, and where they are, without clicking.",
+      "contract": [
+        "A sidebar names every screen, in three groups: to do, project, details. It stays in place while the page scrolls, and marks the open screen.",
+        "Each kind of waiting item has its own entry with the number left. \"Blocked\" shows only when something stops the gate.",
+        "A requirement opened from a list keeps that list marked.",
+        "On a narrow screen a tab bar at the bottom holds the inbox, the requirements, the search and the menu."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - every screen is named\n  Given  a map where nothing stops the gate\n  When   the page opens\n  Then   the menu names the four lists, the requirements and the five other views, and no \"Blocked\"\n\nCASE-2 - one list\n  Given  a changed draft and a draft never confirmed\n  When   \"Changed\" is opened\n  Then   only the changed draft is listed, and \"Changed\" is marked in the menu",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:7"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Menu.jsx:2"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 4 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
     },
@@ -30673,6 +30739,10 @@
       "ARCH-REVIEWUI-082"
     ],
     [
+      "REQ-REVIEWUI-1187",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
       "ARCH-ROADMAP-038",
       "SYS-REPORT-105"
     ],
@@ -33830,12 +33900,12 @@
     }
   ],
   "design": {
-    "files": 171,
+    "files": 172,
     "clean_files": 160,
-    "score": 94,
+    "score": 93,
     "candidates": {
       "encapsulation": 3,
-      "abstraction": 7,
+      "abstraction": 8,
       "inheritance": 0,
       "polymorphism": 0,
       "standards": 2
@@ -33845,33 +33915,41 @@
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/Inbox.jsx",
-        "line": 130,
+        "line": 128,
         "name": "Inbox",
-        "detail": "`Inbox` takes 9 parameters (over 7)"
+        "detail": "`Inbox` takes 11 parameters (over 7)"
       },
       {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/Inbox.jsx",
-        "line": 156,
+        "line": 154,
         "name": "Inbox.jsx",
-        "detail": "1 line(s) wider than 120 columns, first at line 156"
+        "detail": "1 line(s) wider than 120 columns, first at line 154"
       },
       {
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
+        "file": "app/src/next/Menu.jsx",
+        "line": 54,
+        "name": "Sidebar",
+        "detail": "`Sidebar` takes 8 parameters (over 7)"
+      },
+      {
+        "pillar": "abstraction",
+        "kind": "long-function",
         "file": "app/src/next/NextApp.jsx",
-        "line": 149,
-        "name": "Bar",
-        "detail": "`Bar` takes 8 parameters (over 7)"
+        "line": 116,
+        "name": "NextApp",
+        "detail": "`NextApp` is 88 lines (over 80)"
       },
       {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/strings.js",
-        "line": 432,
+        "line": 446,
         "name": "strings.js",
-        "detail": "3 line(s) wider than 120 columns, first at line 432"
+        "detail": "3 line(s) wider than 120 columns, first at line 446"
       },
       {
         "pillar": "abstraction",
@@ -33947,16 +34025,16 @@
     }
   },
   "health": {
-    "score": 95,
-    "total": 415,
-    "scored": 376,
+    "score": 94,
+    "total": 416,
+    "scored": 377,
     "healthy": 356,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 356,
-    "implemented": 366,
-    "tested": 367,
-    "drafts": 20,
+    "implemented": 367,
+    "tested": 368,
+    "drafts": 21,
     "orphans": 0,
     "untested": 1,
     "open_intent": 0,
@@ -34106,6 +34184,13 @@
         "why": [
           "not confirmed"
         ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1187",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
       }
     ],
     "exempt_ids": [
@@ -34171,9 +34256,9 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 235,
-      "tagged_files": 227,
-      "production_files": 188,
+      "code_files": 236,
+      "tagged_files": 228,
+      "production_files": 189,
       "drift_files": 113
     },
     "suggestions": {},

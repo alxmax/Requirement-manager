@@ -1,8 +1,8 @@
 ---
 engine: 2026-12-26
-nodes: 415
+nodes: 416
 edges: 137
-design pass-rate: 94% (160/171 source files without a design candidate)
+design pass-rate: 93% (160/172 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -318,6 +318,7 @@ graph LR
     REQ_REVIEWUI_1184["A change shows the words that moved<br><small>REQ-REVIEWUI-1184</small>"]
     REQ_REVIEWUI_1185["Areas come from the corpus's own tree<br><small>REQ-REVIEWUI-1185</small>"]
     REQ_REVIEWUI_1186["The classic viewer stays one click away<br><small>REQ-REVIEWUI-1186</small>"]
+    REQ_REVIEWUI_1187["The menu is always in view<br><small>REQ-REVIEWUI-1187</small>"]
     REQ_ROADMAP_907["A behind roadmap and an unversioned heading, both read-only<br><small>REQ-ROADMAP-907</small>"]
     REQ_ROADMAP_983["The roadmap can also be ahead of the requirements<br><small>REQ-ROADMAP-983</small>"]
     REQ_ROADMAP_998["ROADMAP.md: the horizon plan, and the two claims in it that can be checked<br><small>REQ-ROADMAP-998</small>"]
@@ -956,6 +957,8 @@ graph LR
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_Changes_jsx_1
   f_app_src_next_Inbox_jsx_1["app/src/next/Inbox.jsx:1"]
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_Inbox_jsx_1
+  f_app_src_next_Menu_jsx_1["app/src/next/Menu.jsx:1"]
+  ARCH_REVIEWUI_082 -->|implements| f_app_src_next_Menu_jsx_1
   f_app_src_next_NextApp_jsx_1["app/src/next/NextApp.jsx:1"]
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_NextApp_jsx_1
   f_app_src_next_ReqPage_jsx_1["app/src/next/ReqPage.jsx:1"]
@@ -1319,7 +1322,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>75 caps</small>"]
-  a_REQ["REQ<br><small>330 caps</small>"]
+  a_REQ["REQ<br><small>331 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1356,6 +1359,7 @@ graph LR
     REQ_REVIEWUI_1184["A change shows the words that moved<br><small>REQ-REVIEWUI-1184</small><br>unreviewed"]
     REQ_REVIEWUI_1185["Areas come from the corpus's own tree<br><small>REQ-REVIEWUI-1185</small><br>unreviewed"]
     REQ_REVIEWUI_1186["The classic viewer stays one click away<br><small>REQ-REVIEWUI-1186</small><br>unreviewed"]
+    REQ_REVIEWUI_1187["The menu is always in view<br><small>REQ-REVIEWUI-1187</small><br>unreviewed"]
     REQ_PLANOVERDUE_1177["A planned version past its due date is reported<br><small>REQ-PLANOVERDUE-1177</small><br>unreviewed"]
   end
   style ARCH_EVIDENCE_081 fill:#fff3cd,stroke:#a66,color:#630
@@ -1377,6 +1381,7 @@ graph LR
   style REQ_REVIEWUI_1184 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1185 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1186 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_REVIEWUI_1187 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_ROADMAP_038 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_PLANOVERDUE_1177 fill:#fff3cd,stroke:#a66,color:#630
 ```
@@ -1398,11 +1403,12 @@ graph LR
 | ARCH-RELEASE-072 | draft | 11 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RELEASEREADY-1176 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
-| ARCH-REVIEWUI-082 | draft | 13 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-REVIEWUI-082 | draft | 14 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1182 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1183 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1184 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1185 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1186 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-REVIEWUI-1187 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-ROADMAP-038 | draft | 21 | 2 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-PLANOVERDUE-1177 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |

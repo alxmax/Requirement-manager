@@ -6,12 +6,11 @@ import { useState } from "react";
 import { EVIDENCE } from "../lib/data.js";
 import { clarifyQuestions } from "../lib/tree.js";
 import { Icon } from "../lib/icons.jsx";
-import { Prose, Title, useWords } from "./text.jsx";
+import { Back, COMMAND, Prose, Title, useWords } from "./text.jsx";
 import { Changes, ChangeLines, Dates } from "./Changes.jsx";
 import {
   casesOf, evidenceOf, familyOf, historyState, membersOf, perCase, versionsOf,
 } from "./model.js";
-import { COMMAND } from "./Inbox.jsx";
 
 export const STATUS = { confirmed: "Confirmed", draft: "Draft", deprecated: "Retired" };
 const hasEvidence = () => Object.keys(EVIDENCE).length > 0;
@@ -200,7 +199,7 @@ export function ReqPage({ r, item, mine, back, agree, copy }) {
   };
   return (
     <main className="nx-page">
-      <button type="button" className="nx-link" onClick={back}>{t("Back")}</button>
+      <Back go={back} />
       <div className="nx-title">
         <h1 className="nx-h1"><Title r={r} /></h1>
         <Status r={r} mine={mine} />

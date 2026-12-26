@@ -6,6 +6,9 @@ import { REQ_BY_ID, GENERATED_AT } from "../lib/data.js";
 import { useI18n, dateLocale } from "../lib/i18n.jsx";
 import { tokens } from "./diff.js";
 import { WORDS } from "./strings.js";
+import { Icon } from "../lib/icons.jsx";
+
+export const COMMAND = "reqmap.py sync --evidence";
 
 /** `t`, plus `count(3, "rule")` and `day("2026-12-22")` in the reader's language. */
 export function useWords() {
@@ -68,3 +71,9 @@ export function Prose({ text, parts, links = true }) {
 
 /** A requirement's title, its code spans in the code face. */
 export const Title = ({ r }) => <Prose text={r.title} links={false} />;
+
+export function Back({ go }) {
+  const { t } = useWords();
+  return <button type="button" className="nx-link nx-back" onClick={go}>
+    <Icon name="chevron-left" />{t("Back")}</button>;
+}

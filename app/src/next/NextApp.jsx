@@ -4,26 +4,24 @@
  * browser's own Back works), search, the handled items and the classic views
  * that are reused as they are. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { REQUIREMENTS, REQ_BY_ID, REPO } from "../lib/data.js";
+import { REQUIREMENTS, REQ_BY_ID } from "../lib/data.js";
 import { searchRequirements } from "../lib/search.js";
-import { LOCALES } from "../lib/i18n.jsx";
-import { Icon, Logomark } from "../lib/icons.jsx";
 import { readTheme, storeTheme } from "../lib/theme.js";
 import { ProblemsView, computeProblems } from "../views/ProblemsView.jsx";
 import { RoadmapView } from "../views/RoadmapView.jsx";
 import { CommandsView } from "../views/CommandsView.jsx";
 import { QuestionsView } from "../views/QuestionsView.jsx";
 import { ReportView } from "../views/ReportView.jsx";
-import { Title, useWords } from "./text.jsx";
+import { Back, Title, useWords } from "./text.jsx";
 import { Inbox } from "./Inbox.jsx";
 import { AllView } from "./AllView.jsx";
 import { ReqPage, Status } from "./ReqPage.jsx";
+import {
+  LISTS, nameOf, REUSED, SearchField, Sidebar, TabBar,
+} from "./Menu.jsx";
 import { evidenceOf, inboxItems, readDone, storeDone } from "./model.js";
 import "./next.css";
 
-const OTHER = ["roadmap", "questions", "problems", "report", "commands"];
-const NAMES = { roadmap: "Roadmap", questions: "Questions", problems: "Problems",
-  report: "Report", commands: "Commands" };
 const REQ_RE = /^#\/req\/([A-Za-z0-9][A-Za-z0-9_.-]*)$/;
 
 function readRoute() {
@@ -31,7 +29,7 @@ function readRoute() {
     const hash = window.location.hash || "", m = REQ_RE.exec(hash);
     if (m) return { view: "req", id: m[1] };
     const v = hash.replace(/^#\//, "");
-    return { view: v === "all" || OTHER.includes(v) ? v : "inbox" };
+    return { view: v === "search" || nameOf(v) ? v : "inbox" };
   } catch { return { view: "inbox" }; }
 }
 const go = (path) => { window.location.hash = "#/" + path; };
@@ -44,40 +42,6 @@ function useRoute(initial, moved) {
     return () => window.removeEventListener("hashchange", apply);
   }, []);
   return route;
-}
-
-function More({ view, classic }) {
-  const { t } = useWords();
-  const [on, setOn] = useState(false);
-  const box = useRef(null);
-  useEffect(() => {
-    if (!on) return undefined;
-    const close = (e) => {
-      if (e.key === "Escape" || (e.type === "mousedown" && !box.current.contains(e.target))) {
-        setOn(false);
-      }
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [on]);
-  return (
-    <div className="nx-more-m" ref={box}>
-      <button type="button" className={"nx-tab" + (OTHER.includes(view) ? " is-on" : "")}
-        aria-expanded={on} onClick={() => setOn(!on)}>
-        {OTHER.includes(view) ? t(NAMES[view]) : t("More")}
-        <Icon name="chevron-right" size={16} /></button>
-      {on && <div className="nx-menu">
-        {OTHER.map((v) => <button type="button" key={v}
-          onClick={() => { setOn(false); go(v); }}>{t(NAMES[v])}</button>)}
-        <hr />
-        <button type="button" onClick={classic}>{t("Classic view")}</button>
-      </div>}
-    </div>
-  );
 }
 
 function fits(r, q) {
@@ -99,12 +63,15 @@ export function find(q) {
   return /[_./]/.test(q) ? files.concat(text) : text.concat(files);
 }
 
-function Results({ q, open, mine }) {
+function Results({ q, open, mine, field }) {
   const { t, count } = useWords();
-  const all = useMemo(() => find(q), [q]);
+  const asked = q.trim().length > 1;
+  const all = useMemo(() => (asked ? find(q) : []), [q]);
   return (
     <main className="nx-page">
-      <p className="nx-sub">{!all.length
+      <h1 className="nx-h1">{t("Search")}</h1>
+      <div className="nx-only-narrow">{field}</div>
+      <p className="nx-sub">{!asked ? t("Search a rule, a file or a test") : !all.length
         ? t("Nothing matches all of these words. Try fewer.")
         : all.length > 12 ? t("The 12 closest of {n}", { n: all.length })
           : count(all.length, "match")}</p>
@@ -146,51 +113,15 @@ const copy = (text) => {
   try { navigator.clipboard.writeText(text).catch(() => {}); } catch { /* not fatal */ }
 };
 
-function Bar({ view, q, setQ, left, theme, flip, classic, first }) {
-  const { t, locale, setLocale } = useWords();
-  const tab = (v, long, short, n) => (
-    <button type="button" className={"nx-tab" + (view === v && !q ? " is-on" : "")}
-      aria-current={view === v ? "page" : undefined}
-      onClick={() => { setQ(""); go(v); }}>
-      <span className="nx-wide-only">{t(long)}</span>
-      <span className="nx-only-narrow">{t(short)}</span> {n}</button>);
-  return (
-    <header className="nx-bar">
-      <div className="nx-brand"><Logomark size={26} />
-        <span className="nx-wide-only">Requirement Manager<small>{REPO}</small></span></div>
-      <nav aria-label="Main">
-        {tab("inbox", "Inbox", "Inbox", left)}
-        {tab("all", "All requirements", "All", REQUIREMENTS.length)}
-        <More view={view} classic={classic} />
-      </nav>
-      <div className="nx-search">
-        <Icon name="search" />
-        <input type="text" value={q} aria-label={t("Search requirements")}
-          placeholder={t("Search a rule, a file or a test")}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setQ("");
-            if (e.key === "Enter" && first) first();
-          }} />
-        {q && <button type="button" className="nx-quiet" onClick={() => setQ("")}>
-          {t("Clear")}</button>}
-      </div>
-      <select aria-label={t("Language")} value={locale}
-        onChange={(e) => setLocale(e.target.value)}>
-        {LOCALES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-      </select>
-      <button type="button" className="nx-icon" aria-label={t("toggle theme")} onClick={flip}>
-        <Icon name={theme === "light" ? "moon" : "sun"} /></button>
-    </header>
-  );
-}
-
 export default function NextApp({ classic = () => {}, initialRoute }) {
   const { t } = useWords();
   const [q, setQ] = useState("");
   const route = useRoute(initialRoute, () => setQ(""));
   const items = useMemo(inboxItems, [REQUIREMENTS]);
   const problems = useMemo(computeProblems, [REQUIREMENTS]);
+  // the menu keeps marking the list a requirement was opened from
+  const home = useRef(route.view === "req" ? "all" : route.view);
+  if (route.view !== "req") home.current = route.view;
   const [done, setDone] = useState(() => readDone(items));
   const [sel, setSel] = useState(
     () => (items.find((i) => !readDone(items).includes(i.key)) || {}).key);
@@ -203,14 +134,16 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const keepDone = (next) => { setDone(next); storeDone(next); };
   const after = (key, gone) => {
     const at = items.findIndex((i) => i.key === key);
-    const left = items.filter((i) => i.key !== key && !gone.includes(i.key));
+    const g = LISTS[home.current] && LISTS[home.current].g;
+    const left = items.filter((i) => i.key !== key && !gone.includes(i.key) && (!g || i.g === g));
     return (left.find((i) => items.indexOf(i) > at) || left[0]
       || (gone.includes(key) ? {} : { key })).key;
   };
   const agree = (key) => {
     const next = [...done.filter((k) => k !== key), key];
     keepDone(next); setSel(after(key, next)); setDetail(!!after(key, next));
-    if (route.view === "inbox") window.scrollTo(0, 0); else go("inbox");
+    if (LISTS[route.view]) window.scrollTo(0, 0);
+    else go(LISTS[home.current] ? home.current : "inbox");
   };
   const pick = (key) => {
     if (done.includes(key)) keepDone(done.filter((k) => k !== key));
@@ -222,37 +155,49 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const mine = (r) => { const i = draftOf(r.id); return !!i && done.includes(i.key); };
   const back = () => (window.history.length > 1 ? window.history.back() : go("inbox"));
   const { view } = route, r = view === "req" ? REQ_BY_ID[route.id] : null;
-  const legacy = OTHER.includes(view);
-  const searching = q.trim().length > 1;
+  const searching = q.trim().length > 1 || view === "search";
+  const left = (g) => items.filter((i) => !done.includes(i.key) && (!g || i.g === g)).length;
+  const [menu, setMenu] = useState(false);
+  const only = (LISTS[view] || LISTS[home.current] || LISTS.inbox).g;
+  const list = only ? items.filter((i) => i.g === only) : items;
+  const waits = (i) => !done.includes(i.key);
+  const cur = (list.find((i) => i.key === sel && waits(i)) || list.find(waits) || {}).key;
+  const move = (v) => { setMenu(false); setQ(""); setDetail(false); go(v); };
+  const field = (focus) => <SearchField q={q} setQ={setQ} focus={focus}
+    first={() => { const h = find(q)[0]; if (h) open(h.r.id); }} />;
 
   return (
-    <div className={"nx" + (done.length ? " has-tray" : "")}>
-      <Bar view={view} q={q} setQ={setQ} theme={theme} classic={classic}
-        left={items.filter((i) => !done.includes(i.key)).length}
-        first={searching ? () => { const h = find(q)[0]; if (h) open(h.r.id); } : null}
+    <div className={"nx" + (done.length ? " has-tray" : "") + (menu ? " has-menu" : "")}>
+      <Sidebar at={searching ? null : view === "req" ? home.current : view} go={move}
+        left={left} search={field(false)} theme={theme} classic={classic} shown={menu}
         flip={() => {
           const next = theme === "light" ? "dark" : "light";
           setTheme(next); storeTheme(next);
         }} />
-      {searching && <Results q={q} open={open} mine={mine} />}
-      {!searching && view === "inbox" && <Inbox items={items} done={done} sel={sel}
-        detail={detail} setDetail={setDetail} pick={pick} agree={agree} open={open}
-        later={() => { setSel(after(sel, done)); window.scrollTo(0, 0); }} />}
-      {!searching && view === "all" && <AllView open={open} mine={mine} />}
-      {!searching && r && <ReqPage key={r.id} r={r} item={draftOf(r.id)} mine={mine(r)}
-        back={back} copy={copy} agree={() => agree(draftOf(r.id).key)} />}
-      {!searching && view === "req" && !r && <main className="nx-page">
-        <button type="button" className="nx-link" onClick={() => go("inbox")}>{t("Back")}</button>
-        <p className="nx-sub">{t("No requirement has the id {id} in this map.",
-          { id: route.id })}</p></main>}
-      {!searching && legacy && <div className="nx-legacy">
-        {view === "roadmap" && <RoadmapView openSpec={open} />}
-        {view === "questions" && <QuestionsView openSpec={open} />}
-        {view === "problems" && <ProblemsView openSpec={open} problems={problems} />}
-        {view === "report" && <ReportView openSpec={open} />}
-        {view === "commands" && <CommandsView />}
-      </div>}
-      {!legacy && <Tray items={items} done={done} undo={undo} copy={copy} />}
+      <div className="nx-main">
+        {searching && <Results q={q} open={open} mine={mine} field={field(view === "search")} />}
+        {!searching && LISTS[view] && <Inbox key={view} items={list} done={done} sel={cur}
+          title={only ? LISTS[view].name : null} g={only}
+          detail={detail} setDetail={setDetail} pick={pick} agree={agree} open={open}
+          later={() => { setSel(after(cur, done)); window.scrollTo(0, 0); }} />}
+        {!searching && view === "all" && <AllView open={open} mine={mine} />}
+        {!searching && r && <ReqPage key={r.id} r={r} item={draftOf(r.id)} mine={mine(r)}
+          back={back} copy={copy} agree={() => agree(draftOf(r.id).key)} />}
+        {!searching && view === "req" && !r && <main className="nx-page">
+          <Back go={() => go("inbox")} />
+          <p className="nx-sub">{t("No requirement has the id {id} in this map.",
+            { id: route.id })}</p></main>}
+        {!searching && REUSED.includes(view) && <div className="nx-legacy">
+          {view === "roadmap" && <RoadmapView openSpec={open} />}
+          {view === "questions" && <QuestionsView openSpec={open} />}
+          {view === "problems" && <ProblemsView openSpec={open} problems={problems} />}
+          {view === "report" && <ReportView openSpec={open} />}
+          {view === "commands" && <CommandsView />}
+        </div>}
+        {!REUSED.includes(view) && <Tray items={items} done={done} undo={undo} copy={copy} />}
+      </div>
+      <TabBar at={searching ? "search" : view === "req" ? home.current : view} go={move}
+        left={left} menu={menu} setMenu={setMenu} />
     </div>
   );
 }
