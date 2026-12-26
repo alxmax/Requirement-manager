@@ -6,6 +6,7 @@ three things and no more: move one requirement between `draft` and `confirmed`,
 for the text the reader was shown, put an answer under an open question or take
 it back, and rebuild the map.
 """
+import fnmatch
 import json
 import os
 import secrets
@@ -20,6 +21,7 @@ from .author import _write_frontmatter_status
 from .evidence import text_hash
 from .git import _git, _git_root
 from .parse import load_requirements
+from .scan import load_ignore
 
 PORT = 8791               # the first free one from here; a fixed start keeps
 PORTS = 20                # what the browser remembers for the page
@@ -50,7 +52,8 @@ def _holds(folder):  # implements: REQ-OPENPAGE-1193
 def find_repo(start="."):  # implements: REQ-OPENPAGE-1193
     """`(reqs_dir, code_root)` of the repository around `start`, or `(None, why)`.
     The nearest `requirements/` going up wins; else the only one git tracks
-    below the top; else the folder this engine is vendored in."""
+    below the top, one `.reqmapignore` there leaves out aside (an example, say);
+    else the folder this engine is vendored in."""
     here = os.path.realpath(start)
     repo = os.path.realpath(_git_root(here))
     found, at = [], here
@@ -63,8 +66,10 @@ def find_repo(start="."):  # implements: REQ-OPENPAGE-1193
         at = os.path.dirname(at)
     if not found:
         listed = _git(["-C", repo, "ls-files", "-z", "--", "*_reqlock.json"]) or ""
+        skip = load_ignore(repo)
         found = [os.path.normpath(os.path.join(repo, os.path.dirname(p)))
-                 for p in listed.split("\0") if p]
+                 for p in listed.split("\0")
+                 if p and not any(fnmatch.fnmatchcase(p, pat) for pat in skip)]
     if not found and _holds(ENGINE_DIR):
         found = [ENGINE_DIR]
         repo = os.path.realpath(_git_root(ENGINE_DIR))

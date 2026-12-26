@@ -119,7 +119,8 @@ Every bullet below is binding.
 - Without `--root`, `--reqs` or `--code`, `sync --open` takes the nearest `requirements/` folder
   that holds a `_reqlock.json` or a requirement, from the current folder up to the top of the repository. When
   there is none it takes the only one git tracks below the top, else the one the engine is
-  vendored in.
+  vendored in. One that the `.reqmapignore` at the top leaves out, such as an example, does not
+  count below the top.
 - The code is read from the folder under which the paths in `_memberlock.json` exist.
 - It prints both folders. With several candidates, or none, it exits 2, says so and writes
   nothing.
@@ -139,6 +140,11 @@ CASE-3 - more than one
   Given  `a/requirements/` and `b/requirements/`, both tracked
   When   the lookup starts at the top
   Then   it chooses neither and names both
+
+CASE-4 - one of the two is an example
+  Given  the same repository, whose `.reqmapignore` holds `b/**`
+  When   the lookup starts at the top, then in `b`
+  Then   it returns `a/requirements/` at the top, and `b/requirements/` in `b`
 
 ---
 id: REQ-OPENPAGE-1194
