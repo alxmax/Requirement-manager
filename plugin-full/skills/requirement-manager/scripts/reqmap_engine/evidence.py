@@ -188,7 +188,11 @@ def evidence_block(code_root, reqs, members, ac_cover):
                        "loc": "{}:{}".format(path, ln)}
                 if row not in tests.setdefault(case, []):
                     tests[case].append(row)
-        file = os.path.relpath(r["path"], code_root).replace(os.sep, "/")
+        try:
+            file = os.path.relpath(r["path"], code_root)
+        except ValueError:      # Windows: another drive has no relative form
+            file = os.path.abspath(r["path"])
+        file = file.replace(os.sep, "/")
         out[rid] = {"file": file, "hash": text_hash(r["body"]),
                     "code": _code(hits, [r["body"]], read),
                     "tests": tests}

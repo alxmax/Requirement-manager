@@ -117,6 +117,16 @@ class Answers(_Repo):  # tested-by: REQ-OPENPAGE-1194 @unit
             self.second(), ["- Old one?"], line="  *Answer (2026-01-02):* yes")[1])
         self.assertEqual(self.read(), before)
 
+    def test_a_repository_on_another_drive(self):  # tested-by: REQ-ANSWERS-1196
+        from reqmap_engine import evidence
+        reqs = load_requirements(self.dir)
+        with mock.patch("os.path.relpath", side_effect=ValueError("path is on mount 'C:'")):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                answers.print_waiting(reqs)
+            rows = evidence.evidence_block(self.dir, reqs, {}, {})
+        self.assertIn("requirements/" + RID + ".md", out.getvalue())
+        self.assertTrue(rows[RID]["file"].endswith("requirements/" + RID + ".md"))
+
     def test_only_an_answer_that_waits_is_listed(self):
         # tested-by: REQ-ANSWERS-1196  # verifies: REQ-ANSWERS-1196#CASE-1
         out = io.StringIO()

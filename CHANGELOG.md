@@ -23,7 +23,7 @@
 - **Questions are answered on the page.** Each shows the options written in its text and takes your own words. The answer goes into the file as a dated line, and `sync` lists it until the assistant has written it into the rules.
 - **A question has to earn its place (ADR-0114).** The skill asks only when two answers change what the product does or promises and nothing says which was meant. It no longer turns `clarify` output into questions.
 - **New: a Claude Code hook.** When a session starts in a repository with requirements, the plugin names the answers to apply and the questions written before this rule. The assistant handles them after what you asked for, at most 10 questions a session, and commits nothing.
-- The engine's line ceiling moves from 21,800 to 22,500 (ADR-0115). Engine `2026-12-26.6`.
+- The engine's line ceiling moves from 21,800 to 22,500 (ADR-0115). Engine `2026-12-26.7`.
 
 ## plugin `v9.2.1` — 2026-12-25
 

@@ -2,12 +2,11 @@
 serves: one dated line written under the question, which closes it (ADR-0058),
 marked until somebody has written what it decides into the requirement."""
 import datetime
-import os
 import re
 
 from . import config as cfg
 from .parse import split_requirement_blocks
-from .text import _ellipsis, _section_raw, _verify_bullets
+from .text import _ellipsis, _req_file, _section_raw, _verify_bullets
 
 APPLY = "<!-- reqmap:apply -->"
 MAX_ANSWER = 2000
@@ -129,15 +128,14 @@ def print_waiting(reqs):  # implements: REQ-ANSWERS-1196  # implements: REQ-ANSW
     if old:
         print("\nquestions  {} written before the current rule for questions. The assistant sorts "
               "them\n           (assistant-steps.md, Sorting old questions):".format(len(old)))
-        for rid, path, q in old:
-            print("  {}  {}\n    ? {}".format(
-                rid, os.path.relpath(path).replace(os.sep, "/"), _ellipsis(q, 110)))
+        for rid, _path, q in old:
+            print("  {}  {}\n    ? {}".format(rid, _req_file(reqs, rid), _ellipsis(q, 110)))
     rows = waiting_answers(reqs)
     if not rows:
         return
     print("\nanswers  {} given, not in the requirement yet. For each: write what it decides "
           "into the rules\n         and cases, then delete the question with its answer."
           .format(len(rows)))
-    for rid, path, asked, said in rows:
+    for rid, _path, asked, said in rows:
         print("  {}  {}\n    ? {}\n    > {}".format(
-            rid, os.path.relpath(path).replace(os.sep, "/"), _ellipsis(asked, 110), said))
+            rid, _req_file(reqs, rid), _ellipsis(asked, 110), said))
