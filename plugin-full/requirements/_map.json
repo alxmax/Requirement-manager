@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-26.5",
+  "engine_version": "2026-12-26.6",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -9127,11 +9127,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:83"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:85"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/answers.py:21"
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:22"
         }
       ],
       "test_exempt": null,
@@ -16310,7 +16310,9 @@
         "A yes on the page moves that requirement's status in its own file, and nothing else. [[REQ-OPENPAGE-1192]]",
         "It finds the repository by itself. [[REQ-OPENPAGE-1193]]",
         "An answer sent from the page goes under its question, in the file. [[REQ-OPENPAGE-1194]]",
-        "`sync` names the answers that are not in the requirement yet. [[REQ-ANSWERS-1196]]"
+        "`sync` names the answers that are not in the requirement yet. [[REQ-ANSWERS-1196]]",
+        "`sync` names the questions written before the current rule for questions. [[REQ-ANSWERS-1199]]",
+        "A Claude Code session starts with what waits for the assistant. [[REQ-ANSWERS-1200]]"
       ],
       "verify": [],
       "notes": [],
@@ -16332,9 +16334,15 @@
         "REQ-OPENPAGE-1192",
         "REQ-OPENPAGE-1193",
         "REQ-OPENPAGE-1194",
-        "REQ-ANSWERS-1196"
+        "REQ-ANSWERS-1196",
+        "REQ-ANSWERS-1199",
+        "REQ-ANSWERS-1200"
       ],
       "members": [
+        {
+          "role": "implements",
+          "loc": "plugin-full/hooks/session_start.py:5"
+        },
         {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap.py:310"
@@ -16409,7 +16417,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:190"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:234"
         },
         {
           "role": "implements",
@@ -16481,7 +16489,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:42"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:44"
         },
         {
           "role": "implements",
@@ -16540,7 +16548,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:132"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:177"
         },
         {
           "role": "implements",
@@ -16616,15 +16624,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:73"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:75"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:234"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:278"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/answers.py:49"
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:50"
         },
         {
           "role": "implements",
@@ -16692,15 +16700,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:119"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:121"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/answers.py:88"
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:89"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/answers.py:104"
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:124"
         }
       ],
       "test_exempt": null,
@@ -16722,6 +16730,137 @@
           "where": "Cases",
           "quote": "",
           "question": "There are 3 clauses and 1 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-ANSWERS-1199",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "An update finds the questions to sort again",
+      "intent": "A better rule for questions helps only the next question, unless the old ones are looked at again. A question that keeps the rule says what stays in force meanwhile, so one that does not say it was written before.",
+      "contract": [
+        "A passing `sync` lists each open question that has no `*Default:*` line, with its id and file. `LINT_QUESTION_DEFAULT_LABELS` names the label, and an empty list turns this off.",
+        "What `init` observed in the code, a \"None\" line, an answered question and a retired requirement are not listed.",
+        "The list changes no file and no exit code. A question leaves it when it gets the line or leaves the section."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - one of each\n  Given  a question with a `*Default:*` line, one without, an `Observed` line, and one on a\n         retired requirement\n  When   the questions to sort are read\n  Then   only the second is listed",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-OPENPAGE-083"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:138"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:105"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/answers.py:124"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 1,
+      "covered": 1,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 1 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-ANSWERS-1200",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "The assistant is told when a session starts",
+      "intent": "Nobody should have to remember to ask for this. The engine cannot read, but the assistant can, so the plugin tells it at the start of every session.",
+      "contract": [
+        "When a Claude Code session starts, the plugin's hook names the answers to apply and the questions to sort, and asks the assistant to do it after what the user asked for: at most 10 questions in a session, nothing committed, and a table at the end.",
+        "The hook reads with the plugin's engine, so a plugin update counts at the next session, before the repository's own copy is refreshed.",
+        "It prints nothing when nothing waits or when there is no requirement folder, it writes no file, and a failure of its own never reaches the session."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - something waits\n  Given  a repository with one old question and one answer that is not applied\n  When   the hook runs from a folder inside it\n  Then   it names both requirements and exits 0\n\nCASE-2 - nothing waits\n  Given  a folder with no requirements, then a repository whose only question has its default\n  When   the hook runs in each\n  Then   it prints nothing and exits 0",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-OPENPAGE-083"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "implements",
+          "loc": "plugin-full/hooks/session_start.py:6"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:160"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "ambiguous-actor",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "clause 3",
+          "quote": "It prints nothing when nothing waits or when there is no requirement folder, it writes no file, and a failure of its own never reaches the session.",
+          "question": "Who performs this -- which command or component?",
+          "suggest": "Name the subject the title names, so the clause reads on its own."
+        },
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -31438,6 +31577,14 @@
       "ARCH-OPENPAGE-083"
     ],
     [
+      "REQ-ANSWERS-1199",
+      "ARCH-OPENPAGE-083"
+    ],
+    [
+      "REQ-ANSWERS-1200",
+      "ARCH-OPENPAGE-083"
+    ],
+    [
       "ARCH-ORPHANCODE-034",
       "SYS-DRIFT-109"
     ],
@@ -34835,15 +34982,15 @@
     }
   ],
   "design": {
-    "files": 177,
+    "files": 178,
     "clean_files": 162,
-    "score": 92,
+    "score": 91,
     "candidates": {
       "encapsulation": 5,
       "abstraction": 8,
       "inheritance": 0,
       "polymorphism": 0,
-      "standards": 4
+      "standards": 5
     },
     "findings": [
       {
@@ -34951,6 +35098,14 @@
         "detail": "`layoutPlan` is 90 lines (over 80)"
       },
       {
+        "pillar": "standards",
+        "kind": "line-too-long",
+        "file": "plugin-full/hooks/session_start.py",
+        "line": 41,
+        "name": "session_start.py",
+        "detail": "1 line(s) wider than 120 columns, first at line 41"
+      },
+      {
         "pillar": "abstraction",
         "kind": "deep-nesting",
         "file": "plugin-full/scripts/reqmap_engine/design_brace.py",
@@ -34992,16 +35147,16 @@
     }
   },
   "health": {
-    "score": 92,
-    "total": 428,
-    "scored": 389,
+    "score": 91,
+    "total": 430,
+    "scored": 391,
     "healthy": 356,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 356,
-    "implemented": 379,
-    "tested": 379,
-    "drafts": 33,
+    "implemented": 381,
+    "tested": 381,
+    "drafts": 35,
     "orphans": 0,
     "untested": 2,
     "open_intent": 0,
@@ -35055,6 +35210,20 @@
       },
       {
         "id": "REQ-ANSWERS-1196",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-ANSWERS-1199",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-ANSWERS-1200",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -35308,9 +35477,9 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 243,
-      "tagged_files": 235,
-      "production_files": 194,
+      "code_files": 244,
+      "tagged_files": 236,
+      "production_files": 195,
       "drift_files": 115
     },
     "suggestions": {

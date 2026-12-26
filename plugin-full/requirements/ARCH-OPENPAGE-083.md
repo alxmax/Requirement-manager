@@ -21,6 +21,8 @@ Every bullet below is binding.
 - It finds the repository by itself. [[REQ-OPENPAGE-1193]]
 - An answer sent from the page goes under its question, in the file. [[REQ-OPENPAGE-1194]]
 - `sync` names the answers that are not in the requirement yet. [[REQ-ANSWERS-1196]]
+- `sync` names the questions written before the current rule for questions. [[REQ-ANSWERS-1199]]
+- A Claude Code session starts with what waits for the assistant. [[REQ-ANSWERS-1200]]
 
 ## Cases
 CASE-1 - from the command to the file
@@ -199,3 +201,69 @@ CASE-1 - one of two is waiting
   Given  a requirement with one answer the page wrote and one a person wrote without the mark
   When   the waiting answers are read
   Then   only the first is listed, with its question
+
+---
+id: REQ-ANSWERS-1199
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-OPENPAGE-083]
+---
+
+# An update finds the questions to sort again
+
+## Description
+> A better rule for questions helps only the next question, unless the old ones are looked at
+> again. A question that keeps the rule says what stays in force meanwhile, so one that does not
+> say it was written before.
+
+Every bullet below is binding.
+- A passing `sync` lists each open question that has no `*Default:*` line, with its id and file.
+  `LINT_QUESTION_DEFAULT_LABELS` names the label, and an empty list turns this off.
+- What `init` observed in the code, a "None" line, an answered question and a retired requirement
+  are not listed.
+- The list changes no file and no exit code. A question leaves it when it gets the line or leaves
+  the section.
+
+## Cases
+CASE-1 - one of each
+  Given  a question with a `*Default:*` line, one without, an `Observed` line, and one on a
+         retired requirement
+  When   the questions to sort are read
+  Then   only the second is listed
+
+---
+id: REQ-ANSWERS-1200
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-OPENPAGE-083]
+---
+
+# The assistant is told when a session starts
+
+## Description
+> Nobody should have to remember to ask for this. The engine cannot read, but the assistant
+> can, so the plugin tells it at the start of every session.
+
+Every bullet below is binding.
+- When a Claude Code session starts, the plugin's hook names the answers to apply and the
+  questions to sort, and asks the assistant to do it after what the user asked for: at most 10
+  questions in a session, nothing committed, and a table at the end.
+- The hook reads with the plugin's engine, so a plugin update counts at the next session, before
+  the repository's own copy is refreshed.
+- It prints nothing when nothing waits or when there is no requirement folder, it writes no
+  file, and a failure of its own never reaches the session.
+
+## Cases
+CASE-1 - something waits
+  Given  a repository with one old question and one answer that is not applied
+  When   the hook runs from a folder inside it
+  Then   it names both requirements and exits 0
+
+CASE-2 - nothing waits
+  Given  a folder with no requirements, then a repository whose only question has its default
+  When   the hook runs in each
+  Then   it prints nothing and exits 0

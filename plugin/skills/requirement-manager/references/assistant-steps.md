@@ -11,7 +11,7 @@ flag (stale-on-change) is the hard half of doc-sync; this is the semantic half.
 
 **Applying answers (assistant step, not the engine).** `sync` ends with an `answers` list when a
 person answered questions on the page and nobody has written the answers into the requirement
-yet. Whenever you run `sync` and the list is there, apply each one:
+yet. Whenever you run `sync` and the list is there, apply each one, without being asked:
 
 1. Read the requirement, the question with its options, and the answer. The answer decides; do
    not argue it again. When it is unclear, or it contradicts another rule, ask the person.
@@ -22,6 +22,29 @@ yet. Whenever you run `sync` and the list is there, apply each one:
 4. Set a confirmed requirement whose text you changed to `status: draft`, and never confirm it
    yourself: it comes back under "To confirm again", where the person sees what you wrote.
 5. Run `sync` again. The list is empty when every answer is applied.
+
+**Sorting old questions (assistant step, not the engine).** `sync` lists the open questions that
+do not say what stays in force until somebody answers: they were written before
+[workflow rule 7](workflow.md) asked for it, mostly by turning `clarify` output into questions.
+A newer engine finds them in every repository it is copied into. Sort them whenever the list is
+there, without being asked. Read the requirement, the code, the tests, the dated decisions and
+the history first, then give each question one outcome:
+
+| The question | What you do |
+|---|---|
+| states a fact, a measurement or a decision already made | move it to Notes, word for word |
+| asks which behaviour proves a clause, or asks for a test | write the test and its case; on a draft, or when the test needs a decision, a line under Notes |
+| asks how to split a requirement, or quotes a size limit | delete it; propose the split in your table when two parts change for different reasons |
+| is answered by a test, a dated decision, a commit or a doc | correct the sentence as rule 5 says, and delete the question |
+| passes the bar of rule 7 | keep it, rewritten in that form: one short question, two to four options, a `*Default:*` line |
+
+- When you are not sure, keep the question. An answer the person already gave under it is never
+  dropped.
+- Never confirm a requirement, and never use `--accept-drift` for these edits: what you changed
+  comes back under "To confirm again".
+- Leave the changes uncommitted for the person to read, and end with a table: id, the question in
+  a few words, the outcome, and the evidence for it.
+- Run `sync` again. The list is empty when every question is sorted.
 
 **Advisory clarify answers (assistant step, not the engine).** `clarify` counts; it
 does not read. Its own output says so — *"There are 6 clauses and 5 cases. … This check

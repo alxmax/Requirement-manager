@@ -1,8 +1,8 @@
 ---
-engine: 2026-12-26.5
-nodes: 428
+engine: 2026-12-26.6
+nodes: 430
 edges: 139
-design pass-rate: 92% (162/177 source files without a design candidate)
+design pass-rate: 91% (162/178 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -286,6 +286,8 @@ graph LR
     REQ_OPENPAGE_1193["The repository is found, not asked for<br><small>REQ-OPENPAGE-1193</small>"]
     REQ_OPENPAGE_1194["An answer is one line under its question<br><small>REQ-OPENPAGE-1194</small>"]
     REQ_ANSWERS_1196["An answer waits until it is written into the rules<br><small>REQ-ANSWERS-1196</small>"]
+    REQ_ANSWERS_1199["An update finds the questions to sort again<br><small>REQ-ANSWERS-1199</small>"]
+    REQ_ANSWERS_1200["The assistant is told when a session starts<br><small>REQ-ANSWERS-1200</small>"]
     REQ_ORPHANCODE_888["Warning on a sizeable file with no requirement link<br><small>REQ-ORPHANCODE-888</small>"]
     REQ_PARSE_890["load_requirements returns one meta/body/path record per file<br><small>REQ-PARSE-890</small>"]
     REQ_PARSE_891["The hand-rolled frontmatter grammar: scalars and lists only<br><small>REQ-PARSE-891</small>"]
@@ -880,6 +882,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_risk_py_13_283["plugin-full/scripts/reqmap_engine/risk.py:13-283"]
   ARCH_NEXT_013 -->|implements| f_plugin_full_scripts_reqmap_engine_risk_py_13_283
   ARCH_OPENPAGE_083["One command opens the review, and a yes is written by the engine<br><small>ARCH-OPENPAGE-083</small>"]
+  f_plugin_full_hooks_session_start_py_5["plugin-full/hooks/session_start.py:5"]
+  ARCH_OPENPAGE_083 -->|implements| f_plugin_full_hooks_session_start_py_5
   f_plugin_full_scripts_reqmap_py_310["plugin-full/scripts/reqmap.py:310"]
   ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_py_310
   f_plugin_full_scripts_test_reqmap_openpage_py_1["plugin-full/scripts/test_reqmap_openpage.py:1"]
@@ -1349,7 +1353,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>76 caps</small>"]
-  a_REQ["REQ<br><small>342 caps</small>"]
+  a_REQ["REQ<br><small>344 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1386,6 +1390,8 @@ graph LR
     REQ_OPENPAGE_1193["The repository is found, not asked for<br><small>REQ-OPENPAGE-1193</small><br>unreviewed"]
     REQ_OPENPAGE_1194["An answer is one line under its question<br><small>REQ-OPENPAGE-1194</small><br>unreviewed"]
     REQ_ANSWERS_1196["An answer waits until it is written into the rules<br><small>REQ-ANSWERS-1196</small><br>unreviewed"]
+    REQ_ANSWERS_1199["An update finds the questions to sort again<br><small>REQ-ANSWERS-1199</small><br>unreviewed"]
+    REQ_ANSWERS_1200["The assistant is told when a session starts<br><small>REQ-ANSWERS-1200</small><br>unreviewed"]
     REQ_PROMOTE_974["An edited contract loses its confirmation<br><small>REQ-PROMOTE-974</small><br>unreviewed"]
     REQ_RELEASEREADY_1176["A milestone that is not ready is not the next release<br><small>REQ-RELEASEREADY-1176</small><br>unreviewed"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
@@ -1418,6 +1424,8 @@ graph LR
   style REQ_OPENPAGE_1193 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_OPENPAGE_1194 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_ANSWERS_1196 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_ANSWERS_1199 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_ANSWERS_1200 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_PROMOTE_974 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_RELEASE_072 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RELEASEREADY_1176 fill:#fff3cd,stroke:#a66,color:#630
@@ -1452,12 +1460,14 @@ graph LR
 | ARCH-MAP-007 | draft | 43 | 11 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MAPUNTRACKED-1175 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MEMBERDRIFT-879 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-OPENPAGE-083 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-OPENPAGE-083 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-OPENPAGE-1191 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-OPENPAGE-1192 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-OPENPAGE-1193 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-OPENPAGE-1194 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-ANSWERS-1196 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-ANSWERS-1199 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-ANSWERS-1200 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-PROMOTE-974 | draft | 10 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-RELEASE-072 | draft | 11 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RELEASEREADY-1176 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. |

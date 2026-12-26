@@ -29,7 +29,13 @@ item into a question with options. [ADR-0075](0075-clarify-retires-number-withou
 3. **A contradiction is corrected without asking only on evidence of intent beside the code,** and
    only when nothing says the old rule was meant. The corrected requirement goes back to draft.
 
-These are rules for authors. The engine changes in nothing but a test.
+4. **Old questions are sorted again, without a request.** A question that keeps the bar has a
+   `*Default:*` line, so one without it was written before. `sync` lists those, and the plugin's
+   `SessionStart` hook names them to the assistant when a Claude Code session starts, with the
+   answers that wait to be applied. The assistant sorts at most 10 per session, after what the
+   user asked for, and commits nothing.
+
+The engine lists. It judges no question and changes none.
 
 This changes the assistant step of v7.16.0, and narrows what
 [ADR-0070](0070-questions-get-a-page-of-their-own.md)'s page will hold. The question form of
@@ -38,6 +44,8 @@ draft of [ADR-0107](0107-a-draft-holds-no-placeholder-and-a-test-gets-none.md) s
 
 ## Not done
 
+- **Starting an assistant from the engine.** The command would have to come from the repository's own
+  configuration, and so would run on every machine that clones it.
 - **Telling a note from a question by its punctuation.** On the 26 it would have hidden 3 of the 4
   that need the owner. A test keeps their shapes counted as open.
 - **A lint for a question without a default.** It would have fired on none of the 26, and
@@ -50,4 +58,5 @@ draft of [ADR-0107](0107-a-draft-holds-no-placeholder-and-a-test-gets-none.md) s
 ## Revisit when
 
 - Thirty days after a repository was sorted by this bar, three or more open bullets ask nothing.
+- The note at session start is ignored, or gets in the way of what the user came for.
 - An owner marks fewer than half of the questions that passed the bar as worth asking.

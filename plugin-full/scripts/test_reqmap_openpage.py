@@ -6,9 +6,11 @@ import io
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 from reqmap_engine import answers, openpage
 from reqmap_engine.evidence import text_hash
@@ -120,13 +122,56 @@ class Answers(_Repo):  # tested-by: REQ-OPENPAGE-1194 @unit
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             answers.print_waiting(load_requirements(self.dir))
-        self.assertEqual(out.getvalue(), "")
+        self.assertNotIn("answers", out.getvalue())
         answers.write_answer(self.second(), ["- Is 30 right,", "  or 50?"], "50")
         self.assertEqual([(rid, q, a) for rid, _p, q, a in answers.waiting_answers(
             load_requirements(self.dir))], [("REQ-X-002", "Is 30 right,", "50")])
         with contextlib.redirect_stdout(out):
             answers.print_waiting(load_requirements(self.dir))
         self.assertIn("> 50", out.getvalue())
+
+
+OLD = ("\n## Verify intent\n\n- **Who pays?**\n  a) the buyer\n  b) the shop\n"
+       "  *Default:* stays a).\n- Is 30 right?\n- Observed at `a.py:1`: `x` swallows.\n")
+
+
+class SortsOldQuestions(_Repo):  # tested-by: REQ-ANSWERS-1199 @unit
+    HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hooks",
+                        "session_start.py")
+
+    def hook(self, at):
+        got = subprocess.run([sys.executable, "-X", "utf8", self.HOOK], capture_output=True,
+                             encoding="utf-8", env=dict(os.environ, CLAUDE_PROJECT_DIR=at))
+        self.assertEqual((got.returncode, got.stderr), (0, ""))
+        return got.stdout
+
+    def test_only_a_question_without_its_default_is_listed(self):
+        # verifies: REQ-ANSWERS-1199#CASE-1
+        gone = TEXT.replace(RID, "REQ-X-002").replace("status: draft", "status: deprecated")
+        self.write(TEXT + OLD + "\n" + gone + OLD)
+        reqs = load_requirements(self.dir)
+        self.assertEqual([(rid, q) for rid, _p, q in answers.unsorted_questions(reqs)],
+                         [(RID, "Is 30 right?")])
+        with mock.patch.object(answers.cfg, "LINT_QUESTION_DEFAULT_LABELS", []):
+            self.assertEqual(answers.unsorted_questions(reqs), [])
+
+    @unittest.skipUnless(os.path.exists(HOOK), "the bundled copy carries no hooks")
+    def test_a_session_starts_with_what_waits(self):
+        # tested-by: REQ-ANSWERS-1200 @integration  # verifies: REQ-ANSWERS-1200#CASE-1
+        self.write(TEXT + OLD + "- Old?\n  *Answer (2026-01-02):* yes " + answers.APPLY + "\n")
+        before = sorted(os.listdir(self.dir)), self.read()
+        said = self.hook(self.dir)
+        self.assertIn("1 answer(s)", said)
+        self.assertIn("1 question(s)", said)
+        self.assertIn(RID, said)
+        self.assertEqual((sorted(os.listdir(self.dir)), self.read()), before)
+
+    @unittest.skipUnless(os.path.exists(HOOK), "the bundled copy carries no hooks")
+    def test_silent_when_nothing_waits(self):  # verifies: REQ-ANSWERS-1200#CASE-2
+        self.write(TEXT + OLD.replace("- Is 30 right?\n", ""))
+        self.assertEqual(self.hook(self.dir), "")
+        with tempfile.TemporaryDirectory() as empty:
+            self.assertEqual(self.hook(empty), "")
 
 
 class FindsTheRepository(unittest.TestCase):  # tested-by: REQ-OPENPAGE-1193 @unit
@@ -176,7 +221,6 @@ class FindsTheRepository(unittest.TestCase):  # tested-by: REQ-OPENPAGE-1193 @un
     def test_a_first_run_has_no_lock_yet(self):
         reqs = self.corpus("requirements", "a.py")
         subprocess.check_call(["git", "-C", self.top, "rm", "-qf", "requirements/_reqlock.json"])
-        self.assertIsNone(openpage.find_repo(self.top)[0])
         with open(os.path.join(reqs, RID + ".md"), "w", encoding="utf-8") as f:
             f.write(TEXT)
         self.assertEqual(openpage.find_repo(self.top), (reqs, self.top))

@@ -5,6 +5,7 @@ import datetime
 import os
 import re
 
+from . import config as cfg
 from .parse import split_requirement_blocks
 from .text import _ellipsis, _section_raw, _verify_bullets
 
@@ -101,9 +102,36 @@ def waiting_answers(reqs):  # implements: REQ-ANSWERS-1196
     return out
 
 
-def print_waiting(reqs):  # implements: REQ-ANSWERS-1196
-    """What `sync` says about them: writing an answer into the rules takes
-    somebody who reads it, so the engine names them and changes nothing."""
+def unsorted_questions(reqs):  # implements: REQ-ANSWERS-1199
+    """`[(id, path, question)]` for each open question with no line that says
+    what stays in force meanwhile: it was written before that was asked of a
+    question (ADR-0114). What `init` observed in the code is not one."""
+    marks = tuple("*{}:*".format(n.lower()) for n in cfg.LINT_QUESTION_DEFAULT_LABELS)
+    if not marks:
+        return []
+    out = []
+    for rid, r in sorted(reqs.items()):
+        if r["meta"].get("status") == "deprecated":
+            continue
+        for q in _verify_bullets(r["body"]):
+            if q.lstrip("*_ ").lower().startswith(("none", "observed")):
+                continue
+            if not any(s.lower().startswith(marks) for s in q.split("\n")):
+                out.append((rid, r["path"], q))
+    return out
+
+
+def print_waiting(reqs):  # implements: REQ-ANSWERS-1196  # implements: REQ-ANSWERS-1199
+    """What `sync` says about them: sorting a question, or writing an answer
+    into the rules, takes somebody who reads it, so the engine names them and
+    changes nothing."""
+    old = unsorted_questions(reqs)
+    if old:
+        print("\nquestions  {} written before the current rule for questions. The assistant sorts "
+              "them\n           (assistant-steps.md, Sorting old questions):".format(len(old)))
+        for rid, path, q in old:
+            print("  {}  {}\n    ? {}".format(
+                rid, os.path.relpath(path).replace(os.sep, "/"), _ellipsis(q, 110)))
     rows = waiting_answers(reqs)
     if not rows:
         return
