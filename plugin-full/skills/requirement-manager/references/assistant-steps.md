@@ -9,12 +9,52 @@ its requirement(s), and the implementing code, then reports concrete mismatches
 it surfaces findings and never blocks a commit. The engine's deterministic drift
 flag (stale-on-change) is the hard half of doc-sync; this is the semantic half.
 
+**Applying answers (assistant step, not the engine).** `sync` ends with an `answers` list when a
+person answered questions on the page and nobody has written the answers into the requirement
+yet. Whenever you run `sync` and the list is there, apply each one, without being asked:
+
+1. Read the requirement, the question with its options, and the answer. The answer decides; do
+   not argue it again. When it is unclear, or it contradicts another rule, ask the person.
+2. Write what it decides into the rules and cases, and into the code and tests when the answer
+   calls for it. An answer that keeps things as they are changes no rule.
+3. Delete the question together with its answer line. To keep a record of a "stays as it is",
+   leave both and remove only `<!-- reqmap:apply -->`.
+4. Set a confirmed requirement whose text you changed to `status: draft`, and never confirm it
+   yourself: it comes back under "To confirm again", where the person sees what you wrote.
+5. Run `sync` again. The list is empty when every answer is applied.
+
+**Sorting old questions (assistant step, not the engine).** `sync` lists the open questions that
+do not say what stays in force until somebody answers: they were written before
+[workflow rule 7](workflow.md) asked for it, mostly by turning `clarify` output into questions.
+A newer engine finds them in every repository it is copied into. Sort them whenever the list is
+there, without being asked. Read the requirement, the code, the tests, the dated decisions and
+the history first, then give each question one outcome:
+
+| The question | What you do |
+|---|---|
+| states a fact, a measurement or a decision already made | move it to Notes, word for word |
+| asks which behaviour proves a clause, or asks for a test | write the test and its case; on a draft, or when the test needs a decision, a line under Notes |
+| asks how to split a requirement, or quotes a size limit | delete it; propose the split in your table when two parts change for different reasons |
+| is answered by a test, a dated decision, a commit or a doc | correct the sentence as rule 5 says, and delete the question |
+| passes the bar of rule 7 | keep it, rewritten in that form: one short question, two to four options, a `*Default:*` line |
+
+- When you are not sure, keep the question. An answer the person already gave under it is never
+  dropped.
+- Never confirm a requirement, and never use `--accept-drift` for these edits: what you changed
+  comes back under "To confirm again".
+- Leave the changes uncommitted for the person to read, and end with a table: id, the question in
+  a few words, the outcome, and the evidence for it.
+- Run `sync` again. The list is empty when every question is sorted.
+
 **Advisory clarify answers (assistant step, not the engine).** `clarify` counts; it
 does not read. Its own output says so — *"There are 6 clauses and 5 cases. … This check
 compares counts, not coverage: one case may prove two clauses, so it cannot say which
-clause, if any, is unproven."* Saying which is this step's whole job. Whenever an open question reaches the user
-— from `clarify <ID>`, or from the buckets in `gate --risk` — the assistant does not
-relay the engine's wording. It reads the requirement, then answers in two parts:
+clause, if any, is unproven."* Saying which is this step's whole job. So never pass a `clarify` item, or
+one from the buckets in `gate --risk`, on to the person as a question. Read the requirement, the
+code and the tests, and settle it: add the missing case, reword the clause, or report that the
+item is no real gap. Most end there. Ask only when what is left passes the bar of
+[workflow rule 7](workflow.md): two answers that differ in what the product does or promises, and
+nothing that says which was meant. Then:
 
 1. **One synthesized question.** Name the specific thing that is undecided, in the
    requirement's own vocabulary. `clarify` can only compare two counts; you have
@@ -23,18 +63,17 @@ relay the engine's wording. It reads the requirement, then answers in two parts:
    three — and a finding you checked and found already answered is reported as
    answered, not repeated.
 2. **2–4 concrete answer options**, presented with `AskUserQuestion`. Each option is
-   a candidate resolution the user can pick and you can then write — "add CASE-6
-   asserting X", "fold clause 4 into CASE-2", "move clause 4 to [[OTHER-ID]], which
-   already proves it" — never a restatement of the question and never "clarify this".
+   a candidate resolution the user can pick and you can then write — "an expired card is
+   refused", "it is charged once and flagged" — never a restatement of the question, and
+   never a choice of how to edit the file: which case or clause to write is your work.
    Say what each option changes and what it gives up, in the reader's words, and put
    your recommendation first. If you genuinely cannot see two defensible resolutions, ask the plain
    question instead of padding the list to two. Without a question tool (Copilot and most
    other assistants), write the options as a lettered list, `a)` to `d)`, mark the
    recommended one `(default)`, and say that answering `default` takes it. The choice is the
    person's: never apply the default when they have not answered.
-3. **Written for whoever answers it.** When the question goes into `## Verify intent`,
-   use the form of workflow rule 7. The `<!-- audience: … -->` marker picks the
-   vocabulary: none means a non-developer, and `client` or `legal` means no technical
+3. **Written for whoever answers it,** in the form of workflow rule 7.
+   The `<!-- audience: … -->` marker picks the vocabulary: none means a non-developer, and `client` or `legal` means no technical
    terms. An option says what happens for a person, not what changes in code; code goes
    on the `*For the developer:*` line. `*(recommended)*` appears only with a
    `*Recommendation source:*` line. After shortening, every number, threshold, role and

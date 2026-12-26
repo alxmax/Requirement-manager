@@ -3,6 +3,7 @@ site page, and the corpus advisories the gate never prints. Split from
 `reqmap.py`, whose job is the command line."""
 import os
 
+from .answers import print_waiting
 from .audittail import _audit_summary
 from .locks import _file_sha, compute_member_hashes, save_memberlock
 from .mapcmd import cmd_map
@@ -52,6 +53,7 @@ def after_passing_sync(a, ws):
     # workspace keeps the assembled map), not a second review of the tree.
     design = ws.map_data(code_root, with_design=True).get("design")
     _audit_summary(reqs, members, reqs_dir, code_root, design)
+    print_waiting(reqs)
 
 
 def _rebaseline_page(a, ws, page):

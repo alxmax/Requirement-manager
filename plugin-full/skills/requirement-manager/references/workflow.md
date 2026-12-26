@@ -9,9 +9,9 @@ entry points use this contract; platform-specific setup stays in those entries.
 |---|---|---|
 | **setup** (first use in a repo) | Idempotent bootstrap: scaffold `requirements/` and `.reqmapignore` if missing, draft new requirements for any untagged code/prose, then rebuild the lock + map. Pick this when the repo has never had a requirement registry. Existing requirement files and membership tags are **preserved**. Never clobbers `.reqmapignore`. | `python scripts/reqmap.py init --minimal` |
 | **draft** (discover missing requirements) | Discovery pass: draft new requirements for any untagged code/prose files. A test file gets no draft: add `tested-by: <ID>` to it where it verifies a requirement. The assistant then fills the empty sections from the code and its tests, still as `draft` ([filling drafts](filling-drafts.md)); a draft's one question, if any, names a line to look at. Pick this when code has grown since the last extraction and you want to catch new untagged capabilities. Existing requirement files and membership tags are **preserved**. Covers code and prose (`.md`/`.html`). After drafting, run `gate` and report the draft count + gate result (`N errors`). Remind the user to review + `confirm` the real ones. | `python scripts/reqmap.py init --minimal` → `gate` → report draft count + result |
-| **confirm** (validate a reviewed requirement) | Human-validation step. There is no command: read the requirement, then set `status: confirmed` in its frontmatter. The gate refuses a confirmed requirement with no `implements:` member (RM006), and `sync` demotes an edited contract back to `draft` on its own. | 1. Tag the implementing file. 2. Edit `status:`. 3. `python scripts/reqmap.py sync`. |
+| **confirm** (validate a reviewed requirement) | Human-validation step. No command answers it: read the requirement, then set `status: confirmed` in its frontmatter, or run `sync --open` and say yes on the page, which writes it. An assistant never answers for the person. The gate refuses a confirmed requirement with no `implements:` member (RM006), and `sync` demotes an edited contract back to `draft` on its own. | 1. Tag the implementing file. 2. Edit `status:`. 3. `python scripts/reqmap.py sync`. |
 | **sync** (refresh lock + map after edits) | Rescan code members, advance the drift baseline, and regenerate the map (plus `_findings.md`, if the repo keeps one) — all in one step. Pick this after editing requirement files or tagging new code members (i.e. whenever you want to advance the committed baseline). Use `--accept-drift` to advance an edited confirmed/implemented contract. | `python scripts/reqmap.py sync --accept-drift "review reason"` (if confirmed contracts changed) or `python scripts/reqmap.py sync` (for new/draft requirements only) → advisory doc-sync |
-| **update-engine** (after a plugin update) | Re-seed the vendored `scripts/reqmap.py` and `scripts/reqmap_engine/` (and `scripts/_map_viewer.html` if the repo uses the viewer) from the installed plugin, then re-verify. Pick this after a plugin update to bring the engine up to date. First read `MAP_ENGINE_VERSION` on both sides (in `reqmap_engine/__init__.py`; a copy seeded before v7 keeps it in `reqmap.py`) and compare the date, then the `.N` suffix as a number (`2026-12-08.10` is newer than `2026-12-08.9`; no suffix counts as 0). Plugin newer: copy the engine. Equal: copy only the viewer, which changes without the engine version, then `sync`. Plugin older: stop, copy nothing, and say the plugin needs updating, because copying would downgrade the engine. `gate`'s staleness notice is not this guard: it runs only when `CLAUDE_PLUGIN_ROOT` is set. Report the old → new `MAP_ENGINE_VERSION`. Every file is overwritten whole: a local edit to the vendored engine or to `_map_viewer.html` is lost, so name any you find before copying and ask for the change upstream. | compare `MAP_ENGINE_VERSION` in `${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine/__init__.py` and `scripts/reqmap_engine/__init__.py` as above; only if the plugin's is newer, copy `${REQMAP_PLUGIN_ROOT}/scripts/reqmap.py` → `scripts/reqmap.py`, then delete `scripts/reqmap_engine/` and copy `${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine/` in its place (POSIX: `rm -rf scripts/reqmap_engine && cp -r "${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine" scripts/reqmap_engine`; Windows PowerShell: `Remove-Item -Recurse -Force scripts/reqmap_engine` then `Copy-Item -Recurse`; copying onto an existing folder nests it inside); when newer or equal, `${REQMAP_PLUGIN_ROOT}/scripts/_map_viewer.html` → `scripts/_map_viewer.html` if the repo has one; then `python scripts/reqmap.py sync` → `gate` |
+| **update-engine** (after a plugin update) | Re-seed the vendored `scripts/reqmap.py` and `scripts/reqmap_engine/` (and `scripts/_map_viewer.html` if the repo uses the viewer) from the installed plugin, then re-verify. Pick this after a plugin update to bring the engine up to date. First read `MAP_ENGINE_VERSION` on both sides (in `reqmap_engine/__init__.py`; a copy seeded before v7 keeps it in `reqmap.py`) and compare the date, then the `.N` suffix as a number (`2026-12-08.10` is newer than `2026-12-08.9`; no suffix counts as 0). Plugin newer: copy the engine. Equal: copy only the viewer, which changes without the engine version, then `sync`. Plugin older: stop, copy nothing, and say the plugin needs updating, because copying would downgrade the engine. `gate`'s staleness notice is not this guard: it runs only when `CLAUDE_PLUGIN_ROOT` is set. Report the old → new `MAP_ENGINE_VERSION`. Every file is overwritten whole: a local edit to the vendored engine or to `_map_viewer.html` is lost, so name any you find before copying and ask for the change upstream. | compare `MAP_ENGINE_VERSION` in `${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine/__init__.py` and `scripts/reqmap_engine/__init__.py` as above; only if the plugin's is newer, copy `${REQMAP_PLUGIN_ROOT}/scripts/reqmap.py` → `scripts/reqmap.py`, then delete `scripts/reqmap_engine/` and copy `${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine/` in its place (POSIX: `rm -rf scripts/reqmap_engine && cp -r "${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine" scripts/reqmap_engine`; Windows PowerShell: `Remove-Item -Recurse -Force scripts/reqmap_engine` then `Copy-Item -Recurse`; copying onto an existing folder nests it inside); when newer or equal, `${REQMAP_PLUGIN_ROOT}/scripts/_map_viewer.html` → `scripts/_map_viewer.html` if the repo has one; then `python scripts/reqmap.py sync` → apply the answers and sort the questions it lists ([assistant-steps.md](assistant-steps.md)) → `gate` |
 | **triage** (classify a vibe-coded corpus) | Classify all auto-extracted requirements as Core / Emergent / Accidental. Pick this when the corpus is vibe-coded (most requirements have `owner: auto` and none are `confirmed`). Surfaces what the tool genuinely needs vs. what AI invented. Leads to deprecate / delete decisions for Accidental requirements. | 1. `reqmap.py gate --risk` (see status). 2. Present C/E/A framework to user (see triage.md). 3. User classifies each requirement. 4. Apply: Core → confirm path; Accidental → `deprecated` + delete; Emergent → keep as `baseline`. 5. `reqmap.py sync`. |
 
 **Advisory doc-sync and clarify answers** are assistant steps, not engine commands: read [references/assistant-steps.md](assistant-steps.md) before relaying a `clarify` or `gate --risk` question to the user.
@@ -155,16 +155,29 @@ attempt and rejected it).
 4. **One fact, one home.** Reference ids; never copy a contract into a README.
 5. **Authority is one-directional**: requirement → code. If they disagree, the
    requirement wins (fix the code, or fix the requirement — never let code be the
-   silent truth).
+   silent truth). An assistant corrects the sentence without asking only when something
+   other than the code says the code is right (a test that names the behaviour, a dated
+   decision, a commit message, a doc) and nothing says the old rule was meant. It then adds
+   one line under Notes with the old sentence, the new one, the `file:line` and that
+   evidence, sets `status: draft`, runs `sync` without `--accept-drift`, and tells the person
+   that the other choice is to change the code. In every other case it asks (rule 7).
 6. **Authoring is bidirectional**: you may start in code (explore), but the change
    is not "done" until the requirement is updated in the *same* commit.
-7. **`## Verify intent` asks the user, not the AI.** This section is for
-   open questions that only a human reviewer can answer — contract gaps, edge cases
-   not covered, design decisions left implicit, or behaviors that may be AI accidents
-   (swallowed error, magic constant, unreachable branch). Write 1–3 specific, answerable
-   questions per requirement. "None — doc is unambiguous." is a valid answer only when
-   the contract genuinely leaves nothing open; use it sparingly. The engine treats it
-   as a placeholder and `findings` skips it. Once the human answers, fold the answer
+7. **`## Verify intent` holds only what a person has to decide.** No question is the normal
+   case: leave the section empty. A question goes in only when all three hold (ADR-0114):
+   - **Two of its answers differ in what the product does,** or in what the requirement
+     promises. If every answer leads to the same work, do the work.
+   - **You looked, and nothing says what was meant:** the tests, dated decisions, commit
+     messages, docs, and the person's earlier answers in the same file. The code alone settles
+     nothing against a confirmed rule (rule 5).
+   - **It says what stays in force until somebody answers,** on its `*Default:*` line.
+
+   Everything else has another place. A fact, a measurement or a decision already made is a
+   line under Notes. A behaviour nothing tests is a test to write; on a draft, a line under
+   Notes until then. A requirement over the size limits is not a question: split it when two
+   parts change for different reasons, or leave it. A count or a word `clarify` flagged is
+   advice for whoever edits the text, never a question by itself.
+   "None" is read as an empty section. Once the human answers, fold the answer
    into the Contract (or Notes) and delete the bullet — the section should shrink toward
    empty as the requirement matures.
    A bullet that starts `Observed` records something seen in the code; `init` writes one
@@ -200,7 +213,10 @@ attempt and rejected it).
    translated and with a real calendar day: the question then counts as answered everywhere and the record stays where
    it was asked (ADR-0058). Another language's labels go in `_config.json` under the
    `LINT_QUESTION_*` keys. `lint` warns, never fails, on a decision question that breaks
-   the targets it can measure.
+   the targets it can measure. Give two to four options: the page `sync --open` shows offers
+   them as buttons, with a field for another answer. An answer sent there is that same line,
+   ending in `<!-- reqmap:apply -->`: `sync` lists it until the assistant has applied it
+   ([assistant-steps.md](assistant-steps.md)).
 
 **Prose files** (`.md`, `.html`) fall into three buckets — ignored, sync-only, or capability source: [references/prose-buckets.md](prose-buckets.md).
 

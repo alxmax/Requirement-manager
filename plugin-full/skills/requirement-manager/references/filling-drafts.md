@@ -24,8 +24,10 @@ person confirms or corrects it. Work through at most 5 drafts, then show them be
 
    `observed` means the code does it and a test or a docstring says it is meant. `guess` means
    only the code says so: it may be an accident.
-5. Where the docstring, the test and the code disagree, write no clause. Put the question under
-   `## Verify intent`, in the form of workflow rule 7, naming both places.
+5. Where the docstring, the test and the code disagree, write no clause. Where a test,
+   a dated decision or a commit says which was meant, follow it and name it under Sources.
+   Otherwise put the question under `## Verify intent`, in the form of workflow rule 7, naming
+   both places. A draft with nothing to decide has no question.
 6. Rename the title and the id to what the code does for its caller, in the file, its name, the
    tags and the parent's list.
 

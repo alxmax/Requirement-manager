@@ -74,6 +74,10 @@ export let ENGINE_VERSION = null;
  * implements: REQ-REVISION-1159 */
 export let REVISIONS = {};
 export let GENERATED_AT = null;
+/* The code and the tests behind each requirement, `{id: {file, code, tests}}`,
+ * written into `_map.html` only by `sync --evidence`. Empty without it.
+ * implements: ARCH-REVIEWUI-082 */
+export let EVIDENCE = {};
 
 function derive() {
   REQ_EDGES = REQUIREMENTS.flatMap(r => (r.deps || []).map(d => [r.id, d]));
@@ -111,6 +115,8 @@ export function adoptMapExport(data) {
   REVISIONS = (data.revisions && typeof data.revisions === "object")
     ? data.revisions : {};
   GENERATED_AT = data.generated_at || null;
+  EVIDENCE = (data.evidence && typeof data.evidence === "object")
+    ? data.evidence : {};
   if ("commands" in data) {
     COMMANDS = Array.isArray(data.commands) ? data.commands : [];
   }

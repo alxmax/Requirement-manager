@@ -155,6 +155,8 @@ def _build_json_text(data, compact=None, stamped=False):
             payload["forge"] = data["forge"]
         if data.get("revisions"):               # implements: REQ-REVISION-1159
             payload["revisions"] = data["revisions"]
+        if data.get("evidence"):                # implements: ARCH-EVIDENCE-081
+            payload["evidence"] = data["evidence"]
     compact =cfg.MAP_PROFILE == "compact" if compact is None else compact
     return _utf8_safe(json.dumps(
         payload, indent=None if compact else 2, ensure_ascii=False,

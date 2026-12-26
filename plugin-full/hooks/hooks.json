@@ -1,0 +1,17 @@
+{
+  "description": "Tells the assistant, when a session starts, which requirement questions and answers wait for it.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

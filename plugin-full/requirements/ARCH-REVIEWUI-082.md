@@ -1,0 +1,382 @@
+---
+id: ARCH-REVIEWUI-082
+status: draft
+level: architecture
+layer: feature
+owner: Alex
+depends_on: [ARCH-EVIDENCE-081, ARCH-VIEWER-007]
+satisfies: [SYS-VISUAL-106]
+---
+
+# The viewer opens on what needs a person
+
+## Description
+> The classic viewer opens on an outline of everything, and leaves the reader to find what
+> matters. Most visits have one purpose: see what changed, decide if it is right. The review
+> UI starts there. It is a prototype beside the classic viewer, not a replacement yet.
+
+Every bullet below is binding.
+- The first screen lists what waits for a person, in the order to handle it. [[REQ-REVIEWUI-1182]]
+- One requirement shows its text, its code and its tests on one screen. [[REQ-REVIEWUI-1183]]
+- A change shows the words that moved, for every version of the text. [[REQ-REVIEWUI-1184]]
+- Every requirement is reachable by area, with drafts and retired ones visible at a glance. [[REQ-REVIEWUI-1185]]
+- The classic viewer stays one click away. [[REQ-REVIEWUI-1186]]
+- Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]
+- A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]
+- The page writes the reader's confirmation into the requirement file. [[REQ-REVIEWUI-1190]]
+- Open questions have a list of their own, each with answers to choose from. [[REQ-REVIEWUI-1197]]
+- The page writes the reader's answer under the question it answers. [[REQ-REVIEWUI-1198]]
+
+## Cases
+CASE-1 - it opens on the inbox
+  Given  a map with drafts
+  When   the page opens with no address
+  Then   the first screen says how many things need the reader and lists them
+
+---
+id: REQ-REVIEWUI-1182
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The inbox holds what only a person can settle
+
+## Description
+> A count of signals is not a list of work. The inbox keeps what a person has to read or
+> decide, and says why each one is there.
+
+Every bullet below is binding.
+- The groups come in this order: what stops the gate, drafts whose text changed since they
+  were confirmed, drafts nobody confirmed, then open questions, then missing tests.
+- Agreeing marks the item handled and opens the next one.
+- When git has no history to read, the page gives the reason and says nothing about what was
+  confirmed.
+- A handled item stays handled on the next visit until its text changes again.
+
+## Cases
+CASE-1 - a changed draft and a new one
+  Given  a draft with a confirmed revision and a later one, and a draft never confirmed
+  When   the inbox is built
+  Then   the first is under changed, the second under not confirmed, in that order
+
+CASE-2 - git cannot answer
+  Given  a page built in a shallow clone
+  When   the inbox renders
+  Then   it gives that reason and does not say whether a draft was ever confirmed
+
+---
+id: REQ-REVIEWUI-1183
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Text, code and tests side by side
+
+## Description
+> The three things that must agree are the three things on the screen.
+
+Every bullet below is binding.
+- A requirement's screen shows its clauses with its cases under them, and beside them, wider,
+  all its code excerpts, which stay in view while the text is read.
+- The first case with no test opens by itself, and any case opens to show its tests.
+- A case with no test is marked only when the requirement ties tests to single cases.
+- A page built without `--evidence` names the command that adds the code.
+
+## Cases
+CASE-1 - with evidence
+  Given  a requirement with one excerpt, one tested case and one untested case
+  When   its screen renders
+  Then   it shows the excerpt, says 1 of 2 cases has a test, and opens the one that has none
+
+CASE-2 - without evidence
+  Given  the same requirement in a map with no `evidence`
+  When   its screen renders
+  Then   it names `sync --open` and marks no case as untested
+
+---
+id: REQ-REVIEWUI-1184
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# A change shows the words that moved
+
+## Description
+> Two long sentences that differ in one number are read twice to find it.
+
+Every bullet below is binding.
+- A removed clause and an added one that share most of their words show as one edited line,
+  with the old words struck and the new ones marked. Others show as added or removed.
+- One button at the top right of the item names the version on show, the last change at first.
+  The others are in the menu it opens, newest first, each with its commit's own words.
+- The change since the confirmation is the net of every revision after it: a clause that came
+  and went in between is not shown.
+
+## Cases
+CASE-1 - one number changed
+  Given  "A discount above 50 percent is refused." became "A discount above 30 percent is refused."
+  When   the change is shown
+  Then   it is one edited line where only 50 is struck and only 30 is marked
+
+CASE-2 - came and went
+  Given  a clause added in revision 2 and removed in revision 3, with revision 1 confirmed
+  When   the change since the confirmation is shown
+  Then   the clause is not in it
+
+---
+id: REQ-REVIEWUI-1185
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Areas come from the corpus's own tree
+
+## Description
+> A project with one root and a project with three should both split into parts a person
+> recognises.
+
+Every bullet below is binding.
+- The tree is opened from the top until it gives at least 5 areas or cannot open further.
+- Every requirement is in exactly one area.
+- A corpus with no tree is grouped by the area in its ids.
+
+## Cases
+CASE-1 - one root
+  Given  one root with 6 children that have children of their own
+  When   the areas are built
+  Then   there are 6 areas and one more that holds the root, and each requirement is in one
+
+CASE-2 - no tree
+  Given  requirements `PAY-1`, `PAY-2` and `SHIP-1` with no parents
+  When   the areas are built
+  Then   there are 2 areas
+
+---
+id: REQ-REVIEWUI-1186
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The classic viewer stays one click away
+
+## Description
+> Whether the new screens are better is settled by using both on the same repository.
+
+Every bullet below is binding.
+- "Classic view" at the foot of the menu opens the classic viewer, unchanged, and "New view" comes back.
+- The browser remembers the last choice.
+- The roadmap, questions, problems, report and commands views open inside the review UI as
+  they are.
+
+## Cases
+CASE-1 - the reused views render
+  Given  a map with requirements
+  When   each reused view is opened in the review UI
+  Then   it renders with the review UI's own menu beside it
+
+---
+id: REQ-REVIEWUI-1187
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The menu is always in view
+
+## Description
+> A menu that has to be opened hides what the tool can do. A reader should see every place to
+> go, and where they are, without clicking.
+
+Every bullet below is binding.
+- A sidebar names every screen, in three groups: to do, project, details. It stays in place
+  while the page scrolls, and marks the open screen.
+- Each kind of waiting item has its own entry with the number left, set in under the total and
+  named for what the reader has to do: confirm again, confirm for the first time, or answer. "Blocked" shows only when
+  something stops the gate.
+- A requirement opened from a list keeps that list marked.
+- On a narrow screen a tab bar at the bottom holds the inbox, the requirements, the search and
+  the menu.
+
+## Cases
+CASE-1 - every screen is named
+  Given  a map where nothing stops the gate
+  When   the page opens
+  Then   the menu names the four lists, the requirements and the five other views, and no "Blocked"
+
+CASE-2 - one list
+  Given  a changed draft and a draft never confirmed
+  When   "To confirm again" is opened
+  Then   only the changed draft is listed, and that entry is marked in the menu
+
+---
+id: REQ-REVIEWUI-1188
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# A rule and its case are told apart
+
+## Description
+> A rule says what the code must do; a case says how that is checked. Shown as two unnamed
+> boxes, and with the same sentence in both, a reader cannot tell why there are two.
+
+Every bullet below is binding.
+- Changed rules stand under "what it must do" and changed cases under "how that is checked".
+  A case is named by its number, and its Given, When and Then each start a line.
+- A case that repeats a rule's change word for word is not shown again: the rule says which
+  case says the same.
+- In the current text, a case shows the tests that name it, or that none does. An older
+  version shows no tests.
+
+## Cases
+CASE-1 - the case repeats the rule
+  Given  a rule and `AC-3` with the same sentence, both edited in the same way
+  When   the change is shown
+  Then   it is one line that says case 3 says the same, with the test of `AC-3` under it
+
+CASE-2 - the case adds an example
+  Given  an edited rule and an edited case with Given, When and Then
+  When   the change is shown
+  Then   both show, the case under its own heading with its three steps apart
+
+---
+id: REQ-REVIEWUI-1190
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The page writes the answer, for the text that was read
+
+## Description
+> Copying a status line by hand after reading is a chore that loses answers. The page can
+> write it, but an answer holds only for the text the reader saw, so a file that moved on
+> since is left alone.
+
+Every bullet below is binding.
+- Agreeing writes the answer into the requirement's file at once. A page opened by `sync --open`
+  has the engine write it. A page opened as a file writes it itself: the browser asks for the
+  requirements folder the first time and remembers it, and a folder without `_map.json` is
+  refused. The page names the folder it lies in; a copy says it cannot know it.
+- The page says which requirement was confirmed and offers to undo it, which makes the file say
+  `draft` again.
+- Only the word `draft` on the requirement's own `status:` line becomes `confirmed`. Every
+  other byte stays, line endings included.
+- A requirement whose text is not the one on the page, or that is no longer a draft, is not
+  written and stays in the list, and the page says why.
+- Cancelling the folder choice writes nothing and marks nothing.
+- Where nothing can write, the page marks nothing and names `sync --open`.
+
+## Cases
+CASE-1 - one of two in a file
+  Given  a file with two drafts and Windows line endings
+  When   the second is confirmed
+  Then   only the second's status changes and every line ending is kept
+
+CASE-2 - the text moved on
+  Given  a draft whose file was edited after the page was built
+  When   it is confirmed
+  Then   the file is unchanged and the page says to run `sync` and read it again
+
+CASE-3 - a wrong folder, then a cancelled choice
+  Given  a draft the reader agrees with
+  When   the reader picks a folder without `_map.json`, then cancels the next choice
+  Then   nothing is written either time
+
+CASE-4 - undo
+  Given  a requirement the page just confirmed
+  When   the reader undoes it
+  Then   the file is what it was before, byte for byte
+
+---
+id: REQ-REVIEWUI-1197
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# A question is something to choose from
+
+## Description
+> A question in a paragraph is easy to put off. The author usually wrote the options and a
+> recommendation into it already, so the page can show them as buttons.
+
+Every bullet below is binding.
+- The menu lists "Questions" apart from "Tests". Each open `## Verify intent` question of a
+  requirement that is not retired is one item; an audit's findings are left out.
+- The options are the lettered ones in the question's text, `a)`, `(a)` or `A)`, outside code
+  spans. The ones the text recommends are marked. When it recommends more than one, more than
+  one can be chosen.
+- A recommendation that names no option is itself an option. A question without options offers
+  yes, no and "It stays as it is".
+- The sentence that asks stands first, and the text around it below.
+- There is always a field for the reader's own words, alone or added to a choice. "Send" works
+  once something is chosen or written.
+
+## Cases
+CASE-1 - options written into a paragraph
+  Given  "Who pays? Options: (A) the buyer; (B) the shop, or (C) nobody. Recommendation: B, ..."
+  When   the page reads it
+  Then   it asks "Who pays?" with three options, and B is marked as recommended
+
+CASE-2 - a list of its own
+  Given  one question with options, one without, and one on a retired requirement
+  When   the page lists questions
+  Then   it holds the first two, and "Tests" holds none of them
+
+---
+id: REQ-REVIEWUI-1198
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# The page sends an answer into the file
+
+## Description
+> An answer that stays in the browser is lost.
+
+Every bullet below is binding.
+- "Send" writes the answer as [[REQ-OPENPAGE-1194]] says: through the engine when it serves the
+  page, else by the page itself in the folder the reader chose.
+- The page then shows the question as answered, and offers to undo the answer.
+- A requirement that was answered can still be confirmed on the same page.
+- When nothing could be written, the question stays open, the typed text stays, and the page says
+  why.
+
+## Cases
+CASE-1 - an answer, a confirmation, and the answer taken back
+  Given  a draft with an open question, in a file with Windows line endings
+  When   it is answered, confirmed, made a draft again, and the answer is undone
+  Then   each step is written, and at the end the file is what it was, byte for byte
+
+CASE-2 - nowhere to put it
+  Given  a question that was edited after the page was built, or already has an answer
+  When   the reader sends an answer
+  Then   the file is unchanged

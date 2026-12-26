@@ -1,7 +1,7 @@
 // implements: ARCH-VIEWER-007
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App.jsx";
+import { Shell } from "./next/Shell.jsx";
 import { NoMap } from "./components/NoMap.jsx";
 import { I18nProvider } from "./lib/i18n.jsx";
 import { loadData } from "./lib/loadData.js";
@@ -14,7 +14,7 @@ loadData().then((res) => res, () => ({ source: "none" })).then((res) => {
   createRoot(document.getElementById("root")).render(
     <StrictMode>
       <I18nProvider>
-        {res.source === "none" ? <NoMap /> : <App />}
+        {res.source === "none" ? <NoMap /> : <Shell />}
       </I18nProvider>
     </StrictMode>
   );

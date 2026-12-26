@@ -270,6 +270,21 @@ COMMANDS = {
                      "from git, in _map.html, where the viewer shows them "
                      "under each requirement. Never in _map.json; a plain "
                      "sync does not walk git for them."},
+            {"name": "evidence", "flag": "--evidence",
+             "consumer": "app/src/next/model.js", "type": "bool",
+             "help": "Fill _map.html for reviewing: everything --history "
+                     "adds, plus excerpts of the code behind each "
+                     "requirement and the test behind each case. The page "
+                     "then holds source code, so publish it on purpose. "
+                     "Never in _map.json."},
+            {"name": "mode_open", "flag": "--open",
+             "consumer": "docs/commands.md", "type": "bool",
+             "help": "Do what --evidence does, then open the page in the "
+                     "browser for a person to review. What they confirm "
+                     "there is written as `status: confirmed` in the "
+                     "requirement's file. Finds the repository by itself, from "
+                     "any folder in it. Serves this computer only, until "
+                     "Ctrl+C. Never for an assistant to answer."},
             {"name": "accept_drift", "flag": "--accept-drift",
              "consumer": [
                  "plugin-full/skills/requirement-manager/SKILL.md",

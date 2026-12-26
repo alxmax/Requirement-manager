@@ -294,7 +294,8 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
     # The map is written whatever the verdict: a first check of an existing
     # repository fails, and that is when its map is read. It carries the
     # gate's errors, and the exit code stays the gate's.  # implements: REQ-CHECK-1133
-    cmd_map(ws, code_root, history=getattr(a, "history", False))
+    cmd_map(ws, code_root, history=getattr(a, "history", False),
+            evidence=a.evidence or a.mode_open)
     if rc == 0:
         after_passing_sync(a, ws)
     else:
@@ -306,6 +307,9 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
               file=sys.stderr)
     if demoted:  # implements: REQ-PROMOTE-974 — the last line, not lost above
         print(demotion_summary(demoted))
+    if a.mode_open:  # implements: ARCH-OPENPAGE-083
+        from reqmap_engine.openpage import open_page
+        return open_page(reqs_dir, code_root)
     return rc
 def _force_utf8():
     """UTF-8 on stdout and stderr, whatever the console's codepage."""
@@ -366,6 +370,13 @@ def main():
     a = ap.parse_args()
     if _verb_scope(ap, a):    # a foreign flag is refused before any scan runs
         return 2
+    if a.mode_open and not (a.reqs or a.code) and a.root == ".":
+        from reqmap_engine.openpage import find_repo
+        a.reqs, a.code = find_repo()
+        if not a.reqs:
+            print("sync --open: " + a.code, file=sys.stderr)
+            return 2
+        print("Repository: {}\nRequirements: {}".format(a.code, a.reqs))
     reqs_dir = a.reqs or os.path.join(a.root, "requirements")
     code_root = a.code or a.root
     # implements: ARCH-CONFIG-060
@@ -472,7 +483,8 @@ _LAZY_MODULES = ("review", "mcp", "audit", "design",
                  "plandrift", "planschema", "release",
                  "testgaps", "init", "levelshape", "todoparse",
                  "draftquestions", "customtrace", "bugs", "bugclose",
-                 "bugreqs", "sourcerows", "revisions", "nextsteps", "since")
+                 "bugreqs", "sourcerows", "revisions", "nextsteps", "since",
+                 "evidence", "openpage", "answers")
 
 
 def __getattr__(name):

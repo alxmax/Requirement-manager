@@ -181,6 +181,20 @@ class Findings(unittest.TestCase):  # tested-by: ARCH-FINDINGS-010  # tested-by:
             self.assertIn("magic 1.05", md)
             self.assertIn("2 open finding(s) across 1 requirement(s)", out)
 
+    def test_a_decision_without_a_question_mark_is_still_open(self):  # verifies: REQ-FINDINGS-853#CASE-1
+        # ADR-0114: judged by punctuation, three of a corpus's four real
+        # decisions would have been hidden as notes.
+        asked = ["Payouts allow one day to make at most 30% of the profit. To decide: "
+                 "a limit per day.",
+                 "The panel redraws every time. Confirm that this is meant.",
+                 "Stopping by phone is allowed. To confirm: resuming too.",
+                 "Is the defect closed, or does it stay open? Recommendation: closed."]
+        body = _req_with_verify("AREA-Q-001", asked)
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "AREA-Q-001.md"), body)
+            found = R.collect_findings(R.load_requirements(os.path.join(d, "requirements")))
+        self.assertEqual([len(items) for _rid, _title, items in found], [4])
+
     def test_skips_none_placeholder(self):  # verifies: REQ-FINDINGS-853#CASE-3  # verifies: REQ-FINDINGS-854#CASE-3
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "requirements", "AREA-Y-001.md"),
