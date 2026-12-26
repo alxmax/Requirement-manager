@@ -227,6 +227,11 @@ class FindsTheRepository(unittest.TestCase):  # tested-by: REQ-OPENPAGE-1193 @un
         self.assertIsNone(reqs)
         self.assertIn(a, why)
         self.assertIn(b, why)
+        # verifies: REQ-OPENPAGE-1193#CASE-4
+        with open(os.path.join(self.top, ".reqmapignore"), "w", encoding="utf-8") as f:
+            f.write("# an example\nb/**\n")
+        self.assertEqual(openpage.find_repo(self.top), (a, self.top))
+        self.assertEqual(openpage.find_repo(os.path.join(self.top, "b"))[0], b)
 
     def test_a_first_run_has_no_lock_yet(self):
         reqs = self.corpus("requirements", "a.py")
