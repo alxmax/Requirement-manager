@@ -73,8 +73,9 @@ const SHORT = { untested: "No test", partial: "Case without test",
   unimplemented: "No code", dangling: "Unknown tag" };
 
 const latest = (id) => (revisionsOf(id)[0] || {}).date || "";
-/* The key a handled item is remembered under: a later edit makes a new one. */
-const stamp = (r) => r.id + "@" + ((revisionsOf(r.id)[0] || {}).hash || "");
+/* The key a handled item is remembered under: a later edit makes a new one,
+ * also on a page that carries no history. */
+const stamp = (r) => r.id + "@" + ((revisionsOf(r.id)[0] || {}).hash || evidenceOf(r.id).hash || "");
 
 /** One item per open question of a live requirement, an audit's findings left
  * out. `lines` is where the file holds it, empty when the page cannot tell.
@@ -175,9 +176,8 @@ export function areasOf() {
     REQUIREMENTS.forEach((r) => by.set(r.area, [...(by.get(r.area) || []), r]));
     return [...by].map(([key, list]) => ({ key, title: key, head: null, sets: [list] }));
   }
-  let heads = REQUIREMENTS.filter((r) => !parentOf(r)), above = [];
+  let heads = REQUIREMENTS.filter((r) => !parentOf(r));
   while (heads.length < MIN_AREAS && heads.some((r) => kids.has(r.id))) {
-    above = above.concat(heads.filter((r) => kids.has(r.id)));
     heads = heads.flatMap((r) => kids.get(r.id) || [r]);
   }
   const under = (r, seen = new Set()) => (seen.has(r.id) ? [] : (seen.add(r.id),
@@ -186,7 +186,9 @@ export function areasOf() {
     key: r.id, title: r.title, head: r,
     sets: (kids.get(r.id) || []).map((k) => under(k)),
   }));
-  const single = heads.filter((r) => !kids.has(r.id)).concat(above);
+  const placed = new Set(areas.flatMap((a) => [a.key, ...a.sets.flat().map((r) => r.id)]));
+  // the roots opened, the heads with nothing under them, and any parents in a loop
+  const single = REQUIREMENTS.filter((r) => !placed.has(r.id));
   return single.length
     ? [...areas, { key: "", title: null, head: null, sets: [single] }] : areas;
 }

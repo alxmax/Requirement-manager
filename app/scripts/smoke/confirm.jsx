@@ -3,7 +3,7 @@
 import { openCommand } from "../../src/next/Command.jsx";
 import { adoptMapExport } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
-import { confirmAll, forgetFolder, moveStatus, textHash, answerIn, sendAnswer, ownFolder } from "../../src/next/confirmFile.js";
+import { confirmAll, forgetFolder, moveStatus, textHash, blockOf, answerIn, sendAnswer, ownFolder } from "../../src/next/confirmFile.js";
 import { json, test } from "./harness.jsx";
 
 const block = (id, text, status = "draft") => `---\nid: ${id}\nstatus: ${status}   # mine\n---\n\n${text}\n\n`;
@@ -27,6 +27,19 @@ export async function confirmChecks() {
   test("confirm: only the second status of a file moves, line endings kept",
     done.text === two.replace("id: X-2\r\nstatus: draft", "id: X-2\r\nstatus: confirmed")
     && done.text !== two);
+  const moved = async (text, id, body) => {
+    const hash = await textHash(body), out = await moveStatus(text, id, hash, "draft", "confirmed");
+    const back = await moveStatus(out.text || "", id, hash, "confirmed", "draft");
+    return !out.why && back.text === text && blockOf(out.text, id).head.includes("confirmed");
+  };
+  const one = block("X-1", "# One"), later = block("X-2", "# Two");
+  const shows = "# One\n\n```\n---\nid: X-9\n---\n```\n\nafter";
+  test("confirm: the page finds a requirement wherever the engine does",
+    await moved("\uFEFF" + one, "X-1", "# One") && await moved("\n" + one + later, "X-2", "# Two")
+    && await moved(block("X-1", shows) + later, "X-1", shows)
+    && await moved(one.replace("id: X-1\n", "owner: t\nid: X-1\n") + later, "X-1", "# One")
+    && await moved(one.replace("id: X-1", 'id: "X-1"  # main') + later, "X-1", "# One")
+    && blockOf(block("Xy1", "a") + block("X.1", "b"), "X.1").body.includes("b"));
   const kept = globalThis.window.showDirectoryPicker;
   const files = { "_map.json": "{}", "A.md": block("X-1", "# One"), "B.md": block("X-2", "# Two, edited"),
     "C.md": block("X-3", "# Three", "deprecated") };
@@ -73,6 +86,9 @@ export async function confirmChecks() {
     /^ {2}\*Answer \(\d{4}-\d\d-\d\d\):\* b\) the shop x now <!-- reqmap:apply -->$/.test(put)
     && answered === unasked.replace("b) the shop\r\n", "b) the shop\r\n" + put + "\r\n")
     && agreed.written.join() === "X-1" && files["A.md"] === unasked);
+  const bare = unasked.slice(0, unasked.indexOf("\r\n\r\n## Notes")), last = answerIn(bare, "X-1", lines, { text: "b" });
+  test("answer: taken back from the end of a file with no last line break",
+    answerIn(last.text, "X-1", lines, { line: last.line }).text === bare);
   // verifies: REQ-REVIEWUI-1198#CASE-2
   test("answer: a question that changed, or is answered, gets none",
     !!answerIn(unasked.replace("Who pays", "Who paid"), "X-1", lines, { text: "x" }).why
@@ -82,7 +98,9 @@ export async function confirmChecks() {
   test("confirm: the page names the folder it lies in, and a copy names none",
     at("/C:/Work/My%20repo/requirements/_map.html") === "C:\\Work\\My repo\\requirements"
     && at("/home/me/repo/requirements/_map.html") === "/home/me/repo/requirements"
-    && at("/C:/Users/me/Downloads/map_copy.html") === "");
+    && at("/C:/Users/me/Downloads/map_copy.html") === ""
+    && ownFolder({ protocol: "file:", host: "srv", pathname: "/share/r/requirements/_map.html" })
+      === "\\\\srv\\share\\r\\requirements");
   // verifies: REQ-REVIEWUI-1203#CASE-1
   const place = { reqs: "../scripts/reqmap.py", root: "scripts/reqmap.py" };
   test("command: whole paths where the page lies in its repository",
