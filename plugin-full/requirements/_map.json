@@ -1,6 +1,6 @@
 {
-  "engine_version": "2026-12-27.18",
-  "repo": "alxmax/requirement-manager",
+  "engine_version": "2026-12-27.19",
+  "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
       "id": "ARCH-ACVERIFY-019",
@@ -1234,7 +1234,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:51"
+          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:44"
         }
       ],
       "test_exempt": null,
@@ -1917,7 +1917,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:327"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:320"
         },
         {
           "role": "implements",
@@ -3286,7 +3286,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2940"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2992"
         },
         {
           "role": "tested-by",
@@ -3510,7 +3510,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2940"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2992"
         },
         {
           "role": "implements",
@@ -3576,7 +3576,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4242"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4294"
         },
         {
           "role": "implements",
@@ -3624,7 +3624,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4242"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4294"
         },
         {
           "role": "implements",
@@ -3682,7 +3682,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4242"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4294"
         },
         {
           "role": "implements",
@@ -4760,19 +4760,19 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3084"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3136"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3779"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3831"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3902"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3954"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4006"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4058"
         },
         {
           "role": "implements",
@@ -4848,11 +4848,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3084"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3136"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4006"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4058"
         },
         {
           "role": "tested-by",
@@ -4937,7 +4937,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3084"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3136"
         },
         {
           "role": "tested-by",
@@ -4996,7 +4996,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3779"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3831"
         },
         {
           "role": "implements",
@@ -5057,7 +5057,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3902"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3954"
         },
         {
           "role": "implements",
@@ -5115,7 +5115,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3084"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3136"
         },
         {
           "role": "implements",
@@ -5172,7 +5172,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3957"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4009"
         },
         {
           "role": "implements",
@@ -5184,7 +5184,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:185"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:178"
         }
       ],
       "test_exempt": null,
@@ -5225,11 +5225,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3105"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3157"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3122"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3174"
         },
         {
           "role": "implements",
@@ -5939,19 +5939,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:310"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:303"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:351"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:344"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:385"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:378"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:418"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:411"
         }
       ],
       "test_exempt": null,
@@ -6021,27 +6021,27 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:310"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:303"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:333"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:326"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:343"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:336"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:351"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:344"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:385"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:378"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:418"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:411"
         }
       ],
       "test_exempt": null,
@@ -6502,11 +6502,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:161"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:154"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:407"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:400"
         },
         {
           "role": "implements",
@@ -6965,15 +6965,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2768"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2820"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3329"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3381"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4044"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4096"
         },
         {
           "role": "tested-by",
@@ -7069,7 +7069,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2768"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2820"
         },
         {
           "role": "implements",
@@ -7187,7 +7187,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3329"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3381"
         },
         {
           "role": "implements",
@@ -7247,7 +7247,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4044"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4096"
         },
         {
           "role": "implements",
@@ -8785,7 +8785,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3615"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3667"
         },
         {
           "role": "tested-by",
@@ -9080,7 +9080,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3615"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3667"
         },
         {
           "role": "implements",
@@ -9132,7 +9132,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3615"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3667"
         },
         {
           "role": "implements",
@@ -9787,7 +9787,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2812"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2864"
         },
         {
           "role": "tested-by",
@@ -9875,7 +9875,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:41"
+          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:43"
         },
         {
           "role": "implements",
@@ -9929,7 +9929,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2812"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2864"
         },
         {
           "role": "implements",
@@ -10007,7 +10007,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2812"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2864"
         },
         {
           "role": "implements",
@@ -10079,7 +10079,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2812"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2864"
         },
         {
           "role": "implements",
@@ -10158,7 +10158,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:41"
+          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:43"
         }
       ],
       "test_exempt": null,
@@ -10218,7 +10218,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4386"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4438"
         },
         {
           "role": "implements",
@@ -10496,7 +10496,8 @@
         "SYS-VMODEL-107"
       ],
       "satisfied_by": [
-        "REQ-FANOUT-852"
+        "REQ-FANOUT-852",
+        "REQ-FANOUT-1214"
       ],
       "members": [
         {
@@ -10506,6 +10507,14 @@
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_author.py:2741"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2768"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:59"
         },
         {
           "role": "implements",
@@ -10575,7 +10584,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:83"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:76"
         }
       ],
       "test_exempt": null,
@@ -10603,6 +10612,67 @@
           "acceptance": "CASE-1 — constatarea numește numărul exact de copii\n  Given  trei cerințe care declară fiecare `satisfies: [REQ-P-001]`\n  When   `lint_requirement` rulează cu `children=3`\n  Then   detaliul constatării `fan-out` citește \"3 requirement(s) satisfy this one\"\n\nCASE-2 — muchiile depends_on nu alimentează niciodată numărătoarea fan-out\n  Given  un corpus în care fiecare cerință declară `depends_on` pe un hub dar niciun `satisfies:`\n  When   `lint` rulează\n  Then   hub-ul nu primește nicio constatare `fan-out`, pentru că out-degree-ul `depends_on` nu este niciodată numărat\n\nCASE-3 — o frunză cu zero copii nu este niciodată o constatare fan-out\n  Given  o cerință pe care nimeni nu declară `satisfies:` (`children=0`)\n  When   `lint_requirement` rulează\n  Then   nicio constatare `fan-out` nu apare pentru ea\n\nCASE-4 — depășirea plafonului activează constatarea\n  Given  un părinte `architecture` cu 30 de copii (la plafonul său) și altul cu 31\n  When   `lint` rulează pe fiecare\n  Then   părintele cu 30 de copii nu primește nicio constatare `fan-out` iar cel cu 31 primește una,\n         cu codul de ieșire al gate-ului neschimbat în ambele cazuri\n\nCASE-5 — un părinte subțire la un nivel declarat nu este raportat\n  Given  un părinte `architecture` cu 3 copii și un părinte `system` cu 2\n  When   `lint` rulează pe fiecare\n  Then   niciunul nu primește o constatare `fan-out`, pentru că niciun nivel declarat nu poartă un prag minim\n\nCASE-6 — o constatare fan-out nu face rularea să eșueze\n  Given  un părinte `architecture` cu 32 de copii, peste plafonul său\n  When   `lint` rulează fără `--strict`\n  Then   este afișată o constatare `fan-out` și codul de ieșire este zero\n\nCASE-7 — lint_exempt: [fan-out] suprimă constatarea\n  Given  un părinte cu 3 copii și `lint_exempt: [fan-out]` în frontmatter-ul său\n  When   `lint_requirement` rulează\n  Then   nicio constatare `fan-out` nu este raportată pentru acea cerință"
         }
       }
+    },
+    {
+      "id": "REQ-FANOUT-1214",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "Naming an oversized parent while it is still a draft",
+      "intent": "The `fan-out` check reads no draft, so a parent can collect far more children than its ceiling before anybody confirms it. That is when a split is cheapest, so `sync` says it then.",
+      "contract": [
+        "A passing `sync` prints one note per declared level that has draft parents over that level's `fan-out` ceiling.",
+        "The note gives how many such parents there are, the ceiling, and the largest parent with its child count.",
+        "A parent that is not a draft is left to the `fan-out` check.",
+        "`lint_exempt: [fan-out]` silences the note for one parent.",
+        "The note never changes the exit code, and `gate` does not print it."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — an oversized draft parent is named\n  Given  a draft `architecture` parent with 31 children\n  When   `sync` runs\n  Then   it prints one note with the parent's id, 31 and the ceiling 30, and exits zero\n\nCASE-2 — a parent at its ceiling is not named\n  Given  a draft `architecture` parent with 30 children\n  When   `sync` runs\n  Then   no such note is printed\n\nCASE-3 — a confirmed parent is left to the check\n  Given  a confirmed `architecture` parent with 31 children\n  When   the note is computed\n  Then   nothing is printed\n\nCASE-4 — an exempt parent is not named\n  Given  a draft `architecture` parent with 31 children and `lint_exempt: [fan-out]`\n  When   the note is computed\n  Then   nothing is printed\n\nCASE-5 — the gate stays quiet\n  Given  a draft `architecture` parent with 31 children\n  When   `gate` runs\n  Then   it does not print the note",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-FANOUT-052"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2768"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:59"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": "v9.7",
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 5,
+      "covered": 5,
+      "clarify": [
+        {
+          "rule": "case-monoculture",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "5 of 5 Given lines open on the same word (\"architecture\"). Do the cases cover the other kinds of input a caller can supply?",
+          "suggest": "Read the Givens in context: a repeated word need not be a repeated kind of input. Add a case from the caller's side only if a kind is missing."
+        }
+      ]
     },
     {
       "id": "ARCH-FINDINGS-010",
@@ -11857,7 +11927,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3010"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3062"
         },
         {
           "role": "implements",
@@ -11922,11 +11992,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3010"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3062"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5704"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5756"
         },
         {
           "role": "implements",
@@ -11972,7 +12042,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4745"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4797"
         },
         {
           "role": "implements",
@@ -12277,7 +12347,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:42"
+          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:44"
         },
         {
           "role": "implements",
@@ -12469,7 +12539,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:42"
+          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:44"
         },
         {
           "role": "implements",
@@ -12657,7 +12727,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2958"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3010"
         },
         {
           "role": "tested-by",
@@ -12758,7 +12828,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2958"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3010"
         },
         {
           "role": "tested-by",
@@ -12824,7 +12894,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2780"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2832"
         },
         {
           "role": "implements",
@@ -13313,7 +13383,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:152"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:145"
         },
         {
           "role": "implements",
@@ -14208,11 +14278,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:166"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:159"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:396"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:389"
         },
         {
           "role": "implements",
@@ -14865,7 +14935,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/config.py:182"
+          "loc": "plugin-full/scripts/reqmap_engine/config.py:175"
         },
         {
           "role": "implements",
@@ -15431,7 +15501,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:60"
+          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:53"
         }
       ],
       "test_exempt": null,
@@ -18376,11 +18446,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2913"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2965"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3389"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3441"
         },
         {
           "role": "tested-by",
@@ -18448,11 +18518,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:2913"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:2965"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4710"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4762"
         },
         {
           "role": "tested-by",
@@ -18523,7 +18593,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3389"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3441"
         },
         {
           "role": "tested-by",
@@ -18593,7 +18663,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:3389"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:3441"
         },
         {
           "role": "implements",
@@ -19368,7 +19438,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5216"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5268"
         },
         {
           "role": "implements",
@@ -19459,7 +19529,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4563"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4615"
         },
         {
           "role": "implements",
@@ -19516,7 +19586,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4667"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4719"
         },
         {
           "role": "implements",
@@ -19571,7 +19641,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4790"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4842"
         },
         {
           "role": "implements",
@@ -19630,7 +19700,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4827"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4879"
         },
         {
           "role": "implements",
@@ -19692,7 +19762,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4858"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4910"
         },
         {
           "role": "tested-by",
@@ -19779,7 +19849,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5104"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5156"
         },
         {
           "role": "implements",
@@ -19838,7 +19908,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4858"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4910"
         },
         {
           "role": "tested-by",
@@ -19896,7 +19966,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5262"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5314"
         },
         {
           "role": "implements",
@@ -19967,7 +20037,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5391"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5443"
         },
         {
           "role": "implements",
@@ -20011,7 +20081,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4858"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4910"
         },
         {
           "role": "implements",
@@ -22264,7 +22334,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5391"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5443"
         },
         {
           "role": "tested-by",
@@ -25722,7 +25792,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:39"
+          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:36"
         }
       ],
       "test_exempt": null,
@@ -25779,7 +25849,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5447"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5499"
         },
         {
           "role": "implements",
@@ -25851,7 +25921,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:26"
+          "loc": "plugin-full/scripts/reqmap_engine/synctail.py:22"
         }
       ],
       "test_exempt": null,
@@ -25894,15 +25964,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5450"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5502"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5636"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5688"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5724"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5776"
         },
         {
           "role": "implements",
@@ -26748,7 +26818,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:15"
+          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:17"
         },
         {
           "role": "implements",
@@ -26846,7 +26916,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:15"
+          "loc": "plugin-full/scripts/reqmap_engine/levelshape.py:17"
         },
         {
           "role": "implements",
@@ -32257,6 +32327,10 @@
       "ARCH-FANOUT-052"
     ],
     [
+      "REQ-FANOUT-1214",
+      "ARCH-FANOUT-052"
+    ],
+    [
       "ARCH-FINDINGS-010",
       "SYS-REPORT-105"
     ],
@@ -35464,7 +35538,7 @@
     },
     {
       "month": "2026-12",
-      "count": 48,
+      "count": 49,
       "first": "2026-12-03",
       "last": "2026-12-27",
       "versions": [
@@ -35515,11 +35589,20 @@
         "v9.6.0",
         "v9.6.1",
         "v9.6.2",
-        "v9.6.3"
+        "v9.6.3",
+        "v9.7.0"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.7.0",
+          "date": "2026-12-27",
+          "headline": "`sync` names a parent that holds too many requirements while it is still a draft",
+          "body": "**`sync` names a parent that holds too many requirements while it is still a draft.**\n\n- The `fan-out` check skips drafts, so a parent could pass its ceiling several times over with no word about it. `sync` now prints one note per level, with the count and the largest parent. The ceilings are the same (`system` 10, `architecture` 30), it is only a note, and `gate` does not print it (REQ-FANOUT-1214).\n- The guides say how to write a parent: what the area is for, then one obligation per child with its link. Triage counts go in `## Context`. They also say how a parent becomes confirmable, and when `layer: aggregate` fits.\n- Engine `2026-12-27.19`.",
+          "first_commit": "2026-12-27",
+          "last_commit": "2026-12-27"
+        },
         {
           "version": "v9.6.3",
           "date": "2026-12-27",
@@ -36417,15 +36500,15 @@
   },
   "health": {
     "score": 99,
-    "total": 444,
-    "scored": 405,
+    "total": 445,
+    "scored": 406,
     "healthy": 402,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 403,
-    "implemented": 396,
-    "tested": 395,
-    "drafts": 2,
+    "implemented": 397,
+    "tested": 396,
+    "drafts": 3,
     "orphans": 0,
     "untested": 2,
     "open_intent": 0,
@@ -36435,6 +36518,13 @@
     "reviewed_score": 100,
     "reviewed_total": 403,
     "unhealthy": [
+      {
+        "id": "REQ-FANOUT-1214",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
       {
         "id": "REQ-REVIEWUI-1198",
         "status": "confirmed",

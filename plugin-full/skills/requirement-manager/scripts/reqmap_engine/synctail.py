@@ -17,12 +17,8 @@ def after_passing_sync(a, ws):
     site page, and the advisories the gate never prints."""
     reqs, members = ws.reqs, ws.members
     code_root, reqs_dir = ws.code_root, ws.reqs_dir
-    # Everything derived is rebuilt in one place: there is no state of the
-    # world in which regenerating the map but not the
-    # presentation page or (in this repository) the generated integration
-    # artifacts is what the caller wanted. Each step below is a no-op when
-    # its target does not exist, and `cmd_map` has already refreshed an
-    # existing findings digest.
+    # Everything derived is rebuilt in one place. Each step is a no-op when its
+    # target does not exist; `cmd_map` already refreshed the findings digest.
     # implements: ARCH-SITE-026 — docs/architecture.html, only if it exists
     # and already carries an engine region.
     page = _site_default_target(code_root)
@@ -32,23 +28,20 @@ def after_passing_sync(a, ws):
                  refresh_only=True)
         if _file_sha(page) != before:
             _rebaseline_page(a, ws, page)
-    # Deliberately here and not in cmd_check: `gate` runs on every commit
-    # via the hook, and a corpus-shape advisory there is noise on work that
-    # is already correct. `sync` is the moment the corpus was just
-    # rewritten, which is when
-    # a newly-minted duplicate appears.  # implements: REQ-REDUNDANCY-058
+    # Deliberately here and not in cmd_check: `gate` runs on every commit via
+    # the hook, and a corpus-shape advisory there is noise on correct work.
+    if any(r["meta"].get("level") for r in reqs.values()):
+        from .levelshape import note_draft_breadth   # the level axis is opt-in
+        note_draft_breadth(reqs)
+    # implements: REQ-REDUNDANCY-058
     _dups = _redundant_groups(reqs)
     if _dups:
         print("info  {} group(s) of requirements share an identical "
               "contract ({} could be folded away) — run `reqmap.py "
               "gate --risk` to see them"
               .format(len(_dups), sum(len(g) - 1 for g in _dups)))
-    # Everything the engine can discover, named in one place at the moment
-    # the corpus was just rewritten. `sync` regenerates what is derived;
-    # until now it said nothing about what is WRONG beyond the gate, so a
-    # repo could sync for months without ever meeting `dupes`, `design`, the
-    # exemption list or the
-    # fact that its corpus is flat.  # implements: REQ-AUDIT-973
+    # What the engine can discover beyond the gate, named in one place at the
+    # moment the corpus was just rewritten.  # implements: REQ-AUDIT-973
     # The design summary is the one `cmd_map` just put in the map (the
     # workspace keeps the assembled map), not a second review of the tree.
     design = ws.map_data(code_root, with_design=True).get("design")

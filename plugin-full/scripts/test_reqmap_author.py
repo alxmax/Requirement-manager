@@ -2765,6 +2765,58 @@ class CasesFanout052(unittest.TestCase):  # tested-by: ARCH-FANOUT-052  # tested
         self.assertEqual(fs, [])
 
 
+class DraftBreadth(unittest.TestCase):  # tested-by: ARCH-FANOUT-052  # tested-by: REQ-FANOUT-1214
+    """`sync` names a draft parent over its ceiling; the lint reads no draft."""
+    def _reqs(self, n, status="draft", **meta):
+        reqs = {"ARCH-P-001": {"meta": dict(meta, status=status, level="architecture")}}
+        for i in range(n):
+            reqs["REQ-C-%03d" % i] = {"meta": {"status": "draft", "level": "code",
+                                               "satisfies": ["ARCH-P-001"]}}
+        return reqs
+
+    def _note(self, reqs):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            R.note_draft_breadth(reqs)
+        return buf.getvalue()
+
+    def _run(self, n, verb):
+        with tempfile.TemporaryDirectory() as d:
+            rd = os.path.join(d, "requirements")
+            os.mkdir(rd)
+            for rid, r in self._reqs(n).items():
+                up = "satisfies: [ARCH-P-001]\n" if "satisfies" in r["meta"] else ""
+                with open(os.path.join(rd, rid + ".md"), "w", encoding="utf-8") as fh:
+                    fh.write("---\nid: {}\nstatus: draft\nlevel: {}\nlayer: feature\n"
+                             "owner: A\n{}---\n\n# {}\n\n## Description\n- It does {}.\n"
+                             .format(rid, r["meta"]["level"], up, rid, rid))
+            p = subprocess.run([sys.executable, "-X", "utf8", os.path.abspath(R.__file__),
+                                verb, "--reqs", rd, "--code", d], cwd=d,
+                               capture_output=True, text=True, encoding="utf-8")
+        return p.returncode, p.stdout
+
+    def test_sync_names_an_oversized_draft_parent(self):  # verifies: REQ-FANOUT-1214#CASE-1
+        code, out = self._run(31, "sync")
+        self.assertEqual(code, 0, out)
+        self.assertIn("hold more than 30 children (largest: ARCH-P-001, 31)", out)
+        self.assertEqual(out.count("children (largest"), 1)
+
+    def test_sync_is_silent_at_the_ceiling(self):  # verifies: REQ-FANOUT-1214#CASE-2
+        code, out = self._run(30, "sync")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("children (largest", out)
+
+    def test_a_confirmed_parent_is_left_to_the_lint(self):  # verifies: REQ-FANOUT-1214#CASE-3
+        self.assertEqual(self._note(self._reqs(31, "confirmed")), "")
+
+    def test_an_exempt_parent_is_not_named(self):  # verifies: REQ-FANOUT-1214#CASE-4
+        self.assertIn("ARCH-P-001", self._note(self._reqs(31)))
+        self.assertEqual(self._note(self._reqs(31, lint_exempt=["fan-out"])), "")
+
+    def test_gate_does_not_print_the_note(self):  # verifies: REQ-FANOUT-1214#CASE-5
+        self.assertNotIn("children (largest", self._run(31, "gate")[1])
+
+
 class CasesDecompose050(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # tested-by: REQ-DECOMPOSE-837
     def test_no_invocation_site_passes_decompose(self):  # verifies: REQ-DECOMPOSE-837#CASE-3
         repo_root = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "..", "..")
