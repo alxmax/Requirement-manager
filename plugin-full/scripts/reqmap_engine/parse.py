@@ -17,7 +17,7 @@ def _scalar_value(v):  # implements: ARCH-PARSE-001
         end = v.find(v[0], 1)
         if end != -1:
             return v[1:end]                       # quoted: inner '#' is data
-    return re.split(r'(?:^|\s)#', v, 1)[0].strip()
+    return re.split(r'(?:^|\s)#', v, maxsplit=1)[0].strip()
 
 
 
@@ -25,8 +25,6 @@ def _scalar_value(v):  # implements: ARCH-PARSE-001
 # one item of an inline list: a comma or a `]` inside a quoted item ends nothing
 _LIST_ITEM_RE = re.compile(r"""\s*(?:"[^"]*"|'[^']*')[^,\]]*|[^,\]]+""")
 _LIST_RE = re.compile(r"\[(?:,|" + _LIST_ITEM_RE.pattern + ")*")
-# fields every reader takes as one word; a list there is kept as its own text
-_SCALAR_KEYS = ("status", "layer", "level", "form", "priority", "milestone", "area")
 
 
 def _parse_meta_lines(lines):
@@ -164,9 +162,6 @@ def load_requirements(reqs_dir):
             if _i == 0 and _blk.lstrip().startswith("---"):
                 _blk = _blk.lstrip()   # a blank first line hides no frontmatter
             meta, body = parse_frontmatter(_blk)
-            for k in _SCALAR_KEYS:
-                if isinstance(meta.get(k), list):   # RM002 then names it
-                    meta[k] = "[" + ", ".join(meta[k]) + "]" if meta[k] else ""
             # only the FIRST block may fall back to the filename; a
             # later block without an explicit id is a malformed block,
             # not a second requirement named after the file. A file
@@ -192,9 +187,5 @@ def load_requirements(reqs_dir):
                                  rid, name,
                                  os.path.basename(reqs[rid]["path"])))
                 continue
-            # a list where one value belongs: as text, RM002 can name it
-            meta.update((k, ", ".join(meta[k])) for k in (
-                "status", "layer", "level", "form", "area", "priority")
-                if isinstance(meta.get(k), list))
             reqs[rid] = Requirement(meta=meta, body=body, path=path, block=_i)
     return reqs

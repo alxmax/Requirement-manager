@@ -1174,7 +1174,7 @@ class ListWhereOneValueBelongs(unittest.TestCase):  # tested-by: ARCH-PARSE-001,
                     R.cmd_map(R.Workspace.load(d, d), d)
                     R.cmd_next(R.Workspace.load(d, d), False)
                 self.assertEqual(code, rc, buf.getvalue())
-                self.assertEqual(bool(code), "invalid {} 'one, two'".format(key) in buf.getvalue())
+                self.assertEqual(bool(code), "invalid {} '[one, two]'".format(key) in buf.getvalue())
 
 
 class GateMapFreshness(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: REQ-MAP-871
