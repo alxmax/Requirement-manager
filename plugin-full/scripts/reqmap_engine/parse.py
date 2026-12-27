@@ -22,8 +22,11 @@ def _scalar_value(v):  # implements: ARCH-PARSE-001
 
 
 
-# one item of an inline list: a comma inside a quoted item splits nothing
-_LIST_ITEM_RE = re.compile(r"""\s*(?:"[^"]*"|'[^']*')[^,]*|[^,]+""")
+# one item of an inline list: a comma or a `]` inside a quoted item ends nothing
+_LIST_ITEM_RE = re.compile(r"""\s*(?:"[^"]*"|'[^']*')[^,\]]*|[^,\]]+""")
+_LIST_RE = re.compile(r"\[(?:,|" + _LIST_ITEM_RE.pattern + ")*")
+# fields every reader takes as one word; a list there is kept as its own text
+_SCALAR_KEYS = ("status", "layer", "level", "form", "priority", "milestone", "area")
 
 
 def _parse_meta_lines(lines):
@@ -44,15 +47,17 @@ def _parse_meta_lines(lines):
         if v.startswith("["):
             # inline list; tolerate a missing `]` (lenient) — a '#' inside
             # the brackets is data, a '#' after the close is a comment
-            inner = v[1:v.index("]")] if "]" in v else v[1:]
+            inner = _LIST_RE.match(v).group()[1:]
             meta[k] = [x for x in (_scalar_value(m.group())
                                    for m in _LIST_ITEM_RE.finditer(inner)) if x]
-        elif not v:
-            # block-style list: consume following indented `- item` lines.
+        elif not v or v.startswith("#"):
+            # block-style list: consume following indented `- item` lines,
+            # past the blank and comment lines between them.
             # No items -> keep the empty scalar (e.g. an unset superseded_by).
             items = []
-            while i < len(lines) and lines[i].lstrip().startswith("- "):
-                items.append(_scalar_value(lines[i].lstrip()[2:]))
+            while i < len(lines) and re.match(r"\s*(?:- |#|$)", lines[i]):
+                if lines[i].lstrip().startswith("- "):
+                    items.append(_scalar_value(lines[i].lstrip()[2:]))
                 i += 1
             meta[k] = [x for x in items if x] if items else ""
         else:
@@ -109,8 +114,7 @@ def split_requirement_blocks(text):  # implements: REQ-MODULEFILE-056
         masked.append(" " * end + line[end:] if fence or marker else line)
     starts = [m.start() for m in _REQ_BLOCK_RE.finditer(text if fence else "".join(masked))]
     if not starts:
-        bare = text.lstrip()   # a blank first line hides no frontmatter
-        return [bare if bare.startswith("---") else text]
+        return [text]
     return ([text[:starts[0]]] if text[:starts[0]].strip() else []) + [
         text[a:b] for a, b in zip(starts, starts[1:] + [None])]
 
@@ -151,7 +155,12 @@ def load_requirements(reqs_dir):
                          "{!r}: {}".format(name, exc))
             continue
         for _i, _blk in enumerate(split_requirement_blocks(text)):
+            if _i == 0 and _blk.lstrip().startswith("---"):
+                _blk = _blk.lstrip()   # a blank first line hides no frontmatter
             meta, body = parse_frontmatter(_blk)
+            for k in _SCALAR_KEYS:
+                if isinstance(meta.get(k), list):   # RM002 then names it
+                    meta[k] = "[" + ", ".join(meta[k]) + "]" if meta[k] else ""
             # only the FIRST block may fall back to the filename; a
             # later block without an explicit id is a malformed block,
             # not a second requirement named after the file. A file

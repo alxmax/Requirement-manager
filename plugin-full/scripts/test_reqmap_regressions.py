@@ -7,6 +7,7 @@ Part of the `test_reqmap` suite — run it through the aggregator
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -149,10 +150,49 @@ class ParseRegressions(_Dir):  # tested-by: REQ-PARSE-891, REQ-MODULEFILE-056 @u
             "---\ntags: [\"a, b\", 'c', d's, e]\n---\n")
         self.assertEqual(["a, b", "c", "d's", "e"], meta["tags"])
 
+    def test_a_bracket_inside_a_quoted_item_ends_no_list(self):
+        for text, want in (('["a [x]", b]  # c]', ["a [x]", "b"]),
+                           ("[d's, b] # it's [x]", ["d's", "b"]),
+                           ("['a]', b", ["a]", "b"])):
+            meta, _ = R.parse_frontmatter("---\ntags: " + text + "\n---\n")
+            self.assertEqual(want, meta["tags"], text)
+
+    def test_a_comment_or_a_blank_line_loses_no_list_item(self):
+        for text in (":  # upstream\n  - A-1\n  - B-2", ":\n  # why\n  - A-1\n  - B-2",
+                     ":\n  - A-1\n\n  # and\n  - B-2"):
+            meta, _ = R.parse_frontmatter(
+                "---\ndepends_on" + text + "\nowner: x\n---\n")
+            self.assertEqual((["A-1", "B-2"], "x"),
+                             (meta["depends_on"], meta["owner"]), text)
+
+    def test_a_list_in_a_one_word_field_is_named_not_crashed_on(self):
+        for key in ("status", "layer", "level", "form", "priority", "milestone", "area"):
+            text = _spec("REQ-A-001", ["`f` runs."])
+            text = re.sub(r"(?m)^%s:.*\n" % key, "", text)
+            _write(self.at("requirements", "REQ-A-001.md"), text.replace(
+                "id: REQ-A-001\n", "id: REQ-A-001\n%s: [bus, x]\n" % key, 1))
+            ws = R.Workspace.load(self.at("requirements"), self.d)
+            self.assertEqual("[bus, x]", ws.reqs["REQ-A-001"]["meta"][key])
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                R.cmd_check(ws, False)
+                self.assertEqual(0, R.cmd_next(ws))
+                R.cmd_show(ws, "REQ-A-001")
+            if key in ("status", "layer", "level", "form"):
+                self.assertIn("invalid %s '[bus, x]'" % key, buf.getvalue())
+
     def test_a_blank_first_line_hides_no_requirement(self):
         text = _spec("REQ-A-001", ["`f` runs."]).replace("id: REQ-A-001\n", "")
-        _write(self.at("REQ-A-001.md"), "\n\n" + text)
-        self.assertIn("REQ-A-001", R.load_requirements(self.d))
+        for tail in ("", "\n" + _spec("REQ-A-002", ["`g` runs."])):
+            _write(self.at("REQ-A-001.md"), "\n\n" + text + tail)
+            self.assertIn("REQ-A-001", R.load_requirements(self.d))
+
+    def test_a_status_after_a_blank_first_line_is_written(self):
+        # tested-by: REQ-PROMOTE-894 @unit
+        _write(self.at("REQ-A-001.md"), "\n" + _spec("REQ-A-001", ["`f` runs."]))
+        r = R.load_requirements(self.d)["REQ-A-001"]
+        self.assertTrue(R._write_frontmatter_status(r, "draft"))
+        self.assertEqual("draft", R.load_requirements(self.d)["REQ-A-001"]["meta"]["status"])
 
     def test_a_text_source_is_named_from_the_code_root(self):
         # tested-by: REQ-CUSTOMTRACE-1113 @unit

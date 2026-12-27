@@ -129,9 +129,9 @@ def _set_frontmatter_status(text, value):
     comment. Returns (new_text, n_replaced); n=0 when there is no
     frontmatter or no status line."""
     body = text.lstrip("﻿")  # drop a BOM if present (rewritten without it)
-    if not body.startswith("---"):
+    if not body.lstrip().startswith("---"):
         return text, 0
-    end = body.find("\n---", 3)
+    end = body.find("\n---", body.find("---") + 3)
     if end == -1:
         return text, 0
     # only the frontmatter block, never the body
