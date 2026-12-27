@@ -3042,6 +3042,22 @@ class ShippedHistory(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by
         self.assertEqual("The breaking rename of every verb",
                          next(e for e in row["entries"] if e["version"] == "v2.0.0")["headline"])
 
+    def test_two_releases_of_one_day_keep_their_order(self):  # verifies: REQ-HISTORY-1003#CASE-4
+        # Sorted as text, `v2.10.0` came before a `v2.9.0` of the same day.
+        row = R.history.by_month(R.history.parse_changelog(
+            "## v2.10.0 - 2026-07-02\n\n**Ten.**\n\n## v2.9.0 - 2026-07-02\n\n**Nine.**\n"))[0]
+        self.assertEqual(["v2.10.0", "v2.9.0"], [e["version"] for e in row["entries"]])
+        self.assertEqual(["v2.9.0", "v2.10.0"], row["versions"])
+
+    def test_an_impossible_date_inside_a_span_is_not_a_crash(self):
+        entries = [{"version": "v1.1.0", "date": "2026-03-10", "headline": "b"},
+                   {"version": "v1.0.5", "date": "2026-02-31", "headline": "typo"}]
+        with mock.patch.object(R.history, "_git",
+                               return_value="2026-03-10\ttag: v1.1.0\n2026-02-01\t"):
+            got = R.history.release_spans(entries, ".")
+        self.assertEqual(("2026-02-01", "2026-03-10"),
+                         (got[0]["first_commit"], got[0]["last_commit"]))
+
     def test_each_entry_carries_its_whole_body(self):  # verifies: REQ-HISTORY-1003#CASE-6
         # The headline names a release; the body says what shipped in it. The month
         # note unfolds the body, so it must arrive whole: sections, nested bullets and

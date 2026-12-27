@@ -17,6 +17,7 @@ import re
 from datetime import date, timedelta
 
 from .git import _git
+from .targets import _is_date
 
 # Three spellings of one dated release heading, because a CHANGELOG is
 # written in the convention its ecosystem uses and a parser that knows one
@@ -254,6 +255,7 @@ def _clip_spans(entries):  # implements: REQ-HISTORY-1003
         inside = [
             other["date"] for other in entries
             if other is not entry and first < other.get("date", "") < last
+            and _is_date(other["date"])   # `2026-02-31` has no day after
         ]
         if not inside:
             continue
@@ -291,7 +293,9 @@ def by_month(entries):  # implements: REQ-HISTORY-1003
     `release_spans` ran, `first_commit` and `last_commit`, newest
     first."""
     months = {}
-    for e in sorted(entries, key=lambda x: (x["date"], x["version"])):
+    # by number: as text `v2.10.0` sorts before a `v2.9.0` of the same day
+    for e in sorted(reversed(entries),
+                    key=lambda x: (x["date"], _weight(x["version"])[1])):
         key = e["date"][:7]
         row = months.setdefault(key, {
             "month": key, "count": 0, "first": e["date"],
