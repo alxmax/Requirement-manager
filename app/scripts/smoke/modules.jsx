@@ -16,6 +16,7 @@ import { DE } from "../../src/lib/i18n.de.js";
 import { ProblemsView } from "../../src/views/ProblemsView.jsx";
 import { QuestionsView } from "../../src/views/QuestionsView.jsx";
 import { ModuleGroups } from "../../src/views/problems/ModuleGroups.jsx";
+import { measured } from "../../src/views/problems/BugChart.jsx";
 import { QuestionChart } from "../../src/views/report/QuestionChart.jsx";
 import { json, noop, test } from "./harness.jsx";
 
@@ -176,6 +177,13 @@ test("phone: the tab bar wraps and the top bar gives way",
   narrow.includes(".tabbar, .tab-legend { flex-wrap: wrap; }")
     && /\.search \{[^}]*min-width: 0/.test(narrow)
     && phone.includes(".brand .wm, .repo { display: none; }"));
+// verifies: REQ-VIEWER-1168#CASE-2
+test("phone: a long word breaks in a Report table and in a requirement's code",
+  /\.rep-table td \{[^}]*overflow-wrap: anywhere/.test(phone)
+    && /\.spec code \{[^}]*overflow-wrap: anywhere/.test(css));
+// verifies: REQ-VIEWER-1168#CASE-3
+test("chart: a chart measured while it is hidden keeps its width",
+  measured(560, 0) === 560 && measured(560, 312.4) === 312);
 const drawn = renderToString(<QuestionChart
   split={[{ prio: "low", confirmed: 151, other: 23 }]} />);
 const bars = [...drawn.matchAll(/<rect x="([\d.]+)" y="\d+" width="([\d.]+)"/g)]
