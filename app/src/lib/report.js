@@ -11,6 +11,7 @@ import {
 import { openQuestions, isAuditFinding, auditKind } from "./tree.js";
 import { isFix } from "./bugStats.js";
 import { danglingTags } from "./gateLines.js";
+import { unstressed } from "./exportRows.js";
 import { ENFORCED } from "../views/SpecDoc.jsx";
 import {
   computeQuestions, questionTabs, priorityOf,
@@ -20,8 +21,7 @@ const PRIO_RANK = { high: 0, medium: 1, low: 2 };
 const BUG_PRIOS = ["P0", "P1", "P2", "P3", "P4"];
 const has = (r, role) => (r.members || []).some((m) => m.role === role);
 const brief = (r) => ({ id: r.id, title: r.title, status: r.status });
-const firstLine = (s) => String(s).split("\n")[0]
-  .replace(/^[*_ ]+|[*_ ]+$/g, "").trim();
+const firstLine = (s) => unstressed(String(s).split("\n")[0]).trim();
 
 /** Requirements that are held to carry code: live, and not a `need` or an
  * `aggregate` (those are covered by their links, not by tags). */
@@ -106,7 +106,7 @@ function recommend(c) {
   add(c.questions.high,
     "High questions are open: answer each in its requirement's Description "
     + "or Cases");
-  add(c.findings.filter((f) => /bug|not implemented|unimplemented/
+  add(c.findings.filter((f) => /bug|not implemented|unimplemented|missing code/
     .test(f.kind)).reduce((n, f) => n + f.n, 0),
     "audit findings say the code does not do what a clause says: confirm "
     + "each with a reproduction, then fix it or file a bug");
@@ -145,7 +145,7 @@ function recommend(c) {
 /** The findings an audit wrote into Verify intent, by kind, each with the
  * requirements behind it, most frequent kind first. */
 function auditFindings() {
-  const kinds = {};
+  const kinds = Object.create(null);   // a kind is an author's word
   REQUIREMENTS.forEach((r) => {
     if (r.status === "deprecated") return;
     openQuestions(r).filter(isAuditFinding).forEach((q) => {

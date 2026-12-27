@@ -11,16 +11,24 @@ const EMPHASIS = [
   /(?<![\p{L}\p{N}_])_(?=[^\s_])([^\n]*?[^\s_])_(?![\p{L}\p{N}_])/gu,
 ];
 
-/** Markdown and wiki links reduced to the words a cell shows. What a code span
- * holds is taken out first and put back as written. */
-export function plain(s) {
+/** `s` through `edit`, its code spans taken out first and put back by `put`. */
+function aroundCode(s, edit, put) {
   const code = [];
-  const prose = String(s ?? "")
-    .replace(/`([^`]+)`/g, (_m, span) => `\u0000${code.push(span) - 1}\u0000`)
+  return edit(String(s ?? "").replace(/`([^`]+)`/g,
+    (_m, span) => `\u0000${code.push(span) - 1}\u0000`))
+    .replace(/\u0000(\d+)\u0000/g, (_m, i) => put(code[i]));
+}
+const calm = (s) => EMPHASIS.reduce((text, re) => text.replace(re, "$1"), s);
+
+/** `s` with its paired emphasis marks dropped, its code spans as written. */
+export const unstressed = (s) => aroundCode(s, calm, (span) => `\`${span}\``);
+
+/** Markdown and wiki links reduced to the words a cell shows. A code span
+ * keeps what it holds. */
+export function plain(s) {
+  return aroundCode(s, (text) => calm(text
     .replace(/\[\[([^\]]+)\]\]/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
-  return EMPHASIS.reduce((text, re) => text.replace(re, "$1"), prose)
-    .replace(/\u0000(\d+)\u0000/g, (_m, i) => code[i])
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")), (span) => span)
     .replace(/\s+\n/g, "\n")
     .trim();
 }

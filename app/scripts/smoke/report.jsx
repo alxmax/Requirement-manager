@@ -111,6 +111,13 @@ test("report: the top questions come in priority order and stop at ten",
       === "R-HUB-HIGH,R-LEAF-HIGH,R-DRAFT-HIGH"
     && top.slice(3).every((q) => q.prio === "low"));
 
+// verifies: REQ-VIEWER-1139#CASE-5
+adoptMapExport({ nodes: [node("R-A", { verify: ["**Why** is `a*b*` 5 s?"] }),
+  node("R-B", { verify: ["*Which limit?* The lower_one.\n  a) 5 s"] })] });
+test("report: a top question reads as text, with no stray emphasis mark",
+  computeReport().top.map((q) => q.text).join("|")
+    === "Why is `a*b*` 5 s?|Which limit? The lower_one.");
+
 // verifies: REQ-VIEWER-1139#CASE-6
 adoptMapExport({ nodes: [
   node("R-NOCODE-001"), node("R-NOTEST-002", { members: [IMPL] })] });
@@ -132,6 +139,14 @@ test("report: an audit finding is not a question",
   vf.length === 1 && vf[0].kind === "bug" && vf[0].ids.join() === "R-AUD-001"
     && personQs.length === 1 && personQs[0].questions.length === 1
     && /unit/.test(personQs[0].questions[0]));
+
+// verifies: REQ-VIEWER-1145#CASE-1
+adoptMapExport({ nodes: [node("R-AUD-002", { members: [IMPL, TEST], verify: [
+  "Observed (audit, missing code): a", "Observed (audit, constructor): b"] })] });
+test("report: any word is a kind, and missing code has its recommendation",
+  computeReport().findings.map((f) => f.kind).join() === "constructor,missing code"
+    && computeReport().recommendations.some((r) => r.n === 1
+      && /does not do what a clause says/.test(r.text)));
 
 // verifies: REQ-VIEWER-1145#CASE-2
 const TRACE = { coverage: { code_files: 4, tagged_files: 2,
