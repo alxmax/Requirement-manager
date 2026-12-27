@@ -3132,6 +3132,18 @@ class ShippedHistory(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by
         self.assertEqual(["v2.10.0", "v2.9.0"], [e["version"] for e in row["entries"]])
         self.assertEqual(["v2.9.0", "v2.10.0"], row["versions"])
 
+    def test_a_heading_inside_a_code_fence_is_text(self):
+        # verifies: REQ-HISTORY-1003#CASE-1  # verifies: REQ-HISTORY-1003#CASE-6
+        log = ("## v1.0.0 - 2026-01-01\n\n**One.**\n\n```md\n## v9.9.9 - 2026-01-02\n```\n"
+               "\nAfter it.\n\n## v0.9.0 - 2025-12-01\n\n**Nine.**\n")
+        got = R.history.parse_changelog(log)
+        self.assertEqual(["v1.0.0", "v0.9.0"], [e["version"] for e in got])
+        self.assertTrue(got[0]["body"].endswith("## v9.9.9 - 2026-01-02\n```\n\nAfter it."))
+        self.assertEqual(got[0]["body"], R.history.entry_body(log, "v1.0.0"))
+        # three backticks around a word open no fence
+        inline = "```x``` it is\n\n## v2.0.0 - 2026-02-01\n\n```\ncode\n```\n"
+        self.assertEqual(1, len(R.history.parse_changelog(inline)))
+
     def test_an_impossible_date_inside_a_span_is_not_a_crash(self):
         entries = [{"version": "v1.1.0", "date": "2026-03-10", "headline": "b"},
                    {"version": "v1.0.5", "date": "2026-02-31", "headline": "typo"}]

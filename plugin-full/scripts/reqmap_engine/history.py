@@ -98,6 +98,13 @@ def _weight(version):  # implements: REQ-HISTORY-1003
     return (rank, parts)
 
 
+def _unfenced(text):  # implements: REQ-HISTORY-1003
+    """`text` with each `##` inside a code fence blanked, at equal length: a
+    quoted heading is an example, not a release."""
+    return re.sub(r"^(```|~~~)[^`\n]*\n.*?^\1", lambda m: re.sub(
+        r"^##", "  ", m.group(), flags=re.M), text, flags=re.M | re.S)
+
+
 def parse_changelog(text):  # implements: REQ-HISTORY-1003
     """[{version, date, headline, body}] newest first. Pure.
 
