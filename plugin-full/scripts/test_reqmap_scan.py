@@ -21,6 +21,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reqmap as R
+from reqmap_engine import memberspans
 
 
 from test_reqmap_common import (  # noqa: F401  (fixtures used across the parts)
@@ -556,6 +557,21 @@ class PyFacts(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-by
     def test_syntax_error_yields_empty_facts(self):
         self.assertEqual(R._py_facts("def ("),
                          {"signatures": [], "docstrings": {}, "imports": []})
+
+    def test_a_file_too_deep_to_parse_yields_empty_facts(self):
+        # tested-by: REQ-CANDIDATES-826 @unit
+        deep = "x = " + "1+" * 60000 + "1\n"
+        with mock.patch("ast.parse", side_effect=RecursionError):
+            self.assertEqual([], R._py_facts(deep)["signatures"])
+            self.assertIsNone(memberspans._py_spans_text(deep))
+
+    def test_a_byte_order_mark_hides_nothing(self):
+        # tested-by: REQ-CANDIDATES-826 @unit
+        facts = R._py_facts("\ufeff'Doc.'\ndef f(a):\n    pass\n")
+        self.assertEqual((["def f(a)"], "Doc."),
+                         (facts["signatures"], facts["docstrings"]["module"]))
+        self.assertEqual("Doc.", R.candidates._js_facts("\ufeff/** Doc. */")
+                         ["docstrings"]["module"])
 
     def test_whitespace_only_module_docstring_degrades_to_empty(self):  # bug: py-facts-whitespace-docstring-indexerror
         facts = R._py_facts('"""\n   \n"""\ndef f():\n    pass\n')

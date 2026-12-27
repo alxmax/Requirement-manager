@@ -103,6 +103,23 @@ class DesignRegressions(unittest.TestCase):  # tested-by: REQ-DESIGN-955 @unit
                                       D._brace_fns(D._design_mask(cpp))])
         self.assertNotIn("{", D._design_mask("x = '{ a'; y = 'b {'"))
 
+    def test_a_long_list_without_spaces_is_read_in_linear_time(self):
+        from reqmap_engine import design_brace as D
+        import time
+        start = time.perf_counter()
+        D._brace_fns("x = [" + ",".join("id%d" % i for i in range(12000)) + "]\n")
+        self.assertLess(time.perf_counter() - start, 3)
+
+    def test_a_python_file_with_a_byte_order_mark_is_read(self):
+        # tested-by: REQ-DESIGN-952 @integration
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "requirements"))
+            with open(os.path.join(d, "a.py"), "wb") as f:
+                f.write(b"\xef\xbb\xbfdef f():\n    return 1\n")
+            out = subprocess.run([sys.executable, "-X", "utf8", R.__file__, "ask", "--design"],
+                                 cwd=d, capture_output=True, encoding="utf-8", timeout=120)
+        self.assertNotIn("did not parse", out.stdout)
+
     def test_two_recursive_methods_that_differ_are_two_bodies(self):
         from reqmap_engine import design_brace as D
         src = ("class A {\n  int go(int n) { if (n) { x(); } return go(1); }\n}\n"

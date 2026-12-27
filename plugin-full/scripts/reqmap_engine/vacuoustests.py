@@ -95,7 +95,7 @@ def vacuous_tests(code_root, ac_cover):  # implements: REQ-TESTGAPS-1146
         try:
             with open(os.path.join(code_root, fp), encoding="utf-8-sig") as fh:
                 tree = ast.parse(fh.read())
-        except (OSError, SyntaxError, ValueError):
+        except (OSError, SyntaxError, ValueError, RecursionError, MemoryError):
             continue
         fns = [n for n in ast.walk(tree)
                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]

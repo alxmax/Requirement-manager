@@ -102,7 +102,7 @@ def _py_signals(src):
     unparseable file: the regex signals still apply."""
     try:
         tree = ast.parse(src)
-    except (SyntaxError, ValueError):
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
     out = []
     for fn in ast.walk(tree):

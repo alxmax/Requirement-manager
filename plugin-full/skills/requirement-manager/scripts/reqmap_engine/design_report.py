@@ -47,7 +47,7 @@ def _design_findings(code_root, reqs_dir=None):  # implements: REQ-DESIGN-952
         if not rel.lower().endswith(DESIGN_EXTS) or _is_test_path(rel, fp):
             continue
         try:
-            with open(fp, encoding="utf-8", errors="ignore") as f:
+            with open(fp, encoding="utf-8-sig", errors="ignore") as f:
                 src = f.read()
         except OSError:
             continue

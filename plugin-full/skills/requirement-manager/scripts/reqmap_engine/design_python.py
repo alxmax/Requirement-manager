@@ -100,7 +100,7 @@ def _python_findings(rel, src):
     """The four pillars for one Python file; None when it does not parse."""
     try:
         tree = ast.parse(src)
-    except (SyntaxError, ValueError):
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
     out, fns, classes = _python_records(rel, tree)
     out += shape_findings(rel, fns, classes)

@@ -13,7 +13,7 @@ _BRACE_FUNC_RE = re.compile(
     r"(?<![\w.])(?:(?:async|static|public|private|protected|export|default|"
     r"override|virtual|inline|constexpr|extern|final|abstract|unsafe|"
     r"pub(?:\([^)]*\))?|func|fn|fun|function|def)\s+)*"
-    r"(?:[A-Za-z_][\w:<>\[\],*&?]*\s+[*&]*)?([A-Za-z_]\w*)\s*"
+    r"(?:[A-Za-z_][\w:<>\[\],*&?]{0,120}\s+[*&]*)?([A-Za-z_]\w*)\s*"
     r"(?:<[^>()]*>)?\s*"
     r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)"
     r"\s*(?:->\s*[\w:<>\[\],*&?.]+|:\s*[\w:<>\[\],*&?.|]+|"
