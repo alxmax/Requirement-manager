@@ -1183,6 +1183,8 @@ class Next(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: REQ-NEX
         self.assertIn("1 confirmed", out)
         self.assertIn("1 tested", out)
         self.assertIn("1 unreviewed", out)
+        reqs["REQ-BAZ-003"] = self._req("baseline")   # the Drafts bucket holds it too
+        self.assertIn("2 unreviewed", self._next(reqs, members)[1])
 
     def test_untested_confirmed_lands_in_needs_tests(self):  # verifies: REQ-NEXT-883#CASE-1  # verifies: REQ-NEXT-885#CASE-4  # verifies: ARCH-NEXT-013#CASE-2
         reqs = {"CORE-FOO-001": self._req("confirmed")}
@@ -1223,19 +1225,27 @@ class Next(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: REQ-NEX
         members = {rid: [("implements", "x.py", 1)] for rid in reqs}  # untested
         _, out = self._next(reqs, members)
         self.assertLess(out.index("ZZZ-HIGH-002"), out.index("AAA-LOW-001"))
+        # and a requirement that names no priority comes after the lowest one
+        for low in ("could-have", "wont-have"):
+            reqs = {"AAA-NONE-001": self._req("draft"),
+                    "ZZZ-LOW-002": self._req("draft", extra="priority: " + low)}
+            _, out = self._next(reqs, {})
+            self.assertLess(out.index("ZZZ-LOW-002"), out.index("AAA-NONE-001"), low)
 
     def test_review_flagged_drafts_ordered_first(self):  # verifies: REQ-NEXT-885#CASE-3
         reqs = {"DRAFT-A-001": self._req("draft", "risk: 0"),
                 "DRAFT-B-002": self._req("draft", "risk: 2")}  # REVIEW
         _, out = self._next(reqs, {})
         self.assertLess(out.index("DRAFT-B-002"), out.index("DRAFT-A-001"))  # high-risk first
-        self.assertIn("[REVIEW]", out)
+        self.assertIn("DRAFT-B-002  [REVIEW]", out)
+        self.assertEqual(1, out.count("[REVIEW]"))
 
     def test_top_n_truncates_and_all_expands(self):  # verifies: REQ-NEXT-886#CASE-1  # verifies: REQ-NEXT-886#CASE-2  # verifies: REQ-NEXT-886#CASE-3
         reqs = {"DRAFT-{}-00{}".format(c, i): self._req("draft")
                 for i, c in enumerate("ABCDE", 1)}            # 5 drafts > top_n=3
         _, out = self._next(reqs, {})
-        self.assertIn("more — run `reqmap.py gate --risk --all`", out)
+        self.assertIn("... 2 more — run `reqmap.py gate --risk --all`", out)
+        self.assertEqual(3, sum(rid in out for rid in reqs))
         _, out_all = self._next(reqs, {}, show_all=True)
         self.assertNotIn("more — run", out_all)
         for rid in reqs:
@@ -3605,6 +3615,10 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
             _write(os.path.join(d, "docs", "adr", "0001-x.md"), "# ADR\n")
             _write(os.path.join(d, ".github", "ISSUE_TEMPLATE", "bug.yml"), "name: bug\n")
             _write(os.path.join(d, ".github", "PULL_REQUEST_TEMPLATE.md"), "# PR\n")
+            # GitHub's other spellings, which a case-sensitive match listed as code
+            _write(os.path.join(d, "docs", "pull_request_template.md"), "# PR\n")
+            _write(os.path.join(d, ".github", "PULL_REQUEST_TEMPLATE", "fix.md"), "# PR\n")
+            _write(os.path.join(d, "docs", "dependabot.yaml"), "version: 2\n")
             _write(os.path.join(d, "SECURITY.md"), "# policy\n")
             _write(os.path.join(d, ".github", "dependabot.yml"), "version: 2\n")
             self.assertEqual(R._scan_untagged(d, rq), ["a.py"])
@@ -3615,10 +3629,6 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
                 "REQ-A-002": {"meta": {"id": "REQ-A-002", "satisfies": ["ARCH-A-001"]}, "body": body}}
         buf = io.StringIO()
         with redirect_stdout(buf):
-            # GitHub's other spellings, which a case-sensitive match listed as code
-            _write(os.path.join(d, "docs", "pull_request_template.md"), "# PR\n")
-            _write(os.path.join(d, ".github", "PULL_REQUEST_TEMPLATE", "fix.md"), "# PR\n")
-            _write(os.path.join(d, "docs", "dependabot.yaml"), "version: 2\n")
             R.cmd_similar(reqs, 0.35, {})
         out = buf.getvalue()
         self.assertIn("skipped 1 pair(s) linked by tested-by or satisfies", out)
@@ -4281,8 +4291,14 @@ class ExemptYetTested(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1202 @unit
         reqs = {k: {"meta": dict(meta), "body": ""} for k in ("REQ-A-1", "REQ-B-1", "REQ-C-1")}
         reqs["REQ-C-1"]["meta"]["status"] = "deprecated"
         test = [("implements", "a.py", 1), ("tested-by", "t.py", 1)]
-        self.assertEqual(tested_exemptions(
-            reqs, {"REQ-A-1": test, "REQ-B-1": test[:1], "REQ-C-1": test}), [("REQ-A-1", 1)])
+        members = {"REQ-A-1": test, "REQ-B-1": test[:1], "REQ-C-1": test}
+        self.assertEqual(tested_exemptions(reqs, members), [("REQ-A-1", 1)])
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            R.cmd_next(R.Workspace(reqs, members))
+        bucket = buf.getvalue().split("Exempt, yet tested (1)")[1]
+        self.assertIn("REQ-A-1   `test_exempt`, 1 test(s) linked", bucket)
+        self.assertNotIn("REQ-B-1", bucket)
 
 
 class CasesShow(unittest.TestCase):  # tested-by: ARCH-SHOW-015  # tested-by: REQ-SHOW-917  # tested-by: REQ-SHOW-919
@@ -6097,6 +6113,13 @@ class PlanBucket(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: R
             self.assertIsNotNone(heading)
             self.assertEqual(self._health(d, rd)["plan_gaps"], int(heading.group(1)))
 
+    def test_the_header_counts_the_plan_as_a_category(self):
+        with tempfile.TemporaryDirectory() as d:
+            rd = self._repo(d, roadmap=self.ROADMAP, planning={"bars": []})
+            with mock.patch.object(self, "_members", lambda: {}):   # an orphan as well
+                _, out = self._next(d, rd)
+        self.assertIn("across 2 categories:", out)
+
     def test_a_plan_gap_alone_is_not_nothing_pending(self):  # verifies: REQ-PLANGAPS-1033#CASE-6
         with tempfile.TemporaryDirectory() as d:
             rd = self._repo(d, roadmap=self.ROADMAP, planning={"bars": []})
@@ -6111,6 +6134,7 @@ class PlanBucket(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: R
                             planning={"bars": []})
             _, out = self._next(d, rd)
             self.assertIn("more — run `reqmap.py gate --risk --all`", out)
+            self.assertEqual(3, sum("Item {}".format(i) in out for i in range(5)))
             _, out_all = self._next(d, rd, show_all=True)
             for i in range(5):
                 self.assertIn("Item {}".format(i), out_all)
@@ -6149,14 +6173,31 @@ class TestGapBuckets(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1088
         out = self._next(reqs, members, cover)
         self.assertIn("Cases without a test (1)", out)
         self.assertIn("REQ-BARE-001   3/3 case(s)", out)
-        self.assertNotIn("REQ-FULL-002   3/3", out)
+        self.assertNotIn("REQ-FULL-002", out[out.index("Cases without"):])
+
+    def test_who_is_listed_and_in_what_order(self):  # verifies: REQ-TESTGAPS-1088#CASE-1
+        reqs, members = self._corpus(["REQ-{}-001".format(c) for c in "ABCDEFGH"])
+        reqs["REQ-E-001"]["meta"]["test_exempt"] = "by hand"
+        reqs["REQ-F-001"]["meta"]["status"] = "implemented"
+        reqs["REQ-G-001"]["meta"]["layer"] = "need"
+        cover = {"REQ-A-001": {"CASE-1": [("t.py", 1)]}}
+        self.assertEqual([("REQ-B-001", 3, 3), ("REQ-C-001", 3, 3), ("REQ-D-001", 3, 3),
+                          ("REQ-H-001", 3, 3), ("REQ-A-001", 2, 3)],
+                         R.testgaps.case_gaps(reqs, cover))
+        bucket = self._next(reqs, members, cover).split("Cases without a test (5)")[1]
+        self.assertIn("REQ-D-001   3/3", bucket)
+        self.assertNotIn("REQ-H-001   3/3", bucket)
+        self.assertIn("... 2 more", bucket)
 
     def test_a_file_standing_for_several_requirements_is_named(self):  # verifies: REQ-TESTGAPS-1088#CASE-2
         ids = ["REQ-A-001", "REQ-B-002", "REQ-C-003"]
         reqs, members = self._corpus(ids)
         for rid in ids:
             members[rid][1] = ("tested-by", "tests/test_all.py", 1)
-        self.assertEqual([("tests/test_all.py", 3)], R.testgaps.shared_test_files(members, {}))
+        shared = R.testgaps.shared_test_files
+        self.assertEqual([("tests/test_all.py", 3)], shared(members, {}))
+        self.assertEqual([], shared(members, {"REQ-A-001": {"CASE-1": [("tests/test_all.py", 9)]}}))
+        self.assertEqual([], shared({rid: members[rid] for rid in ids[:2]}, {}))
         self.assertIn("tests/test_all.py   tested-by of 3 requirements", self._next(reqs, members, {}))
 
     def test_an_empty_exemption_key_is_named(self):  # verifies: REQ-TESTGAPS-1088#CASE-3
@@ -6201,6 +6242,7 @@ class TestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1146
                "        self.assertTrue(True)\n"
                "    def test_self(self):  " + self.TAG + "REQ-A-001#CASE-2\n"
                "        self.assertEqual(f(1), f(1))\n"
+               "        self.assertIs(g(), g())\n"
                "    def test_real(self):  " + self.TAG + "REQ-A-001#CASE-3\n"
                "        self.assertEqual(f(1), 3)\n")
         found, _ = self._read({"test_a.py": src})
@@ -6220,6 +6262,19 @@ class TestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1146
         found, cover = self._read({"test_a.py": py, "a.test.js": js})
         self.assertEqual(3, len(cover["REQ-A-001"]))
         self.assertEqual([], found)
+
+    def test_a_test_that_asserts_through_another_test_is_not_named(self):
+        src = ("def test_base(x=1):\n    assert f(x) == 1\n"
+               "def test_two():  " + self.TAG + "REQ-A-001#CASE-1\n    test_base(2)\n"
+               "def test_raises():  " + self.TAG + "REQ-A-001#CASE-2\n"
+               "    with pytest.raises(ValueError):\n        f(0)\n")
+        self.assertEqual([], self._read({"test_a.py": src})[0])
+
+    def test_a_tag_above_the_decorators_names_the_test(self):
+        src = (self.TAG + "REQ-A-001#CASE-1\n" + "@patch('x')\n" * 4
+               + "def test_runs():\n    run(1)\n")
+        self.assertEqual(["test_runs"],
+                         [v["test"] for v in self._read({"test_a.py": src})[0]])
 
     def test_a_plain_pytest_assert_is_judged_not_crashed_on(self):
         """`_self_equal` once read `.func` off an ast.Assert and sync died."""
@@ -6267,19 +6322,6 @@ class RemovedInV820(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  # te
         applied = R.config.apply_config({"DESIGN_RFC_MAX": 10, "LANGUAGE": "ro",
                                          "AUDIT_BANDS": {"stop_after": 9},
                                          "DESIGN_DOCSTRING_PUBLIC": 0,
-    def test_a_test_that_asserts_through_another_test_is_not_named(self):
-        src = ("def test_base(x=1):\n    assert f(x) == 1\n"
-               "def test_two():  " + self.TAG + "REQ-A-001#CASE-1\n    test_base(2)\n"
-               "def test_raises():  " + self.TAG + "REQ-A-001#CASE-2\n"
-               "    with pytest.raises(ValueError):\n        f(0)\n")
-        self.assertEqual([], self._read({"test_a.py": src})[0])
-
-    def test_a_tag_above_the_decorators_names_the_test(self):
-        src = (self.TAG + "REQ-A-001#CASE-1\n" + "@patch('x')\n" * 4
-               + "def test_runs():\n    run(1)\n")
-        self.assertEqual(["test_runs"],
-                         [v["test"] for v in self._read({"test_a.py": src})[0]])
-
                                          "DESIGN_FILE_MAX_FUNCS": 9,
                                          "NOT_A_KEY": 1}, out=err)
         self.assertEqual([], applied)

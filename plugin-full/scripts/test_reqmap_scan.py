@@ -64,8 +64,9 @@ class Parsing(unittest.TestCase):  # tested-by: ARCH-PARSE-001  # tested-by: REQ
         self.assertEqual(R._as_list(""), [])
 
     def test_scalar_and_list_fields_in_meta(self):  # verifies: ARCH-PARSE-001#CASE-1  # verifies: REQ-PARSE-890#CASE-2
-        meta, _ = R.parse_frontmatter(
-            "---\nid: REQ-A-001\nstatus: draft\ndepends_on: [X-Y-001, Z-W-002]\n---\nbody\n")
+        meta, body = R.parse_frontmatter(
+            "---\nid: REQ-A-001\nstatus: draft\ndepends_on: [X-Y-001, Z-W-002]\n---\nbody text\n")
+        self.assertEqual(body, "body text\n")
         self.assertEqual(meta["id"], "REQ-A-001")
         self.assertEqual(meta["status"], "draft")
         self.assertEqual(meta["depends_on"], ["X-Y-001", "Z-W-002"])
@@ -1257,6 +1258,11 @@ class ModuleFile(unittest.TestCase):  # tested-by: REQ-MODULEFILE-056
             _write(os.path.join(d, "AREA-C-001.md"), text)
             reqs = R.load_requirements(d)
             self.assertEqual(sorted(reqs), ["AREA-C-001", "AREA-C-002"])
+            # with block 0 naming itself, a later block's empty id: takes no name
+            _write(os.path.join(d, "AREA-C-001.md"), REQ.format(
+                id="AREA-C-003", status="draft", layer="bus", extra="", title="C")
+                + "\n---\nid:\nstatus: draft\n---\n\n# nameless\n")
+            self.assertEqual(["AREA-C-003"], list(R.load_requirements(d)))
 
     def test_confirm_flips_only_the_named_block(self):  # verifies: REQ-MODULEFILE-056#CASE-4
         with tempfile.TemporaryDirectory() as d:

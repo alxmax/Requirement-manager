@@ -4116,6 +4116,19 @@ class InputIntegrity(unittest.TestCase):
                 self.assertEqual(1, R.cmd_check(ws, True))
             self.assertFalse(os.path.exists(os.path.join(d, "requirements", "_reqlock.json")))
 
+    def test_an_id_that_is_a_list_and_an_unreadable_file_are_errors(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "a.md"), "---\nid: [A, B]\n---\n# T\n")
+            with open(os.path.join(d, "requirements", "b.md"), "wb") as f:
+                f.write(b"---\nid: B\n---\ncaf\xe9\n")
+            r = self._gate(d, "--json")
+        msgs = [f["msg"] for f in json.loads(r.stdout)["findings"]
+                if f["rule"] == "INPUT:requirements"]
+        self.assertEqual(1, r.returncode)
+        self.assertEqual(2, len(msgs), msgs)
+        self.assertIn("invalid requirement id", msgs[0])
+        self.assertIn("unreadable", msgs[1])
+
     def test_bad_config_is_reported_and_fails_only_strict(self):  # verifies: ARCH-CONFIG-060#CASE-2
         # verifies: REQ-CONFIG-949#CASE-5
         with tempfile.TemporaryDirectory() as d:
