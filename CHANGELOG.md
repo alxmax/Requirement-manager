@@ -13,6 +13,13 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.6.1` — 2026-12-27
+
+**The skill says how to check that a linked test can fail.**
+
+- For a rule where a mistake would cost a lot: break the code once in a scratch copy, see the linked test fail on its assertion, put the code back, and leave one line in the pull request or commit. Tried by hand on 20 requirements of this repository, it found five places where code could be broken without any test failing.
+- Text only: no new command, tag or gate rule, and the engine is unchanged.
+
 ## plugin `v9.6.0` — 2026-12-27
 
 **A requirement can carry a small drawing, made on the review page.**
