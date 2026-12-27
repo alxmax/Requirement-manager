@@ -17,6 +17,7 @@ import { PrintDoc, usePrinting, downloadBlob } from "../lib/exportDoc.jsx";
 import {
   Deliverables, Numbers, Recs, Top, Types, chipper, pct, problemRows, questionIds,
 } from "./report/ReportSections.jsx";
+import { useChartFilters } from "./report/ReportCharts.jsx";
 
 export { problemRows };
 
@@ -164,9 +165,9 @@ export const SECTIONS = ["Summary", "How it was checked", "Results in numbers",
 const secId = (i) => `rep-sec-${i + 1}`;
 
 /** The seven sections, the same on screen and on paper. */
-export function ReportBody({ c, openSpec, full = false }) {
+export function ReportBody({ c, openSpec, filters, full = false }) {
   const { t } = useI18n();
-  const ctx = { c, t, openSpec, full };
+  const ctx = { c, t, openSpec, full, filters };
   const bodies = [
     <Summary ctx={ctx} />, <Method c={c} t={t} />, <Numbers ctx={ctx} />,
     <Types ctx={ctx} />, <Top ctx={ctx} />, <Recs ctx={ctx} />,
@@ -219,6 +220,7 @@ const download = (name, text) => downloadBlob(name, text, "text/markdown");
 export function ReportView({ openSpec }) {
   const { t } = useI18n();
   const c = computeReport();
+  const filters = useChartFilters(c);
   const [printing, setPrinting] = usePrinting();
   return (
     <div className="main">
@@ -248,13 +250,13 @@ export function ReportView({ openSpec }) {
                   <span key={k}>{i ? " | " : ""}<b>{t(k)}:</b> {v}</span>))}
             </div>
           </header>
-          <ReportBody c={c} openSpec={openSpec} />
+          <ReportBody c={c} openSpec={openSpec} filters={filters} />
         </div>
       </div>
       {printing && (
         <PrintDoc title={`${REPO ? `${REPO}: ` : ""}${t("Report")}`}
           meta={[c.method.branch, c.method.engine]}>
-          <div className="rep-page problems"><ReportBody c={c} full /></div>
+          <div className="rep-page problems"><ReportBody c={c} filters={filters} full /></div>
         </PrintDoc>
       )}
     </div>

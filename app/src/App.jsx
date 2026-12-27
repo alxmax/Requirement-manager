@@ -12,7 +12,7 @@ import { TopBar } from "./components/TopBar.jsx";
 import { Rail } from "./components/Rail.jsx";
 import { readTheme, storeTheme } from "./lib/theme.js";
 
-const HASH_RE = /^#\/req\/([A-Za-z0-9][A-Za-z0-9_-]*)$/;
+const HASH_RE = /^#\/req\/([A-Za-z0-9][A-Za-z0-9_.-]*)$/;
 function readHashId() {
   try {
     const m = HASH_RE.exec(window.location.hash || "");

@@ -44,15 +44,39 @@ export function whyNot(id) {
     : { id, cmd: true, why: "This browser does not let a page write files; Chrome and Edge do. Opened with this command, the page writes in any browser, because the engine does it:" };
 }
 
+/** `text` with its fenced examples blanked, every offset kept. A fence that
+ * never closes hides nothing. The engine's `_fence_transition`, ported. */
+function unfenced(text) {
+  let fence = null;
+  const out = text.split("\n").map((raw) => {
+    const line = raw.replace(/\t/g, "    "), said = line.trim();
+    const indent = line.length - line.trimStart().length;
+    if (fence && said && indent <= fence.item) fence = null;
+    const item = fence ? null : /^(?:(?:[-*+]|\d{1,9}[.)])\s+)+/.exec(said);
+    const m = /^(`{3,}|~{3,})(.*)$/.exec(item ? said.slice(item[0].length) : said);
+    if (!m) return fence ? " ".repeat(raw.length) : raw;
+    if (fence) {
+      if (m[1][0] === fence.mark[0] && m[1].length >= fence.mark.length && !m[2].trim()) fence = null;
+    } else if (m[1][0] === "`" && m[2].includes("`")) return raw;
+    else fence = { mark: m[1], item: item ? indent : -1 };
+    return " ".repeat(raw.length);
+  }).join("\n");
+  return fence ? text : out;
+}
+
 /** The requirement `id` in a file's text: `{start, head, body}`, `head` being
- * its frontmatter. A file can hold several. */
+ * its frontmatter. A file can hold several; the first may open with a byte
+ * order mark or a blank line, and need not name its id first. */
 export function blockOf(text, id) {
-  const starts = [...text.matchAll(BLOCK_RE)].map((m) => m.index);
+  const starts = [...unfenced(text).matchAll(BLOCK_RE)].map((m) => m.index);
+  const top = /^\s*(?=---)/.exec(text);
+  if (top && starts[0] !== top[0].length) starts.unshift(top[0].length);
+  const own = new RegExp(`^id:[ \\t]*(["']?)${id.replace(/[^\w-]/g, "\\$&")}\\1[ \\t]*(?:[ \\t]#.*)?\\r?$`, "m");
   for (let i = 0; i < starts.length; i += 1) {
     const block = text.slice(starts[i], starts[i + 1]);
     const close = block.indexOf("\n---", 3);
     const head = block.slice(0, close);
-    if (close > 0 && new RegExp(`^id:[ \\t]*${id}[ \\t]*\\r?$`, "m").test(head)) {
+    if (close > 0 && own.test(head)) {
       return { start: starts[i], head, body: block.slice(close + 4) };
     }
   }
@@ -72,7 +96,7 @@ export async function textHash(body) {
 export async function moveStatus(text, id, hash, from, to) {
   const block = blockOf(text, id);
   if (!block) return { why: "The file does not hold this requirement." };
-  const status = /^status:[ \t]*([\w-]+)/m.exec(block.head);
+  const status = /^[ \t]*status:[ \t]*["']?([\w-]+)/m.exec(block.head);
   if (status && status[1] === to) return { text };
   if (!status || status[1] !== from) return { why: "Its status is no longer the one on this page." };
   if (await textHash(block.body) !== hash) {
@@ -104,6 +128,8 @@ export function answerIn(text, id, lines, { text: said, line, day }) {
       return { why: "The answer is no longer in the file as this page wrote it." };
     }
     all.splice(after, 1);
+    // the file did not end in a line break
+    if (after === all.length) all[after - 1] = all[after - 1].replace(/\r$/, "");
     return { text: all.join("\n"), line };
   }
   const words = said.replace(/<!--|-->/g, " ").trim().split(/\s+/).join(" ").slice(0, 2000);
@@ -130,6 +156,7 @@ export const needsFolder = () => !served() && !folder;
 export function ownFolder(at = (typeof window !== "undefined" && window.location) || {}) {
   const m = at.protocol === "file:" && /^(.*)\/_map\.html$/.exec(decodeURIComponent(at.pathname));
   if (!m) return "";
+  if (at.host) return "\\\\" + at.host + m[1].replace(/\//g, "\\");     // a network share
   return /^\/[A-Za-z]:/.test(m[1]) ? m[1].slice(1).replace(/\//g, "\\") : m[1];
 }
 const NAME = () => "folder:" + (REPO || "local");

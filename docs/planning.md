@@ -8,7 +8,7 @@ version file says what the repository is. The engine reads all three as `vX.Y.Z`
 ([ADR-0040](adr/0040-a-release-is-cut-from-the-plan.md)):
 
 - **The version** is read from `package.json`, `pyproject.toml`, `Cargo.toml`,
-  `.claude-plugin/plugin.json` or `VERSION` — or from the files `VERSION_FILES` names in
+  `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` or `VERSION` — or from the files `VERSION_FILES` names in
   `requirements/_config.json`.
 - **The CHANGELOG** is read in the common heading forms — `## [1.2.0] - 2026-09-16`,
   `## v1.2.0 - 2026-09-16`, `## 1.2.0 (2026-09-16)` — and a new entry is written in the form
@@ -86,7 +86,8 @@ version file, the release goes through and says to tag it by hand. A GitHub repo
 no release workflow is told so; the workflow is written only by `init`.
 
 **Tagging stays in CI.** On a GitHub repo `init` writes `.github/workflows/reqmap-release.yml`:
-on every push to the default branch it reads `sync --release --json` and, only when the
+on a push to the default branch that touches a version file or the CHANGELOG, or when
+started by hand, it reads `sync --release --json` and, only when the
 declared version has no tag yet, creates the tag and a GitHub release whose notes are that
 version's CHANGELOG entry. Commit the release, push, and the tag follows.
 

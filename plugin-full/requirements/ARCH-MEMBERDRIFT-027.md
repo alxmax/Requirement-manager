@@ -92,21 +92,22 @@ satisfies: [ARCH-MEMBERDRIFT-027]
 > Member hashes are kept in their own file, `_memberlock.json`, rather than folded into
 > `_reqlock.json` — that keeps the requirement lock a byte-stable cross-repo contract an older
 > seeded engine can still read, while giving reverse-direction drift its own versioned,
-> fail-open storage. Only files dedicated to one requirement get a hash, because a shared
-> file's change cannot be attributed to any single spec without noise.
+> fail-open storage. Only what belongs to one requirement gets a hash, because a change in
+> something shared cannot be attributed to any single spec without noise.
 
 Every bullet below is binding.
 - Member content hashes live in a separate, versioned sidecar `_memberlock.json`
-  (`{"_schema": N, "members": {id: {relfile: sha}}}`), so `_reqlock.json` stays a
+  (`{"_schema": N, "members": {id: {key: sha}}}`, where a key is `relfile#definition` or
+  `relfile`, see [[REQ-MEMBERDRIFT-982]]), so `_reqlock.json` stays a
   byte-stable cross-repo contract that an older seeded engine reads unchanged.
 - The sidecar names the engine that wrote it in `engine_version`. An older engine ignores the
   key, so the schema number does not move.
-- The sidecar fails open (treated as empty) when absent, corrupt, or written by a
-  newer `_schema` than the engine knows — degrading to "reverse-drift off this run"
+- The sidecar fails open (treated as empty) when absent, corrupt, or written under any
+  `_schema` other than the engine's own — degrading to "reverse-drift off this run"
   rather than crashing or mis-comparing.
-- Member hashes are recorded only for files dedicated to ONE requirement (an
-  `implements:`/`generated-from:` member of exactly one id); a file shared by several
-  requirements is excluded, because a change there cannot be attributed without noise.
+- Member hashes are recorded only for keys that belong to ONE requirement (an
+  `implements:`/`generated-from:` member of exactly one id); a key several requirements share
+  is excluded, because a change there cannot be attributed without noise.
 - Member hashes are computed on line-ending-normalized bytes (CRLF and lone CR folded
   to LF), so a lock generated on a CRLF working tree (Windows `core.autocrlf=true`) matches
   one verified on LF (Linux/CI). Without this every member shows spurious cross-platform
@@ -115,7 +116,7 @@ Every bullet below is binding.
 
 ## Cases
 CASE-1 — member hashes live in a separate versioned sidecar
-  Given  a repo where `sync --update-lock` has run
+  Given  a repo where `sync` has run
   When   the requirements directory is inspected
   Then   `_memberlock.json` exists separately from `_reqlock.json`, holding `{"_schema": N,
          "members": {...}}`
@@ -126,9 +127,9 @@ CASE-2 — an absent, corrupt or newer-schema sidecar loads as empty
   When   the sidecar is loaded
   Then   both cases yield an empty member map rather than an error
 
-CASE-3 — only single-requirement member files get a hash
-  Given  a file that is the sole `implements:` member of one requirement, and a file shared by
-         two requirements
+CASE-3 — only single-requirement members get a hash
+  Given  a file that is the sole `implements:` member of one requirement, and a file two
+         requirements tag outside any definition
   When   member hashes are computed
   Then   the sidecar records the dedicated file's hash and omits the shared file
 

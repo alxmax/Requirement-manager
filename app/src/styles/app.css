@@ -244,7 +244,7 @@ button { font-family: inherit; cursor: pointer; }
 h1 .i18n-badge { font-size: 12px; }
 .spec ul { margin: 0; padding-left: 20px; }
 .spec li { font: var(--text-body); color: var(--fg-secondary); margin-bottom: 9px; letter-spacing: var(--track-normal); max-width: 72ch; }
-.spec code { font: var(--text-code); font-size: 13px; background: var(--surface-hov); padding: 1px 5px; border-radius: 5px; color: var(--fg); }
+.spec code { font: var(--text-code); font-size: 13px; background: var(--surface-hov); padding: 1px 5px; border-radius: 5px; color: var(--fg); overflow-wrap: anywhere; }
 .spec .gwt { font: var(--text-code); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border-soft); border-radius: var(--radius-2); padding: 14px 16px; white-space: pre-wrap; line-height: 1.65; color: var(--fg-secondary); overflow-x: auto; }
 .spec .gwt .kw { color: var(--accent); font-weight: 600; }
 .spec .spec-para { font: var(--text-body); color: var(--fg-secondary); margin: 0 0 10px; max-width: 72ch; }
@@ -599,7 +599,10 @@ h1 .i18n-badge { font-size: 12px; }
 .rep-chip[open] { flex-basis: 100%; }
 .rep-chip[open] > .rep-ids { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 8px; }
 @media (max-width: 1000px) { .rep-toc { display: none; } .rep-page.problems { padding: 28px 24px; } }
-@media (max-width: 600px) { .rep-layout { padding: 12px 12px 40px; } .rep-page.problems { padding: 20px 12px; } .rep-page .bug-chart { padding: 14px 10px 10px; } }
+@media (max-width: 600px) { .rep-layout { padding: 12px 12px 40px; } .rep-page.problems { padding: 20px 12px; } .rep-page .bug-chart { padding: 14px 10px 10px; }
+  /* implements: REQ-VIEWER-1168 — a table's long words break before it is wider than the page */
+  .rep-table td { padding: 9px 8px; overflow-wrap: anywhere; }
+  .rep-table td:first-child { width: 28%; } .rep-table td:nth-child(2) { width: 14%; } }
 @media (max-width: 820px) { .bug-form { grid-template-columns: minmax(0, 1fr); } .bug-mix { margin-left: 0; width: 100%; } }
 /* implements: REQ-REVISION-1159 — a requirement's contract revisions */
 .spec .history-sec .rev { margin: 4px 0; }

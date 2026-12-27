@@ -30,6 +30,8 @@ def workspace_flags(argv):  # implements: REQ-NEXT-1163
     out, it = [], iter(argv)
     for tok in it:
         name, eq, val = tok.partition("=")
+        # the parser takes an unambiguous short form: `--roo x`
+        name = next((f for f in _PATH_FLAGS if len(name) > 3 and f.startswith(name)), name)
         if name in _PATH_FLAGS:
             val = val if eq else next(it, "")
             out += [name, '"%s"' % val if " " in val else val]

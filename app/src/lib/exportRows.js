@@ -11,23 +11,33 @@ const EMPHASIS = [
   /(?<![\p{L}\p{N}_])_(?=[^\s_])([^\n]*?[^\s_])_(?![\p{L}\p{N}_])/gu,
 ];
 
-/** Markdown and wiki links reduced to the words a cell shows. What a code span
- * holds is taken out first and put back as written. */
-export function plain(s) {
+/** `s` through `edit`, its code spans taken out first and put back by `put`. */
+function aroundCode(s, edit, put) {
   const code = [];
-  const prose = String(s ?? "")
-    .replace(/`([^`]+)`/g, (_m, span) => `\u0000${code.push(span) - 1}\u0000`)
+  return edit(String(s ?? "").replace(/`([^`]+)`/g,
+    (_m, span) => `\u0000${code.push(span) - 1}\u0000`))
+    .replace(/\u0000(\d+)\u0000/g, (_m, i) => put(code[i]));
+}
+const calm = (s) => EMPHASIS.reduce((text, re) => text.replace(re, "$1"), s);
+
+/** `s` with its paired emphasis marks dropped, its code spans as written. */
+export const unstressed = (s) => aroundCode(s, calm, (span) => `\`${span}\``);
+
+/** Markdown and wiki links reduced to the words a cell shows. A code span
+ * keeps what it holds. */
+export function plain(s) {
+  return aroundCode(s, (text) => calm(text
     .replace(/\[\[([^\]]+)\]\]/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
-  return EMPHASIS.reduce((text, re) => text.replace(re, "$1"), prose)
-    .replace(/\u0000(\d+)\u0000/g, (_m, i) => code[i])
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")), (span) => span)
     .replace(/\s+\n/g, "\n")
     .trim();
 }
 
 const PRIO_RANK = { P0: 0, P1: 1, P2: 2, P3: 3, P4: 4,
   high: 0, medium: 1, low: 2 };
-const byPrio = (a, b) => (PRIO_RANK[a[0]] ?? 9) - (PRIO_RANK[b[0]] ?? 9)
+/** A priority's rank; an estimated one (`P1*`) ranks as its code does. */
+const rank = (row) => PRIO_RANK[row[0].replace(/\*$/, "")] ?? 9;
+const byPrio = (a, b) => rank(a) - rank(b)
   || String(a[1]).localeCompare(String(b[1]), undefined, { numeric: true });
 
 /** One row per bug: `[prio, requirement, description]`. The description is

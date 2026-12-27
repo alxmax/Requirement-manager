@@ -21,38 +21,38 @@ distinct_from: [REQ-PLANADVANCE-1020]
 > clean-ups.
 
 Every bullet below is binding.
-- `health --json` reads `TODO.md` from the code root, or its parent when absent there, and reports three read-only signals. [[REQ-ROADMAP-907]]
+- `gate --risk --json` reads `TODO.md` from the code root, or its parent when absent there, and reports three read-only signals. [[REQ-ROADMAP-907]]
 - The first signal fires when the roadmap's newest milestone falls behind the newest requirement `milestone:`. The second lists a `## ` heading whose first token is not a version, which silently re-files items under the wrong milestone. [[REQ-ROADMAP-907]]
 - The third fires in the opposite direction: the requirements trail the newest milestone the roadmap marks shipped, so work that shipped carries no requirement. [[REQ-ROADMAP-983]]
 - A horizon plan in `ROADMAP.md` is read alongside the versioned `TODO.md`, and `gate --audit` reports the two claims in it that can be checked: an item pointing at an id the corpus does not have, and a parked item with no condition to bring it back. [[REQ-ROADMAP-998]]
-- A planned milestone in `_planning.json` at or below the highest version the repo has already declared is reported by `gate --audit` and `health`. [[REQ-PLANSTALE-1013]]
+- A planned milestone in `_planning.json` at or below the highest version the repo has already declared is reported by `gate --audit` and `gate --risk --json`. [[REQ-PLANSTALE-1013]]
 - That report covers milestone keys as well as bar milestones, and is never a gate rule. [[REQ-PLANSTALE-1013]]
 - A planned version past its due date and not released is named by `sync` and `gate --audit`. [[REQ-PLANOVERDUE-1177]]
 - A value in `_planning.json` the engine drops, repairs or cannot use is a gate warning that `--strict` makes an error; a key it never reads is advice outside the gate. [[REQ-PLANINPUT-1086]]
 - An open Now or Next item that no bar in `_planning.json` schedules is counted by `sync`. [[REQ-UNPLANNED-1024]]
 - A bar that is a version rather than the work toward it is counted by `gate --audit`. [[REQ-PLANVERSIONBAR-1091]]
 - `init` seeds a plan a new repository can plan on, and a plan with no dates still carries a calendar to its horizon. [[REQ-PLANHORIZON-1010]]
-- The export carries the branch git is on, and the plan's shipped band is labelled with it. [[REQ-PLANBRANCH-1011]]
+- The page carries the branch git is on, and the plan's shipped band is labelled with it. [[REQ-PLANBRANCH-1011]]
 
 ## Cases
 CASE-1
   Given  a roadmap whose newest milestone is older than the newest requirement milestone
-  When   `health --json` runs
+  When   `gate --risk --json` runs
   Then   it reports both versions as the behind-signal
 
 CASE-2
   Given  a roadmap at or ahead of the newest requirement milestone
-  When   `health --json` runs
+  When   `gate --risk --json` runs
   Then   it reports no behind-signal
 
 CASE-3
   Given  a roadmap holding a `## ` heading that does not start with a version
-  When   `health --json` runs
+  When   `gate --risk --json` runs
   Then   that heading is listed, because items below it are filed under the section above
 
 CASE-4
   Given  a repo with no `TODO.md`
-  When   `health --json` runs
+  When   `gate --risk --json` runs
   Then   it reports neither roadmap signal
 
 CASE-5
@@ -62,7 +62,7 @@ CASE-5
 
 CASE-6
   Given  a roadmap that marks work shipped past the newest requirement `milestone:`
-  When   `health --json` runs
+  When   `gate --risk --json` runs
   Then   it reports that drift too, so neither direction is the only one watched
 
 ## Context
@@ -97,7 +97,7 @@ CASE-6
   condition is NOT met, and the merge stays rejected.
 
 **Current implementation**
-- `_roadmap_signals`, `_version_key` and `_roadmap_behind` in `reqmap.py`, read by
+- `_roadmap_signals`, `_version_key` and `_roadmap_behind` in `mapdata.py`, read by
   `cmd_health` and `_audit_summary`.
 - `distinct_from: REQ-PLANADVANCE-1020` - `REQ-PLANADVANCE-1020` changes the plan when a release is applied; this capability reads and reports on the plan and never writes it.
 

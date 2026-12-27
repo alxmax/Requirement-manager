@@ -13,6 +13,54 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.4.1` — 2026-12-27
+
+**Fixes from a check of the requirements against the code: `init` keeps a source file valid, no open question disappears, and `gate --audit` fails when `gate` does.**
+
+- **`init` keeps a source file valid.** It put its tag between a shebang and `# -*- coding: ... -*-`, and a Latin-1 Python file stopped compiling. A Dockerfile's `# syntax=` and `# escape=` lines stay first too.
+- **`init` never drafts an id that a requirement in another file holds.** The draft used to win, and a confirmed requirement left the gate.
+- `_capmap.json` may start with a byte order mark, and one that is not UTF-8 reads as absent. `*_test`, `*_tests` and `*_unittest` mark a test with every C/C++ extension.
+- A generated Python file too deep to parse no longer ends `gate`, `sync` and `init` in a traceback. One with a byte order mark is read by `init` and `ask --design`.
+- **An open question that starts with "None of" or "Nonexistent" is listed and counted.** It was taken for the `None — ...` placeholder. A `_findings_triage.json` in another encoding no longer stops `sync`.
+- An ignored `parser.c` no longer hides `parser.cpp` from the untagged list and the coverage ratio.
+- Requirement sources: an HTML table row over several lines is one requirement, a commented-out one is not read, `**/*Test.cpp` also finds a file at the top, a source is never listed as untagged, and a wrong field map is reported instead of raising.
+- **A closed bug's number is not given again**: `sync --bug` stops when the register cannot be read, and the page reads an indented table. `--duplicate-of` works in a module whose name has a space.
+- A `BUG_SKIP_SECTIONS` that does not compile, or a `BUG_COLUMNS` of the wrong type, no longer ends in a traceback.
+- `clarify --decompose` writes clause 1 when only clause 12 was split before.
+- **`gate --audit` fails when `gate` does** for a missing section, a refused config under `--strict` and an unreadable requirement, in `--json` too.
+- A `_clarifylock.json` with a wrong inner type no longer stops `sync`. A gate that could not read any requirement says so instead of blaming tags. A bare `reqmap.py --cache` writes no file.
+- A mistyped `<!--reqmap:Total-->` claim is named. `sync --evidence` shows a one-line function, and only that one.
+- **`init` never tags a PHP file outside `<?php`**, where the tag was printed on the page. The file gets its draft and is reported as not tagged.
+- **`sync --open` no longer hangs** when the browser holds a connection it does not use. An answer that no file can hold is refused before the file is opened; it used to leave the file empty.
+- **The review page writes into every file the engine reads**: one with a byte order mark, a fenced frontmatter example, a quoted or commented `id:`, or an `id:` that is not the first key. Undo gives back a CRLF file with no last line break, and blank lines above a file with several requirements stay.
+- The review page, built without git's history, shows a requirement again when its text changes. Two requirements that name each other as parent are listed. The command is whole on a network share. `sync` names the question of a waiting answer, not its last option.
+- **The repository's name in the map never carries a credential** from the remote's URL. With a one-part path, `user:TOKEN@` ended up in `_map.json`.
+- **A list where one word belongs** (`status: [draft]`) is a gate error that names it, not a traceback. A comment or a blank line inside a `depends_on:` list no longer drops the items after it.
+- `ROADMAP.md`, `TODO.md` and `_planning.json` with a byte order mark are read whole, and a Latin-1 byte in the two Markdown files no longer ends `gate` and `sync`. An impossible date, a cadence such as `on: "²"` and a wrong `exts` in `DESIGN_RULES` no longer stop `sync`.
+- **`init` keeps a prompt's frontmatter first** and tags below it, drafts prose under `specs/`, and leaves a `REQUIREMENT_SOURCES` file alone. `init --wipe` cuts tags in UTF-16 files and after `/**`; a file it cannot decode stops the wipe.
+- `clarify --levels` for one requirement keeps its family's parent, fills an empty `satisfies:`, and never writes a key between `---` and `id:`, which hid the requirement.
+- **Releases**: the entry goes under `## Unreleased` too and never inside a code fence, `VERSION` with two parts finds its notes, and a TOML header with a comment no longer gives another table's version.
+- In a hook run from a linked worktree, `gate` finds the repository's root. `gate --risk` and the *Next* block repeat the folders they were given, with `--audit` too.
+- C and C++ drift tells `A::operator==` from `B::operator==` and reads past `alignas(16)`, `__declspec(..)` and a macro with a comment. Such members get a new key at the next `sync`.
+- `gate --risk` no longer lists sound tests as unable to fail: a not-equal check, strings that differ in spaces, a test that asserts through another one.
+- The linter reads a code span over two lines as code, and `<!--` in code hides nothing. The MCP server survives a number too long to read. A path that cannot be opened is an error, not a silent exit 0.
+- Two ids that differ by one mark (`SR-1.2`, `SR-1-2`) stay two nodes in the diagrams of `_map.md`.
+- **`ask --search` finds words with diacritics or in another alphabet**, a phrase wrapped over two lines, and an exact id in small letters. The page finds the wrapped phrase too, and no longer lists ids past its cap as text matches.
+- **`.reqmapignore` with a byte order mark or in UTF-16 keeps every pattern.** Ignoring only `reqmap_engine/` no longer brings a copied `reqmap.py` back as dangling tags, and `gate --reqs . --code ..` run inside the requirements folder does not scan it as code. A damaged `_scancache.json` entry is read again.
+- **The project page**: an unclosed region marker no longer costs the page its own text, and the link to the repository never shows a password that contains `@` or points at a `file://` remote.
+- **A `tested-by` file is no longer reported as holding no test** when it is UTF-16, a `.mts`/`.cts` file, or has another attribute before `[Fact]`, `@Test` or `func testX()`. `@unit-ish` no longer counts as `@unit`.
+- **A translation of a requirement written as a story with a `Scenario:` is dropped when the scenario changes.** Such entries in `_i18n/` go stale once. A locale file with a byte order mark is read.
+- `v2.10` and `v2.10.0` are one milestone in the roadmap checks, and `## v2.x ideas` is named as a heading without a version. In `ROADMAP.md`, `unpark:` ends at the next `| key:`, and `req:` may name an id with a dot.
+- RM038 reads UTF-16 sources and a value with a C suffix (`60UL`). A UTF-32 file is named by RM033. `satisfies: [A, A]` is one parent.
+- `ask --dupes` counts the retired requirements it left out even when one remains, and reads no quote from Context or Notes. A `# comment` in a code block is not a requirement's title.
+- `gate --show ID --history` names only requirement files where a trail ends, and says when a requirement is kept in a source file.
+- **The Report's PDF prints its charts as filtered**, and Health and Design print only the rows of the chosen chip. Tables and long paths fit a 360px phone.
+- **An open question that starts with "None of" is on the page too**, as `sync` lists it. In the classic view, `#/req/SR-1.2` opens that requirement.
+- The Roadmap: a joined version pill no longer covers the next milestone, a pre-release is below its release, and a block of one day names two versions. A bar shows an id the map lacks as text.
+- The Health chips count and list the rows they name. An estimated priority (`P0*`) sorts with its own in the spreadsheet. Left steps out of a row under a filter. More of the page follows Romanian and German.
+- The GitHub Action skips its staleness check when `MAP_ENGINE_VERSION` is not a version; it used to pass or fail on it.
+- Engine `2026-12-27.11`.
+
 ## plugin `v9.4.0` — 2026-12-27
 
 **The dossier says how much of a requirement is tested, and the page writes answers without a special build.**

@@ -93,6 +93,16 @@ class Rendering(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # tested
         self.assertNotIn("--> BUS_PATHS_001", out)
         self.assertIn("--> DASH_BUILD_001", out)
 
+    def test_system_map_hides_edges_into_a_hub(self):
+        n = R.config.SYSTEM_HUB_FANIN
+        nodes = [self._node("A-HUB-000")] + [
+            self._node("A-USE-{:03d}".format(i)) for i in range(1, n + 1)]
+        edges = [[x["id"], "A-HUB-000"] for x in nodes[1:]]
+        out = R._mermaid_system({"nodes": nodes, "edges": edges})
+        self.assertNotIn("--> A_HUB_000", out)
+        out = R._mermaid_system({"nodes": nodes, "edges": edges[:-1]})
+        self.assertEqual(n - 1, out.count("--> A_HUB_000"))   # one fewer is no hub
+
     def test_system_map_area_override_via_frontmatter(self):  # verifies: REQ-MAPDIAGRAMS-876#CASE-1
         a = self._node("RULESFLOW-REPORT-001"); a["area"] = "ANALYSIS"
         b = self._node("PLAYBOOK-ANALYSIS-001"); b["area"] = "ANALYSIS"
@@ -124,6 +134,12 @@ class Rendering(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # tested
         self.assertIn('a_AI["AI', out)
         self.assertEqual(out.count("a_AI --> a_BUS"), 1)  # two AI->bus edges aggregate to one
         self.assertNotIn("BUS_PATHS_001", out)           # no per-capability hub hairball
+        self.assertIn('a_AI["AI<br><small>2 caps</small>"]', out)
+        data["nodes"] += [self._node("AI-Z-003"), self._node("AI-W-004")]
+        data["edges"].append(["AI-Z-003", "AI-W-004"])
+        out = R._mermaid_deps(data)
+        self.assertIn('a_AI["AI<br><small>4 caps</small>"]', out)
+        self.assertNotIn("a_AI --> a_AI", out)           # an edge inside an area is no coupling
 
     def test_deps_area_ids_distinct_on_safeid_collision(self):  # bug: deps-safeid-collision
         # reuses the exact fixture test_area_subgraphs_distinct_ids_for_safeid_collision uses:
@@ -145,6 +161,12 @@ class Rendering(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # tested
         edge_line = next(l for l in out.splitlines() if "-->" in l)
         src, dst = edge_line.strip().split(" --> ")
         self.assertNotEqual(src, dst, "collapsed distinct areas into a self-loop:\n" + out)
+
+    def test_ids_that_differ_by_one_mark_stay_two_nodes(self):
+        data = {"nodes": [self._node("SR-1.2"), self._node("SR-1-2")],
+                "edges": [["SR-1.2", "SR-1-2"]]}
+        src, dst = R._mermaid_system(data).splitlines()[-1].strip().split(" --> ")
+        self.assertNotEqual(src, dst)
 
     def test_risk_grouped_no_edges_flags_baseline(self):  # verifies: REQ-MAPDIAGRAMS-878#CASE-1
         data = {"nodes": [self._node("AI-X-001", status="baseline"),
@@ -203,6 +225,18 @@ class Findings(unittest.TestCase):  # tested-by: ARCH-FINDINGS-010  # tested-by:
             self.assertIn("0 open finding(s)", out)
             self.assertIn("_No open findings._", md)
 
+    def test_a_question_that_opens_with_none_of_is_kept(self):  # verifies: REQ-FINDINGS-853#CASE-1
+        asked = ["None of the callers check the result: is that meant?",
+                 "Nonexistent paths return 0: wanted?"]
+        for placeholder in ("None — clear.", "*None* - clear.", "none", "None."):
+            with tempfile.TemporaryDirectory() as d:
+                _write(os.path.join(d, "requirements", "AREA-Z-001.md"),
+                       _req_with_verify("AREA-Z-001", asked + [placeholder]))
+                md, out = self._run(d)
+            self.assertIn("2 open finding(s)", out, placeholder)
+            for q in asked:
+                self.assertIn(q, md)
+
     def test_skips_the_scaffolds_own_authoring_hint(self):  # verifies: REQ-FINDINGS-853#CASE-4
         """`draft` used to list a prose file's headings under Verify intent as an
         authoring hint. They are bullets, so each heading was collected as an open
@@ -258,6 +292,15 @@ class Findings(unittest.TestCase):  # tested-by: ARCH-FINDINGS-010  # tested-by:
             self.assertIn("`f.py:10`", md)
             self.assertIn("1 confirmed bug(s)", out)
 
+    def test_bugs_are_listed_from_high_to_low(self):  # verifies: REQ-FINDINGS-855#CASE-2
+        rows = [("F", "FALSE_POSITIVE", "high"), ("I", "INTENTIONAL", "high"),
+                ("L", "REAL_BUG", "low"), ("D", "USER_DECISION", "high"),
+                ("M", "REAL_BUG", "medium"), ("H", "REAL_BUG", "high")]
+        items = [{"req_id": "AREA-X-001", "finding": "item " + n, "classification": c,
+                  "severity": s} for n, c, s in rows]
+        md = R._render_findings_triaged({"items": items}, 6)[0]
+        self.assertEqual(list("HMLDIF"), re.findall(r"item (\w)", md))
+
     def test_an_answered_question_is_closed_where_it_stands(self):  # verifies: REQ-FINDINGS-853#CASE-7
         answered = "**Retry?**\n  a) Yes.\n  b) No.\n  *Answer (2026-10-01):* b), as it is."
         nested = "**Export?**\n  - a) Yes.\n  - *Answer (2026-10-01):* a), keep it."
@@ -310,6 +353,20 @@ class Findings(unittest.TestCase):  # tested-by: ARCH-FINDINGS-010  # tested-by:
                        json.dumps(doc))
                 md, _out = self._run(d)
             self.assertIn("# Open findings", md, doc)
+
+            self.assertIn("# Open findings", md, doc)
+
+    def test_a_sidecar_in_another_encoding_never_crashes(self):  # verifies: REQ-FINDINGS-855#CASE-6
+        doc = b'{"items": [{"finding": "caf%s", "classification": "REAL_BUG"}]}'
+        for raw, title in ((doc % b"\xe9", "# Open findings\n"),
+                           (b"\xef\xbb\xbf" + doc % b"e", "# Open findings - triaged\n")):
+            with tempfile.TemporaryDirectory() as d:
+                _write(os.path.join(d, "requirements", "AREA-X-001.md"),
+                       _req_with_verify("AREA-X-001", ["magic 1.05, bug?"]))
+                with open(os.path.join(d, "requirements", R.FINDINGS_SIDECAR), "wb") as f:
+                    f.write(raw)
+                md, _out = self._run(d)
+            self.assertTrue(md.startswith(title), md[:60])
 
     def test_raw_flag_ignores_sidecar(self):  # verifies: REQ-FINDINGS-854#CASE-4  # verifies: ARCH-FINDINGS-010#CASE-3
         with tempfile.TemporaryDirectory() as d:
@@ -408,6 +465,29 @@ class MapPayloadShape(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-b
             "these by name and fails open on a missing one, so update loadData.js "
             "(and this set) in the same commit."
             .format(sorted(got - _NODE_KEYS) or "-", sorted(_NODE_KEYS - got) or "-"))
+
+    def test_a_node_carries_the_values_and_not_only_the_keys(self):  # verifies: REQ-MAP-870#CASE-3
+        # verifies: ARCH-MAP-007#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "AREA-A-001.md"), REQ.format(
+                id="AREA-A-001", status="confirmed", layer="bus", title="Alpha",
+                extra="level: architecture\narea: payments\n"))
+            _write(os.path.join(d, "AREA-B-002.md"),
+                   "---\nid: AREA-B-002\nstatus: draft\nlayer: feature\n"
+                   "depends_on: [AREA-A-001]\n---\n\n# Beta\n\n## Description\n> The why.\n\n"
+                   "Every bullet below is binding.\n- `b` does it.\n")
+            data = R._build_map_data(R.load_requirements(d),
+                                     {"AREA-B-002": [("implements", "src/b.py", 7)]})
+        a, b = sorted(data["nodes"], key=lambda n: n["id"])
+        self.assertEqual(("bus", "confirmed", "architecture", "payments", "Alpha"),
+                         tuple(a[k] for k in ("layer", "status", "level", "area", "title")))
+        self.assertEqual((["AREA-B-002"], []), (a["used_by"], a["members"]))
+        self.assertEqual(["unimplemented"], [r["signal"] for r in a["risks"]])
+        self.assertEqual(("AREA", "Beta", "The why.", ["`b` does it."], ["AREA-A-001"]),
+                         tuple(b[k] for k in ("area", "title", "intent", "contract",
+                                              "depends_on")))
+        self.assertEqual([{"role": "implements", "loc": "src/b.py:7"}], b["members"])
+        self.assertEqual([["AREA-B-002", "AREA-A-001"]], data["edges"])
 
     def test_coverage_and_i18n_keys_are_attached_after_build(self):  # verifies: ARCH-MAP-007#CASE-1
         # guards the split itself: if one of these ever moves into _build_map_data the
@@ -518,6 +598,15 @@ class RepoName(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: REQ-
             os.environ.pop("REQMAP_REPO", None)
             self.assertEqual(R._repo_name("."), "acme/widgets")
 
+    def test_the_name_never_carries_a_credential_or_a_backslash(self):
+        for url, want in (("https://user:s3cret@host.example/proj.git", "host.example/proj"),
+                          ("https://github.com/acme/widgets.git/", "acme/widgets"),
+                          ("C:\\work\\acme\\widgets", "acme/widgets")):
+            with mock.patch.object(R.git, "_git_remote_url", return_value=url), \
+                    mock.patch.dict(os.environ):
+                os.environ.pop("REQMAP_REPO", None)
+                self.assertEqual(want, R._repo_name("."))
+
     def test_falls_back_to_dir_name_without_git_remote(self):  # verifies: REQ-MAP-871#CASE-2
         # a bare temp dir has no remote.origin.url -> directory basename is used,
         # and the call never raises (git absent / not a checkout must be tolerated)
@@ -623,6 +712,7 @@ class ViewerInject(unittest.TestCase):  # tested-by: ARCH-VIEWERFILE-074  # test
                                 "requirements/_map.md"], check=True, capture_output=True)
                 out = sync()
             self.assertNotIn("git rm --cached", sync())          # small: silent
+            self.assertEqual(1000000, R.mapcmd.LARGE_MAP_BYTES)  # the 1 MB the rule names
         self.assertEqual(1, out.count(
             "`git rm --cached requirements/_map.md requirements/_map.json`"), out)
 
@@ -685,9 +775,11 @@ class MapInternals(unittest.TestCase):  # tested-by: ARCH-MAP-007, ARCH-CONTEXT-
 
     def test_req_to_code_collapses_line_range(self):  # bug: mermaid-req-to-code-line-range-untested  # verifies: REQ-MAPDIAGRAMS-877#CASE-4
         out = R._mermaid_req_to_code({"nodes": [self._node(
-            [{"role": "implements", "loc": "src/a.py:10"},
-             {"role": "implements", "loc": "src/a.py:25"}])], "edges": []})
-        self.assertIn("src/a.py:10-25", out)            # min-max collapsed
+            [{"role": "implements", "loc": "src/a.py:25"},
+             {"role": "implements", "loc": "src/a.py:40"},
+             {"role": "implements", "loc": "src/a.py:10"}])], "edges": []})
+        self.assertIn("src/a.py:10-40", out)            # min-max collapsed
+        self.assertEqual(1, out.count("src/a.py"))      # one box, not three
 
     def test_req_to_code_single_member_no_range(self):
         out = R._mermaid_req_to_code({"nodes": [self._node(
@@ -756,6 +848,8 @@ class MapInternals(unittest.TestCase):  # tested-by: ARCH-MAP-007, ARCH-CONTEXT-
         # a legacy-schema file (no Context section at all) must not spuriously match
         body = "## WHAT — Notes & known limitations (informative)\n- old-style note\n"
         self.assertEqual(R._context_group(body, "notes"), [])
+        elsewhere = "## Description\n**Notes**\n- a clause\n"
+        self.assertEqual(R._context_group(elsewhere, "notes"), [])
 
     def test_context_group_ignores_unrelated_subgroup(self):  # verifies: REQ-CONTEXT-835#CASE-3  # verifies: ARCH-CONTEXT-048#CASE-3
         body = "## Context (non-binding)\n**Example**\n- a story\n"
@@ -938,6 +1032,9 @@ class RiskSignals(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: R
             R._bullets(body, "contract"),
             ["It shall do the first thing across a wrapped second line and a third line.",
              "A short clause."])
+        # a wrapped line that opens on a flag is not a new clause
+        self.assertEqual(["It takes `x` or -y."], R._bullets(
+            "# T\n\n## WHAT — Contract\n- It takes `x` or\n  -y.\n", "contract"))
 
     def test_bullets_skips_clause_group_labels(self):  # voice rule 6: **What it creates**  # verifies: REQ-MAP-872#CASE-2
         # a bold-only line groups the clauses below it; folding it into the bullet above
@@ -1146,6 +1243,8 @@ class Next(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: REQ-NEX
         self.assertIn("1 confirmed", out)
         self.assertIn("1 tested", out)
         self.assertIn("1 unreviewed", out)
+        reqs["REQ-BAZ-003"] = self._req("baseline")   # the Drafts bucket holds it too
+        self.assertIn("2 unreviewed", self._next(reqs, members)[1])
 
     def test_untested_confirmed_lands_in_needs_tests(self):  # verifies: REQ-NEXT-883#CASE-1  # verifies: REQ-NEXT-885#CASE-4  # verifies: ARCH-NEXT-013#CASE-2
         reqs = {"CORE-FOO-001": self._req("confirmed")}
@@ -1186,19 +1285,27 @@ class Next(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: REQ-NEX
         members = {rid: [("implements", "x.py", 1)] for rid in reqs}  # untested
         _, out = self._next(reqs, members)
         self.assertLess(out.index("ZZZ-HIGH-002"), out.index("AAA-LOW-001"))
+        # and a requirement that names no priority comes after the lowest one
+        for low in ("could-have", "wont-have"):
+            reqs = {"AAA-NONE-001": self._req("draft"),
+                    "ZZZ-LOW-002": self._req("draft", extra="priority: " + low)}
+            _, out = self._next(reqs, {})
+            self.assertLess(out.index("ZZZ-LOW-002"), out.index("AAA-NONE-001"), low)
 
     def test_review_flagged_drafts_ordered_first(self):  # verifies: REQ-NEXT-885#CASE-3
         reqs = {"DRAFT-A-001": self._req("draft", "risk: 0"),
                 "DRAFT-B-002": self._req("draft", "risk: 2")}  # REVIEW
         _, out = self._next(reqs, {})
         self.assertLess(out.index("DRAFT-B-002"), out.index("DRAFT-A-001"))  # high-risk first
-        self.assertIn("[REVIEW]", out)
+        self.assertIn("DRAFT-B-002  [REVIEW]", out)
+        self.assertEqual(1, out.count("[REVIEW]"))
 
     def test_top_n_truncates_and_all_expands(self):  # verifies: REQ-NEXT-886#CASE-1  # verifies: REQ-NEXT-886#CASE-2  # verifies: REQ-NEXT-886#CASE-3
         reqs = {"DRAFT-{}-00{}".format(c, i): self._req("draft")
                 for i, c in enumerate("ABCDE", 1)}            # 5 drafts > top_n=3
         _, out = self._next(reqs, {})
-        self.assertIn("more — run `reqmap.py gate --risk --all`", out)
+        self.assertIn("... 2 more — run `reqmap.py gate --risk --all`", out)
+        self.assertEqual(3, sum(rid in out for rid in reqs))
         _, out_all = self._next(reqs, {}, show_all=True)
         self.assertNotIn("more — run", out_all)
         for rid in reqs:
@@ -1320,9 +1427,7 @@ class Show(unittest.TestCase):  # tested-by: ARCH-SHOW-015  # tested-by: REQ-SHO
     def test_known_id_header_and_zero(self):  # verifies: REQ-SHOW-917#CASE-3  # verifies: REQ-SHOW-919#CASE-3  # verifies: ARCH-SHOW-015#CASE-1
         code, out = self._show({"REQ-X-001": self._req()}, {}, "REQ-X-001")
         self.assertEqual(code, 0)
-        self.assertIn("REQ-X-001", out)
-        self.assertIn("confirmed", out)
-        self.assertIn("feature", out)
+        self.assertEqual("REQ-X-001 · confirmed · feature", out.splitlines()[0])
 
     def test_unknown_id_returns_one(self):  # verifies: REQ-SHOW-919#CASE-3  # verifies: ARCH-SHOW-015#CASE-3
         code, out = self._show({}, {}, "NOPE-000")
@@ -1333,6 +1438,11 @@ class Show(unittest.TestCase):  # tested-by: ARCH-SHOW-015  # tested-by: REQ-SHO
         reqs = {"REQ-X-001": self._req(extra="priority: must-have")}
         _, out = self._show(reqs, {}, "REQ-X-001")
         self.assertIn("must-have", out.splitlines()[0])
+
+    def test_the_milestone_follows_the_priority(self):  # verifies: REQ-SHOW-917#CASE-4
+        reqs = {"REQ-X-001": self._req(extra="milestone: v1.2\npriority: must-have")}
+        _, out = self._show(reqs, {}, "REQ-X-001")
+        self.assertTrue(out.splitlines()[0].endswith(" · feature · must-have · v1.2"), out)
 
     def test_priority_absent_header_has_no_blank_segment(self):  # verifies: REQ-SHOW-917#CASE-5
         _, out = self._show({"REQ-X-001": self._req()}, {}, "REQ-X-001")
@@ -1555,6 +1665,7 @@ class Search(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested-by: REQ
         code, out = self._search(reqs, "photosynthesis quarterly dividend wombat")
         self.assertEqual(code, 0)
         self.assertIn("No match for", out)
+        self.assertRegex(out, r"score 0\.\d{3} is below the 0\.05 floor")
         # the failure mode being guarded: NO spurious ranked result below the floor
         self.assertNotIn("REQ-DRIFT-001", out)
         self.assertNotIn("REQ-MAP-002", out)
@@ -1622,6 +1733,13 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         self.assertEqual(code, 0)
         self.assertIn("100/100", out)
 
+    def test_the_score_is_a_percentage(self):  # verifies: REQ-HEALTH-857#CASE-3
+        reqs = {"REQ-A-%03d" % i: self._green() for i in range(10)}
+        members = {rid: [("implements", "x.py", 1), ("tested-by", "t.py", 2)]
+                   for rid in sorted(reqs)[:6]}
+        _, out = self._health(reqs, members)
+        self.assertIn(" 60/100  (6/10 green", out)
+
     def test_map_carries_the_score_the_console_prints(self):  # verifies: REQ-HEALTH-968#CASE-1
         """The map's `health.score` and `next --json`'s score come from one computation."""
         reqs = {"REQ-A-001": self._green()}
@@ -1666,11 +1784,17 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         self.assertIn("1 with an exemption", out.splitlines()[0])
         _, clean = self._health({"REQ-B-002": self._green()}, members)
         self.assertNotIn("exemption", clean.splitlines()[0])
+        for corpus, named in ((reqs, 1), ({"REQ-B-002": self._green()}, 0)):
+            buf = io.StringIO()
+            with tempfile.TemporaryDirectory() as d, redirect_stdout(buf):
+                R.cmd_audit(R.Workspace(corpus, members, d, d))
+            row = next(ln for ln in buf.getvalue().splitlines() if "green on every axis" in ln)
+            self.assertEqual(named, row.count("1 with an exemption"))
 
     def test_all_draft_is_zero(self):  # verifies: ARCH-HEALTH-017#CASE-2
         reqs = {"REQ-A-001": {"meta": {"status": "draft"}, "body": "# T\n"}}
         _, out = self._health(reqs, {})
-        self.assertIn("0/100", out)
+        self.assertIn(" 0/100 ", out)        # "0/100" alone is also inside "100/100"
 
     def test_json_has_all_component_fields(self):  # bug-hunt #18: assert every emitted key  # verifies: REQ-HEALTH-859#CASE-1  # verifies: ARCH-HEALTH-017#CASE-3
         members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
@@ -1717,7 +1841,7 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
         _, out = self._health(reqs, members)
         self.assertIn("reviewed only", out)
-        self.assertIn("1 not confirmed yet", out)
+        self.assertIn("(1/1 confirmed, 1 not confirmed yet)", out)
 
     def test_reviewed_score_denominator_is_confirmed_not_merely_non_draft(self):  # verifies: REQ-REVIEWEDSCORE-109#CASE-5
         """`healthy`'s first axis is `status == confirmed`, so a non-draft that is not
@@ -1801,8 +1925,9 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
                 self._gcommit(d, "c{}".format(i))
             buf = io.StringIO()
             with redirect_stdout(buf):
-                R.cmd_health(R.Workspace({"REQ-A-001": self._green()}, members, rdir, d), True)
+                rc = R.cmd_health(R.Workspace({"REQ-A-001": self._green()}, members, rdir, d), True)
             obj = json.loads(buf.getvalue())
+        self.assertEqual(rc, 0)
         self.assertEqual(obj["commits_since_req_touch"], 2)
         self.assertEqual(obj["score"], 100)   # informational — never lowers the score
 
@@ -1858,12 +1983,12 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         # confirmed but no implements member -> orphan, drops out of green
         _, out = self._health({"REQ-A-001": self._green()}, {})
         self.assertIn("orphans", out)
-        self.assertIn("0/100", out)
+        self.assertIn(" 0/100 ", out)
 
     def test_empty_corpus(self):  # verifies: REQ-HEALTH-859#CASE-3  # verifies: REQ-HEALTH-859#CASE-4  # verifies: ARCH-HEALTH-017#CASE-5
         code, out = self._health({}, {})
         self.assertEqual(code, 0)
-        self.assertIn("0/100", out)
+        self.assertIn(" 0/100 ", out)
 
     def _need(self):
         return {"meta": {"status": "confirmed", "layer": "need"},
@@ -2141,10 +2266,18 @@ class CommandRegistry(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  # 
         with tempfile.TemporaryDirectory() as d:
             dst = os.path.join(d, "plugin")
             shutil.copytree(os.path.join(HERE, ".."), dst)
+            cmd = [sys.executable, "-X", "utf8", os.path.join(dst, "scripts", "reqmap.py"),
+                   "gate", "--json"]
+
+            def stale():
+                got = subprocess.run(cmd, cwd=dst, capture_output=True, encoding="utf-8")
+                return got, ["tool_definition" in str(f) for f in json.loads(got.stdout)["findings"]
+                             if f["rule"] == "RM028"]
+            self.assertNotIn(True, stale()[1])
             with open(os.path.join(dst, "tool_definition.json"), "w", encoding="utf-8") as f:
                 f.write("[]\n")                                   # stale
-            r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(dst, "scripts", "reqmap.py"),
-                                "gate", "--json"], cwd=dst, capture_output=True, text=True)
+            r, named = stale()
+            self.assertIn(True, named)
             self.assertNotEqual(r.returncode, 0, "gate --json must fail on a stale artifact")
 
     def test_write_region_preserves_untouched_line_endings(self):  # verifies: REQ-CMDREGISTRY-834#CASE-3
@@ -2521,6 +2654,17 @@ class NextOrphanHint(unittest.TestCase):  # tested-by: ARCH-NEXT-013
             self.assertIn("Orphans", out)
             self.assertNotIn("--code", out)
 
+    def test_a_map_of_another_shape_is_no_note_and_no_crash(self):
+        for text in ("[]", '{"nodes": null}', '{"nodes": ["x"]}',
+                     '{"nodes": [{"id": ["x"]}]}',
+                     '{"nodes": [{"id": "REQ-A-001", "members": ["a.py:1"]}]}'):
+            with tempfile.TemporaryDirectory() as d:
+                _write(os.path.join(d, "requirements", "_map.json"), text)
+                code, out = self._run(self._reqs(), os.path.join(d, "requirements"))
+            self.assertEqual(code, 0, text)
+            self.assertIn("Orphans", out)
+            self.assertNotIn("--code", out)
+
     def test_no_note_when_map_records_no_member(self):
         with tempfile.TemporaryDirectory() as d:
             rd = os.path.join(d, "requirements"); os.makedirs(rd)
@@ -2594,6 +2738,13 @@ class MapDocument(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # test
         md = R._build_md_text(dict(self.DATA, todos=[]))
         self.assertEqual(md.count("```mermaid"), 4)
         self.assertNotIn("Specification Hierarchy", md)
+        data = dict(self.DATA, todos=[])
+        for title, draw in (("System Map", R._mermaid_system),
+                            ("Requirement-to-Code", R._mermaid_req_to_code),
+                            ("Dependency Map", R._mermaid_deps),
+                            ("Risk & Unknowns", R._mermaid_risk)):
+            section = md.split("## " + title + "\n", 1)[1].split("\n## ", 1)[0]
+            self.assertIn("```mermaid\n" + draw(data) + "\n```", section, title)
 
     def test_the_legend_matches_the_diagram_order(self):  # bug: legend-md-missing-hierarchy-entry  # verifies: REQ-MAPDIAGRAMS-874#CASE-3
         # _LEGEND_MD must carry one entry per diagram _build_md_text emits, in the same
@@ -2607,6 +2758,10 @@ class MapDocument(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # test
         self.assertIn("thick border = bus", md[idx:idx + 400])
         idx = md.index("## Risk & Unknowns")
         self.assertIn("unimplemented", md[idx:idx + 400])
+        for title, said in (("Requirement-to-Code", "arrow label = role"),
+                            ("Dependency Map", "Area-level coupling")):
+            legend = md.split("## " + title + "\n", 1)[1].split("```mermaid", 1)[0]
+            self.assertIn(said, legend)
 
     def test_the_graph_carries_the_satisfies_edges(self):
         # They were computed since ARCH-TRACE-020 and dropped by _build_json_text until now.
@@ -2629,6 +2784,10 @@ class PlanCadence(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: R
         got = self._load(cadence={"every": "week"})
         self.assertEqual("friday", got["cadence"]["on"])
         self.assertEqual(["2026-09-18", "2026-09-25"], got["releases"])
+        # a milestone due after the last bar is part of the plan's span
+        got = self._load(cadence={"every": "week"}, milestones={"v1.0": "2026-10-09"})
+        self.assertEqual(["2026-09-18", "2026-09-25", "2026-10-02", "2026-10-09"],
+                         got["releases"])
 
     def test_no_cadence_block_means_no_releases(self):  # verifies: REQ-PLANCADENCE-1000#CASE-2
         got = self._load()
@@ -2669,6 +2828,16 @@ class PlanCadence(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: R
         # `rev-parse --abbrev-ref HEAD` answers the literal "HEAD" when detached, which
         # is not a branch: absent beats a name that names nothing.
         with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(R.git._git_branch(d))             # not a repository
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                               cwd=d, check=True, capture_output=True)
+            git("init", "-q")
+            git("checkout", "-q", "-b", "side")
+            self.assertEqual("side", R.git._git_branch(d))      # before the first commit
+            git("commit", "-q", "--allow-empty", "-m", "x")
+            self.assertEqual("side", R.git._git_branch(d))
+            git("checkout", "-q", "--detach")
             self.assertIsNone(R.git._git_branch(d))
 
     def test_a_plan_covering_no_dates_still_gets_a_calendar(self):  # verifies: REQ-PLANHORIZON-1010#CASE-2  # verifies: REQ-PLANCADENCE-1000#CASE-5
@@ -2706,6 +2875,19 @@ class PlanCadence(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: R
                                 "end": "2026-11-10"}],
                          cadence={"every": "month", "on": 15})
         self.assertEqual(["2026-09-15", "2026-10-15"], got["releases"])
+
+    def test_an_unusable_day_falls_back_to_the_month_end(self):
+        # `"²"` passes str.isdigit and int() refuses it; `true` is an int in Python.
+        for on in ("\u00b2", True, 0, 31, [1]):
+            got = self._load(cadence={"every": "month", "on": on})
+            self.assertEqual(("last", ["2026-09-30"]), (got["cadence"]["on"], got["releases"]), on)
+
+    def test_a_bom_and_a_padded_due_date_are_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "_planning.json"), "w", encoding="utf-8-sig") as f:
+                json.dump({"milestones": {"v1.0": " 2026-09-13 "}}, f)
+            self.assertEqual({"v1.0": {"due": "2026-09-13"}},
+                             R.load_targets(d).get("milestones"))
 
     def test_a_long_span_truncates_rather_than_thinning(self):  # verifies: REQ-PLANCADENCE-1000#CASE-4
         got = self._load(bars=[{"title": "a", "lane": "E", "start": "2026-01-01", "end": "2040-01-01"}],
@@ -2924,6 +3106,7 @@ class ShippedHistory(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by
         got = R.history.parse_changelog(self.LOG)
         self.assertNotIn("v1.9.0", [e["version"] for e in got])
         self.assertNotIn("Never shipped", got[-1]["headline"])
+        self.assertTrue(got[-1]["body"].endswith("- a bullet that is not the headline"))
 
     def test_a_colon_terminated_bold_run_is_a_lead_in(self):  # verifies: REQ-HISTORY-1003#CASE-3
         got = R.history.parse_changelog(self.LOG)
@@ -2951,6 +3134,34 @@ class ShippedHistory(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by
         self.assertEqual(["v2.1.1", "v2.1.0", "v2.0.0"], [e["version"] for e in row["entries"]])
         self.assertEqual("The breaking rename of every verb",
                          next(e for e in row["entries"] if e["version"] == "v2.0.0")["headline"])
+
+    def test_two_releases_of_one_day_keep_their_order(self):  # verifies: REQ-HISTORY-1003#CASE-4
+        # Sorted as text, `v2.10.0` came before a `v2.9.0` of the same day.
+        row = R.history.by_month(R.history.parse_changelog(
+            "## v2.10.0 - 2026-07-02\n\n**Ten.**\n\n## v2.9.0 - 2026-07-02\n\n**Nine.**\n"))[0]
+        self.assertEqual(["v2.10.0", "v2.9.0"], [e["version"] for e in row["entries"]])
+        self.assertEqual(["v2.9.0", "v2.10.0"], row["versions"])
+
+    def test_a_heading_inside_a_code_fence_is_text(self):
+        # verifies: REQ-HISTORY-1003#CASE-1  # verifies: REQ-HISTORY-1003#CASE-6
+        log = ("## v1.0.0 - 2026-01-01\n\n**One.**\n\n```md\n## v9.9.9 - 2026-01-02\n```\n"
+               "\nAfter it.\n\n## v0.9.0 - 2025-12-01\n\n**Nine.**\n")
+        got = R.history.parse_changelog(log)
+        self.assertEqual(["v1.0.0", "v0.9.0"], [e["version"] for e in got])
+        self.assertTrue(got[0]["body"].endswith("## v9.9.9 - 2026-01-02\n```\n\nAfter it."))
+        self.assertEqual(got[0]["body"], R.history.entry_body(log, "v1.0.0"))
+        # three backticks around a word open no fence
+        inline = "```x``` it is\n\n## v2.0.0 - 2026-02-01\n\n```\ncode\n```\n"
+        self.assertEqual(1, len(R.history.parse_changelog(inline)))
+
+    def test_an_impossible_date_inside_a_span_is_not_a_crash(self):
+        entries = [{"version": "v1.1.0", "date": "2026-03-10", "headline": "b"},
+                   {"version": "v1.0.5", "date": "2026-02-31", "headline": "typo"}]
+        with mock.patch.object(R.history, "_git",
+                               return_value="2026-03-10\ttag: v1.1.0\n2026-02-01\t"):
+            got = R.history.release_spans(entries, ".")
+        self.assertEqual(("2026-02-01", "2026-03-10"),
+                         (got[0]["first_commit"], got[0]["last_commit"]))
 
     def test_each_entry_carries_its_whole_body(self):  # verifies: REQ-HISTORY-1003#CASE-6
         # The headline names a release; the body says what shipped in it. The month
@@ -3169,6 +3380,15 @@ class PlanDrift(unittest.TestCase):  # tested-by: ARCH-PLANDRIFT-069  # tested-b
         self.assertIsNone(R.plandrift._resolves("my_clarify.py", {"pkg/clarify.py"}))
         self.assertEqual("pkg/clarify.py", R.plandrift._resolves("clarify.py", {"pkg/clarify.py"}))
 
+    def test_a_path_written_with_backslashes_keeps_its_directory(self):
+        self.assertEqual(["pkg\\gone.py"], R.plandrift.cited_refs("fix pkg\\gone.py")["paths"])
+        self.assertEqual([], R.plandrift.cited_refs("see C:\\x\\gone.py")["paths"])
+        with tempfile.TemporaryDirectory() as d:
+            rd = self._repo(d, {"pkg/mod.py": tag("AREA-D-001") + "\ndef f():\n    return 1\n"})
+            items = [{"name": "fix pkg\\gone.py and pkg\\mod.py", "context": "", "done": False}]
+            got = R.plandrift.plan_drift(items, d, rd)
+        self.assertEqual([["pkg\\gone.py"]], [rec["paths"] for rec in got["sure"]])
+
     def test_a_symbol_is_looked_for_across_the_whole_tree(self):
         with tempfile.TemporaryDirectory() as d:
             rd = self._repo(d, {"mod.py": tag("AREA-D-001") + "\ndef to_response():\n    return 1\n",
@@ -3241,6 +3461,30 @@ class PlanDrift(unittest.TestCase):  # tested-by: ARCH-PLANDRIFT-069  # tested-b
                  {"name": "second", "context": "", "done": False}]
         self.assertEqual(["2026-09-05", "2026-09-05"], R.plandrift.item_dates(items))
 
+    def test_a_section_lends_its_latest_date_and_only_to_its_own_items(self):  # verifies: REQ-PLANDRIFT-1002#CASE-6
+        items = R.mapdata._parse_roadmap_from_text(
+            "## Now\n\nAudited 2026-08-01, re-read 2026-09-05 with engine 2026-12-19.1.\n\n- [ ] one\n\n"
+            "### Batch 2\nAudited 2026-09-20.\n- [ ] two\n\n## Next\n\nNo date.\n\n- [ ] three\n")
+        self.assertEqual(["2026-09-05", "2026-09-20", None], R.plandrift.item_dates(items))
+
+    def test_the_audit_reports_drift_and_nothing_else_does(self):  # verifies: ARCH-PLANDRIFT-069#CASE-1  # verifies: ARCH-PLANDRIFT-069#CASE-3
+        engine = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
+
+        def run(d, *verb):
+            got = subprocess.run([sys.executable, "-X", "utf8", engine, *verb, "--reqs",
+                                  "requirements", "--code", "."], cwd=d, capture_output=True,
+                                 text=True, encoding="utf-8", timeout=300)
+            return got.returncode, "cite code that is not there" in got.stdout
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d, {"pkg/mod.py": tag("AREA-D-001") + "\ndef f():\n    return 1\n",
+                           "ROADMAP.md": "## Now\n\n- [ ] fix pkg/mod.py\n"})
+            self.assertEqual((0, False), run(d, "sync"))
+            clean, _ = run(d, "gate", "--audit")
+            self.assertEqual((clean, False), run(d, "gate", "--audit"))
+            _write(os.path.join(d, "ROADMAP.md"), "## Now\n\n- [ ] fix pkg/gone.py\n")
+            self.assertEqual((0, False), run(d, "sync"))
+            self.assertEqual((clean, True), run(d, "gate", "--audit"))
+
     def test_a_done_item_is_not_examined(self):
         with tempfile.TemporaryDirectory() as d:
             rd = self._repo(d, {"pkg/mod.py": tag("AREA-D-001") + "\ndef f():\n    return 1\n"})
@@ -3264,6 +3508,8 @@ class PlanDrift(unittest.TestCase):  # tested-by: ARCH-PLANDRIFT-069  # tested-b
             items = [{"name": "still true of pkg/mod.py", "context": "as of 2000-01-01",
                       "done": False}]
             got = R.plandrift.plan_drift(items, d, rd)
+            later = [dict(items[0], context="as of 2999-01-01")]
+            self.assertEqual([], R.plandrift.plan_drift(later, d, rd)["rederive"])
         self.assertEqual([], got["sure"])
         self.assertEqual(1, len(got["rederive"]))
         self.assertEqual("pkg/mod.py", got["rederive"][0]["files"][0]["path"])
@@ -3288,6 +3534,17 @@ class PlanDrift(unittest.TestCase):  # tested-by: ARCH-PLANDRIFT-069  # tested-b
 
 class RoadmapPlan(unittest.TestCase):  # tested-by: ARCH-ROADMAP-038  # tested-by: REQ-ROADMAP-998
     """ROADMAP.md: the horizon plan, and the two claims in it a machine can check."""
+
+    def test_a_plan_file_that_is_not_plain_utf8_is_still_read(self):
+        item = b"- [ ] caf\xe9 on time | lane: Fix\n"
+        for raw in (item, b"- [ ] tea on time | lane: Fix\n"):
+            with tempfile.TemporaryDirectory() as d:
+                for name, head in (("ROADMAP.md", b"## Now\n"), ("TODO.md", b"## v1.2\n")):
+                    with open(os.path.join(d, name), "wb") as f:
+                        f.write((b"" if raw is item else b"\xef\xbb\xbf") + head + raw)
+                self.assertEqual(1, len(R.mapdata._read_roadmap(d)))
+                self.assertEqual(1, len(R.author._parse_todos(d)))
+                self.assertEqual("v1.2", R.mapdata._roadmap_signals(d)["newest_milestone"])
 
     PLAN = "\n".join([
         "# Roadmap",
@@ -3500,6 +3757,15 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
         self.assertIn("LINT_AC_MAX", applied)
         self.assertEqual(1, len(problems))
 
+    def test_a_column_map_of_the_wrong_type_is_skipped(self):
+        # tested-by: REQ-CONFIG-949 @unit
+        for bad in (5, None, [1]):
+            said = []
+            got = R.config._coerce("BUG_COLUMNS", {}, {"id": bad, "title": ["Titel"]},
+                                    said.append)
+            self.assertEqual({"title": ("Titel",)}, got)
+            self.assertIn("ignoring BUG_COLUMNS['id']", said[0])
+
     def test_config_file_is_read_fail_open(self):  # verifies: REQ-CONFIG-949#CASE-4
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(R.load_config(d), {})
@@ -3540,6 +3806,10 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
             _write(os.path.join(d, "docs", "adr", "0001-x.md"), "# ADR\n")
             _write(os.path.join(d, ".github", "ISSUE_TEMPLATE", "bug.yml"), "name: bug\n")
             _write(os.path.join(d, ".github", "PULL_REQUEST_TEMPLATE.md"), "# PR\n")
+            # GitHub's other spellings, which a case-sensitive match listed as code
+            _write(os.path.join(d, "docs", "pull_request_template.md"), "# PR\n")
+            _write(os.path.join(d, ".github", "PULL_REQUEST_TEMPLATE", "fix.md"), "# PR\n")
+            _write(os.path.join(d, "docs", "dependabot.yaml"), "version: 2\n")
             _write(os.path.join(d, "SECURITY.md"), "# policy\n")
             _write(os.path.join(d, ".github", "dependabot.yml"), "version: 2\n")
             self.assertEqual(R._scan_untagged(d, rq), ["a.py"])
@@ -3594,7 +3864,7 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
 
     def test_search_keeps_the_ids(self):  # verifies: REQ-SIMILARIDS-1025#CASE-3
         body = "## Description\n- the scanner walks the tree [[REQ-X-001]]\n"
-        self.assertIn("REQ-X-001", R._sim_text(body))
+        self.assertIn("REQ-X-001", R.search._search_text(body))
         self.assertNotIn("REQ-X-001", R.similar._dupes_text(body))
 
     # tested-by: REQ-SIMILARDISTINCT-1026 @unit
@@ -3623,6 +3893,17 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
         out = buf.getvalue()
         self.assertIn("skipped 1 deprecated requirement(s)", out)
         self.assertNotIn("<->", out)
+
+    def test_a_retired_requirement_is_counted_when_one_is_left(self):
+        # verifies: REQ-SIMILARDISTINCT-1026#CASE-3
+        body = "## Description\n- the scanner walks the tree and collects membership tags\n"
+        reqs = {"REQ-A-001": {"meta": {"status": "deprecated"}, "body": body},
+                "REQ-B-002": {"meta": {}, "body": body}}
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            R.cmd_similar(reqs, 0.35, {})
+        self.assertIn("skipped 1 deprecated requirement(s)", buf.getvalue())
+        self.assertIn("at least two", buf.getvalue())
 
     def test_dupes_json_carries_every_pair_and_what_was_skipped(self):  # verifies: REQ-SIMILAR-923#CASE-7
         body = "## Description\n- the scanner walks the tree and collects membership tags per file\n"
@@ -4190,6 +4471,34 @@ class ShowSaysWhatIsTested(unittest.TestCase):  # tested-by: REQ-SHOW-1201 @inte
         self.assertEqual(rec["cases"], {"total": 3, "tested": 1, "missing": ["CASE-2", "CASE-3"]})
         self.assertTrue(rec["exempt_yet_tested"])
 
+    def test_a_requirement_that_owes_no_code_gets_no_count(self):
+        body = "## Description\n- `a` holds.\n\n## Cases\nCASE-1\n  Then  c\n"
+        for layer, counted in (("need", False), ("aggregate", False), ("feature", True)):
+            meta = {"status": "draft", "layer": layer}
+            ws = R.Workspace({"REQ-S-001": {"meta": meta, "body": body, "path": "x"}}, {})
+            self.assertEqual(counted, bool(R.show_record(ws, "REQ-S-001")["cases"]), layer)
+
+    def test_the_map_gives_the_same_advice(self):  # verifies: REQ-SHOW-1201#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            rd = os.path.join(d, "requirements")
+            for rid, extra in (("REQ-S-001", ""), ("REQ-S-002", "test_exempt: a chart\n"),
+                               ("REQ-S-003", "")):
+                _write(os.path.join(rd, rid + ".md"), REQ.format(
+                    id=rid, status="draft", layer="feature", extra=extra, title=rid))
+            _write(os.path.join(d, "test_a.py"),
+                   "# tested-by: REQ-S-001\ndef test_x():\n    assert a()\n")
+            ws = R.Workspace.load(rd, d)
+            for n in ws.map_data(d)["nodes"]:
+                shown = [r["advice"] for r in R.show_record(ws, n["id"])["risk"]]
+                self.assertEqual(shown, [r["advice"] for r in n["risks"]])
+                self.assertEqual(n["id"] == "REQ-S-003", "wire its" in " ".join(shown))
+            with redirect_stdout(io.StringIO()):
+                R.cmd_map(ws, d)
+            with open(os.path.join(rd, "_map.md"), encoding="utf-8") as f:
+                rows = [ln for ln in f if "not yet validated" in ln]
+            self.assertEqual(["REQ-S-003"], [i for i in ("REQ-S-001", "REQ-S-002", "REQ-S-003")
+                                             for ln in rows if i in ln and "wire its" in ln])
+
     def test_a_test_that_names_no_case(self):  # verifies: REQ-SHOW-1201#CASE-2
         out, rec = self.dossier(cases=2)
         self.assertIn("Cases with a test: 0 of 2", out)
@@ -4212,8 +4521,14 @@ class ExemptYetTested(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1202 @unit
         reqs = {k: {"meta": dict(meta), "body": ""} for k in ("REQ-A-1", "REQ-B-1", "REQ-C-1")}
         reqs["REQ-C-1"]["meta"]["status"] = "deprecated"
         test = [("implements", "a.py", 1), ("tested-by", "t.py", 1)]
-        self.assertEqual(tested_exemptions(
-            reqs, {"REQ-A-1": test, "REQ-B-1": test[:1], "REQ-C-1": test}), [("REQ-A-1", 1)])
+        members = {"REQ-A-1": test, "REQ-B-1": test[:1], "REQ-C-1": test}
+        self.assertEqual(tested_exemptions(reqs, members), [("REQ-A-1", 1)])
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            R.cmd_next(R.Workspace(reqs, members))
+        bucket = buf.getvalue().split("Exempt, yet tested (1)")[1]
+        self.assertIn("REQ-A-1   `test_exempt`, 1 test(s) linked", bucket)
+        self.assertNotIn("REQ-B-1", bucket)
 
 
 class CasesShow(unittest.TestCase):  # tested-by: ARCH-SHOW-015  # tested-by: REQ-SHOW-917  # tested-by: REQ-SHOW-919
@@ -4402,12 +4717,19 @@ class CasesSearch036(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "REQ-A-001.md"),
                    "---\nid: REQ-A-001\nstatus: confirmed\n---\n\n" + _ac_body())
-            before = sorted(os.listdir(d))
+            def tree():
+                found = {}
+                for base, _dirs, names in os.walk(d):
+                    for name in names:
+                        with open(os.path.join(base, name), "rb") as f:
+                            found[name] = f.read()
+                return found
+            before = tree()
             reqs = R.load_requirements(d)
             buf = io.StringIO()
             with redirect_stdout(buf):
-                R.cmd_search(reqs, "thing")
-            after = sorted(os.listdir(d))
+                R.cmd_search(reqs, "thing", reqs_dir=d)
+            after = tree()
         self.assertEqual(before, after)
 
     def test_search_scores_a_pair_the_same_way_dupes_does(self):  # verifies: REQ-SEARCH-912#CASE-2
@@ -4425,6 +4747,9 @@ class CasesSearch036(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested
         search_vecs = R._tfidf(corpus)
         search_score = R._cosine(search_vecs["\x00query"], search_vecs["REQ-B-002"])
         self.assertAlmostEqual(dupes_score, search_score)
+        # the command itself, not only the two helpers it is meant to call
+        hit = R.search_record({"REQ-B-002": b}, query_text, floor=0.0)["matches"][0]
+        self.assertEqual((hit["match"], hit["score"]), ("lexical", round(dupes_score, 3)))
 
     def test_notes_only_word_does_not_score(self):  # verifies: REQ-SEARCH-912#CASE-3
         body = ("# Thing\n\n> does something else entirely.\n\n"
@@ -4545,12 +4870,43 @@ class CasesHealth017(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested
         reqs = {"REQ-A-001": self._green()}
         members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
         with tempfile.TemporaryDirectory() as d:
-            before = sorted(os.listdir(d))
-            with redirect_stdout(io.StringIO()):
-                R.cmd_health(R.Workspace(reqs, members, d), False)
-            after = sorted(os.listdir(d))
-        self.assertEqual(before, after)
-        self.assertEqual(before, [])
+            # a stale lock and a source file are what a run could rewrite
+            _write(os.path.join(d, "_reqlock.json"), '{"REQ-A-001": "staleHASH0000"}')
+            _write(os.path.join(d, "x.py"), "x = 1\n")
+
+            def tree():
+                got = {}
+                for name in sorted(os.listdir(d)):
+                    with open(os.path.join(d, name), "rb") as f:
+                        got[name] = f.read()
+                return got
+            before = tree()
+            for as_json in (False, True):
+                with redirect_stdout(io.StringIO()):
+                    R.cmd_health(R.Workspace(reqs, members, d, d), as_json)
+            self.assertEqual(before, tree())
+        self.assertEqual(sorted(before), ["_reqlock.json", "x.py"])
+
+    def test_every_count_is_printed_and_the_exit_stays_zero(self):
+        # verifies: REQ-HEALTH-859#CASE-1  # verifies: REQ-HEALTH-859#CASE-4
+        # one requirement per axis, so each count is 1 and has its own line
+        asks = dict(self._green(), body="# T\n\n## WHAT — Verify intent\n- Does X hold?\n")
+        reqs = {"REQ-A-001": self._green(), "REQ-B-002": asks, "REQ-C-003": self._green(),
+                "REQ-D-004": self._green(),
+                "REQ-E-005": {"meta": {"status": "draft"}, "body": "# T\n"}}
+        both = [("implements", "x.py", 1), ("tested-by", "t.py", 2)]
+        members = {"REQ-A-001": both, "REQ-B-002": both, "REQ-D-004": both[:1]}
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "_reqlock.json"), '{"REQ-A-001": "staleHASH0000"}')
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = R.cmd_health(R.Workspace(reqs, members, d))
+        self.assertEqual(0, code)
+        flat = re.sub(r" +", " ", buf.getvalue())
+        for line in ("confirmed: 4/5", "implemented: 3/5", "tested: 2/5", "drafts: 1",
+                     "orphans (confirmed, no code): 1", "untested (code, no tests): 1",
+                     "open verify-intent: 1", "drift (contract changed vs lock): 1"):
+            self.assertIn("\n " + line + "\n", flat)
 
     def test_open_verify_intent_excludes_from_green(self):  # verifies: REQ-HEALTH-857#CASE-4  # verifies: REQ-HEALTH-858#CASE-6
         body = "# T\n\n## WHAT — Verify intent\n- Does X still hold under Y? Unclear.\n"
@@ -4732,6 +5088,11 @@ class CasesSimilar(unittest.TestCase):  # tested-by: ARCH-SIMILAR-016  # tested-
         # unrelated title/contract; only the (excluded) Notes section overlaps
         self.assertIn("No overlapping", out)
 
+    def test_a_quote_in_the_notes_is_not_the_intent(self):  # verifies: REQ-SIMILAR-921#CASE-2
+        for heading in ("## Context", "## WHAT — Notes & known limitations"):
+            body = "# T\n\n## Description\n- renders it\n\n" + heading + "\n> legacy caveat\n"
+            self.assertEqual("T renders it", R._sim_text(body))
+
     def test_two_letter_tokens_dropped(self):  # verifies: REQ-SIMILAR-921#CASE-3
         toks = R._sim_tokens("ab cd widget pipeline")
         self.assertNotIn("ab", toks)
@@ -4784,6 +5145,37 @@ class CasesSimilar(unittest.TestCase):  # tested-by: ARCH-SIMILAR-016  # tested-
         self.assertNotIn("<->", out_default)
         _, out_low = self._sim(reqs, 0.1)              # --threshold 0.1 -> now shown
         self.assertIn("REQ-A-001  <->  REQ-B-002", out_low)
+
+    def test_title_intent_and_clause_are_each_in_the_text(self):
+        # verifies: REQ-SIMILAR-921#CASE-1
+        body = self._req_full("Token Issuer", "Sessions expire.", "issues a token")["body"]
+        self.assertEqual("Token Issuer Sessions expire. issues a token", R._sim_text(body))
+
+    def test_pairs_come_highest_first_with_five_terms_at_most(self):
+        # verifies: REQ-SIMILAR-923#CASE-3  # verifies: REQ-SIMILAR-923#CASE-4
+        words = "alpha bravo charlie delta echo foxtrot golf hotel".split()
+        reqs = {rid: {"body": "## Description\n- " + " ".join(words[:n] + [rid[4:5] * 4])}
+                for rid, n in (("REQ-A-001", 3), ("REQ-B-002", 6), ("REQ-C-003", 8))}
+        code, out = self._sim(reqs, 0.1)
+        lines = [ln.split() for ln in out.splitlines() if "<->" in ln]
+        self.assertEqual(0, code)
+        self.assertEqual([("REQ-B-002", "REQ-C-003"), ("REQ-A-001", "REQ-B-002"),
+                          ("REQ-A-001", "REQ-C-003")], [(ln[1], ln[3]) for ln in lines])
+        scores = [float(ln[0]) for ln in lines]
+        self.assertEqual(sorted(set(scores), reverse=True), scores)
+        terms = [ln.split("terms:")[1].split(",") for ln in out.splitlines() if "terms:" in ln]
+        self.assertEqual([5, 3, 3], [len(t) for t in terms])
+
+    def test_a_score_equal_to_the_threshold_is_reported(self):  # verifies: REQ-SIMILAR-923#CASE-1
+        reqs = {"REQ-A-001": self._req("Alpha", "walks the tree"),
+                "REQ-B-002": self._req("Bravo", "walks the graph")}
+        vecs = R._tfidf({k: R._sim_tokens(R._sim_text(r["body"])) for k, r in reqs.items()})
+        self.assertIn("<->", self._sim(reqs, R._cosine(*vecs.values()))[1])
+
+    def test_the_score_runs_from_zero_to_one(self):  # verifies: REQ-SIMILAR-922#CASE-3
+        vecs = R._tfidf({"a": ["foo", "bar"], "b": ["bar", "foo"], "c": ["baz"]})
+        self.assertAlmostEqual(1.0, R._cosine(vecs["a"], vecs["b"]))
+        self.assertEqual(0.0, R._cosine(vecs["a"], vecs["c"]))
 
     def test_near_identical_contracts_score_high(self):  # verifies: ARCH-SIMILAR-016#CASE-1
         reqs = {
@@ -5040,7 +5432,7 @@ class CasesRegistrylag035(unittest.TestCase):  # tested-by: REQ-REGISTRYLAG-903 
                 R.cmd_health(R.Workspace({}, {}, rdir2, lagged), False)
             out_lagged = buf2.getvalue()
         self.assertNotIn("commits since requirements touched", out_fresh)
-        self.assertIn("commits since requirements touched", out_lagged)
+        self.assertRegex(out_lagged, r"commits since requirements touched:\s*2\n")
 
     def test_reqs_dir_never_committed_reads_as_unmeasurable(self):  # verifies: REQ-REGISTRYLAG-904#CASE-5
         with tempfile.TemporaryDirectory() as d:
@@ -5100,7 +5492,8 @@ class McpServer(unittest.TestCase):  # tested-by: REQ-MCPPROTOCOL-1027 @unit  # 
         result = out[0]["result"]
         self.assertEqual("2025-06-18", result["protocolVersion"])
         self.assertIn("tools", result["capabilities"])
-        self.assertEqual("reqmap", result["serverInfo"]["name"])
+        self.assertEqual({"name": "reqmap", "version": R.MAP_ENGINE_VERSION},
+                         result["serverInfo"])
 
     def test_a_notification_is_not_answered_a_ping_is(self):  # verifies: REQ-MCPPROTOCOL-1027#CASE-2
         out, _ = self._serve([{"jsonrpc": "2.0", "method": "notifications/initialized"},
@@ -5114,11 +5507,13 @@ class McpServer(unittest.TestCase):  # tested-by: REQ-MCPPROTOCOL-1027 @unit  # 
 
     def test_relative_paths_resolve_against_the_project_directory(self):  # verifies: REQ-MCPPROTOCOL-1027#CASE-4
         project = os.path.abspath(os.path.join(os.sep, "work", "proj"))
-        flags = R.mcp._workspace_flags(self._args(reqs="plugin-full/requirements"),
+        flags = R.mcp._workspace_flags(self._args(reqs="plugin-full/requirements", code="src"),
                                        env={"CLAUDE_PROJECT_DIR": project})
         at = flags.index("--reqs") + 1
         self.assertEqual(os.path.join(project, "plugin-full", "requirements"), flags[at])
         self.assertEqual(project, flags[flags.index("--root") + 1])
+        self.assertEqual(os.path.join(project, "src"), flags[flags.index("--code") + 1])
+        self.assertEqual(["--root", os.getcwd()], R.mcp._workspace_flags(self._args(), env={}))
 
     def test_the_tools_name_only_what_the_cli_has(self):  # verifies: REQ-MCPTOOLS-1028#CASE-1
         for tool in R.mcp.MCP_TOOLS:
@@ -5149,7 +5544,10 @@ class McpServer(unittest.TestCase):  # tested-by: REQ-MCPPROTOCOL-1027 @unit  # 
         self.assertEqual(-32602, out[1]["error"]["code"])
         self.assertEqual([], calls)
         out, _ = self._serve([self._req(1, "tools/list")], allow_writes=True)
-        self.assertLessEqual(writes, {t["name"] for t in out[0]["result"]["tools"]})
+        tools = out[0]["result"]["tools"]
+        self.assertLessEqual(writes, {t["name"] for t in tools})
+        self.assertEqual(writes, {t["name"] for t in tools
+                                  if not t["annotations"]["readOnlyHint"]})
 
     def test_arguments_are_checked_and_passed_one_by_one(self):  # verifies: REQ-MCPTOOLS-1028#CASE-3
         out, calls = self._serve([self._call(1, "reqmap_search", {}),
@@ -5157,12 +5555,44 @@ class McpServer(unittest.TestCase):  # tested-by: REQ-MCPPROTOCOL-1027 @unit  # 
                                   self._call(3, "reqmap_search", {"query": "a b", "top": 3})])
         self.assertEqual([-32602, -32602], [m["error"]["code"] for m in out[:2]])
         self.assertEqual([["ask", "--json", "--search=a b", "--top=3"]], calls)
+        out, calls = self._serve([self._call(1, "reqmap_search", {"query": "x", "topp": 3}),
+                                  self._call(2, "reqmap_search", {"query": "x", "top": True})])
+        self.assertEqual([-32602, -32602], [m["error"]["code"] for m in out])
+        self.assertEqual([], calls)
+
+    def test_the_schema_names_the_arguments_a_call_accepts(self):
+        search = next(t for t in R.mcp.tool_list(False) if t["name"] == "reqmap_search")
+        schema = search["inputSchema"]
+        self.assertEqual({"query": "string", "top": "integer"},
+                         {k: v["type"] for k, v in schema["properties"].items()})
+        self.assertEqual(["query"], schema["required"])
+
+    def test_show_search_and_dupes_ask_for_json(self):
+        _, calls = self._serve([self._call(1, "reqmap_show", {"id": "A-B-001"}),
+                                self._call(2, "reqmap_search", {"query": "x"}),
+                                self._call(3, "reqmap_dupes", {})])
+        self.assertEqual([["gate", "--json", "--show=A-B-001"], ["ask", "--json", "--search=x"],
+                          ["ask", "--dupes", "--json"]], calls)
+
+    def test_the_output_carries_stderr_and_says_when_it_was_cut_or_timed_out(self):
+        done = mock.Mock(stdout="out", stderr="why\n", returncode=2)
+        with mock.patch.object(R.mcp.subprocess, "run", return_value=done):
+            self.assertEqual((2, "out\n[stderr]\nwhy\n"), R.mcp.run_tool([], []))
+            with mock.patch.object(R.mcp, "OUTPUT_CAP", 2):
+                self.assertEqual("ou\n[output cut at 2 characters]", R.mcp.run_tool([], [])[1])
+        late = subprocess.TimeoutExpired("x", 1)
+        with mock.patch.object(R.mcp.subprocess, "run", side_effect=late):
+            self.assertEqual(124, R.mcp.run_tool([], [])[0])
 
     def test_a_fail_verdict_is_an_answer_a_failed_command_is_an_error(self):  # verifies: REQ-MCPTOOLS-1028#CASE-4
         out, _ = self._serve([self._call(1, "reqmap_gate", {}),
                               self._call(2, "reqmap_show", {"id": "NOPE-X-001"})],
                              run=lambda argv: (1, "result"))
         gate, show = out[0]["result"], out[1]["result"]
+        self.assertEqual({"gate": False, "audit": False}, {
+            n: R.mcp.call_tool("reqmap_" + n, {}, {"allow_writes": False, "workspace": [],
+                                                   "run": lambda argv, ws: (1, "x")})["isError"]
+            for n in ("gate", "audit")})
         self.assertFalse(gate["isError"])
         self.assertTrue(show["isError"])
         for res in (gate, show):
@@ -5223,6 +5653,11 @@ class McpResources(unittest.TestCase):  # tested-by: REQ-MCPRESOURCES-1030 @unit
         return {"allow_writes": False, "run": run or (lambda argv, ws: (0, "{}")),
                 "workspace": ["--root", d, "--reqs", os.path.join(d, "requirements")]}
 
+    @staticmethod
+    def _ask(server, method, params=None):
+        return R.mcp.handle({"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                            server)
+
     def _map(self, d):
         _write(os.path.join(d, "requirements", "_map.json"), json.dumps({"nodes": [
             {"id": "REQ-A-001", "title": "Alpha"}, {"id": "REQ-B-002", "title": "Beta"}]}))
@@ -5230,9 +5665,14 @@ class McpResources(unittest.TestCase):  # tested-by: REQ-MCPRESOURCES-1030 @unit
     def test_the_list_comes_from_the_committed_map(self):  # verifies: REQ-MCPRESOURCES-1030#CASE-1
         # verifies: ARCH-MCP-073#CASE-4
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual([], R.mcp.resource_list(self._server(d)))
+            server = self._server(d)
+            self.assertEqual([], self._ask(server, "resources/list")["result"]["resources"])
+            missing = self._ask(server, "resources/read", {"uri": "reqmap://map"})
+            self.assertEqual(-32002, missing["error"]["code"])
             self._map(d)
-            uris = [r["uri"] for r in R.mcp.resource_list(self._server(d))]
+            uris = [r["uri"] for r in self._ask(server, "resources/list")["result"]["resources"]]
+            server["workspace"] = ["--root", d]   # no --reqs: the default directory
+            self.assertEqual(3, len(R.mcp.resource_list(server)))
         self.assertEqual(["reqmap://map", "reqmap://requirement/REQ-A-001",
                           "reqmap://requirement/REQ-B-002"], uris)
 
@@ -5263,8 +5703,8 @@ class McpResources(unittest.TestCase):  # tested-by: REQ-MCPRESOURCES-1030 @unit
             refused = R.mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "resources/read",
                                     "params": {"uri": "file:///x"}}, server)
         self.assertEqual(-32602, refused["error"]["code"])
-        self.assertEqual("reqmap://requirement/{id}",
-                         R.mcp.resource_templates()[0]["uriTemplate"])
+        listed = self._ask(server, "resources/templates/list")["result"]["resourceTemplates"]
+        self.assertEqual(["reqmap://requirement/{id}"], [t["uriTemplate"] for t in listed])
 
     @staticmethod
     def _file(d):
@@ -5295,10 +5735,9 @@ class McpConfigSeed(unittest.TestCase):  # tested-by: REQ-MCPSEED-1029 @unit
         self.assertEqual([], notes)
         for entry, base in ((claude["mcpServers"]["reqmap"], "."),
                             (code["servers"]["reqmap"], "${workspaceFolder}")):
-            self.assertEqual(base + "/scripts/reqmap.py", entry["args"][0])
-            self.assertEqual("mcp", entry["args"][1])
-            self.assertEqual(base + "/requirements",
-                             entry["args"][entry["args"].index("--reqs") + 1])
+            self.assertEqual("stdio", entry["type"])
+            self.assertEqual([base + "/scripts/reqmap.py", "mcp", "--root", base,
+                              "--reqs", base + "/requirements", "--code", base], entry["args"])
 
     def test_the_claude_entry_needs_no_variable(self):  # verifies: REQ-MCPSEED-1029#CASE-4
         engine = os.path.dirname(os.path.abspath(R.__file__))
@@ -5331,6 +5770,25 @@ class McpConfigSeed(unittest.TestCase):  # tested-by: REQ-MCPSEED-1029 @unit
             self.assertEqual(mine, self._read(d, ".vscode", "mcp.json"))
         self.assertEqual([".mcp.json"], created)
         self.assertTrue(any(".vscode/mcp.json" in n for n in notes), notes)
+        with tempfile.TemporaryDirectory() as d, self._repo(d):
+            reqs = os.path.join(d, "requirements")
+            R.seed_mcp_files(d, reqs)
+            self.assertEqual(([], []), R.seed_mcp_files(d, reqs))   # both name `reqmap`
+
+    def test_a_config_with_comments_that_names_the_server_gets_no_note(self):
+        with tempfile.TemporaryDirectory() as d, self._repo(d):
+            for text, notes in (('{\n  // mine\n  "servers": {"reqmap": {"command": "x"}}}\n', 0),
+                                ('\ufeff{"servers": {"reqmap": {"command": "x"}}}\n', 0),
+                                ('{\n  // no reqmap here\n  "servers": {}}\n', 1)):
+                _write(os.path.join(d, ".vscode", "mcp.json"), text)
+                _, got = R.seed_mcp_files(d, os.path.join(d, "requirements"))
+                self.assertEqual(notes, len(got), text)
+
+    def test_init_seeds_both_configs(self):
+        with tempfile.TemporaryDirectory() as d, self._repo(d), redirect_stdout(io.StringIO()):
+            R.cmd_init(os.path.join(d, "requirements"), d)
+            for rel in (".mcp.json", os.path.join(".vscode", "mcp.json")):
+                self.assertTrue(os.path.isfile(os.path.join(d, rel)), rel)
 
     def test_an_engine_outside_the_repository_writes_nothing(self):  # verifies: REQ-MCPSEED-1029#CASE-3
         with tempfile.TemporaryDirectory() as d:
@@ -5613,8 +6071,38 @@ class SearchByIdAndText(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tes
         with tempfile.TemporaryDirectory() as d:
             self._corpus(d)
             _code, out = self._run(d, "AREA-X")
-        self.assertIn("AREA-X-001", out)
-        self.assertIn("AREA-X-002", out)
+        rows = [l.split()[:2] for l in out.splitlines() if l.startswith("  ")]
+        self.assertEqual(rows[:2], [["id", "AREA-X-001"], ["id", "AREA-X-002"]])
+
+    def test_a_common_id_part_cannot_crowd_out_the_ranking(self):  # verifies: REQ-SEARCH-965#CASE-2
+        reqs = {"AREA-X-00{}".format(i): {"body": "# Title\n"} for i in (5, 4, 3, 2, 1)}
+        rec = R.search_record(reqs, "area-x")
+        self.assertEqual([(m["id"], m["match"]) for m in rec["matches"]],
+                         [("AREA-X-00{}".format(i), "id") for i in (1, 2, 3)])
+
+    def test_an_id_with_small_letters_is_still_exact(self):  # verifies: REQ-SEARCH-965#CASE-1
+        """`Login-1` was read as a prefix, so `Login-10` came with it."""
+        reqs = {rid: {"body": "# Title\n"} for rid in ("Login-1", "Login-10")}
+        for query in ("Login-1", "login-1"):
+            self.assertEqual(R._id_matches(reqs, query), ["Login-1"], query)
+
+    def test_a_phrase_wrapped_over_two_lines_is_found(self):  # verifies: REQ-SEARCH-965#CASE-3
+        body = ("# T\n\n## Description\n> The reader is\n> being shown it.\n\n"
+                "- The line is distinct from an\n  empty query.\n\n## Cases\nCASE-1\n"
+                "  Given  a user who has\n         logged in\n  When   x\n  Then   y\n")
+        for query in ("reader is being shown", "from an empty query", "who has  logged in"):
+            rec = R.search_record({"AREA-X-001": {"body": body}}, query)
+            self.assertEqual([m["match"] for m in rec["matches"]], ["text"], query)
+
+    def test_a_word_the_ranking_cannot_read_is_found(self):  # verifies: REQ-SEARCH-965#CASE-4
+        """`[a-z0-9]` tokens leave nothing of these words, so the query was refused."""
+        reqs = {"AREA-X-001": {"body": "# T\n\n## Description\n- Rulează până la capăt.\n"},
+                "AREA-X-002": {"body": "# Проверка\n\n## Description\n- Проверка пароля.\n"}}
+        for query, rid in (("până", "AREA-X-001"), ("пароля", "AREA-X-002")):
+            for corpus in (reqs, {rid: reqs[rid]}):
+                rec = R.search_record(corpus, query)
+                self.assertEqual([m["id"] for m in rec["matches"]], [rid], query)
+        self.assertIn("No searchable terms", R.search_record(reqs, "la și")["message"])
 
     def test_a_phrase_inside_a_case_is_found(self):  # verifies: REQ-SEARCH-965#CASE-3
         with tempfile.TemporaryDirectory() as d:
@@ -5738,6 +6226,33 @@ class Audit20260906(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by
 
 
 
+class AuditEchoesTheGate(unittest.TestCase):  # tested-by: REQ-AUDIT-970 @integration
+    """The audit ran the link rules alone: a missing section, a refused config
+    and an unreadable requirement failed `gate` and left the audit clean."""
+
+    def _codes(self, *extra, **files):
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
+        rdir = os.path.join(d, "requirements")
+        _write(os.path.join(rdir, "AREA-A-001.md"), files.get("spec") or _spec("AREA-A-001", ["x"]))
+        _write(os.path.join(d, "a.py"), tag("AREA-A-001") + "\n")
+        if files.get("config"):
+            _write(os.path.join(rdir, "_config.json"), files["config"])
+        if files.get("raw"):
+            with open(os.path.join(rdir, "B.md"), "wb") as f:
+                f.write(files["raw"])
+        engine = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
+        return [subprocess.run([sys.executable, "-X", "utf8", engine, "gate", *mode, *extra],
+                               cwd=d, capture_output=True, timeout=120).returncode
+                for mode in (("--no-map-check",), ("--audit",), ("--audit", "--json"))]
+
+    def test_the_exit_code_is_the_gates(self):  # verifies: REQ-AUDIT-970#CASE-6
+        bare = _spec("AREA-A-001", ["x"]).split("## Cases")[0]
+        self.assertEqual([1, 1, 1], self._codes(spec=bare))
+        self.assertEqual([1, 1, 1], self._codes("--strict", config='{"NOPE": 1}'))
+        self.assertEqual([1, 1, 1], self._codes(raw=b"---\nid: B-B-001\n---\ncaf\xe9\n"))
+        self.assertEqual([0, 0, 0], self._codes())
+
+
 class AuditCrashIsNotClean(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-AUDIT-970
     """Advice that crashes is missing advice; a gate that crashes reached no verdict."""
 
@@ -5803,7 +6318,7 @@ class OneUntaggedList(unittest.TestCase):  # tested-by: REQ-UNTAGGEDSET-1007 @un
         for fp, rel in R.scan._walk_code(d, reqs):
             n = os.path.normcase(os.path.abspath(fp))
             if (n.startswith(reqs_abs + os.sep) or R.orphans.untaggable_by_design(rel)
-                    or rel.startswith(R.orphans.git_ignored(d))):
+                    or R.orphans.is_git_ignored(rel, R.orphans.git_ignored(d))):
                 continue
             if n not in tagged:
                 out.append(rel)
@@ -5816,6 +6331,18 @@ class OneUntaggedList(unittest.TestCase):  # tested-by: REQ-UNTAGGEDSET-1007 @un
     def test_the_list_is_the_real_gap_only(self):  # verifies: REQ-UNTAGGEDSET-1007#CASE-2
         d, reqs = self._repo()
         self.assertEqual(R.orphans._scan_untagged(d, reqs), ["loose.py"])
+
+    def test_an_ignored_file_hides_only_itself(self):  # verifies: REQ-UNTAGGEDSET-1007#CASE-2
+        ignored = ("app.c", "out/")
+        for rel, want in (("app.c", True), ("app.cpp", False), ("out/x.c", True),
+                          ("outer.c", False)):
+            self.assertEqual(want, R.orphans.is_git_ignored(rel, ignored), rel)
+        d, reqs = self._repo()
+        _write(os.path.join(d, "loose.pyx.py"), "x = 1\n")
+        _write(os.path.join(d, ".gitignore"), "/loose.py\n")
+        subprocess.run(["git", "init", "-q", d], check=True, timeout=60)
+        self.assertEqual(["loose.pyx.py"], [r for r in R.orphans._scan_untagged(d, reqs)
+                                            if r.endswith(".py")])
 
     def test_by_design_untaggable_files_are_named_as_excluded(self):  # verifies: REQ-UNTAGGEDSET-1007#CASE-3
         d, reqs = self._repo()
@@ -5942,8 +6469,22 @@ class PlanBucket(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: R
         with tempfile.TemporaryDirectory() as d:
             rd = self._repo(d, roadmap=self.ROADMAP, planning={"bars": []})
             _, out = self._next(d, rd, show_all=True)
-            self.assertIn("Someday idea", out)
-            self.assertIn("unpark", out)
+            self.assertRegex(out, r"no `unpark:` +Someday idea")
+
+    def test_a_plan_file_in_another_encoding_is_still_read(self):
+        # a BOM hid the first heading, a latin-1 byte ended the run in a traceback
+        for raw in (b"\xef\xbb\xbf## Now\n- [ ] Ship it\n",
+                    b"## Now\n- [ ] Ship it at the caf\xe9\n"):
+            with tempfile.TemporaryDirectory() as d:
+                rd = self._repo(d, roadmap="", planning={"bars": []})
+                for name in ("ROADMAP.md", "TODO.md"):
+                    with open(os.path.join(d, name), "wb") as f:
+                        f.write(raw.replace(b"Now", b"v1.2") if name == "TODO.md" else raw)
+                code, out = self._next(d, rd)
+                self.assertEqual("v1.2", R.mapdata._roadmap_signals(d)["newest_milestone"])
+                self.assertEqual(1, len(R.author._parse_todos(d)))
+            self.assertEqual(0, code)
+            self.assertRegex(out, "no bar +Ship it")
 
     def test_unparked_item_with_a_condition_is_not_a_gap(self):  # verifies: REQ-PLANGAPS-1033#CASE-2
         plan = self.ROADMAP.replace("- [ ] Someday idea",
@@ -5975,6 +6516,13 @@ class PlanBucket(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: R
             self.assertIsNotNone(heading)
             self.assertEqual(self._health(d, rd)["plan_gaps"], int(heading.group(1)))
 
+    def test_the_header_counts_the_plan_as_a_category(self):
+        with tempfile.TemporaryDirectory() as d:
+            rd = self._repo(d, roadmap=self.ROADMAP, planning={"bars": []})
+            with mock.patch.object(self, "_members", lambda: {}):   # an orphan as well
+                _, out = self._next(d, rd)
+        self.assertIn("across 2 categories:", out)
+
     def test_a_plan_gap_alone_is_not_nothing_pending(self):  # verifies: REQ-PLANGAPS-1033#CASE-6
         with tempfile.TemporaryDirectory() as d:
             rd = self._repo(d, roadmap=self.ROADMAP, planning={"bars": []})
@@ -5989,6 +6537,7 @@ class PlanBucket(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: R
                             planning={"bars": []})
             _, out = self._next(d, rd)
             self.assertIn("more — run `reqmap.py gate --risk --all`", out)
+            self.assertEqual(3, sum("Item {}".format(i) in out for i in range(5)))
             _, out_all = self._next(d, rd, show_all=True)
             for i in range(5):
                 self.assertIn("Item {}".format(i), out_all)
@@ -6027,14 +6576,31 @@ class TestGapBuckets(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1088
         out = self._next(reqs, members, cover)
         self.assertIn("Cases without a test (1)", out)
         self.assertIn("REQ-BARE-001   3/3 case(s)", out)
-        self.assertNotIn("REQ-FULL-002   3/3", out)
+        self.assertNotIn("REQ-FULL-002", out[out.index("Cases without"):])
+
+    def test_who_is_listed_and_in_what_order(self):  # verifies: REQ-TESTGAPS-1088#CASE-1
+        reqs, members = self._corpus(["REQ-{}-001".format(c) for c in "ABCDEFGH"])
+        reqs["REQ-E-001"]["meta"]["test_exempt"] = "by hand"
+        reqs["REQ-F-001"]["meta"]["status"] = "implemented"
+        reqs["REQ-G-001"]["meta"]["layer"] = "need"
+        cover = {"REQ-A-001": {"CASE-1": [("t.py", 1)]}}
+        self.assertEqual([("REQ-B-001", 3, 3), ("REQ-C-001", 3, 3), ("REQ-D-001", 3, 3),
+                          ("REQ-H-001", 3, 3), ("REQ-A-001", 2, 3)],
+                         R.testgaps.case_gaps(reqs, cover))
+        bucket = self._next(reqs, members, cover).split("Cases without a test (5)")[1]
+        self.assertIn("REQ-D-001   3/3", bucket)
+        self.assertNotIn("REQ-H-001   3/3", bucket)
+        self.assertIn("... 2 more", bucket)
 
     def test_a_file_standing_for_several_requirements_is_named(self):  # verifies: REQ-TESTGAPS-1088#CASE-2
         ids = ["REQ-A-001", "REQ-B-002", "REQ-C-003"]
         reqs, members = self._corpus(ids)
         for rid in ids:
             members[rid][1] = ("tested-by", "tests/test_all.py", 1)
-        self.assertEqual([("tests/test_all.py", 3)], R.testgaps.shared_test_files(members, {}))
+        shared = R.testgaps.shared_test_files
+        self.assertEqual([("tests/test_all.py", 3)], shared(members, {}))
+        self.assertEqual([], shared(members, {"REQ-A-001": {"CASE-1": [("tests/test_all.py", 9)]}}))
+        self.assertEqual([], shared({rid: members[rid] for rid in ids[:2]}, {}))
         self.assertIn("tests/test_all.py   tested-by of 3 requirements", self._next(reqs, members, {}))
 
     def test_an_empty_exemption_key_is_named(self):  # verifies: REQ-TESTGAPS-1088#CASE-3
@@ -6079,6 +6645,7 @@ class TestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1146
                "        self.assertTrue(True)\n"
                "    def test_self(self):  " + self.TAG + "REQ-A-001#CASE-2\n"
                "        self.assertEqual(f(1), f(1))\n"
+               "        self.assertIs(g(), g())\n"
                "    def test_real(self):  " + self.TAG + "REQ-A-001#CASE-3\n"
                "        self.assertEqual(f(1), 3)\n")
         found, _ = self._read({"test_a.py": src})
@@ -6098,6 +6665,19 @@ class TestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1146
         found, cover = self._read({"test_a.py": py, "a.test.js": js})
         self.assertEqual(3, len(cover["REQ-A-001"]))
         self.assertEqual([], found)
+
+    def test_a_test_that_asserts_through_another_test_is_not_named(self):
+        src = ("def test_base(x=1):\n    assert f(x) == 1\n"
+               "def test_two():  " + self.TAG + "REQ-A-001#CASE-1\n    test_base(2)\n"
+               "def test_raises():  " + self.TAG + "REQ-A-001#CASE-2\n"
+               "    with pytest.raises(ValueError):\n        f(0)\n")
+        self.assertEqual([], self._read({"test_a.py": src})[0])
+
+    def test_a_tag_above_the_decorators_names_the_test(self):
+        src = (self.TAG + "REQ-A-001#CASE-1\n" + "@patch('x')\n" * 4
+               + "def test_runs():\n    run(1)\n")
+        self.assertEqual(["test_runs"],
+                         [v["test"] for v in self._read({"test_a.py": src})[0]])
 
     def test_a_plain_pytest_assert_is_judged_not_crashed_on(self):
         """`_self_equal` once read `.func` off an ast.Assert and sync died."""
@@ -6200,8 +6780,9 @@ class Design(unittest.TestCase):  # tested-by: ARCH-DESIGN-061  # tested-by: REQ
         self.assertEqual((f[0]["name"], f[0]["line"]), ("f", 1))
 
     def test_long_function_and_deep_nesting(self):  # verifies: REQ-DESIGN-950#CASE-3
-        long_src = "def big():\n" + "".join("    x = {}\n".format(i) for i in range(90))
-        self.assertIn("long-function", self._kinds(long_src))
+        for lines, longer in ((80, False), (81, True)):
+            src = "def big():\n" + "    x = 1\n" * (lines - 1)
+            self.assertEqual(longer, "long-function" in self._kinds(src), lines)
         deep = ("def deep(a):\n    if a:\n        for i in a:\n            while i:\n"
                 "                with a:\n                    if i:\n"
                 "                        try:\n                            pass\n"
@@ -6800,6 +7381,21 @@ class HealthRows(unittest.TestCase):  # tested-by: REQ-HEALTHROWS-1083
             {"id": "REQ-A-002", "status": "draft",
              "why": ["not confirmed"]}])
 
+    def test_every_failed_axis_is_named_in_id_order(self):
+        asks = self._req("confirmed")
+        asks["body"] += "\n## Verify intent\n- Does it hold?\n"
+        reqs = {"REQ-B-002": self._req("confirmed"), "REQ-A-001": asks,
+                "REQ-C-003": self._req("deprecated", test_exempt="gone")}
+        members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
+        with tempfile.TemporaryDirectory() as d:
+            with io.open(os.path.join(d, "_reqlock.json"), "w", encoding="utf-8") as f:
+                f.write('{"REQ-A-001": "staleHASH0000"}')
+            rec = R._health_record(reqs, members, d, with_rows=True)
+        self.assertEqual([(u["id"], u["why"]) for u in rec["unhealthy"]],
+                         [("REQ-A-001", ["open question", "drift"]),
+                          ("REQ-B-002", ["not implemented", "not tested"])])
+        self.assertEqual(rec["exempt_ids"], [])       # a retired one is in neither list
+
     def test_a_waiver_is_listed_with_its_keys(self):
         # verifies: REQ-HEALTHROWS-1083#CASE-2
         reqs = {"REQ-A-001": self._req("confirmed", test_exempt="wiring")}
@@ -6908,7 +7504,13 @@ class CompactExports(unittest.TestCase):
     def test_compact_markdown_links_to_full_content(self):
         # verifies: REQ-MAPDIAGRAMS-874#CASE-4
         with mock.patch.object(R.config, 'MAP_PROFILE', 'compact'):
-            md = R._build_md_text(Rendering()._data('Title'))
+            data = Rendering()._data('Title')
+            data['nodes'].append(dict(data['nodes'][0], id='SYS-1', level='system',
+                                      title='A need | piped'))
+            md = R._build_md_text(data)
+        self.assertIn('| draft | 2 |', md)
+        self.assertIn('| SYS-1 | A need / piped |', md)
+        self.assertNotIn('| A-1 |', md)                 # only system needs are listed
         self.assertIn('_map.json', md)
         self.assertIn('_map.html', md)
         self.assertNotIn('```mermaid', md)

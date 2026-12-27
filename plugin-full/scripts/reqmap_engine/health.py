@@ -7,13 +7,15 @@ from .healthrows import EXEMPT_KEYS, _health_rows, _is_healthy
 from .locks import load_lock
 from .mapdata import _roadmap_behind, _roadmap_signals
 from .model import _as_list, _impl_exempt, gate_rule_by_id
-from .orphans import _scan_untagged, git_ignored, untaggable_by_design
+from . import config as cfg
+from .orphans import (_requirement_source, _scan_untagged, git_ignored,
+                      is_git_ignored, untaggable_by_design)
 from .risk import _member_roles, _plan_gaps
 from .scan import _walk_code
 from .sections import binding_hash
 from .versions import stale_plan_milestones, version_alignment_lines
 from .tags import _is_test_path
-from .text import _verify_bullets
+from .text import _open_questions
 
 # The frontmatter keys that waive a check for one requirement.
 
@@ -67,7 +69,8 @@ def cmd_coverage(ws, as_json=False):
     for fp, rel in _walk_code(code_root, reqs_dir):
         norm_fp = os.path.normcase(os.path.abspath(fp))
         if (reqs_abs and norm_fp.startswith(reqs_abs + os.sep)
-                or rel.startswith(ignored)):
+                or is_git_ignored(rel, ignored)
+                or (cfg.REQUIREMENT_SOURCES and _requirement_source(fp))):
             continue
         # implements: REQ-UNTAGGEDSET-1007 — the same exclusion the
         # "Untagged files" bucket applies. Counting a file that will never
@@ -173,9 +176,7 @@ def _requirement_health_flags(rid, r, members, lock, satisfied):
     has_test_member = "tested-by" in roles
     has_test = has_test_member or bool(m.get("test_exempt"))
     is_confirmed = status == "confirmed"
-    open_now = status != "draft" and any(
-        b and not b.lstrip("*_ ").lower().startswith("none")
-        for b in _verify_bullets(body))
+    open_now = status != "draft" and bool(_open_questions(body))
     old = lock.get(rid)
     is_drifted = bool(old) and old != binding_hash(body) and is_confirmed
     return {"status": status, "has_impl": has_impl,

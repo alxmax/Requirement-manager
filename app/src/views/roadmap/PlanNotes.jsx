@@ -201,6 +201,16 @@ export function ShippedNote({ month, t, onClose }) {
   );
 }
 
+/** A bar's requirement: a button when the registry holds it, else its id as
+ *  text, since there is nothing to open.  implements: REQ-VIEWER-999 */
+function reqRef(req, openSpec) {
+  return openSpec && REQ_BY_ID[req]
+    ? <button type="button" onClick={() => openSpec(req)} style={REQ_LINK}>
+        {req}
+      </button>
+    : <span style={{ color: "var(--fg-faint)" }}>{req}</span>;
+}
+
 function PlannedBar({ bar, openSpec, onPickBar }) {
   return (
     <li style={NOTE_ROW}>
@@ -210,12 +220,7 @@ function PlannedBar({ bar, openSpec, onPickBar }) {
         {bar.title}
       </button>
       <span style={{ color: "var(--fg-faint)" }}>{bar.start} → {bar.end}</span>
-      {bar.reqId && openSpec && (
-        <button type="button" onClick={() => openSpec(bar.reqId)}
-                style={REQ_LINK}>
-          {bar.reqId}
-        </button>
-      )}
+      {bar.reqId && reqRef(bar.reqId, openSpec)}
     </li>
   );
 }
@@ -291,19 +296,15 @@ function BarNote({ bar, bars, roadmap, t, openSpec, onClose }) {
   const meta =
     `${bar.start} → ${bar.end}${bar.milestone ? ` · ${bar.milestone}` : ""}`
     + `${item?.horizon ? ` · ${item.horizon}` : ""}`;
-  // an id the registry does not hold opens nothing, so it is not a button
-  const reqLine = openSpec && REQ_BY_ID[req]
-    ? <button type="button" onClick={() => openSpec(req)} style={REQ_LINK}>
-        {req}
-      </button>
-    : <span style={{ color: "var(--fg-faint)" }}>{req}</span>;
   const noteStyle = {
     marginTop: 10, fontSize: 12.5, lineHeight: 1.55, whiteSpace: "pre-wrap",
   };
   return (
     <div style={NOTE_BOX}>
       <NoteHead title={bar.title} t={t} onClose={onClose} meta={meta} />
-      {req && <div style={{ fontSize: 11, marginTop: 6 }}>{reqLine}</div>}
+      {req && <div style={{ fontSize: 11, marginTop: 6 }}>
+        {reqRef(req, openSpec)}
+      </div>}
       {note
         ? <div style={noteStyle}>{note}</div>
         : <div style={FAINT}>

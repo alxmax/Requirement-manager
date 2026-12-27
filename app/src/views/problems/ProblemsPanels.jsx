@@ -50,6 +50,12 @@ function DesignRow({ f }) {
   );
 }
 
+/** The chosen chip, and a setter that also tells the page, which prints it. */
+function useChip(initial, onPick) {
+  const [chip, setChip] = useState(initial);
+  return [chip, (k) => { setChip(k); onPick(k); }];
+}
+
 /** One OOP pillar: its findings, then the advice for each kind of
  *  finding in it. */
 function PillarGroup({ pillar, rows, advice }) {
@@ -98,11 +104,11 @@ const CHIPS = {
 };
 
 export function DesignProblemsPanel({
-  byPillar, advice, initialPillar = null,
+  byPillar, advice, initialPillar = null, onPick = () => {},
 }) {
   // implements: REQ-VIEWER-1084
   const { t } = useI18n();
-  const [pillar, setPillar] = useState(initialPillar);
+  const [pillar, setPillar] = useChip(initialPillar, onPick);
   const counts = Object.fromEntries(
     Object.entries(byPillar).map(([k, v]) => [k, v.length]));
   const total = Object.values(counts).reduce((a, n) => a + n, 0);
@@ -165,14 +171,16 @@ export function gateRowsForHealth(rows, problems) {
  * errors and warnings that are not already one of those rows sit with
  * them. implements: REQ-VIEWER-1084 */
 export function HealthPanel({
-  health, openSpec, initialAxis = null, gateRows = [],
+  health, openSpec, initialAxis = null, gateRows = [], onPick = () => {},
 }) {
   const { t } = useI18n();
-  const [axis, setAxis] = useState(initialAxis);
+  const [axis, setAxis] = useChip(initialAxis, onPick);
   const all = health.unhealthy || [];
   const rows = all.filter((u) => !onlyUnconfirmed(u));
   const inReview = all.length - rows.length;
-  const exempt = health.exempt_ids || [];
+  // a waived requirement fails no axis, so a chosen axis leaves it out
+  const waived = health.exempt_ids || [];
+  const exempt = axis ? [] : waived;
   const counts = {};
   rows.forEach((u) => u.why.forEach((w) => {
     counts[w] = (counts[w] || 0) + 1;
@@ -189,7 +197,8 @@ export function HealthPanel({
         {inReview > 0 && <>{" "}{t("{n} only await confirmation — see "
           + "Review.", { n: inReview })}</>}
       </div>
-      <ChipRow counts={counts} total={rows.length} value={axis}
+      <ChipRow counts={counts} value={axis}
+        total={rows.length + gateRows.length + waived.length}
         setValue={setAxis} label={(k) => t(k)} />
       {extra.map((p, i) => (
         <ProblemRow key={`${p.id}-${p.signal}-${i}`} p={p} openSpec={openSpec}

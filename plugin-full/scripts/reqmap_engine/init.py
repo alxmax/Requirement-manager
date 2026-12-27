@@ -13,13 +13,13 @@ from .mapcmd import cmd_map
 from .mcpconfig import seed_mcp_files
 from .versions import version_files
 from .parse import load_requirements
-from .scan import _walk_code, scan_members
+from .scan import _walk_code
 from .site import _site_default_target, _site_pages_bootstrap, cmd_site
 from .tags import PROSE_EXTS, TAG_LIST_RE, _BACKTICK_RE, _findall_tags, _visible_lines
 from .workspace import Workspace
 
 
-_OPENERS = r"(<!--|/\*|#+|/{2,}|--|;)"
+_OPENERS = r"(<!--|/\*+!?|#+|/{2,}!?|--|;)"   # `/**` and `//!` open one too
 _OPEN = re.compile(_OPENERS + r"[ \t]*$")
 _JOIN = re.compile(r"(\s*@\w+)?[\s,;]*")     # what may sit between two tags
 
@@ -45,7 +45,7 @@ def _strip_line_tag(line, visible=None):  # implements: REQ-INIT-1161
         if not opening and re.search(_OPENERS, raw[:first]):
             continue
         start = opening.start() if opening else first
-        closer = opening and {"<!--": "-->", "/*": "*/"}.get(opening.group(1))
+        closer = opening and {"<!": "-->", "/*": "*/"}.get(opening.group(1)[:2])
         tail = result[end:]
         if closer and tail.lstrip().startswith(closer):
             tail = tail.lstrip()[len(closer):]
@@ -92,7 +92,12 @@ def _wipe(reqs_dir, code_root, dry_run=False):
             # normalizes the WHOLE file to the host platform's os.linesep
             # (e.g. flips an LF-committed shell hook to CRLF on Windows,
             # which breaks /bin/sh on the CR).
-            with open(fp, encoding="utf-8", errors="surrogateescape",
+            # The scanner reads UTF-16 by its BOM, so a tag there is cut too;
+            # -le/-be keep the BOM as the first character, written back as is.
+            with open(fp, "rb") as f:
+                codec = {b"\xff\xfe": "utf-16-le",
+                         b"\xfe\xff": "utf-16-be"}.get(f.read(2), "utf-8")
+            with open(fp, encoding=codec, errors="surrogateescape",
                       newline="") as f:
                 lines = f.readlines()
             visible = dict(_visible_lines(fp, lines))
@@ -108,11 +113,11 @@ def _wipe(reqs_dir, code_root, dry_run=False):
                     new_lines.append(stripped)
             if new_lines != lines:
                 if not dry_run:
-                    with open(fp, "w", encoding="utf-8",
+                    with open(fp, "w", encoding=codec,
                               errors="surrogateescape", newline="") as f:
                         f.writelines(new_lines)
                 changed.append(rel)
-        except OSError as e:
+        except (OSError, ValueError) as e:      # ValueError: broken UTF-16
             failed.append((fp, e))
     _wipe_report(code_root, dry_run, deleted, changed, failed)
     return len(failed)
@@ -238,7 +243,7 @@ def _reqmapignore_seed(code_root, reqs_dir):
     req_ids = set(load_requirements(reqs_dir))
     if req_ids and os.path.isfile(engine):
         try:
-            with open(engine, encoding="utf-8") as f:
+            with open(engine, encoding="utf-8", errors="replace") as f:
                 # expand comma-lists like scan_members
                 tagged = {cap for (_role, cap) in _findall_tags(f.read())}
         except OSError:
@@ -455,12 +460,10 @@ def cmd_init(reqs_dir, code_root, wipe=False, no_site=False, minimal=False,
               "`init --wipe --apply` again.")
         return 1
     print("Bootstrapping draft requirements from existing code...\n")
-    cmd_extract(Workspace(load_requirements(reqs_dir),
-                          scan_members(code_root, reqs_dir),
-                          reqs_dir, code_root))
+    # `load` reads the REQUIREMENT_SOURCES files too: none is drafted, all are locked
+    cmd_extract(Workspace.load(reqs_dir, code_root))
     # extract wrote new files -> reload before locking + mapping
-    ws = Workspace(load_requirements(reqs_dir),
-                   scan_members(code_root, reqs_dir), reqs_dir, code_root)
+    ws = Workspace.load(reqs_dir, code_root)
     reqs = ws.reqs
     cmd_check(ws, update_lock=True)
     cmd_map(ws, code_root)
@@ -473,6 +476,8 @@ def cmd_init(reqs_dir, code_root, wipe=False, no_site=False, minimal=False,
               "by .reqmapignore).")
         if created:
             print("created: " + ", ".join(created))
+        if not minimal:
+            _print_release_setup(reqs_dir, code_root, release_notes)
         print("\nNext: write your first requirement as "
               "requirements/AREA-NAME-NNN.md.")
         return 0

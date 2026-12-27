@@ -17,7 +17,8 @@ _ASSERT_RE = re.compile(
     r"|REQUIRE\w*|CHECK\w*|\w+_EQUAL\w*|assert)\s*\(")
 _CALL_RE = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
 _CONST_RE = re.compile(r"^(?:true|false|nullptr|NULL|\d+[uUlL]*)$")
-_EQ_RE = re.compile(r"EQ(?:UAL)?(?:_|$)")  # EXPECT_EQ, STREQ, TEST_ASSERT_EQUAL; not REQUIRE
+# EXPECT_EQ, STREQ, TEST_ASSERT_EQUAL; not REQUIRE, not TEST_ASSERT_NOT_EQUAL
+_EQ_RE = re.compile(r"(?<!NOT_)EQ(?:UAL)?(?:_|$)")
 _HELPER_PREFIXES = ("assert", "fail", "check", "expect", "verify")  # as in Python
 
 
@@ -27,7 +28,7 @@ def _args(masked, text, open_idx):
     for j in range(open_idx, len(masked)):
         depth += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(masked[j], 0)
         if depth == 0 or (masked[j] == "," and depth == 1):
-            out.append(re.sub(r"\s+", "", text[start:j]))
+            out.append(text[start:j].strip())
             start = j + 1
         if depth == 0:
             return [a for a in out if a]
@@ -77,8 +78,8 @@ def cpp_vacuous(code_root, fp, tags):  # implements: REQ-TESTGAPS-1147
         body[span] = (masked[lo:starts[span[2]]], text[lo:starts[span[2]]])
     helpers, grew = set(), True
     while grew:  # a helper that asserts makes its callers assert too
-        new = {s[3].split("(")[0] for s, (mb, _t) in body.items() if not _is_test(s[3])
-               and (_ASSERT_RE.search(mb) or set(_calls(mb)) & helpers)} - helpers
+        new = {s[3].split("(")[0] for s, (mb, _t) in body.items()
+               if _ASSERT_RE.search(mb) or set(_calls(mb)) & helpers} - helpers
         helpers, grew = helpers | new, bool(new)
     tests = {}
     for line, case in tags:

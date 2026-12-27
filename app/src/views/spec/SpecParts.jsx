@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import {
   BUGS, REVISIONS, REQ_BY_ID, coverageDetail, exemptReason,
 } from "../../lib/data.js";
+import { useI18n } from "../../lib/i18n.jsx";
 import { mdInline, reqLinkProps } from "../../lib/ui.jsx";
 
 export function parseTranslatedBlocks(text) {
@@ -49,21 +50,23 @@ export function TranslatedProse({ text, onNav, skipQuote = false }) {
               {b.lines.map((l, j) => <li key={j} dangerouslySetInnerHTML={{ __html: mdInline(l) }} />)}
             </ul>
           );
-        return <p className="spec-para" key={i} dangerouslySetInnerHTML={{ __html: mdInline(b.lines[0]) }} />;
+        return <p className="spec-para" key={i} {...reqLinkProps(onNav)}
+                  dangerouslySetInnerHTML={{ __html: mdInline(b.lines[0]) }} />;
       })}
     </>
   );
 }
 
 export function CovStrip({ r }) {
+  const { t } = useI18n();
   const { state, measured, clauses, covered, gap } = coverageDetail(r);
   const segs = [];
   if (measured) for (let i = 0; i < clauses; i++) segs.push(i < covered ? "on" : (state === "partial" ? "gap" : "off"));
   let label;
-  if (state === "exempt") label = exemptReason(r);
-  else if (measured) label = covered + " / " + clauses + " criteria verified";
-  else if (state === "tested") label = "acceptance test linked · no per-criterion tags";
-  else label = "no acceptance test linked";
+  if (state === "exempt") label = t(exemptReason(r));
+  else if (measured) label = t("{a} / {b} criteria verified", { a: covered, b: clauses });
+  else if (state === "tested") label = t("acceptance test linked · no per-criterion tags");
+  else label = t("no acceptance test linked");
   return (
     <div className="cov-strip">
       <div className="cov-row">

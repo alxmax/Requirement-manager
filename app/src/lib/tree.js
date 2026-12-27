@@ -28,18 +28,18 @@ export function levelRank(l) {
 }
 
 /* ---- open questions --------------------------------------------------------
- * A requirement's `## WHAT — Verify intent` bullets. The engine's
- * `collect_findings` drops any bullet whose `lstrip("*_ ").lower()` starts with
- * "none" — the placeholder every `draft` command writes. Today 57 nodes carry a
- * `verify` array and every entry is that placeholder, so the honest count is 0.
- * This filter is the JS half of that one rule; keep the two in step, or the
- * viewer will badge findings the CLI does not report. */
+ * A requirement's `## WHAT — Verify intent` bullets. A bullet starting with the
+ * word "None" is the placeholder every `draft` command writes, not a question;
+ * "None of ..." and "Nonexistent ..." are. This is the JS half of the engine's
+ * `_NONE_RE` (text.py); keep the two in step, or the viewer will hide findings
+ * the CLI reports. */
+const NONE_RE = /^[*_ ]*none\b(?!\s+of\b)/i;
 export function openQuestions(r) {
   const v = r && Array.isArray(r.verify) ? r.verify : [];
   return v
     .map((x) => String(x))
     .filter((x) => x.trim() !== "")
-    .filter((x) => !x.replace(/^[*_ ]+/, "").toLowerCase().startsWith("none"));
+    .filter((x) => !NONE_RE.test(x));
 }
 export function hasOpenQuestions(r) {
   return openQuestions(r).length > 0;
@@ -199,6 +199,7 @@ export function flattenTree(h, { expanded, keep }) {
       codeChildren: shown.filter((c) => levelOf(h.byId[c]) === "code").length,
       hasChildren: shown.length > 0,
       expanded: open,
+      fixed: filtering,   // a filter shows every match: no row closes under it
       context: filtering && keep[id] === "context",
     });
     if (open) shown.forEach((c) => walk(c, depth + 1));

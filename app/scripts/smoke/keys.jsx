@@ -7,6 +7,7 @@ import { renderToString } from "react-dom/server";
 
 import App from "../../src/App.jsx";
 import { moveHit, treeKey } from "../../src/lib/keys.js";
+import { buildHierarchy, flattenTree } from "../../src/lib/tree.js";
 import { readTheme, storeTheme } from "../../src/lib/theme.js";
 import { pressable } from "../../src/lib/ui.jsx";
 import { ProblemsEmpty } from "../../src/views/problems/ProblemsPanels.jsx";
@@ -36,7 +37,17 @@ test("keys: the outline has one tab stop and follows the arrows",
     && does("C", "ArrowLeft") === '{"select":"A"}'
     && does("A", "ArrowLeft") === '{"toggle":"A"}'
     && does("A", "End") === '{"select":"C"}'
+    && does("C", "Home") === '{"select":"A"}'
     && does("A", "x") === "null");
+
+const nested = ["T-1", "T-2", "T-3"].map((id, i, all) => (
+  { id, level: "code", satisfies: i ? [all[i - 1]] : [] }));
+const filtered = flattenTree(buildHierarchy(nested), { expanded: {},
+  keep: { "T-1": "context", "T-2": "context", "T-3": "match" } });
+// verifies: REQ-VIEWER-1170#CASE-2
+test("keys: under a filter, where no row closes, Left steps out of an open row",
+  JSON.stringify(treeKey(filtered, "T-2", "ArrowLeft")) === '{"select":"T-1"}'
+    && treeKey(filtered, "T-1", "ArrowLeft") === null);
 
 // verifies: REQ-VIEWER-1170#CASE-3
 test("keys: the search arrows wrap over the hits",

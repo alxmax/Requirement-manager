@@ -56,6 +56,19 @@ test("report: missing tags are counted over the requirements that need them",
     && ![...tr.noImplConfirmed, ...tr.noImplDraft, ...tr.noTest]
       .some((r) => r.id === "R-AGG-004"));
 
+// verifies: REQ-VIEWER-1139#CASE-2
+adoptMapExport({ nodes: [
+  node("R-NEED-001", { layer: "need" }),
+  node("R-OLD-002", { status: "deprecated" }),
+  node("R-EXEMPT-003", { members: [IMPL], test_exempt: "by hand", clauses: 2,
+    covered: 0 }),
+] });
+const exempt = computeReport();
+test("report: a need, a deprecated and a test-exempt requirement miss no tag",
+  exempt.trace.noImplConfirmed.length === 0 && exempt.trace.noImplDraft.length === 0
+    && exempt.trace.noTest.length === 0 && exempt.trace.unprovenCases === 0
+    && exempt.total === 2);
+
 // verifies: REQ-VIEWER-1139#CASE-3
 adoptMapExport({
   nodes: [node("R-Q-001", { members: [IMPL, TEST], clarify: [
@@ -63,7 +76,8 @@ adoptMapExport({
     CQ("vague-term", "wording")] })],
   bugs: [{ id: "b1", ref: "B-1", prio: "P1", module: "m", title: "one" },
     { id: "b2", ref: "B-2", prio: "P2", module: "m", title: "two" }],
-  bugs_fixed: [{ id: "b3", ref: "B-3", title: "three", version: "v1" }],
+  bugs_fixed: [{ id: "b3", ref: "B-3", title: "three", version: "v1" },
+    { id: "b4", ref: "B-4", title: "four", version: "not a bug" }],
 });
 const c3 = computeReport();
 const page = renderToString(<ReportView openSpec={noop} />);
@@ -98,9 +112,9 @@ test("report: a build stamp the map lacks is left out, not 'not measured'",
 
 // verifies: REQ-VIEWER-1139#CASE-5
 adoptMapExport({ nodes: [
-  node("R-DRAFT-HIGH", { status: "draft", verify: ["Why?"] }),
+  node("R-0-DRAFT-HIGH", { status: "draft", verify: ["Why?"] }),
+  node("R-A-LEAF-HIGH", { verify: ["When?"] }),   // first by id, second by use
   node("R-HUB-HIGH", { verify: ["Who?"], used_by: ["R-L-1", "R-L-2"] }),
-  node("R-LEAF-HIGH", { verify: ["When?"] }),
   ...Array.from({ length: 9 }, (_, i) => node(`R-L-${i + 1}`, {
     clarify: [CQ("vague-term", "wording")] })),
 ] });
@@ -108,8 +122,15 @@ const top = computeReport().top;
 test("report: the top questions come in priority order and stop at ten",
   top.length === 10
     && top.slice(0, 3).map((q) => q.id).join()
-      === "R-HUB-HIGH,R-LEAF-HIGH,R-DRAFT-HIGH"
+      === "R-HUB-HIGH,R-A-LEAF-HIGH,R-0-DRAFT-HIGH"
     && top.slice(3).every((q) => q.prio === "low"));
+
+// verifies: REQ-VIEWER-1139#CASE-5
+adoptMapExport({ nodes: [node("R-A", { verify: ["**Why** is `a*b*` 5 s?"] }),
+  node("R-B", { verify: ["*Which limit?* The lower_one.\n  a) 5 s"] })] });
+test("report: a top question reads as text, with no stray emphasis mark",
+  computeReport().top.map((q) => q.text).join("|")
+    === "Why is `a*b*` 5 s?|Which limit? The lower_one.");
 
 // verifies: REQ-VIEWER-1139#CASE-6
 adoptMapExport({ nodes: [
@@ -131,7 +152,16 @@ const personQs = verifyRows("person");
 test("report: an audit finding is not a question",
   vf.length === 1 && vf[0].kind === "bug" && vf[0].ids.join() === "R-AUD-001"
     && personQs.length === 1 && personQs[0].questions.length === 1
+    && verifyRows("code").length === 0
     && /unit/.test(personQs[0].questions[0]));
+
+// verifies: REQ-VIEWER-1145#CASE-1
+adoptMapExport({ nodes: [node("R-AUD-002", { members: [IMPL, TEST], verify: [
+  "Observed (audit, missing code): a", "Observed (audit, constructor): b"] })] });
+test("report: any word is a kind, and missing code has its recommendation",
+  computeReport().findings.map((f) => f.kind).join() === "constructor,missing code"
+    && computeReport().recommendations.some((r) => r.n === 1
+      && /does not do what a clause says/.test(r.text)));
 
 // verifies: REQ-VIEWER-1145#CASE-2
 const TRACE = { coverage: { code_files: 4, tagged_files: 2,
@@ -152,7 +182,9 @@ const tierRows = problemRows(c3b).filter(([l]) => /tier/.test(l));
 test("report: suggestions are listed by tier with their test",
   c3b.tiers.A[0].id === "R-1" && c3b.tiers.A[0].tests[0] === "brake_test.c"
     && c3b.tiers.C[0].id === "R-3" && tierRows.length === 2
-    && c3b.recommendations.some((r) => /already names them/.test(r.text)));
+    && c3b.recommendations.some((r) => /already names them/.test(r.text) && r.n === 1)
+    // the one tier A already counts is not asked for twice
+    && c3b.recommendations.some((r) => /but no test/.test(r.text) && r.n === 1));
 
 // verifies: REQ-VIEWER-1145#CASE-4
 const md = reportMarkdown(c3b, "demo/repo", problemRows(c3b));
@@ -200,7 +232,8 @@ adoptMapExport({ engine_version: "2026-01-01", branch: "main",
   health: { score: 80, healthy: 4, total: 5,
     gate_error_lines: [
       "dangling tag: code references NOPE-1 but no requirement exists"],
-    unhealthy: [{ id: "R-NOCODE-001", why: ["drift"] }] },
+    unhealthy: [{ id: "R-NOCODE-001", why: ["drift"] },
+      { id: "R-Q-002", why: ["open question"] }] },
   nodes: [node("R-NOCODE-001"), node("R-Q-002", { members: [IMPL, TEST],
     clarify: [CQ("no-cases", "structure")] })],
   bugs: [{ id: "b1", ref: "B-1", prio: "P1", module: "m", title: "one" }] });
@@ -242,6 +275,9 @@ const printed6 = renderToString(<ReportBody c={c6} full />);
 test("report: the PDF prints every list out in full",
   page6.includes("Export PDF") && page6.includes("<details")
     && !printed6.includes("<details") && printed6.includes("R-NOCODE-001"));
+
+test("report: on paper a list with no chip is named by its label",
+  /<b>High<\/b><div class="rep-ids">/.test(printed6));
 
 {
   // A register with P0 and P2 only, and questions on a confirmed and a draft.
@@ -288,6 +324,15 @@ test("report: the PDF prints every list out in full",
       filter={<span>FILTER</span>} />).includes("FILTER")
       && renderToString(<QuestionChart split={[{ prio: "medium", confirmed: 0,
         other: 0 }]} filter={<span>FILTER</span>} />).includes("FILTER"));
+  // verifies: REQ-VIEWER-1155#CASE-2
+  const filters = { present: ["P0", "P2"], bugPrios: ["P0"], qPrios: ["low"],
+    setBugPrios: noop, setQPrios: noop };
+  const paper = renderToString(<ReportBody c={c} filters={filters} full />)
+    .replace(/<!-- -->/g, "");
+  test("report: the printed copy draws the charts the page's filters keep",
+    paper.includes("0 fixed, 1 still open") && !paper.includes("2 (1 on confirmed)")
+      && paper.includes("1 (1 on confirmed)")
+      && /aria-pressed="false">P2</.test(paper));
   // verifies: REQ-VIEWER-1155#CASE-4
   test("report: the charts and their filters are translated",
     ro.includes("Întrebări deschise, pe prioritate") && ro.includes("Ridicată")

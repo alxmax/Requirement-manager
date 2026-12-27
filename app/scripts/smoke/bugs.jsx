@@ -228,6 +228,14 @@ const bugChecks = [
       return bugFile(c.files, c.module) === c.chosen
         && out.text === c.expected && out.ref === c.ref;
     })],
+  // tested-by: REQ-BUGS-1116 @unit
+  ["bugs: an indented table is read, so its ids are not given twice",
+    appendBug("# Bugs — Pay\n\n   | ID | Bug | Priority |\n   |---|---|---|\n"
+      + "   | B1 | Lost | P1 |\n", { module: "Pay", title: "New", prio: "P1" }).ref === "B2"],
+  // tested-by: REQ-BUGS-1148 @unit
+  ["bugs: a skip pattern that does not compile skips nothing",
+    appendBug("", { module: "Pay", title: "New", prio: "P1" }, 0,
+      { columns: {}, skip: "(" }).ref === "B1"],
   // verifies: REQ-BUGS-1129#CASE-3
   ["bugs: the history shows dates, version, a linked commit and the note",
     ["Found 05.10.2026", "Fixed 15.10.2026", "1.2.3", "by design",

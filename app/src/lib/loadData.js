@@ -32,7 +32,9 @@ export function foldAccept(accept) {
   }
   const items = [];
   for (const b of blocks) {
-    const text = b.raw.join(" ").trim().replace(/<!--[\s\S]*?-->/g, "").trim();
+    let text = b.raw.join(" ").trim().replace(/<!--[\s\S]*?-->/g, "").trim();
+    // `CASE-1 — title` keeps one dash, not two
+    if (b.label && text.startsWith("—")) text = text.slice(1).trim();
     const item = b.label && text ? `${b.label} — ${text}` : (b.label || text);
     if (item) items.push(item);
   }
@@ -110,8 +112,7 @@ export function adaptNode(n) {
     milestone: n.milestone || null,
     priority: n.priority || "",
     // cached content translations, keyed by locale — see i18n.jsx's
-    // translatedText(). Absent for nodes with no `reqmap.py translate`
-    // cache.
+    // translatedText(). Absent for nodes with no fresh cache entry.
     // implements: REQ-TRANSLATE-938
     i18n: (n.i18n && typeof n.i18n === "object") ? n.i18n : null,
   };

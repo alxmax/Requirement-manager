@@ -427,6 +427,31 @@ export const DE = {
     "nicht in dieser Karte",
   "{fixed} fixed, {open} still open.":
     "{fixed} behoben, {open} noch offen.",
+  // the coverage strip, the outline's chips, the zoom hint
+  "{n} clause":
+    "{n} Klausel",
+  "{n} clauses":
+    "{n} Klauseln",
+  "{n} child":
+    "{n} Kind",
+  "{n} children":
+    "{n} Kinder",
+  "{a} / {b} criteria verified":
+    "{a} / {b} Kriterien geprüft",
+  "acceptance test linked · no per-criterion tags":
+    "Abnahmetest verknüpft · keine Tags je Kriterium",
+  "no acceptance test linked":
+    "kein Abnahmetest verknüpft",
+  "deprecated — skipped by the gate":
+    "deprecated — vom Gate übersprungen",
+  "test-exempt — skipped by the gate":
+    "vom Test befreit — vom Gate übersprungen",
+  "satisfied by other requirements — no code of its own":
+    "von anderen Anforderungen erfüllt — kein eigener Code",
+  "covered by its dependencies — no code of its own":
+    "durch ihre Abhängigkeiten abgedeckt — kein eigener Code",
+  "ctrl + scroll":
+    "Strg + Mausrad",
 };
 
 /* The CLI's description of itself, as in COMMAND_RO. Flags stay literal. */
@@ -441,12 +466,22 @@ export const COMMAND_DE = {  // implements: REQ-VIEWER-964
     + "an; mit --from-todo und --id füllt es sie aus einem Eintrag in TODO.md vor.",
   "clarify":
     "Fragt, was die Anforderung offen lässt: Begriffe ohne messbare Schwelle, Zahlen ohne "
-    + "Einheit, unbegrenzte Mengen, Klauseln ohne Fall, fehlender Fehlerpfad. Liest nur, endet "
-    + "immer mit 0.",
+    + "Einheit, unbegrenzte Mengen, Klauseln ohne Fall, fehlender Fehlerpfad. Liest nur; endet "
+    + "nur bei einer unbekannten Id mit 1. --decompose teilt eine Anforderung in Kinder auf "
+    + "Code-Ebene und schreibt nur mit --apply.",
   "gate":
     "Das vollständige Urteil: Tag-Verknüpfungen, Drift, Testverknüpfung, dann Lesbarkeit der "
     + "Anforderungen und Aktualität der committeten Karte. Meldet nur.",
   "sync":
     "Baut alles Abgeleitete neu: Lock, Karte, Befund-Digest, Regionen der Präsentationsseite. "
     + "--accept-drift, wenn sich ein bestätigter Vertrag wirklich geändert hat.",
+  "ask":
+    "Stellt den Anforderungen eine Frage, ohne Urteil. Schreibt nichts ins Repository, und der "
+    + "Exit-Code gehört zur Frage, nicht zum Gate: --search sucht, --dupes zeigt sich "
+    + "überschneidende Verträge, --design prüft die Form des Codes, --review gibt den "
+    + "Review-Plan aus, --bugs listet die bekannten Bugs je Modul. Genau ein Modus pro Aufruf.",
+  "mcp":
+    "Stellt die Anforderungen dieses Repositorys einem KI-Assistenten über das Model Context "
+    + "Protocol (stdio) bereit. Jedes Werkzeug ist ein reqmap-Aufruf in einem neuen Prozess. "
+    + "Liest nur, außer mit --allow-writes.",
 };

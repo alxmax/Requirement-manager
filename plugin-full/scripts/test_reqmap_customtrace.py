@@ -127,6 +127,7 @@ class TestFileGlobs(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1112 @unit
             self.assertTrue(R.tags._is_test_path("src/BrakeLightTest.cpp"))
             self.assertTrue(R.tags._is_test_path(
                 os.path.join(os.sep, "repo", "src", "BrakeLightTest.cpp")))
+            self.assertTrue(R.tags._is_test_path("BrakeLightTest.cpp"))   # at the root
 
     def test_the_convention_still_holds(self):
         # verifies: REQ-CUSTOMTRACE-1112#CASE-2
@@ -164,6 +165,17 @@ class RequirementSources(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1113 
         self.assertEqual(["AB_HT01"], list(reqs))
         self.assertIn("The horn sounds while the button is pressed.",
                       reqs["AB_HT01"]["body"])
+
+    def test_a_row_over_several_lines_is_still_one_requirement(self):
+        # verifies: REQ-CUSTOMTRACE-1113#CASE-2
+        row = "<table><tr>\n<td>{0}AB_HT01{1}</td>\n<td>{0}LED turns on.{1}</td>\n</tr></table>"
+        for opened, closed in (("", ""), ("<p>", "</p>")):
+            text = R.customtrace.html_to_text(row.format(opened, closed))
+            self.assertIn("AB_HT01 LED turns on.", text.splitlines())
+
+    def test_a_commented_out_requirement_is_not_read(self):
+        # tested-by: REQ-CUSTOMTRACE-1113 @unit
+        self.assertNotIn("AB_2", R.customtrace.html_to_text("<!-- <p>AB_2: old.</p> --><p>x</p>"))
 
     def test_a_text_requirement_is_not_held_to_the_markdown_format(self):
         # verifies: REQ-CUSTOMTRACE-1113#CASE-3
@@ -213,6 +225,37 @@ class RequirementSources(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1113 
         risk = _run(d, "gate", "--risk", "--all").stdout
         untagged = risk.split("Untagged files", 1)[1] if "Untagged files" in risk else ""
         self.assertNotIn("specs/spec.html", untagged)
+
+    def test_a_source_outside_a_test_folder_is_not_untagged(self):
+        # verifies: REQ-CUSTOMTRACE-1113#CASE-5
+        d = _tmp(self)
+        page = "<p>AB_HT0{}: The horn sounds.</p>\n"
+        _write(os.path.join(d, "mods", "a.html"), page.format(1))
+        _write(os.path.join(d, "mods", "deep", "b.html"), page.format(2))
+        src = dict(HTML_SOURCE, glob="mods/**/*.html")
+        self._load(d, src)
+        with _patched(REQUIREMENT_SOURCES=[src]):
+            for rel in ("mods/a.html", "mods/deep/b.html"):
+                self.assertTrue(R.customtrace.is_source_path(os.path.join(d, rel)), rel)
+            self.assertFalse(R.customtrace.is_source_path(os.path.join(d, "mods", "c.html")))
+
+
+    def test_init_neither_drafts_nor_tags_a_source(self):
+        d = _tmp(self)
+        text = "AB_HT01: The horn sounds.\n"
+        for folder in ("mods", "specs"):
+            _write(os.path.join(d, folder, "rules.md"), text)
+            src = {"glob": folder + "/*.md", "format": "text", "start": "^([A-Z0-9_]+):"}
+            _write(os.path.join(d, "requirements", "_config.json"),
+                   json.dumps({"REQUIREMENT_SOURCES": [src]}))
+            _write(os.path.join(d, ".reqmapignore"), "")
+            out = _run(d, "init", "--minimal").stdout
+            self.assertNotIn(folder + "/rules.md", out)
+            with open(os.path.join(d, folder, "rules.md"), encoding="utf-8") as f:
+                self.assertEqual(text, f.read())
+            with open(os.path.join(d, "requirements", "_reqlock.json"), encoding="utf-8") as f:
+                self.assertIn("AB_HT01", f.read())
+            shutil.rmtree(os.path.join(d, folder))
 
 
 class SourcesOutsideTheCodeFolder(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1137 @unit
@@ -291,6 +334,14 @@ class RowSources(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1138 @unit
         _write(os.path.join(d, "specs", "reqs.csv"), CSV_TEXT)
         return d, {"glob": "specs/*.csv", "format": "csv", "delimiter": ";",
                    "fields": CSV_FIELDS}
+
+    def test_a_field_map_of_the_wrong_type_is_refused(self):
+        # tested-by: REQ-CUSTOMTRACE-1138 @unit
+        _d, src = self._csv()
+        for bad in ({"list_separator": ""}, {"list_separator": 5}, {"items": ["a"]},
+                    {"fields": dict(CSV_FIELDS, id=["ID"])}):
+            kept, problems = R.customtrace.validate_sources([dict(src, **bad)])
+            self.assertEqual(([], 1), (kept, len(problems)), bad)
 
     def test_each_csv_row_is_a_requirement(self):
         # verifies: REQ-CUSTOMTRACE-1138#CASE-1

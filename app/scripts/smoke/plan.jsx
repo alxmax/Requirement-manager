@@ -139,7 +139,13 @@ test("gantt: bars that really are apart still share one row",
       left: x.startIdx * 11 + 3,
       width: Math.max((x.endIdx - x.startIdx + 1) * 11 - 6, 30),
     });
-    return stackBars([a, b], extent) === 1;
+    // and the chart lays the same pair out on one row, at its own scale
+    const lay = layoutPlan({ lanes: ["A"], bars: [
+      { lane: "A", title: "one", start: "2026-09-07", end: "2026-09-13" },
+      { lane: "A", title: "two", start: "2026-09-14", end: "2026-09-20" },
+    ] }, [], "en");
+    return stackBars([a, b], extent) === 1
+      && lay.bars.map((x) => x.subRow).join() === "0,0";
   })());
 
 // verifies: REQ-PLANSTACK-1012#CASE-1
@@ -316,6 +322,23 @@ test("gantt: ruler pills due close together become one pill naming each",
       history={[]} locale="en" t={(x) => x} zoom={100} />);
     return html.includes('data-flag="v1.10.0 · v1.11.0 · v1.12.0"')
       && html.includes('data-flag="v1.15.0"');
+  })());
+
+// verifies: REQ-VIEWER-1087#CASE-2
+test("gantt: a joined ruler pill never covers the next milestone's pill",
+  (() => {
+    const html = renderToString(<PlanGantt planning={{
+      lanes: ["Feature"], bars: [], milestones: {
+        ...closeMilestones, "v1.13.0": { due: "2026-09-28" },
+        "v1.15.0": { due: "2026-10-09" } } }}
+      history={[]} locale="en" t={(x) => x} zoom={100} />);
+    const boxes = [...html.matchAll(
+      /data-flag="([^"]+)"[^>]*left:([\d.]+)px;width:([\d.]+)px/g)]
+      .map(([, ms, left, width]) => ({ ms, left: +left, right: +left + +width }));
+    return boxes.length > 1
+      && boxes.map((b) => b.ms).join(" · ")
+        === "v1.10.0 · v1.11.0 · v1.12.0 · v1.13.0 · v1.15.0"
+      && boxes.every((b, i) => i === 0 || b.left >= boxes[i - 1].right);
   })());
 
 // verifies: REQ-VIEWER-1087#CASE-3

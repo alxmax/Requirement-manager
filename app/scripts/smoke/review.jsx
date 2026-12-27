@@ -129,9 +129,20 @@ adopt([edited], { revisions: { "PAY-1": history({ rev: 1, date: "2026-12-01", co
   const ids = areas.flatMap((a) => (a.head ? [a.head] : []).concat(a.sets.flat())).map((r) => r.id);
   test("review: one root opens into its children, and nothing is lost or doubled",
     areas.length === 7 && ids.length === tree.length && new Set(ids).size === tree.length);
+  adopt([...tree, node("LOOP-1", { satisfies: ["LOOP-2"] }), node("LOOP-2", { satisfies: ["LOOP-1"] })]);
+  test("review: two requirements that name each other as parent are still listed once",
+    areasOf().flatMap((a) => a.sets.flat()).filter((r) => r.id.startsWith("LOOP")).length === 2);
   adopt([node("PAY-1"), node("PAY-2"), node("SHIP-1")]);
   // verifies: REQ-REVIEWUI-1185#CASE-2
   test("review: a corpus with no tree is grouped by its ids", areasOf().length === 2);
+}
+{
+  const keyAt = (hash) => {
+    adopt([node("PAY-1", { status: "draft" })], { revisions: {}, evidence: { "PAY-1": { file: "a.md", hash } } });
+    return inboxItems()[0].key;
+  };
+  test("review: without git's history too, a changed text is a new item to handle",
+    keyAt("one") === keyAt("one") && keyAt("one") !== keyAt("two"));
 }
 {
   // verifies: REQ-REVIEWUI-1197#CASE-1

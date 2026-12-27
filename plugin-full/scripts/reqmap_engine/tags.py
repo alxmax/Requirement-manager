@@ -74,7 +74,7 @@ AC_VERIFY_RE = re.compile(
 TEST_LEVELS = ("unit", "integration", "system")
 TEST_LEVEL_RE = re.compile(
     r"(?<![\w-])tested-by\s*:\s*(" + _ID_PAT + r"(?:\s*,\s*" + _ID_PAT + r")*)"
-    r"\s*@(" + "|".join(TEST_LEVELS) + r")\b")
+    r"\s*@(" + "|".join(TEST_LEVELS) + r")(?!-?\w)")
 
 # Extensionless filenames scanned by exact basename match (no case-fold —
 # CODE_EXTS is suffix-based and case-sensitive too, so this stays consistent).
@@ -360,8 +360,8 @@ _TEST_FILE_SUFFIXES = (
     "_test.py", "_test.go", "_test.rs", "_spec.rb", ".test.ts", ".test.tsx",
     ".test.js", ".test.jsx", ".spec.ts", ".spec.tsx", ".spec.js", ".e2e.ts",
     # C/C++: GoogleTest's own `_test.cc` / `_unittest.cc` (REQ-CANDIDATES-1141)
-    "_test.c", "_test.cc", "_test.cpp", "_test.cxx", "_tests.c", "_tests.cc",
-    "_tests.cpp", "_unittest.cc", "_unittest.cpp")
+    *(stem + ext for stem in ("_test", "_tests", "_unittest")
+      for ext in (".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx")))
 # A C/C++ file that includes a unit-test framework is a test, whatever its
 # name: `FooTest.cpp` is a CppUTest/GoogleTest habit, but `RamTest.c` is a
 # production self-test in embedded code, so the name alone cannot decide.
@@ -395,7 +395,10 @@ def _is_test_path(rel, path=None):
         from .customtrace import matches_test_glob
         if matches_test_glob(rel):
             return True
-    return (any(p.lower() in _TEST_DIR_NAMES for p in parts[:-1])
+    dirs = _TEST_DIR_NAMES     # prose under `specs/` is a spec, not a test
+    if base.endswith(PROSE_EXTS):
+        dirs = dirs - {"spec", "specs"}
+    return (any(p.lower() in dirs for p in parts[:-1])
             or base.startswith("test_") or base.endswith(_TEST_FILE_SUFFIXES)
             or _includes_test_framework(path))
 
@@ -442,6 +445,10 @@ _MARKER_BY_EXT = {
 # A line that must stay first: the interpreter line, the XML/HTML preamble, and
 # the `@charset` a CSS file is only allowed to open with.
 _MUST_STAY_FIRST = ("#!", "<?xml", "<?php", "<!doctype", "@charset")
+# Python reads an encoding cookie on line 1 or 2 only, and Docker its parser
+# directives only above the first comment.
+_DIRECTIVE_RE = re.compile(
+    r"#.*?coding[:=]\s*[-\w.]+|#\s*(?:syntax|escape|check)\s*=")
 
 
 def tag_comment_for(rel, role, cap):
@@ -462,13 +469,14 @@ def tag_comment_for(rel, role, cap):
 def tag_insert_index(lines):
     # implements: ARCH-EXTRACT-008  # implements: REQ-INITTAG-1008
     """Where a tag may be inserted: after any line that must stay first
-    (shebang, XML/HTML preamble, `@charset`), else at the top. A UTF-8
+    (shebang, XML/HTML preamble, `@charset`, a Python encoding cookie, a
+    Dockerfile parser directive), else at the top. A UTF-8
     BOM rides on line 0, so inserting after it — never before — keeps
     the BOM the first bytes of the file."""
     i = 0
     while i < len(lines):
         s = lines[i].lstrip("﻿").strip().lower()
-        if s and s.startswith(_MUST_STAY_FIRST):
+        if s.startswith(_MUST_STAY_FIRST) or (i < 2 and _DIRECTIVE_RE.match(s)):
             i += 1
             continue
         break

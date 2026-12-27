@@ -105,6 +105,15 @@ class StalenessProbe(unittest.TestCase):  # tested-by: REQ-STALEENGINE-925  # te
                 self.assertEqual(code, 0, (vendored, reference))
                 self.assertIn("skipped", out.lower(), (vendored, reference))
 
+    def test_a_value_that_is_no_version_is_a_skip(self):  # verifies: REQ-STALEENGINE-926#CASE-3
+        """`dev` sorted after every date and read as up to date; `1.0` read as stale."""
+        with tempfile.TemporaryDirectory() as d:
+            for value in ("dev", "1.0", "2026-08-20.x"):
+                v, r = self._pair(d, value, "2026-08-20.2")
+                code, out = self._run(v, r, mode="error")
+                self.assertEqual(code, 0, value)
+                self.assertIn("skipped", out.lower(), value)
+
     def test_internal_failure_is_a_skip_not_a_failure(self):  # verifies: REQ-STALEENGINE-926#CASE-4
         """AC-5, second half: whatever goes wrong inside the probe, the gate run it is
         attached to must not go red because of it."""
@@ -126,6 +135,8 @@ class StalenessProbe(unittest.TestCase):  # tested-by: REQ-STALEENGINE-925  # te
             _, in_ci = self._run(v, r, mode="warn", in_actions=True)
             _, local = self._run(v, r, mode="warn", in_actions=False)
             self.assertTrue(in_ci.startswith("::warning"), in_ci)
+            _, failing = self._run(v, r, mode="error", in_actions=True)
+            self.assertTrue(failing.startswith("::error"), failing)
             self.assertNotIn("::warning", local)
             self.assertIn("WARN", local)
 
@@ -179,9 +190,12 @@ class StalenessActionWiring(unittest.TestCase):  # tested-by: ARCH-STALEENGINE-0
             return f.read()
 
     def test_action_wires_staleness_probe_as_a_step(self):  # verifies: REQ-STALEENGINE-925#CASE-2
-        text = self._text()
-        self.assertIn("engine_staleness.py", text)
-        self.assertIn("reqmap engine staleness", text)
+        step = self._text().split("    - name: reqmap engine staleness", 1)[1]
+        step = step.split("    - name:", 1)[0]
+        self.assertIn('probe="$GITHUB_ACTION_PATH/engine_staleness.py"', step)
+        self.assertRegex(step, r'python -X utf8 "\$probe" \\\n'
+                               r' +--vendored "\$\{\{ inputs\.reqmap-path \}\}" \\\n'
+                               r' +--mode "\$\{\{ inputs\.stale-engine \}\}"')
 
     def test_stale_engine_input_defaults_to_warn(self):  # verifies: REQ-STALEENGINE-925#CASE-3
         text = self._text()

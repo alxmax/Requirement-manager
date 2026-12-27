@@ -31,7 +31,8 @@ export function moduleFile(module) {
 
 const cells = (line) => line.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/)
   .map((c) => c.trim().replace(/\\\|/g, "|"));
-const isSeparator = (line) => line.startsWith("|")
+const isRow = (line) => /^ {0,3}\|/.test(line);     // as the engine reads one
+const isSeparator = (line) => isRow(line)
   && /^[\s|:-]+$/.test(line) && line.includes("-");
 
 function columnIndex(header, columns) {
@@ -55,11 +56,16 @@ function sectionPrios(heading) {
   return digits;
 }
 
-/** A Python pattern as a JavaScript one: only the `(?i)` prefix differs. */
+/** A Python pattern as a JavaScript one: only the `(?i)` prefix differs. One
+ *  that does not compile skips nothing, as in the engine. */
 function skipPattern(source) {
   if (!source) return null;
   const blind = source.startsWith("(?i)");
-  return new RegExp(blind ? source.slice(4) : source, blind ? "i" : "");
+  try {
+    return new RegExp(blind ? source.slice(4) : source, blind ? "i" : "");
+  } catch {
+    return null;
+  }
 }
 
 function bugTables(lines, format) {
@@ -74,10 +80,10 @@ function bugTables(lines, format) {
       prios = sectionPrios(section[1]);
       skipped = Boolean(skip && skip.test(section[1]));
     }
-    if (lines[n].startsWith("|") && n + 1 < lines.length
+    if (isRow(lines[n]) && n + 1 < lines.length
         && isSeparator(lines[n + 1])) {
       let end = n + 2;
-      while (end < lines.length && lines[end].startsWith("|")) end += 1;
+      while (end < lines.length && isRow(lines[end])) end += 1;
       const index = columnIndex(cells(lines[n]), format.columns || {});
       if (index && !skipped) tables.push({ at: n, end, index, prios });
       n = end;

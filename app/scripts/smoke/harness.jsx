@@ -24,7 +24,10 @@ export const noop = () => {};
 export const specOf = (id) => <SpecDoc r={REQ_BY_ID[id]} onNav={noop} />;
 
 let failures = 0;
-export function test(label, ok) {
+/** `ok` is the result, or a function that returns it. A function taken as the
+ * result would be truthy, and its check would pass without having run. */
+export function test(label, check) {
+  const ok = typeof check === "function" ? check() : check;
   console.log(`${ok ? "ok  " : "FAIL"} ${label}`);
   if (!ok) failures++;
 }

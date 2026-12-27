@@ -17,6 +17,7 @@ import "./smoke/report.jsx";
 import "./smoke/exports.jsx";
 import "./smoke/revisions.jsx";
 import "./smoke/fixes.jsx";
+import "./smoke/edges.jsx";
 import "./smoke/modules.jsx";
 import "./smoke/keys.jsx";
 import "./smoke/review.jsx";

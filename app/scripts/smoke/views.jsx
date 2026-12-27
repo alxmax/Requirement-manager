@@ -312,11 +312,10 @@ const i18nChecks = [
 for (const [label, ok] of i18nChecks) test(label, ok);
 
 // i18n content translation (opt-in, cached, always marked) —
-// REQ-TRANSLATE-042. A node with a cached en-locale translation renders the
+// REQ-TRANSLATE-938. A node with a cached en-locale translation renders the
 // translated text WITH the "machine-translated, unreviewed" badge; a node
-// with no cache entry (the default for every requirement until
-// `reqmap.py translate` runs) renders the author's text and shows no badge
-// at all — the untranslated path must stay unchanged.
+// with no cache entry renders the author's text and shows no badge at all —
+// the untranslated path must stay unchanged.
 adoptMapExport({ nodes: [adaptNode({
   id: "I18N-CONTENT-TEST-001", title: "Titlu original", area: "I18N",
   layer: "feature",
@@ -471,7 +470,7 @@ const foldChecks = [
   // verifies: REQ-VIEWER-942#CASE-4
   ["fold: a node with no acc gets one folded entry per criterion",
     JSON.stringify(folded.acc) === JSON.stringify(
-      ["CASE-1 — — first Given  a When   b Then   c",
+      ["CASE-1 — first Given  a When   b Then   c",
         "CASE-2 — Given  d  Then   e"])],
   ["fold: an acc the engine still emits (atomic form, older map) is kept as is",
     JSON.stringify(legacy.acc) === JSON.stringify(["AC-1 — kept"])],

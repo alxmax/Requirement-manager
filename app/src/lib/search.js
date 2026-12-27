@@ -118,13 +118,18 @@ export function rankRequirements(
  * does exactly the same three steps. */
 const SEARCH_ID_MAX = 3;
 
+// The engine's `sorted(reqs)`: the map lists requirements in file order.
+const inIdOrder = (reqs) => [...reqs].sort((a, b) => (a.id < b.id ? -1 : 1));
+
+// A phrase the author wrapped over two lines is still that phrase.
+const oneLine = (s) => String(s).toLowerCase().replace(/\s+/g, " ").trim();
+
 function idMatches(reqs, query) {
   const q = (query || "").trim().toUpperCase();
   if (q.length < 3) return [];
   const exact = reqs.find((r) => r.id.toUpperCase() === q);
   if (exact) return [exact];
-  // in id order, as the engine's `sorted(reqs)`, never the map's
-  const sorted = [...reqs].sort((a, b) => (a.id < b.id ? -1 : 1));
+  const sorted = inIdOrder(reqs);
   const prefix = sorted.filter((r) => r.id.toUpperCase().startsWith(q));
   const inner = sorted.filter(
     (r) => r.id.toUpperCase().includes(q) && !prefix.includes(r));
@@ -134,10 +139,11 @@ function idMatches(reqs, query) {
 /* Everything a reader can see of one requirement, in every language the
  * map carries — so a query typed in the language the viewer is showing
  * finds it, which the ranking model cannot do: it weights one language's
- * tokens. */
+ * tokens. Never the id: the id layer caps those, and an id past the cap came
+ * back here as a text match. */
 function haystack(r) {
   const parts = [
-    r.id, r.title, r.intent, ...(r.contract || []), ...(r.acc || []),
+    r.title, r.intent, ...(r.contract || []), ...(r.acc || []),
     r.gwt || "",
   ];
   const i18n = r.i18n || {};
@@ -145,13 +151,14 @@ function haystack(r) {
     const e = i18n[loc] || {};
     parts.push(e.title, e.intent, e.contract, e.acceptance);
   }
-  return parts.filter(Boolean).join("\n").toLowerCase();
+  return parts.filter(Boolean).map(oneLine);
 }
 
 function textMatches(reqs, query, skip) {
-  const q = (query || "").trim().toLowerCase();
+  const q = oneLine(query || "");
   if (q.length < 3) return [];
-  return reqs.filter((r) => !skip.has(r.id) && haystack(r).includes(q));
+  return inIdOrder(reqs).filter(
+    (r) => !skip.has(r.id) && haystack(r).some((part) => part.includes(q)));
 }
 
 /** The viewer's search: id, then literal text, then the ranked model —

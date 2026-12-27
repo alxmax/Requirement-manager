@@ -7,7 +7,7 @@ from .model import ENFORCED, RISK_ADVICE, _as_list, _impl_exempt
 from .orphans import _scan_untagged
 from .similar import _redundant_groups
 from .targets import load_targets
-from .text import _req_file, _verify_bullets
+from .text import _NONE_RE, _req_file, _verify_bullets
 
 
 def _risk_score(meta):  # implements: ARCH-NEXT-013  # implements: REQ-NEXT-885
@@ -34,15 +34,11 @@ def _recorded_members(reqs_dir, ids):  # implements: ARCH-NEXT-013
     when the map is absent or unreadable."""
     try:
         with open(os.path.join(reqs_dir, "_map.json"), encoding="utf-8") as f:
-            nodes = json.load(f).get("nodes", [])
-    except (OSError, ValueError):
+            nodes = {n["id"]: n.get("members") for n in json.load(f)["nodes"]}
+        return {rid: nodes[rid][0].get("loc", "")
+                for rid in ids if nodes.get(rid)}
+    except (OSError, ValueError, LookupError, TypeError, AttributeError):
         return {}
-    want, out = set(ids), {}
-    for n in nodes:
-        mem = n.get("members") or []
-        if n.get("id") in want and mem and isinstance(mem[0], dict):
-            out[n["id"]] = mem[0].get("loc", "")
-    return out
 
 
 def _plan_gaps(reqs, code_root, reqs_dir):
@@ -294,7 +290,7 @@ def cmd_next(ws, show_all=False, top_n=3, flags=""):
     plan itself (Plan bucket). Read-only, always exit 0."""
     reqs, members, reqs_dir, code_root = (
         ws.reqs, ws.members, ws.reqs_dir, ws.code_root)
-    if reqs and reqs_dir:  # implements: REQ-NEXT-1163 (a real workspace only)
+    if reqs_dir:  # implements: REQ-NEXT-1163 (a real workspace only)
         try:
             from .nextsteps import next_steps, render
             print(render(next_steps(ws, flags)) + "\n")
@@ -387,7 +383,7 @@ def _risk_signals(node):
     # promoted past draft. This rule lives in the shared signal source
     # so `next` and the Risk tab agree.
     if node["status"] != "draft" and any(
-            b and not b.lstrip("*_ ").lower().startswith("none")
+            b and not _NONE_RE.match(b)
             for b in (node.get("verify") or [])):
         signals.append("unverified-intent")
     return signals

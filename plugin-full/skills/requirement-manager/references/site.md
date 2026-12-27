@@ -2,16 +2,16 @@
 
 Part of the `requirement-manager` skill; [SKILL.md](../SKILL.md) links here.
 
-`sync` keeps a project presentation page (`docs/architecture.html` at the git
-root) current by injecting **engine-owned, marker-delimited regions** and preserving the
+`sync` keeps a project presentation page (`docs/architecture.html` under the
+scanned root, `--code`) current by injecting **engine-owned, marker-delimited regions** and preserving the
 authored prose between them. It is deterministic and never prompts — the *interactive*
 part is your job as the skill.
 
 **When the user wants a project/landing/architecture page, or to refresh one:**
 1. Run `python scripts/reqmap.py sync` (from the dir where `requirements/` lives). It
-   refreshes `docs/architecture.html` when that file exists, and only the marked regions
-   (`<!--##REQMAP:NAV##-->…<!--##/REQMAP:NAV##-->`, `…:STATS…`); your prose is untouched.
-   `nav` and `stats` are refreshed together.
+   refreshes `docs/architecture.html` when that file already holds a marked region
+   (`<!--##REQMAP:NAV##-->…<!--##/REQMAP:NAV##-->`, `…:STATS…`), and only those; your prose
+   is untouched. `nav` and `stats` are refreshed together, so a page with one gets the other.
 2. To CREATE a page that does not exist yet, run `init` with a `docs/` folder: it
    scaffolds a small default page (regions + a placeholder hero marked `<!-- author me -->`).
    `init` also writes `docs/.nojekyll` and a `docs/index.html` redirect when they are

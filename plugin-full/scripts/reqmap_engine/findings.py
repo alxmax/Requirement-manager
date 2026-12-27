@@ -2,7 +2,7 @@
 triage."""
 import json, os
 
-from .text import _req_title, _verify_bullets
+from .text import _open_questions, _req_title
 
 
 # ---------- findings (open verify-intent items) ----------
@@ -20,8 +20,7 @@ def collect_findings(reqs):
     out = []
     for rid in sorted(reqs):
         body = reqs[rid]["body"]
-        items = [b for b in _verify_bullets(body)
-                 if b and not b.lstrip("*_ ").lower().startswith("none")]
+        items = _open_questions(body)
         if items:
             out.append((rid, _req_title(body, rid), items))
     return out
@@ -155,9 +154,9 @@ def _render_findings(reqs, reqs_dir, raw=False):
         sidecar = os.path.join(reqs_dir, FINDINGS_SIDECAR)
         if os.path.exists(sidecar):
             try:
-                with open(sidecar, encoding="utf-8") as f:
+                with open(sidecar, encoding="utf-8-sig") as f:
                     triage = json.load(f)
-            except (json.JSONDecodeError, OSError):
+            except (ValueError, OSError):   # not JSON, or not UTF-8
                 triage = None
 
     if _triage_items(triage) is not None:

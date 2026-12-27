@@ -135,8 +135,7 @@ def _next_block(argv):  # implements: REQ-NEXT-1163
         from .workspace import Workspace
         with redirect_stdout(io.StringIO()):
             apply_config(load_config(reqs_dir, []), problems=[])
-            ws = Workspace.load(reqs_dir, args.get("--code") or root,
-                                cache=bool(args.get("--cache")))
+            ws = Workspace.load(reqs_dir, args.get("--code") or root)
             steps = next_steps(ws, flags)
         return render(steps)
     except Exception:  # the overview alone, never a traceback

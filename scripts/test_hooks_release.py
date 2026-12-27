@@ -131,8 +131,78 @@ class DevHook(Shell):
         out = self._sh(["sh", str(DEV_HOOK)], repo)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
+    def test_each_failing_check_refuses_the_commit(self):  # verifies: REQ-SELFGATE-1070#CASE-2
+        names = re.findall(r"(?:scripts|plugin-full/scripts)/\w+\.py",
+                           DEV_HOOK.read_text(encoding="utf-8"))
+        ran = "open('ran.txt', 'a').write(__file__ + '\\n')\n"
+        repo = self._repo({n: ran for n in names})
+        for i, name in enumerate(dict.fromkeys(names)):
+            _write(repo / name, ran + "raise SystemExit(3)\n")
+            _write(repo / "ran.txt", "")
+            out = self._sh(["sh", str(DEV_HOOK)], repo)
+            self.assertEqual(out.returncode, 1, name)
+            self.assertEqual(len((repo / "ran.txt").read_text().splitlines()), i + 1, name)
+            _write(repo / name, ran)
+
+    def test_only_a_push_to_main_is_refused(self):  # verifies: REQ-SELFGATE-1070#CASE-3
+        for refs, code in (("main",), 1), (("master",), 1), (("feat/x", "main"), 1), \
+                (("feat/x", "maintenance", "feat/main"), 0), ((), 0):
+            text = "".join("refs/heads/a 1 refs/heads/{} 0\n".format(r) for r in refs)
+            out = subprocess.run(["bash", str(ROOT / ".githooks" / "pre-push"), "origin", "url"],
+                                 input=text, env=self.env, capture_output=True, text=True,
+                                 encoding="utf-8")
+            self.assertEqual(out.returncode, code, refs)
+
 
 class CacheSync(Shell):
+    NEW = 'MAP_ENGINE_VERSION = "2999-01-01"\n'
+
+    def _run(self, *args):
+        out = self._sh(["bash", str(ROOT / "sync_reqmap.sh")] + [str(a) for a in args], self.tmp)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        return out.stdout
+
+    def _consumer(self, name, engine):
+        repo = self.tmp / name
+        _write(repo / "scripts/reqmap.py", engine)
+        return repo
+
+    def test_no_engine_and_no_viewer_are_not_seeded(self):  # verifies: REQ-SELFGATE-1072#CASE-2
+        # verifies: REQ-SELFGATE-1072#CASE-3
+        bare = self.tmp / "bare"
+        bare.mkdir()
+        has = self._consumer("has", "print('{\"findings\": []}')\n")
+        out = self._run(bare, has)
+        self.assertIn("plugin cache not found at " + str(self.tmp / "home"), out)
+        self.assertIn("no vendored reqmap.py under " + str(bare), out)
+        self.assertEqual(list(bare.iterdir()), [])
+        self.assertTrue((has / "scripts/reqmap_engine").is_dir())
+        self.assertFalse((has / "scripts/_map_viewer.html").exists())
+
+    def test_a_newer_engine_is_left_alone(self):  # verifies: REQ-SELFGATE-1072#CASE-5
+        repo = self._consumer("newer", self.NEW)
+        cache = (self.tmp / "home/.claude/plugins/cache/requirement-manager"
+                 / "requirement-manager-full/99.0.0/scripts/reqmap.py")
+        _write(cache, self.NEW)
+        self.assertEqual(self._run(repo).count("2999-01-01, newer than"), 2)
+        for engine in (cache, repo / "scripts/reqmap.py"):
+            self.assertEqual(engine.read_text(), self.NEW)
+            self.assertFalse((engine.parent / "reqmap_engine").exists())
+        self._run("--force", repo)
+        for engine in (cache, repo / "scripts/reqmap.py"):
+            self.assertNotEqual(engine.read_text(), self.NEW)
+
+    def test_drift_is_named_and_not_synced(self):  # verifies: REQ-SELFGATE-1072#CASE-6
+        found = '{"findings": [{"rule": "RM018", "rid": "AB-CD-001"}]}'
+        for engine, why in ("print('{}')\n".format(found), "drift on: AB-CD-001"), \
+                ("raise SystemExit(2)\n", "could not be read"):
+            repo = self._consumer("drifted", engine)
+            out = self._run(repo)
+            self.assertIn(why, out)
+            self.assertIn("sync NOT run", out)
+            self.assertNotEqual((repo / "scripts/reqmap.py").read_text(), engine)
+            self.assertFalse((repo / "requirements").exists())
+
     def _sync(self, rel, suffix=""):
         consumer = self.tmp / "consumer"
         _write(consumer / rel, "import sys\nprint('{\"findings\": []}')\n")

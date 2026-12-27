@@ -89,8 +89,10 @@ def _deleted_beside(top, sha, at):  # implements: REQ-REVISION-1158
     folder = at.rsplit("/", 1)[0] if "/" in at else "."
     out = _git(["diff", "--name-status", "--no-renames", sha + "^", sha,
                 "--", folder], cwd=top) or ""
-    gone = [os.path.splitext(ln.split("	")[-1].rsplit("/", 1)[-1])[0]
-            for ln in out.splitlines() if ln.startswith("D	")]
+    head = "D\t" + at[:at.rfind("/") + 1]
+    names = [ln[len(head):] for ln in out.splitlines() if ln.startswith(head)]
+    gone = [n[:-3] for n in names    # what the corpus loads: no image, no `_map.md`
+            if n.endswith(".md") and n[0] != "_" and "/" not in n]
     num = re.search(r"\d+$", os.path.splitext(at.rsplit("/", 1)[-1])[0])
     same = [g for g in gone if num and g.endswith("-" + num.group())]
     return same + sorted(set(gone) - set(same))
@@ -136,6 +138,8 @@ def _file_trail(path):  # implements: REQ-REVISION-1157
     # git keeps, and `git log -- <short>` finds no commit.
     path = os.path.realpath(path)
     folder = os.path.dirname(path)
+    if not path.endswith(".md"):
+        return None, "kept in a source file, not in requirements/"
     top = (_git(["rev-parse", "--show-toplevel"], cwd=folder) or "").strip()
     if not top:
         return None, "not a git work tree"
@@ -269,7 +273,6 @@ def print_history(hist, rid):  # implements: REQ-REVISION-1158
             if len(end["gone_in_same_commit"]) > 6:
                 line += ", +{} more".format(len(end["gone_in_same_commit"]) - 6)
         print(line)
-
 
 
 def cmd_history(ws, cap_id, levels=None, as_json=False):

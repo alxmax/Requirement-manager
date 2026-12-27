@@ -28,13 +28,18 @@ export function niceTicks(max, count = 4) {
   return Array.from({ length: Math.round(top / whole) + 1 }, (_, i) => i * whole);
 }
 
+/** The width after a measure. A hidden box measures 0, as the printed copy does
+ * until the paper is laid out: it keeps the width it had. */
+export const measured = (was, seen) => Math.round(seen) || was;
+
 /** The rendered content width of `ref`, `fallback` until it is measured. */
 export function useWidth(ref, fallback) {
   const [width, setWidth] = useState(fallback);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(([e]) => setWidth(Math.round(e.contentRect.width)));
+    const ro = new ResizeObserver(([e]) => setWidth(
+      (was) => measured(was, e.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
@@ -93,7 +98,7 @@ export function BugChart({ weeks, chosen, pick = null, canPick = () => false,
   const title = <div className="bug-chart-title">{t("Fixed and still open")}</div>;
   // A filter that leaves no week keeps its buttons, or it could not be undone.
   if (!weeks.length) {
-    return filter && <div className="bug-chart">{title}{filter}</div>;
+    return filter && <div className="bug-chart" ref={box}>{title}{filter}</div>;
   }
   const shown = LINES.filter((l) => !l.optional || total);
   const ticks = niceTicks(Math.max(...weeks.flatMap((w) => shown.map((l) => w[l.key]))));

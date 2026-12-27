@@ -17,7 +17,7 @@ def shape_gap(ctx, rid, level, meta):
     two parents on the rung above, a sub-need under a sub-need, or an
     architecture requirement on an apex that has sub-needs."""
     rung = _PARENT_RUNG[level]
-    ups = [u for u in _as_list(meta.get("satisfies"))
+    ups = [u for u in dict.fromkeys(_as_list(meta.get("satisfies")))
            if _level_of(ctx, u) == rung]
     if len(ups) > 1:
         return (f"{rid}: level: {level} satisfies {len(ups)} `level: {rung}` "

@@ -90,7 +90,7 @@ def _already_decomposed(reqs_dir, parent_id, n, reqs=None):
     TAG_LIST_RE never reads it as a link. The loaded bodies answer it without
     re-reading the directory; the listing is the fallback for a caller without
     them."""
-    needle = "decomposed-from: {}#{}".format(parent_id, n)
+    needle = "decomposed-from: {}#{} -->".format(parent_id, n)
     if reqs is not None and any(needle in r["body"] for r in reqs.values()):
         # else fall through: a draft written earlier in this run is on disk only
         return True

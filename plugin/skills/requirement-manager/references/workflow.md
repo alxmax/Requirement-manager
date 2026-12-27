@@ -334,7 +334,8 @@ too many acceptance criteria, the answer is to split it. `reqmap.py clarify <ID>
 --decompose` does the mechanical half: a Description the author already divided into bold
 group labels is split along those labels into `level: code` children (`--apply` writes
 them and leaves the parent untouched; without it you get the plan), and a Description with no
-groups gets one draft per over-long clause. The finding names that command.
+groups gets one draft per over-long clause. With neither, the command writes nothing and
+the split is the author's to write, one obligation per child.
 Decomposition builds downward only: the children `satisfies:` the requirement you split,
 and nothing above it is created, linked or checked. Only `init` drafts a system-level
 placeholder; a corpus that started at the architecture rung names its own needs by hand

@@ -484,24 +484,27 @@ class MapStamp(unittest.TestCase):
         tpl = os.path.join(os.path.dirname(ENGINE), "_map_viewer.html")
         self.assertTrue(os.path.exists(tpl), "the vendored viewer is missing")
 
-    def test_the_page_says_which_build_it_is(self):
-        # verifies: REQ-MAPSTAMP-1124#CASE-1  # verifies: ARCH-MAPSTAMP-079#CASE-1
-        # verifies: ARCH-MAPSTAMP-079#CASE-1
-        self._template()
+    def _on_side(self):
         d = _repo(self)
         for args in (("init", "-q"), ("checkout", "-q", "-b", "side"), ("add", "."),
                      ("-c", "user.name=t", "-c", "user.email=t@t", "commit",
                       "-q", "-m", "x")):
             subprocess.run(["git", *args], cwd=d, check=True)
+        return d
+
+    def test_the_page_says_which_build_it_is(self):
+        # verifies: REQ-MAPSTAMP-1124#CASE-1  # verifies: ARCH-MAPSTAMP-079#CASE-1
+        self._template()
+        d = self._on_side()
         self.assertEqual(0, _run(d, "sync").returncode)
         html = self._html(d)
         self.assertIn('"branch":"side"', html)
-        self.assertIn('"generated_at":"', html)
+        self.assertRegex(html, r'"generated_at":"\d{4}-\d\d-\d\d \d\d:\d\d"')
         self.assertIn('"engine_version":"' + R.MAP_ENGINE_VERSION, html)
 
     def test_the_committed_map_stays_quiet(self):
         # verifies: REQ-MAPSTAMP-1124#CASE-2
-        d = _repo(self)
+        d = self._on_side()     # git can name a branch, and the map still does not
         self.assertEqual(0, _run(d, "sync").returncode)
         doc = _map(d)
         self.assertNotIn("generated_at", doc)

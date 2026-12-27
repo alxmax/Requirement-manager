@@ -2,6 +2,7 @@
 /* Shared canvas zoom — the Roadmap pans a wide surface and needs ctrl+wheel
  * zoom, a persisted level, and fit-to-view. */
 import { useEffect, useRef, useState, useCallback } from "react";
+import { useI18n } from "./i18n.jsx";
 
 export const ZOOM_MIN = 40;
 export const ZOOM_MAX = 150;
@@ -27,6 +28,7 @@ function readStoredZoom(key, fallback) {
 }
 
 export function ZoomControl({ zoom, setZoom, onFit, fitLabel = "Fit" }) {
+  const { t } = useI18n();
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
       <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.8px",
@@ -55,7 +57,7 @@ export function ZoomControl({ zoom, setZoom, onFit, fitLabel = "Fit" }) {
           title="Fit the graph in view" onClick={onFit}>{fitLabel}</button>
       )}
       <span style={{ fontSize: 10, color: "var(--fg-faint)" }}>
-        ctrl + scroll
+        {t("ctrl + scroll")}
       </span>
     </span>
   );

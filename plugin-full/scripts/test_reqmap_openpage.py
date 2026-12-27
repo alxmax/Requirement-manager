@@ -5,10 +5,12 @@ import http.client
 import io
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -51,6 +53,14 @@ class MovesTheStatus(_Repo):  # tested-by: REQ-OPENPAGE-1192 @unit
         self.assertEqual(openpage.move_status(
             self.dir, RID, self.shown, "confirmed", "draft"), "")
         self.assertEqual(self.read(), before)
+
+    def test_blank_lines_above_a_module_file_stay(self):
+        self.write("\n\n" + TEXT + "\n" + TEXT.replace(RID, "REQ-X-002"))
+        before = self.read()
+        for rid in (RID, "REQ-X-002"):
+            self.assertEqual(openpage.move_status(
+                self.dir, rid, self.shown, "draft", "confirmed"), "")
+        self.assertEqual(self.read(), before.replace("status: draft", "status: confirmed"))
 
     def test_a_text_that_moved_on_is_left_alone(self):
         # verifies: REQ-OPENPAGE-1192#CASE-2
@@ -103,6 +113,27 @@ class Answers(_Repo):  # tested-by: REQ-OPENPAGE-1194 @unit
         self.assertIn("already", answers.write_answer(self.second(), lines, "again")[1])
         self.assertEqual(answers.write_answer(self.second(), lines, line=line), (line, ""))
         self.assertEqual(self.read(), before)
+
+    def test_the_file_survives_an_answer_no_file_can_hold(self):
+        before = self.read()
+        with self.assertRaises(ValueError):
+            answers.write_answer(self.second(), ["- Is 30 right,", "  or 50?"], "a \ud83d b")
+        self.assertEqual(self.read(), before)
+
+    def test_taken_back_from_the_end_of_a_file_with_no_line_break(self):
+        self.write((TEXT + "\n## Verify intent\n\n- Who pays?").replace("\n", "\r\n"))
+        before = self.read()
+        held = load_requirements(self.dir)[RID]
+        line = answers.write_answer(held, ["- Who pays?"], "b")[0]
+        self.assertNotEqual(self.read(), before)
+        self.assertEqual(answers.write_answer(held, ["- Who pays?"], line=line)[1], "")
+        self.assertEqual(self.read(), before)
+
+    def test_an_option_in_a_list_is_not_the_question(self):  # tested-by: REQ-ANSWERS-1196
+        self.write(TEXT + "\n## Verify intent\n\n- Old?\n- Who pays?\n  - a) buyer\n  - b) shop\n"
+                   "  *Answer (2026-01-02):* b) " + answers.APPLY + "\n")
+        self.assertEqual([row[2] for row in answers.waiting_answers(
+            load_requirements(self.dir))], ["Who pays?"])
 
     def test_a_question_that_changed_gets_no_answer(self):
         # verifies: REQ-OPENPAGE-1194#CASE-2
@@ -234,6 +265,13 @@ class FindsTheRepository(unittest.TestCase):  # tested-by: REQ-OPENPAGE-1193 @un
         self.assertEqual(openpage.find_repo(self.top), (a, self.top))
         self.assertEqual(openpage.find_repo(os.path.join(self.top, "b"))[0], b)
 
+    def test_a_damaged_member_lock_names_no_code_folder(self):
+        reqs = self.corpus("requirements", "a.py")
+        for text in ("[]", "3", '{"members": {"A": null}}', '{"members": {"A": 3}}'):
+            with open(os.path.join(reqs, "_memberlock.json"), "w", encoding="utf-8") as f:
+                f.write(text)
+            self.assertEqual(openpage.find_repo(self.top), (reqs, self.top), text)
+
     def test_a_first_run_has_no_lock_yet(self):
         reqs = self.corpus("requirements", "a.py")
         subprocess.check_call(["git", "-C", self.top, "rm", "-qf", "requirements/_reqlock.json"])
@@ -319,6 +357,54 @@ class Serves(_Repo):  # tested-by: REQ-OPENPAGE-1191 @integration
                                      "Host": "evil.example:80"})[0], 403)
         self.assertEqual(self.ask("GET", "/", Host="evil.example")[0], 404)
         self.assertEqual(self.read(), before)
+
+    def test_a_connection_that_says_nothing_holds_nobody_up(self):
+        # a browser opens one ahead of time and may never use it
+        with socket.create_connection(self.server.server_address[:2]):
+            time.sleep(0.2)
+            self.assertEqual(self.ask("GET", "/")[0], 200)
+
+    def test_a_malformed_request_gets_an_answer(self):
+        self.assertEqual(self.yes(**{"X-Reqmap-Token": self.server.token,
+                                     "Content-Length": "abc"})[0], 403)
+        self.assertEqual(self.yes(**{"Content-Length": "-1"})[0], 403)
+        os.remove(self.page)
+        self.assertEqual(self.ask("GET", "/")[0], 404)
+
+
+class OpensAndStops(_Repo):  # tested-by: REQ-OPENPAGE-1191 @unit
+    def run_until_ctrl_c(self, pending):
+        """The address it opened, and how often it rebuilt the map."""
+        with open(os.path.join(self.dir, "_map.html"), "w", encoding="utf-8") as f:
+            f.write("<html><head></head></html>")
+
+        def stop(server, *_a, **_k):
+            server.pending.update(pending)
+            raise KeyboardInterrupt
+        shown = []
+        with mock.patch.object(openpage.PageServer, "serve_forever", stop), \
+                mock.patch.object(openpage.PageServer, "rebuild") as rebuild, \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(openpage.open_page(self.dir, self.dir, shown.append), 0)
+        return shown, rebuild.call_count
+
+    def test_the_map_is_rebuilt_only_after_a_change(self):
+        self.assertEqual(self.run_until_ctrl_c([])[1], 0)
+        self.assertEqual(self.run_until_ctrl_c([RID])[1], 1)
+
+    def test_a_taken_port_gives_the_next_one(self):
+        first = openpage.PageServer(self.dir, self.dir, 0)
+        self.addCleanup(first.server_close)
+        taken = first.server_address[1]
+        with mock.patch.object(openpage, "PORT", taken):
+            shown = self.run_until_ctrl_c([])[0]
+        port = int(shown[0].rsplit(":", 1)[1].strip("/"))
+        self.assertTrue(taken < port < taken + openpage.PORTS, shown)
+
+    def test_no_page_is_an_error(self):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(openpage.open_page(self.dir, self.dir, self.fail), 1)
+        self.assertIn("no page", err.getvalue())
 
 
 if __name__ == "__main__":

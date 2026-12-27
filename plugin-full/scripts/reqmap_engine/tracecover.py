@@ -13,7 +13,7 @@ import re
 
 from . import config as cfg
 from .candidates import _tested_stem
-from .orphans import git_ignored
+from .orphans import git_ignored, is_git_ignored
 from .scan import _walk_code
 from .sections import binding_hash, CONTRACT_LABELS, _from_any
 from .tags import PROSE_EXTS, _is_test_path
@@ -34,7 +34,8 @@ def _code_files(code_root, reqs_dir):  # implements: REQ-MAP-1144
     ignored = git_ignored(code_root)
     return [(fp, rel, _is_test_path(rel, fp))
             for fp, rel in _walk_code(code_root, reqs_dir)
-            if not rel.lower().endswith(PROSE_EXTS) and not rel.startswith(ignored)]
+            if not rel.lower().endswith(PROSE_EXTS)
+            and not is_git_ignored(rel, ignored)]
 
 
 def _memberlock(reqs_dir):
@@ -67,10 +68,10 @@ def _definition_names(memberlock_keys):
             for k in memberlock_keys if "#" in k}
 
 
-def _read(path):
+def _read(path, size=256 * 1024):
     try:
         with open(path, encoding="utf-8", errors="ignore") as f:
-            return f.read(256 * 1024)
+            return f.read(size)
     except OSError:
         return ""
 
@@ -141,15 +142,17 @@ def _rules(files):  # implements: REQ-MAP-1144
     for i, rule in enumerate(cfg.DESIGN_RULES or []):
         try:
             rid, rx = str(rule["id"]), re.compile(rule["pattern"])
+            exts = rule.get("exts") or ()
+            exts = (exts,) if isinstance(exts, str) else tuple(exts)
+            "".endswith(exts)   # a non-string entry raises here, not mid-scan
         except (KeyError, TypeError, re.error) as e:
             problems.append("DESIGN_RULES[{}]: {}".format(i, e))
             continue
-        exts = tuple(rule.get("exts") or ())
         hits = []
         for fp, rel, test in files:
             if test or (exts and not rel.lower().endswith(exts)):
                 continue
-            text = _read(fp)
+            text = _read(fp, -1)   # a hit may be on the last line
             if rel.lower().endswith((".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh")):
                 from .bracedefs import mask_c
                 text = mask_c(text)

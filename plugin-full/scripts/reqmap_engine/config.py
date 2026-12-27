@@ -447,6 +447,11 @@ def _coerce(key, default, value, reject):
                        "high a whole number, low one or null, low <= "
                        "high)".format(key, k))
                 continue
+            if key in ("BUG_COLUMNS", "BUG_REGISTER_COLUMNS") and not (
+                    isinstance(v, (str, list)) and all(isinstance(x, str) for x in v)):
+                reject("config: ignoring {}[{!r}] (expected a list of "
+                       "strings)".format(key, k))
+                continue
             merged[k] = tuple(v) if isinstance(v, list) else v
         return merged
     if (isinstance(default, bool) or not isinstance(default, (int, float))

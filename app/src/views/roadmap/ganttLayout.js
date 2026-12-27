@@ -148,17 +148,21 @@ export function stackFlags(flags) {
   });
 }
 
-/** Ruler pills: flags closer than a pill's width become one, naming each. */
+/** Ruler pills: a flag that the pill before it would cover joins that pill,
+ *  which names each. A joined pill is wider, so it is measured as drawn. */
 export function clusterFlags(flags) {
   const out = [];
   for (const f of [...flags].sort((a, b) => a.idx - b.idx)) {
-    const last = out[out.length - 1];
-    if (last && f.idx - last.idx < PILL_DAYS) last.members.push(f);
-    else out.push({ idx: f.idx, members: [f] });
+    let pill = out[out.length - 1];
+    if (!pill || (f.idx - pill.idx) * PX >= Math.max(PILL_W, pill.width)) {
+      pill = { idx: f.idx, members: [] };
+      out.push(pill);
+    }
+    pill.members.push(f);
+    pill.ms = pill.members.map((m) => m.ms).join(" · ");
+    pill.width = Math.max(56, pill.ms.length * 6 + 12);
   }
-  return out.map((c) => ({
-    ...c, ms: c.members.map((m) => m.ms).join(" · "),
-  }));
+  return out;
 }
 
 /** The top of a plan bar inside its lane. `below` is the room the version
@@ -219,8 +223,11 @@ function buildGuides(lay) {
   return [...barGuides, ...versionGuides];
 }
 
+const preRelease = (version) =>
+  (/^v?[\d.]+-(?!v?\d+\.)(.+)$/i.exec(String(version)) || [])[1] || "";
+
 function verParts(version) {
-  return String(version).replace(/^v/i, "").split(".")
+  return String(version).replace(/^v/i, "").split("-")[0].split(".")
     .map((p) => parseInt(p, 10) || 0);
 }
 
@@ -240,7 +247,10 @@ function cmpVer(a, b) {
     const d = (pa[i] || 0) - (pb[i] || 0);
     if (d) return d;
   }
-  return 0;
+  // `2.0.0-rc.2` leads to `2.0.0`, so it is the lower of the two
+  const qa = preRelease(a), qb = preRelease(b);
+  if (!qa || !qb) return (qa ? 0 : 1) - (qb ? 0 : 1);
+  return qa.localeCompare(qb, "en", { numeric: true });
 }
 
 /** The day a release is drawn on: its changelog date, else its start. */
@@ -306,6 +316,20 @@ export function groupPatchReleases(releases) {
 const asMember = (r) => (r.commitStart
   ? { ...r, start: r.commitStart, end: r.commitEnd } : r);
 
+/** How many releases a `vX.Y.x` block that stands alone holds; 0 for a lone
+ *  release and for a range, which names its ends instead.
+ *  implements: REQ-HISTORY-1081 */
+export function groupCount(h) {
+  return h.members && /^v?\d+\.\d+\.x$/.test(h.version) ? h.members.length : 0;
+}
+
+/** A block's own lowest (`i` 0) or highest (`i` -1) version: a week's range is
+ *  read by its members, so two ranges never join into a chain of versions. */
+function endVersion(r, i) {
+  return r.members && !groupCount(r)
+    ? r.members.slice(i)[0].version : r.version;
+}
+
 /** Releases that start on the same day are one block, labelled from the
  *  lowest version to the highest: `v5.10.x-v6.3.0`. A patch group already
  *  folded to `vX.Y.x` counts as one end of that range.
@@ -325,10 +349,13 @@ export function groupSameStart(releases) {
     const members = sorted
       .flatMap((r) => r.members || [asMember(r)])
       .sort((a, b) => cmpVer(a.version, b.version));
-    const version = `${sorted[0].version}-${sorted[sorted.length - 1].version}`;
+    const version = `${endVersion(sorted[0], 0)}`
+      + `-${endVersion(sorted[sorted.length - 1], -1)}`;
     out.push({
       version, headline: "", date: members[members.length - 1].date,
       month: sorted[0].month, start: sorted[0].start, end, members,
+      commitStart: members.map((m) => m.start).sort()[0],
+      commitEnd: members.map((m) => m.end).sort().pop(),
     });
   }
   return out.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
@@ -406,8 +433,7 @@ export function layoutPlan(planning, history, locale) {
     return {
       ...h, startIdx, endIdx, key: `rel-${h.version}`,
       labelW: releaseLabelWidth(h.version,
-        h.members && !String(h.version).includes("-v")
-          ? `${h.members.length} releases` : ""),
+        groupCount(h) ? `${groupCount(h)} releases` : ""),
     };
   });
   /* Same start and end keep this order: `stackBars` sorts by those two

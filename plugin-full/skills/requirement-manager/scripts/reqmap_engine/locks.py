@@ -286,7 +286,8 @@ def load_clarifylock(reqs_dir):  # implements: REQ-CLARIFY-975
         return {}  # fail-open like the other sidecars — a hand-edited
                     # `"1"` was a TypeError
     got = data.get("questions")
-    return got if isinstance(got, dict) else {}
+    return {rid: rules for rid, rules in (got if isinstance(got, dict) else {}).items()
+            if isinstance(rules, list) and all(isinstance(x, str) for x in rules)}
 
 
 def save_clarifylock(reqs_dir, snapshot):  # implements: REQ-CLARIFY-975

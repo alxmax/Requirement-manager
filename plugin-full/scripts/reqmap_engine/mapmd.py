@@ -9,8 +9,10 @@ from .risk import _risk_signals
 
 # ---------- mermaid generators ----------
 def _safe_id(rid):
-    """Mermaid-safe node ID: replace non-alphanumeric chars with underscores."""
-    return re.sub(r"[^A-Za-z0-9]", "_", rid)
+    """Mermaid-safe node ID: `-` is an underscore, any other mark its code
+    point, so `SR-1.2` and `SR-1-2` stay two nodes."""
+    return re.sub(r"[^A-Za-z0-9]", lambda m: "_" if m.group() == "-"
+                  else "_{:x}".format(ord(m.group())), rid)
 
 
 def _mlabel(text):

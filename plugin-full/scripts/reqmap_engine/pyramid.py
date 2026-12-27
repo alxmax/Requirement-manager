@@ -54,10 +54,11 @@ def _insert_frontmatter_key(text, key, value,
                              after=("level_source", "level", "status")):
     # implements: ARCH-LEVELRETROFIT-066  # implements: REQ-LEVELRETROFIT-986
     """Add `key: value` to one block's frontmatter, right after the first
-    of `after` that is present (after the opening `---` when none is).
+    of `after` that is present, else after `id:`, else first.
     Returns (text, n), with n=0 when there is no frontmatter to edit or
     the key is already declared, so the caller reports a miss instead of
-    writing a duplicate."""
+    writing a duplicate. A key left empty (`satisfies: []`) declares nothing
+    and is replaced. The new line ends like the opening `---`."""
     lines = text.split("\n")
     if not lines or lines[0].strip() != "---":
         return text, 0
@@ -65,16 +66,18 @@ def _insert_frontmatter_key(text, key, value,
                 if lines[i].strip() == "---"), None)
     if end is None:
         return text, 0
-    fm = lines[1:end]
+    fm = [ln for ln in lines[1:end]
+          if ln.rstrip() not in (key + ":", key + ": []")]
     if any(ln.startswith(key + ":") for ln in fm):
         return text, 0
     at = -1
-    for anchor in after:
+    for anchor in (*after, "id"):    # never between `---` and `id:`, which opens a block
         at = next((i for i, ln in enumerate(fm)
                    if ln.startswith(anchor + ":")), -1)
         if at >= 0:
             break
-    fm[at + 1:at + 1] = ["{}: {}".format(key, value)]
+    fm[at + 1:at + 1] = ["{}: {}".format(key, value)
+                         + "\r" * lines[0].endswith("\r")]
     return "\n".join(lines[:1] + fm + lines[end:]), 1
 
 
@@ -82,13 +85,11 @@ def _apply_frontmatter_edit(r, editor):
     # implements: ARCH-LEVELRETROFIT-066  # implements: REQ-LEVELRETROFIT-986
     """Run `editor(block_text) -> (text, n)` on one requirement's own
     block, preserving the file's line endings and every sibling block in
-    a module file. Returns n; 0 means the file was not touched. The
-    mechanics mirror `_apply_status` deliberately: a module file holds
-    several requirements, and a repo's files may be CRLF."""
+    a module file. Returns n; 0 means the file was not touched. The text is
+    never normalised: a file may mix CRLF and LF, and a sibling block keeps
+    its bytes."""
     with open(r["path"], encoding="utf-8-sig", newline="") as f:
-        raw = f.read()
-    eol = "\r\n" if "\r\n" in raw else "\n"
-    text = raw.replace("\r\n", "\n") if eol == "\r\n" else raw
+        text = f.read()
     blocks = split_requirement_blocks(text)
     if len(blocks) > 1:
         idx = r.get("block", 0)
@@ -98,8 +99,6 @@ def _apply_frontmatter_edit(r, editor):
         new_text, n = editor(text)
     if n == 0:
         return 0
-    if eol == "\r\n":
-        new_text = new_text.replace("\n", "\r\n")
     with open(r["path"], "w", encoding="utf-8", newline="") as f:
         f.write(new_text)
     return n
@@ -122,7 +121,7 @@ def _rung_of(rid, r, proposals):  # implements: REQ-LEVELRETROFIT-987
     return r["meta"].get("level") or proposals.get(rid, (None,))[0]
 
 
-def plan_edges(reqs, proposals):  # implements: REQ-LEVELRETROFIT-987
+def plan_edges(reqs, proposals, only=None):  # implements: REQ-LEVELRETROFIT-987
     """The upper rungs and edges `--apply` would write.
 
     Returns `{"arch": OrderedDict(aid -> {family, members, exists}),
@@ -133,7 +132,8 @@ def plan_edges(reqs, proposals):  # implements: REQ-LEVELRETROFIT-987
     that will point at `SYS-NEEDS-A-NAME-001`. A requirement that
     already declares `satisfies:` keeps it and is not listed; a `draft`
     stub is skipped; an `ARCH-*`/`SYS-*` id names a rung and is never
-    treated as a family."""
+    treated as a family. With `only`, the families are still read from the
+    whole corpus and the plan keeps that one requirement."""
     by_family, small, arch_members, placed = {}, [], [], {}
     for rid, r in sorted(reqs.items()):
         meta = r["meta"]
@@ -165,6 +165,10 @@ def plan_edges(reqs, proposals):  # implements: REQ-LEVELRETROFIT-987
     if small:
         arch[ARCH_SHARED_ID] = {"family": None, "members": sorted(small),
                                 "exists": ARCH_SHARED_ID in reqs}
+    if only:
+        arch = OrderedDict((a, dict(e, members=[only]))
+                           for a, e in arch.items() if only in e["members"])
+        arch_members = [m for m in arch_members if m == only]
     new_arch = [a for a, e in arch.items() if not e["exists"]]
     return {"arch": arch,
             "sys": {"id": SYS_PLACEHOLDER_ID, "members": arch_members,

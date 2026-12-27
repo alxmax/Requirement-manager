@@ -4,8 +4,9 @@
 // implements: REQ-VIEWER-1145
 /* The Report's tables: the numbers, the problem types, the top questions,
  * the recommendations and the deliverables. Every section takes one `ctx`
- * ({ c, t, openSpec, full }): the report, the translator, what opens a
- * requirement, and whether every list prints out in full. */
+ * ({ c, t, openSpec, full, filters }): the report, the translator, what opens
+ * a requirement, whether every list prints out in full, and what the charts'
+ * filters keep. */
 
 import { ReportCharts } from "./ReportCharts.jsx";
 
@@ -36,7 +37,7 @@ export function Ids({ rows, label, ctx }) {
       })}
     </div>
   );
-  if (full) return list;
+  if (full) return label ? <div><b>{t(label)}</b>{list}</div> : list;
   return (
     <details className="rep-chip">
       <summary>{label ? `${rows.length} ${t(label)}`
@@ -111,7 +112,7 @@ export function Numbers({ ctx }) {
         ))}
       </tbody>
     </table>
-    <ReportCharts c={c} />
+    <ReportCharts c={c} filters={ctx.filters} />
     </>
   );
 }

@@ -22,13 +22,23 @@ from collections import Counter
 C_EXTS = (".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".inl")
 
 _TRANSPARENT_RE = re.compile(r"(?:\bnamespace\b[\w\s:]*|\bextern\s*)$")
+_ARGS = r"(?:\s*<(?:[^<>()]|<[^<>()]*>)*>)?"     # template arguments after a name
 _TYPE_RE = re.compile(
     r"^(?:template\s*<.*>\s*)?(?:typedef\s+)?(class|struct|union|enum)"
-    r"(?:\s+class)?\s+(?:\w+\s+)*?([A-Za-z_]\w*)\s*(?:final\s*)?"
-    r"(?::[^{]*)?$", re.S)
+    r"(?:\s+class)?\s+(?:\w+\s+)*?([A-Za-z_]\w*" + _ARGS
+    + r"(?:\s*::\s*\w+" + _ARGS + r")*)\s*"
+    r"(?:final\s*)?(?::(?!:)[^{]*)?$", re.S)
 _NAME_BEFORE_PAREN_RE = re.compile(
-    r"((?:[A-Za-z_]\w*(?:\s*<[^<>()]*>)?\s*::\s*)*~?[A-Za-z_]\w*"
-    r"|operator\s*[^\s(]+)\s*\($")
+    r"((?:[A-Za-z_]\w*" + _ARGS + r"\s*::\s*)*"
+    r"(?:~?[A-Za-z_]\w*|operator\s*[^\s(]+))\s*\($")
+# an operator's symbols, swapped out so none reads as a bracket or an `=`
+_OPERATOR_RE = re.compile(r"\boperator\s*(?:\(\s*\)|\[\s*\]|[^\s\w(\[]+)")
+_HIDE = {ord(c): 0xE000 + i for i, c in enumerate("()<>[]=")}
+_SHOW = {v: k for k, v in _HIDE.items()}
+# written before a name with its own parentheses, and never the name
+_SPECIFIER_RE = re.compile(
+    r"\[\[.*?\]\]|\bdecltype\s*\(\s*auto\s*\)|\b(?:alignas|__attribute__|__declspec)"
+    r"\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)", re.S)
 # a constructor's init list still open: `) : a_(x), b_` right before a `{`
 _INIT_LIST_RE = re.compile(r"\)\s*(?:noexcept\s*)?:[^;{}]*[\w>]\s*$")
 _CONTROL = frozenset(("if", "for", "while", "switch", "catch", "do", "else",
@@ -50,7 +60,8 @@ def c_visible(text, comments=True):  # implements: REQ-SCAN-992
     def mask(m):
         if m.group("number") or comments and m.group("comment"):
             return m.group()
-        return re.sub(r"[^\n]", " ", m.group())
+        # a `\` that ends a line still continues the macro it is in
+        return re.sub(r"[^\n\\]|\\(?!\n)", " ", m.group())
     return _C_TOKENS.sub(mask, text)
 
 
@@ -89,9 +100,8 @@ def _function_name(header):
     an identifier (qualified, a destructor or an operator) right before the
     first top-level `(`, not a control keyword, and no `=` outside the
     parentheses. None otherwise."""
-    top = _TEMPLATE_HEAD_RE.sub("", _top_level_text(header))
-    top = re.sub(r"operator\s*(?:[-+*/%^&|!<>=]=?|<<=?|>>=?)", "operator", top)
-    if "=" in top:
+    header = _OPERATOR_RE.sub(lambda m: m.group().translate(_HIDE), header)
+    if "=" in _TEMPLATE_HEAD_RE.sub("", _top_level_text(header)):
         return None
     depth = 0
     for i, ch in enumerate(header):
@@ -99,7 +109,7 @@ def _function_name(header):
             m = _NAME_BEFORE_PAREN_RE.search(header[:i + 1])
             if not m:
                 return None
-            name = re.sub(r"\s+", "", m.group(1))
+            name = re.sub(r"\s+", "", m.group(1)).translate(_SHOW)
             if name in _CONTROL:
                 return None
             close, d = i, 0
@@ -117,16 +127,13 @@ def _function_name(header):
     return None
 
 
-def _lead_line(lines, first):
+def _lead_line(lines, code, first):
     """The first line of the unbroken comment block right above `first`
-    (1-based), or `first` itself; a blank line ends the block."""
+    (1-based), or `first` itself; a blank line ends the block. `code` is
+    `lines` with the comments blanked."""
     lead = first
-    while lead > 1:
-        prev = lines[lead - 2].strip()
-        if prev.startswith(("//", "/*", "*", "*/")) or prev.endswith("*/"):
-            lead -= 1
-        else:
-            break
+    while lead > 1 and lines[lead - 2].strip() and not code[lead - 2].strip():
+        lead -= 1
     return lead
 
 
@@ -192,13 +199,14 @@ def mask_c(text):
     """`text` with preprocessor lines, comments and literals blanked, the
     newlines kept, so line numbers still hold."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    return c_visible(_mask_preprocessor(text), comments=False)
+    return _mask_preprocessor(c_visible(text, comments=False))
 
 
 def c_def_spans_text(text):  # implements: REQ-MEMBERDRIFT-1140
     """`c_def_spans` over source text already read."""
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    masked = mask_c(text)
+    text = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    visible = c_visible(text, comments=False)
+    masked, code = _mask_preprocessor(visible), visible.split("\n")
     lines = text.split("\n")
     # A line number is the count of newlines before an offset: one sorted list
     # and a bisect, not a rescan of the file from its start for every block.
@@ -206,7 +214,7 @@ def c_def_spans_text(text):  # implements: REQ-MEMBERDRIFT-1140
     found = []
     try:
         for start, _open, close, header in _blocks(masked):
-            head = header.strip()
+            head = _SPECIFIER_RE.sub(" ", header).strip()
             if not head:
                 continue
             t = _TYPE_RE.match(head)
@@ -216,7 +224,7 @@ def c_def_spans_text(text):  # implements: REQ-MEMBERDRIFT-1140
             first_idx = start + (len(header) - len(header.lstrip()))
             first = bisect_left(newlines, first_idx) + 1
             last = bisect_left(newlines, close) + 1
-            found.append((first, last, t.group(2) if t else fn[0],
+            found.append((first, last, re.sub(r"\s+", "", t.group(2)) if t else fn[0],
                           None if t else fn[1]))
     except ValueError:
         return None
@@ -226,5 +234,5 @@ def c_def_spans_text(text):  # implements: REQ-MEMBERDRIFT-1140
         key = name
         if params is not None and names[name] > 1:
             key = "{}({})".format(name, params)
-        out.append((_lead_line(lines, first), first, last, key))
+        out.append((_lead_line(lines, code, first), first, last, key))
     return out

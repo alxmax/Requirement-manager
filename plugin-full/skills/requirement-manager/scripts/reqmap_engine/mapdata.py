@@ -172,16 +172,17 @@ def _roadmap_signals(root):
         if not os.path.exists(path):
             continue
         try:
-            with open(path, encoding="utf-8") as f:
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
                 text = f.read()
         except OSError:
             return None
+        from .todoparse import MILESTONE_HEAD  # only a repo with a TODO.md
         versions, bad = [], []
         for line in text.splitlines():
             s = line.strip()
             if not s.startswith("## "):
                 continue
-            m = re.match(r"^##\s+(v\d[\d.]*)\b", s)
+            m = MILESTONE_HEAD.match(s)
             if m:
                 versions.append(m.group(1))
             elif not NOT_MILESTONE_RE.search(s):
@@ -203,9 +204,10 @@ def _roadmap_signals(root):
 
 def _version_key(v):
     # implements: ARCH-ROADMAP-038  # implements: REQ-ROADMAP-907
-    """Sort key for a `vX.Y.Z` string: compare numerically per segment,
-    so v2.10 sorts above v2.9 where a string compare would not."""
-    return tuple(int(p) for p in v.lstrip("v").split(".") if p.isdigit())
+    """Sort key for a `vX.Y.Z` string: numeric per segment, so v2.10 sorts
+    above v2.9 where a string compare would not, and equals v2.10.0."""
+    parts = re.sub(r"(\.0)+$", "", v.lstrip("v")).split(".")
+    return tuple(int(p) for p in parts if p.isdigit())
 
 
 # The horizon headings ROADMAP.md reserves. Anything else at `## ` is a
@@ -213,18 +215,19 @@ def _version_key(v):
 # an unversioned TODO.md heading is — so it is reported, not guessed at.
 ROADMAP_HORIZONS = ("now", "next", "later", "not now")
 # Both keys are trailing metadata on an item line, so each must start at
-# a word boundary: without it `unpark:` would also match inside a word.
-RE_REQ = re.compile(r"(?:^|\s)req:\s*([A-Za-z0-9][A-Za-z0-9_-]*)")
-RE_UNPARK = re.compile(r"(?:^|\s)unpark:\s*(.+)$")
+# a word boundary: without it `unpark:` would also match inside a word. An
+# id may hold a dot, never end in one; a condition ends at the next `| key:`.
+RE_REQ = re.compile(r"(?:^|\s)req:\s*([A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9_-])?)")
+RE_UNPARK = re.compile(r"(?:^|\s)unpark:\s*((?:(?!\s*\|\s*\w+:).)+)")
 # A date an author wrote in the plan prose; plandrift uses it as the "as
 # of" for an item that carries none of its own.
-ROADMAP_ISO_RE = re.compile(r'\b(\d{4}-\d{2}-\d{2})\b')
+ROADMAP_ISO_RE = re.compile(r'\b(\d{4}-\d{2}-\d{2})\b(?!\.\d)')
 
 
 def _absorb_roadmap_line(stripped, items, seen_item, section_date):
     # implements: ARCH-ROADMAP-038  # implements: REQ-ROADMAP-998
     """Fold one non-item line into the item above it, or read the
-    section's first date from it, and return the section date that holds
+    section's latest date from it, and return the section date that holds
     afterwards.
 
     Split out of `_parse_roadmap_from_text` so its loop stays four levels
@@ -233,11 +236,7 @@ def _absorb_roadmap_line(stripped, items, seen_item, section_date):
         items[-1]["context"] += (
             ("\n" if items[-1]["context"] else "") + stripped)
         return section_date
-    if section_date is None:
-        found = ROADMAP_ISO_RE.search(stripped)
-        if found:
-            return found.group(1)
-    return section_date
+    return max(ROADMAP_ISO_RE.findall(stripped) + [section_date or ""]) or None
 
 
 _ROADMAP_ITEM_RE = re.compile(r"^-\s+\[([ xX])\]\s+(.+)$")
@@ -275,7 +274,7 @@ def _parse_roadmap_from_text(text):
 
     `context` collects the lines under an item until the next item or
     heading - where the evidence comments in this repo's own plan live -
-    and `section_date` carries the first date in the prose between a
+    and `section_date` carries the latest date in the prose between a
     heading and its first item. Both feed `plandrift`, which must read
     an item's citations and its date from wherever the author put them."""
     items, horizon, section_date, seen_item, category = (
@@ -328,7 +327,7 @@ def _roadmap_text(root):
         if not os.path.exists(path):
             continue
         try:
-            with open(path, encoding="utf-8") as f:
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
                 return f.read()
         except OSError:
             return None

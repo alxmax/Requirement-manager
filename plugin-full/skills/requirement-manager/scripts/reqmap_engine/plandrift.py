@@ -41,7 +41,7 @@ CITED_EXTS = tuple(sorted(
      "json", "yaml", "yml", "toml", "tf"),
     key=len, reverse=True))
 _PATH_RE = re.compile(
-    r"(?<![\w/.-])([\w.-]+(?:/[\w.-]+)*\.(?:" + "|".join(CITED_EXTS)
+    r"(?<![\w/\\.-])([\w.-]+(?:[/\\][\w.-]+)*\.(?:" + "|".join(CITED_EXTS)
     + r"))(?::(\d+))?\b")
 # A symbol worth checking is one a reader would recognise as code:
 # snake_case with an underscore, or CamelCase with an inner capital. A
@@ -229,7 +229,7 @@ def item_dates(items):
     own."""
     out, inherited = [], None
     for item in items:
-        if item.get("section_date"):
+        if "section_date" in item:      # None too: another section's is not its
             inherited = item["section_date"]
         here = (_ISO_RE.search(item.get("name") or "")
                 or _ISO_RE.search(item.get("context") or ""))
@@ -315,7 +315,7 @@ def bar_item_name(bar):
     """The ROADMAP item name `bar` answers to, lowercased: its `roadmap:`
     when it has one, else its title. The title is drawn at the bar's
     width, so a count or a short form in it must not break the link."""
-    return (bar.get("roadmap") or bar.get("title") or "").strip().lower()
+    return str(bar.get("roadmap") or bar.get("title") or "").strip().lower()
 
 
 def bar_items(bar, items, bars):

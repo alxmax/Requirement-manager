@@ -11,7 +11,7 @@ export function moveHit(key, at, count) {
 
 /** What `key` does in the outline: `{ select }`, `{ toggle }` or null. Right
  *  opens a closed row, then steps in; left closes an open one, then steps out
- *  to its parent. */
+ *  to its parent. A `fixed` row, open under a filter, cannot close. */
 export function treeKey(rows, id, key) {
   const at = rows.findIndex((r) => r.id === id);
   const row = rows[at];
@@ -25,7 +25,7 @@ export function treeKey(rows, id, key) {
     return row.expanded ? to(at + 1) : { toggle: id };
   }
   if (key === "ArrowLeft") {
-    if (row.hasChildren && row.expanded) return { toggle: id };
+    if (row.hasChildren && row.expanded && !row.fixed) return { toggle: id };
     for (let i = at - 1; i >= 0; i--) {
       if (rows[i].depth < row.depth) return to(i);
     }

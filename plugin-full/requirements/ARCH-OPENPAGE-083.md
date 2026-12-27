@@ -47,7 +47,8 @@ satisfies: [ARCH-OPENPAGE-083]
 
 Every bullet below is binding.
 - The server listens on `127.0.0.1` alone, on the first free port from 8791, and stops at
-  Ctrl+C. When something was confirmed since the last map, it then rebuilds the map.
+  Ctrl+C. When something was confirmed or answered since the last map, it then rebuilds
+  the map.
 - It answers one page, and three requests: move a status, write or take back an answer, and
   rebuild the map.
 - A request is refused when its `Host` is not this address, or when it lacks the token that

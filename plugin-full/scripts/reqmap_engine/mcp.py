@@ -422,10 +422,10 @@ def serve(a, stdin=None, stdout=None, run=run_tool):
             continue
         try:
             reply = handle(json.loads(line), server)
-        except (json.JSONDecodeError, RecursionError):  # or nested too deep
+        except (ValueError, RecursionError):  # or a number too long to read
             reply = _error(None, -32700, "parse error")
         if reply is not None:
-            stdout.write(json.dumps(reply, ensure_ascii=False).encode(
-                "utf-8") + b"\n")
+            # ASCII: an echoed lone surrogate has no UTF-8 form
+            stdout.write(json.dumps(reply).encode("ascii") + b"\n")
             stdout.flush()
     return 0

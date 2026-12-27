@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,7 +39,8 @@ class CppTestFiles(unittest.TestCase):  # tested-by: REQ-CANDIDATES-1141 @unit
 
     def test_the_c_and_cpp_names_mark_a_test(self):  # verifies: REQ-CANDIDATES-1141#CASE-1
         for rel in ("src/brake_test.cc", "src/brake_unittest.cpp",
-                    "src/brake_tests.c", "UnitTests/brake.cpp",
+                    "src/brake_tests.c", "src/brake_unittest.c", "src/brake_tests.cxx",
+                    "src/brake_test.hpp", "UnitTests/brake.cpp",
                     "unit_tests/brake.c"):
             self.assertTrue(R.tags._is_test_path(rel), rel)
         self.assertFalse(R.tags._is_test_path("src/RamTest.c"))
@@ -267,12 +269,35 @@ class TraceBlock(unittest.TestCase):  # tested-by: REQ-MAP-1144 @unit
         self.assertEqual({"tier": "B", "tests": ["tests/pedal_test.c"]}, s["R-2"])
         self.assertEqual({"tier": "C", "tests": []}, s["R-3"])
 
+    def test_a_definition_name_is_enough_and_an_exempt_one_is_left_out(self):
+        d = _repo(self)
+        reqs = {rid: self._req(rid) for rid in ("R-1", "R-2", "R-3", "R-4", "R-5")}
+        reqs["R-2"]["meta"]["status"] = "deprecated"
+        reqs["R-3"]["meta"]["layer"] = "aggregate"
+        reqs["R-4"]["meta"]["test_exempt"] = "manual"
+        files = {"src/m{}.c".format(i): CTAG + "R-{}\nint f{}(void) {{ return 1; }}\n".format(i, i)
+                 for i in range(1, 6)}
+        for sub in "abcd":
+            files["tests/{}/m1_test.c".format(sub)] = "void t(void) { f1(); }\n"
+            files["tests/{}/m5_test.c".format(sub)] = "void t(void) {}\n"
+        tc, reqs, members = self._ws(d, reqs, files)
+        rd = os.path.join(d, "requirements")
+        _write(os.path.join(rd, "_memberlock.json"), '{"members": {"R-1": {"src/m1.c#f1": "x"}}}')
+        s = tc._suggestions(reqs, members, tc._code_files(d, rd), d, rd)
+        self.assertEqual(["R-1", "R-5"], sorted(s))
+        self.assertEqual(("A", 3), (s["R-1"]["tier"], len(s["R-1"]["tests"])))   # at most three
+        self.assertEqual(("B", 3), (s["R-5"]["tier"], len(s["R-5"]["tests"])))
+
     def test_duplicates_and_empty_confirmed_are_listed(self):  # verifies: REQ-MAP-1144#CASE-3
         reqs = {"R-1": self._req("R-1"), "R-2": self._req("R-2"),
                 "R-3": self._req("R-3", clauses=())}
         h = R.tracecover._hygiene(reqs)
         self.assertEqual([["R-1", "R-2"]], h["duplicates"])
         self.assertEqual(["R-3"], h["title_only_confirmed"])
+        self.assertEqual(0, h["structural"])
+        reqs["R-3"]["meta"].update(source="text", layer="aggregate")
+        h = R.tracecover._hygiene(reqs)
+        self.assertEqual((1, []), (h["structural"], h["title_only_confirmed"]))
 
     def test_a_design_rule_counts_production_code_only(self):  # verifies: REQ-MAP-1144#CASE-4
         d = _repo(self)
@@ -304,7 +329,6 @@ class TraceBlock(unittest.TestCase):  # tested-by: REQ-MAP-1144 @unit
 
     def test_sync_writes_the_block_and_the_gate_never_builds_it(self):  # verifies: REQ-MAP-1144#CASE-6
         import json
-        from unittest import mock
         d = _repo(self)
         rd = os.path.join(d, "requirements")
         _write(os.path.join(rd, "R-1.md"), _spec("R-1", ["`gate` writes the lock."]))
@@ -339,6 +363,28 @@ class TraceBlock(unittest.TestCase):  # tested-by: REQ-MAP-1144 @unit
         self.assertEqual(["no-exceptions"], [r["id"] for r in rules])
         self.assertEqual(60, rules[0]["count"])
         self.assertEqual(50, len(rules[0]["hits"]))
+
+    def test_a_design_rule_reads_a_large_file_to_its_end(self):
+        d = _repo(self)
+        _write(os.path.join(d, "src", "big.py"), "x = 1\n" * 50000 + "eval(x)\n")
+        old = R.config.DESIGN_RULES
+        self.addCleanup(setattr, R.config, "DESIGN_RULES", old)
+        R.config.DESIGN_RULES = [{"id": "no-eval", "pattern": r"\beval\b"}]
+        rules, _problems = R.tracecover._rules(R.tracecover._code_files(d, None))
+        self.assertEqual([{"file": "src/big.py", "line": 50001}], rules[0]["hits"])
+
+    def test_design_rule_extensions_of_a_wrong_type_never_stop_sync(self):
+        d = _repo(self)
+        for name in ("a.cpp", "b.hpp"):
+            _write(os.path.join(d, "src", name), "void f() { throw 1; }\n")
+        rule = {"id": "no-exceptions", "pattern": r"\bthrow\b"}
+        old = R.config.DESIGN_RULES
+        self.addCleanup(setattr, R.config, "DESIGN_RULES", old)
+        # one string is one extension, not its letters (`p` would match b.hpp too)
+        R.config.DESIGN_RULES = [dict(rule, exts=".cpp"), dict(rule, exts=5), dict(rule, exts=[5])]
+        rules, problems = R.tracecover._rules(R.tracecover._code_files(d, None))
+        self.assertEqual([["src/a.cpp"]], [[h["file"] for h in r["hits"]] for r in rules])
+        self.assertEqual(2, len(problems))
 
 
 
@@ -379,6 +425,31 @@ class CppTestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1147
                "void helper_main(void) { run(); }  " + self.TAG + "REQ-A-001#CASE-4\n")
         self.assertEqual([], self._read(src))
 
+    def test_what_is_written_in_a_string_is_no_assertion(self):  # verifies: REQ-TESTGAPS-1147#CASE-3
+        src = ("TEST(S, Comma) {  " + self.TAG + "REQ-A-001#CASE-1\n"
+               "  EXPECT_STREQ(\",\", x());\n}\n"
+               "TEST(S, Named) {  " + self.TAG + "REQ-A-001#CASE-2\n"
+               "  log(\"EXPECT_EQ(f(), 2)\");\n}\n")
+        self.assertEqual([("TEST(S, Named)", "no assertion", 4)], self._read(src))
+
+    def test_two_values_that_may_differ_are_compared(self):
+        # NOT_EQUAL on two calls can fail, and so can two strings a blank apart
+        for body in ("TEST_ASSERT_NOT_EQUAL(next(), next());", "LONGS_EQUAL(1, f());",
+                     "TEST_ASSERT_EQUAL(f(\"a b\"), f(\"ab\"));"):
+            src = "void test_x(void) {  " + self.TAG + "REQ-A-001#CASE-1\n  " + body + "\n}\n"
+            self.assertEqual([], self._read(src), body)
+
+    def test_a_call_to_another_test_that_asserts_counts(self):
+        src = ("void test_base(int x) { TEST_ASSERT_EQUAL(1, f(x)); }\n"
+               "void test_two(void) { test_base(2); }  " + self.TAG + "REQ-A-001#CASE-1\n")
+        self.assertEqual([], self._read(src))
+
+    def test_every_constant_and_test_macro_is_read(self):  # verifies: REQ-TESTGAPS-1147#CASE-2
+        for head in ("TEST_P(S, A)", "TYPED_TEST(S, A)", "TEST_CASE(\"a\")", "SCENARIO(\"a\")"):
+            for call in ("REQUIRE(true)", "CHECK(1)", "ASSERT_TRUE(nullptr)", "CHECK_EQUAL(a, a)"):
+                src = head + " {  " + self.TAG + "REQ-A-001#CASE-1\n  " + call + ";\n}\n"
+                self.assertEqual([head], [t for t, _k, _l in self._read(src)], head + call)
+
     def test_a_unity_test_reaches_the_worklist(self):  # verifies: REQ-TESTGAPS-1147#CASE-4
         src = ("#include \"unity.h\"\n"
                "void test_x(void) {  " + self.TAG + "REQ-A-001#CASE-1\n"
@@ -411,6 +482,67 @@ class DigitSeparators(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-1140
         text = "int a() {\n  return'{';\n}\n\nint b() { return 0xFF'FF + u8'}'; }\n"
         self.assertEqual([s[3] for s in c_def_spans_text(text) or []], ["a", "b"])
 
+    def _names(self, text):
+        return [s[3] for s in c_def_spans_text(text) or []]
+
+    def test_a_name_keeps_its_qualification(self):
+        for want, text in (
+                (["A::operator==", "B::operator=="],
+                 "bool A::operator==(const X& o) const { return 1; }\n"
+                 "bool B::operator==(const X& o) const { return 1; }\n"),
+                (["Outer::A", "Outer::B"],
+                 "struct Outer::A { int x; };\nstruct Outer::B : Base { int x; };\n"),
+                (["A<P<int,int>>::bar", "B::bar", "X<int>"],
+                 "int A<P<int, int>>::bar() { return 1; }\nint B::bar() { return 1; }\n"
+                 "template <> struct X<int> { int a; };\n")):
+            self.assertEqual(want, self._names(text))
+
+    def test_every_operator_is_a_definition_of_its_own(self):
+        text = ("int F::operator()(int a) const { return 1; }\n"
+                "int F::operator()(double a) const { return 1; }\n"
+                "bool operator<(const A& a, const A& b) { return 1; }\n"
+                "std::ostream& operator<<(std::ostream& o, const A& a) { return o; }\n"
+                "A& A::operator=(const A& a) { return a; }\n")
+        self.assertEqual(["F::operator()(int a)", "F::operator()(double a)", "operator<",
+                          "operator<<", "A::operator="], self._names(text))
+
+    def test_a_specifier_with_parentheses_is_not_the_name(self):
+        text = ("struct alignas(16) A { int x; };\nstruct alignas(16) B { int x; };\n"
+                "__declspec(dllexport) int f(int a) { return a; }\n"
+                "__attribute__((constructor)) static void init(void) { }\n"
+                "struct [[nodiscard]] Q { int a; };\n"
+                "decltype(auto) g(int a) { return a; }\n")
+        self.assertEqual(["A", "B", "f", "init", "Q", "g"], self._names(text))
+
+    def test_a_comment_after_a_macro_or_with_a_hash_line_moves_no_span(self):
+        for text in ("#define MAX 10 /* the limit\n  for (x) don't { cases */\n"
+                     "int f() { return 1; }\n",
+                     "/* title\n# one */\nint x;\nint f() { return 1; }\n",
+                     "#define M(a) { /* one \\\n two */ \\\n a }\nint f() { return 1; }\n"):
+            self.assertEqual(["f"], self._names(text), text)
+
+    def test_the_lead_block_is_the_comments_and_only_the_comments(self):
+        for lead, first, text in (
+                (1, 4, "/* a tag\n   more text\n*/\nvoid f() { }\n"),
+                (2, 2, "#define LIMIT 5 /* a tag */\nvoid f() { }\n"),
+                (2, 2, "int q; /* a tag */\nvoid f() { }\n"),
+                (3, 3, "// a tag\n\nvoid f() { }\n")):
+            self.assertEqual([(lead, first, first, "f")], c_def_spans_text(text), text)
+
+    def test_extern_c_is_read_through_and_a_union_is_a_definition(self):
+        text = "extern \"C\" {\nint f() { return 1; }\nunion U { int a; };\n}\nenum E { A };\n"
+        self.assertEqual(["f", "U", "E"], self._names(text))
+
+    def test_one_brace_too_many_or_too_few_gives_no_span(self):
+        for text in ("int f() { }\n}\n", "namespace a {\nint f() { }\n"):
+            self.assertIsNone(c_def_spans_text(text), text)
+
+    def test_a_bom_hides_no_definition_and_moves_no_span(self):
+        self.assertEqual([(1, 2, 2, "S")],
+                         c_def_spans_text("\ufeff// text\nstruct S { int a; };\n"))
+        self.assertEqual([(1, 2, 2, "f")],
+                         c_def_spans_text("\ufeff// text\nint f() { return 1; }\n"))
+
 
 class SpecValueComments(unittest.TestCase):  # tested-by: REQ-RULES-1143 @unit
     def _values(self, name, text):
@@ -423,6 +555,39 @@ class SpecValueComments(unittest.TestCase):  # tested-by: REQ-RULES-1143 @unit
             text = ("// was: const LIM = 90;\n/* LIM = 80;\n   LIM = 70; */\n"
                     "const u = 'http://x'; const LIM = 60; // LIM = 50\n")
             self.assertEqual(self._values(name, text), [60.0], name)
+
+    def test_every_kind_of_definition_is_read(self):  # verifies: REQ-RULES-1143#CASE-2
+        for text in ("#define LIM 0x3C\n", "const int LIM = 60;\n", "constexpr long LIM{60L};\n",
+                     "enum { A, LIM = 60 };\n"):
+            self.assertEqual(self._values("c.h", text), [60.0], text)
+
+    def test_only_a_live_requirement_s_own_code_is_compared(self):
+        # verifies: REQ-RULES-1143#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "own.h"), "#define LIM 60\n")
+            _write(os.path.join(d, "test_own.h"), "#define LIM 5\n")
+            members = {"CFG-001": [("implements", "own.h", 1), ("tested-by", "test_own.h", 1)]}
+
+            def found(clause, status="confirmed"):
+                req = R.Requirement(meta={"id": "CFG-001", "status": status}, path="x", block=0,
+                                    body="## Description\n- {}\n".format(clause))
+                ctx = mock.Mock(reqs={"CFG-001": req}, full_members=members, code_root=d)
+                return [msg for _rid, msg in R.specvalues._spec_value_rule(ctx)]
+            self.assertEqual([], found("`LIM` is 60."))         # not the test's own 5
+            self.assertIn("own.h:1 defines 60", found("`LIM` is 61.")[0])
+            self.assertEqual([], found("`LIM` is 61.", "deprecated"))
+
+    def test_a_utf16_source_is_read_like_any_other(self):  # verifies: REQ-RULES-1143#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "c.mqh"), "w", encoding="utf-16", newline="\r\n") as f:
+                f.write("// limits\n#define LIM 60\n")
+            self.assertEqual([(60, "c.mqh", 2, "60")],
+                             R.specvalues.code_values(d, {"c.mqh"}, "LIM"))
+
+    def test_a_claim_may_carry_a_c_suffix(self):  # verifies: REQ-RULES-1143#CASE-2
+        body = "## Description\n- `LIM` is 60UL, `MASK` = 0x10u; `SCALE` (2.5f), `T_MS` is 5ms.\n"
+        self.assertEqual([("LIM", 60), ("MASK", 16), ("SCALE", 2.5)],
+                         [(n, v) for n, v, _lit in R.specvalues.spec_claims(body)])
 
     def test_a_python_floor_division_is_not_the_value(self):  # verifies: REQ-RULES-1143#CASE-3
         self.assertEqual(self._values("c.py", "LIM = 60 // 2\n"), [])

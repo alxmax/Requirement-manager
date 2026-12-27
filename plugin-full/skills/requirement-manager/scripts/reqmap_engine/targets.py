@@ -27,7 +27,7 @@ def _parse_milestone_entry(raw):
     if raw is None:
         return None
     if isinstance(raw, str):
-        return {"due": raw} if _is_date(raw) else None
+        return {"due": raw.strip()} if _is_date(raw) else None
     if not isinstance(raw, dict):
         return None
     out = {}
@@ -97,10 +97,10 @@ def _cadence_month_on(on):
     list of what the key accepts."""
     if isinstance(on, str) and on.strip().lower() == "last":
         return "last"
-    if isinstance(on, int) and 1 <= on <= 28:
+    if isinstance(on, str) and on.strip().isdecimal():   # not isdigit: `²`
+        on = int(on)
+    if isinstance(on, int) and not isinstance(on, bool) and 1 <= on <= 28:
         return on
-    if isinstance(on, str) and on.strip().isdigit() and 1 <= int(on) <= 28:
-        return int(on.strip())
     return None
 
 
@@ -186,7 +186,7 @@ def default_horizon(today=None):
     reader needs the next quarter most. Three months alone never shows
     the year. Taking the later of the two means the chart reaches the
     end of the year for most of it and rolls into the next one near the
-    close: asked in December 2026 it answers February 2027."""
+    close: asked in December 2026 it answers the end of March 2027."""
     d = today or datetime.date.today()
     year_end = datetime.date(d.year, 12, 31)
     month = d.month + 3
@@ -238,7 +238,7 @@ def _release_dates(cadence, first, last):
 
 def _read_planning_file(path):
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             return json.load(f)
     except (OSError, json.JSONDecodeError, TypeError, ValueError):
         return None

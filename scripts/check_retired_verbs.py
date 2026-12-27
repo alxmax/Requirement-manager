@@ -201,9 +201,9 @@ BARE_INVOCATION = re.compile(r"reqmap(?:\.py)?\s+([a-z][a-z-]*)")
 # A long flag as it appears in a call. Digits allowed.
 FLAG = re.compile(r"(--[a-z][a-z0-9-]*)")
 
-# Where one call stops: the closing backtick or quote, or a shell separator that
-# starts another command.
-END_OF_CALL = re.compile(r"`|\"|&&|\|\||;")
+# Where one call stops: the closing backtick or quote, or a shell separator or
+# pipe that starts another command.
+END_OF_CALL = re.compile(r"[`\"'|;]|&&")
 
 
 # A consumer checkout has no `plugin-full/` prefix and no skills tree — it vendored

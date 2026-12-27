@@ -47,8 +47,8 @@ def _py_facts(src):
     ValueError, not SyntaxError) never aborts the whole plan."""
     facts = {"signatures": [], "docstrings": {}, "imports": []}
     try:
-        tree = ast.parse(src)
-    except (SyntaxError, ValueError):
+        tree = ast.parse(src.lstrip("\ufeff"))
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         return facts
     mod_doc = ast.get_docstring(tree)
     if mod_doc and mod_doc.strip():
@@ -89,7 +89,7 @@ def _js_facts(src):
     # long run of `*` (a DoS on `candidates`); str.find is linear and cannot
     # backtrack. The leading `*`s of `/***` are stripped by the per-line
     # `.strip(" *")` below.
-    head_src = src[:8000].lstrip()
+    head_src = src[:8000].lstrip("\ufeff").lstrip()
     if head_src.startswith("/*"):
         close = head_src.find("*/", 2)
         if close != -1:
@@ -134,9 +134,9 @@ def _load_capmap(reqs_dir):
     absent/unreadable."""
     try:
         with open(os.path.join(reqs_dir, "_capmap.json"),
-                  encoding="utf-8") as f:
+                  encoding="utf-8-sig") as f:
             data = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError):   # absent, not JSON, or not UTF-8
         return []
     caps = data.get("capabilities", []) if isinstance(data, dict) else data
     out = []
@@ -294,7 +294,7 @@ def _annotate_fanin(cands):
         )
 
 
-def _annotate_pyramid(cands, code_root):
+def _annotate_pyramid(cands, code_root, taken=()):
     # implements: ARCH-CANDIDATES-009  # implements: REQ-PLANLEVEL-1006
     # implements: REQ-PLANDRAFTID-1010
     """Mutate cands in place with the rung and architecture parent `init` would
@@ -315,7 +315,7 @@ def _annotate_pyramid(cands, code_root):
         c["level"] = "code" if code else None
         first_of[c["suggested_id"]] = code[0] if code else None
         dirs.update(os.path.dirname(f).replace(os.sep, "/") for f in code)
-    id_of = _assign_arch_ids(dirs)
+    id_of = _assign_arch_ids(dirs, taken)
     for c in cands:
         first = first_of[c["suggested_id"]]
         c["arch_id"] = (
@@ -365,7 +365,7 @@ def cmd_candidates(ws):
              "test_by_stem": test_by_stem}
     cands = _build_candidates(groups, facts_by_file, index, tagged, code_root)
     _annotate_fanin(cands)
-    pyramid = _annotate_pyramid(cands, code_root)
+    pyramid = _annotate_pyramid(cands, code_root, _foreign_ids(reqs))
 
     authored = sum(1 for c in cands if c["existing_req"])
     plan = {
@@ -412,7 +412,14 @@ def _arch_slug(rel_dir):
     return re.sub(r"[^A-Za-z0-9]+", "-", stem).strip("-").upper() or "ROOT"
 
 
-def _assign_arch_ids(rel_dirs):  # implements: REQ-EXTRACT-981
+def _foreign_ids(reqs):
+    """Ids a requirement already holds in a file not named after it: writing
+    `<id>.md` for one of these would duplicate the id, not reuse the file."""
+    return {rid for rid, r in reqs.items()
+            if os.path.basename(r.get("path") or "") != rid + ".md"}
+
+
+def _assign_arch_ids(rel_dirs, taken=()):  # implements: REQ-EXTRACT-981
     """One unique ARCH id per source directory in this run.
 
     The directory is the only structural signal a per-file draft has, and
@@ -426,7 +433,7 @@ def _assign_arch_ids(rel_dirs):  # implements: REQ-EXTRACT-981
     not collapse onto one node — the second takes `-002`, `-003`, … so the
     pyramid keeps one ARCH row per directory and every code draft has a
     parent that exists."""
-    claimed, out = set(), {}
+    claimed, out = set(taken), {}
     for rel_dir in sorted(rel_dirs):
         slug = _arch_slug(rel_dir)
         n = 1

@@ -100,6 +100,40 @@ class CodeChanged(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
         self.assertIn("No member baseline at empty", r.stdout)
 
 
+class CodeChangedList(_Repo):
+    """Which requirements the review list holds, in which order, and how many."""
+
+    def _change(self, edit):
+        """Baseline twelve requirements, three of them special, and `edit` the code."""
+        self.git("init", "-q", "-b", "main")
+        ids = ["PAY-{}-001".format(chr(65 + n)) for n in range(12)]
+        code = {}
+        for rid in ids:
+            self.spec(rid, "draft" if rid == "PAY-L-001" else "confirmed", rid[4].lower())
+            code[rid] = "{}{}\ndef {}():\n    return 1\n\n\n".format(IMPL, rid, rid[4].lower())
+        code["PAY-K-001"] += "{}PAY-K-001\ndef k2():\n    return 1\n".format(IMPL)
+        self.put("pay.py", "".join(code.values()))
+        self.assertEqual(0, _run(self.d, "sync").returncode)
+        self.commit()
+        self.put("pay.py", edit("".join(code.values())))
+        return _run(self.d, "gate", "--since", "HEAD")
+
+    def test_ten_are_listed_most_changed_first_and_the_rest_counted(self):
+        out = self._change(lambda src: src.replace("return 1", "return 2")).stdout
+        self.assertIn("the code of 11 confirmed requirement(s) changed since HEAD", out)
+        rows = [line.split() for line in out.split("Read again")[1].splitlines()[1:]]
+        self.assertEqual(["PAY-K-001", "pay.py#k,", "pay.py#k2"], rows[0])
+        self.assertEqual(["PAY-{}-001".format(c) for c in "ABCDEFGHI"], [r[0] for r in rows[1:10]])
+        self.assertEqual(["...", "1", "more"], rows[10])
+        self.assertNotIn("PAY-L-001", out.split("Read again")[1])   # a draft
+        data = _run(self.d, "gate", "--since", "HEAD", "--json")
+        self.assertNotIn("Read again", data.stdout)
+
+    def test_a_removed_member_is_listed(self):
+        out = self._change(lambda src: src.replace("def c():\n    return 1\n", "")).stdout
+        self.assertIn("  PAY-C-001  pay.py#c\n", out)
+
+
 class NewFunctions(_Repo):  # tested-by: REQ-COVERAGE-1173 @unit
     def setUp(self):
         super().setUp()

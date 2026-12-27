@@ -115,9 +115,9 @@ def _custom_tag(text):  # implements: REQ-CUSTOMTRACE-1110
     return has_custom_tag(text)
 
 
-def _requirement_source(rel):  # implements: REQ-CUSTOMTRACE-1113
+def _requirement_source(fp):  # implements: REQ-CUSTOMTRACE-1113
     from .customtrace import is_source_path
-    return is_source_path(rel)
+    return is_source_path(fp)
 
 
 def untagged_doc_bundles(code_root, members, reqs_dir=None):
@@ -153,10 +153,10 @@ def untagged_doc_bundles(code_root, members, reqs_dir=None):
 # templates, security policy, dependabot config. Everything else
 # scannable and tagless is a real signal.
 _UNTAGGED_NOISE = ("adr/*", "*/adr/*", "decisions/*", "*/decisions/*",
-                   "*/ISSUE_TEMPLATE/*", "*PULL_REQUEST_TEMPLATE.md",
-                   "SECURITY.md", "*/SECURITY.md", "CODE_OF_CONDUCT.md",
-                   "*/CODE_OF_CONDUCT.md",
-                   "*dependabot.yml", "*/FUNDING.yml")
+                   "*/issue_template/*", "*pull_request_template.md",
+                   "*/pull_request_template/*", "security.md", "*/security.md",
+                   "code_of_conduct.md", "*/code_of_conduct.md",
+                   "*dependabot.y*ml", "*/funding.yml")
 
 
 def untaggable_by_design(rel):
@@ -174,7 +174,8 @@ def untaggable_by_design(rel):
     fn = os.path.basename(rel)
     if fn.endswith(PROSE_EXTS) and classify_prose(rel) == "ignore":
         return True
-    return any(fnmatch.fnmatch(rel, pat) for pat in _UNTAGGED_NOISE)
+    # GitHub reads these names in any case, so the answer is the same on every OS
+    return any(fnmatch.fnmatchcase(rel.lower(), pat) for pat in _UNTAGGED_NOISE)
 
 
 def git_ignored(code_root):  # implements: REQ-UNTAGGEDSET-1007
@@ -185,6 +186,12 @@ def git_ignored(code_root):  # implements: REQ-UNTAGGEDSET-1007
         ["-c", "core.quotepath=off", "ls-files", "-z", "--others",
          "--ignored", "--exclude-standard", "--directory"],
         cwd=code_root, timeout=30) or "").split("\0") if p)
+
+
+def is_git_ignored(rel, ignored):  # implements: REQ-UNTAGGEDSET-1007
+    """A listed directory hides what is under it; a listed file only itself."""
+    return any(rel == p or (p.endswith("/") and rel.startswith(p))
+               for p in ignored)
 
 
 def _scan_untagged(code_root, reqs_dir=None):
@@ -198,9 +205,9 @@ def _scan_untagged(code_root, reqs_dir=None):
     ignored = git_ignored(code_root)
     untagged = []
     for fp, rel in _walk_code(code_root, reqs_dir):
-        if untaggable_by_design(rel) or rel.startswith(ignored):
+        if untaggable_by_design(rel) or is_git_ignored(rel, ignored):
             continue
-        if cfg.REQUIREMENT_SOURCES and _requirement_source(rel):
+        if cfg.REQUIREMENT_SOURCES and _requirement_source(fp):
             continue   # a requirement is not untagged code (REQ-CUSTOMTRACE-1113)
         lines, _problem = read_source_lines(fp)   # decodes UTF-16 like scan_all
         tags = None if lines is None else _scan_file_tags(fp, lines, rel=rel)

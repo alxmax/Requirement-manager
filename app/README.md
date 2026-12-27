@@ -6,10 +6,10 @@ surfaces, built from the high-fidelity design system in *Reqmap Design System*:
 | Surface | View | What it is |
 |---|---|---|
 | **Problems** | `src/views/ProblemsView.jsx` | Linter-style inbox of every open signal (errors / warnings / review / cautions), filterable; each row jumps to its spec. |
-| **Spec** | `src/views/SpecView.jsx` | One requirement rendered for reading: frontmatter → WHY → coverage strip → WHAT → HOW → WHERE → Risk. |
+| **Spec** | `src/views/SpecDoc.jsx` | One requirement rendered for reading: frontmatter → coverage strip → Description → Why → Cases → Members in code → open questions → Risk. |
 
-Design tokens (`src/styles/colors_and_type.css`) are lifted **as-is** from the
-design system — the single source of visual truth. Never hardcode hex; use the
+The colours in `src/styles/colors_and_type.css` are generated from
+`design/tokens.json` by `scripts/gen_tokens.py`: edit the JSON, not the CSS. Never hardcode hex; use the
 `--*` custom properties. Light warm-cream is the default; a dark navy-indigo
 theme toggles via the top bar (`<html data-theme="dark">`).
 

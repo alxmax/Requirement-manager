@@ -6,6 +6,7 @@
 // implements: REQ-VIEWER-1151
 // implements: REQ-VIEWER-1167
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import {
   REQUIREMENTS, coverageOf, DESIGN, HEALTH, BUGS,
 } from "../lib/data.js";
@@ -18,7 +19,7 @@ import {
   ProblemsEmpty, onlyUnconfirmed, gateRowsForHealth,
 } from "./problems/ProblemsPanels.jsx";
 import { ModuleGroups } from "./problems/ModuleGroups.jsx";
-import { PrintDoc, usePrinting } from "../lib/exportDoc.jsx";
+import { PrintSheet, usePrinting } from "../lib/exportDoc.jsx";
 
 /** The Export PDF line above the Health and Design panels. */
 function PanelExport({ setPrinting, t }) {
@@ -111,6 +112,27 @@ export function computeProblems() {
     (a, b) => order[a.sev] - order[b.sev] || a.id.localeCompare(b.id));
 }
 
+/** The Design or the Health tab on paper, narrowed to the `chip` chosen on
+ * screen, which the header names.  implements: REQ-VIEWER-1151 */
+export function PanelSheet({ filter, chip, byPillar, advice, health, gateRows }) {
+  const { t } = useI18n();
+  const design = filter === "DESIGN";
+  const found = Object.entries(byPillar)
+    .reduce((n, [k, rows]) => n + (!chip || k === chip ? rows.length : 0), 0);
+  return (
+    <PrintSheet title={t(design ? "Design" : "Health")}
+      meta={design ? [chip, t("{n} findings", { n: found })] : [chip && t(chip)]}>
+      <div className="problems">
+        {design
+          ? <DesignProblemsPanel byPillar={byPillar} advice={advice}
+              initialPillar={chip} />
+          : <HealthPanel health={health} openSpec={() => {}} gateRows={gateRows}
+              initialAxis={chip} />}
+      </div>
+    </PrintSheet>
+  );
+}
+
 /* Tabs that render a panel of their own instead of the problem list. */
 const PANELS = new Set(["DESIGN", "HEALTH", "BUGS"]);
 
@@ -120,6 +142,8 @@ export function ProblemsView({
   const { t } = useI18n();
   const [filter, setFilter] = useState(initialFilter);
   const [addedBugs, setAddedBugs] = useState(initialAddedBugs);
+  // the chip chosen on Health or Design, which the printed copy keeps
+  const [chip, setChip] = useState(null);
   const [printing, setPrinting] = usePrinting();
   const all = (problems || computeProblems()).filter((p) => p.sev !== "DESIGN");
   const counts = all.reduce((a, p) => {
@@ -157,7 +181,8 @@ export function ProblemsView({
 
   return (
     <div className="main">
-      <ProblemTabBar filter={filter} setFilter={setFilter} gateMsg={gateMsg}
+      <ProblemTabBar filter={filter} gateMsg={gateMsg}
+                     setFilter={(k) => { setFilter(k); setChip(null); }}
                      counts={{ ...counts, design: design.length,
                        bugs: BUGS.length + addedBugs.length,
                        health: health
@@ -168,10 +193,11 @@ export function ProblemsView({
         {(filter === "DESIGN" || (filter === "HEALTH" && health))
           && <PanelExport setPrinting={setPrinting} t={t} />}
         {filter === "DESIGN"
-          && <DesignProblemsPanel byPillar={byPillar} advice={advice} />}
+          && <DesignProblemsPanel byPillar={byPillar} advice={advice}
+                                  onPick={setChip} />}
         {filter === "HEALTH" && health
           && <HealthPanel health={health} openSpec={openSpec}
-                          gateRows={gateRows} />}
+                          gateRows={gateRows} onPick={setChip} />}
         {filter === "BUGS"
           && <BugsPanel added={addedBugs} setAdded={setAddedBugs} />}
         {!PANELS.has(filter) && (
@@ -185,21 +211,9 @@ export function ProblemsView({
                elsewhere={{ d: design.length,
                  b: BUGS.length + addedBugs.length }} />}
       </div>
-      {printing && filter === "DESIGN" && (
-        <PrintDoc title={t("Design")}
-          meta={[t("{n} findings", { n: design.length })]}>
-          <div className="problems">
-            <DesignProblemsPanel byPillar={byPillar} advice={advice} />
-          </div>
-        </PrintDoc>
-      )}
-      {printing && filter === "HEALTH" && health && (
-        <PrintDoc title={t("Health")}>
-          <div className="problems">
-            <HealthPanel health={health} openSpec={() => {}} gateRows={gateRows} />
-          </div>
-        </PrintDoc>
-      )}
+      {printing && createPortal(
+        <PanelSheet {...{ filter, chip, byPillar, advice, health, gateRows }} />,
+        document.body)}
     </div>
   );
 }

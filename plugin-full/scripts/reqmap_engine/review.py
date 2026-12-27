@@ -76,8 +76,9 @@ def cmd_review(reqs, one_id=None):
         ],
         "finding_contract": ("every AI finding MUST carry a concrete "
                              "suggested_rewrite; emit only high-confidence "
-                             "findings; severity is advisory-only (never "
-                             "error/warn, never the gate)."),
+                             "findings; a person reviews every rewrite, and no "
+                             "confidence value replaces that; severity is "
+                             "advisory-only (never error/warn, never the gate)."),
         "coverage_summary": {"total_requirements": len(reqs),
                               "requirements_in_plan": len(items)},
         "requirements": items,

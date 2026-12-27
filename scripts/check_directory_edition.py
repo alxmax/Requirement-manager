@@ -87,7 +87,7 @@ def file_problems(rel, data):  # implements: REQ-SELFGATE-1130
 def check(root):  # implements: REQ-SELFGATE-1130
     """[(rel, rule)] for every file under `root` that breaks a rule, sorted."""
     found = []
-    for dirpath, _dirs, files in os.walk(root):
+    for dirpath, _dirs, files in os.walk(root, followlinks=True):
         for name in files:
             path = Path(dirpath) / name
             rel = path.relative_to(root).as_posix()

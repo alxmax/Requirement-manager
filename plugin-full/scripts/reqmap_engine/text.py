@@ -12,10 +12,7 @@ from .sections import (
 
 
 def _req_title(body, rid):
-    for line in body.splitlines():
-        if line.startswith("# "):
-            return line[2:].strip()
-    return rid
+    return _title(body) or rid
 
 
 def _req_file(reqs, rid):
@@ -33,7 +30,7 @@ def _req_file(reqs, rid):
 
 def _title(body):  # implements: ARCH-MAP-007
     """The human title from the requirement's first `# ` heading."""
-    for line in body.splitlines():
+    for _is_heading, line in _body_lines(body):
         if line.strip().startswith("# "):
             return line.strip()[2:].strip()
     return ""
@@ -214,6 +211,16 @@ def _answer_is_real(q):
     m = re.search(r"\n\*Answer \((\d{4})-(\d{2})-(\d{2})\):\*", q)
     y, mo, d = map(int, m.groups()) if m else (0, 0, 0)
     return bool(m) and 1 <= mo <= 12 and 1 <= d <= calendar.monthrange(y, mo)[1]
+
+
+_NONE_RE = re.compile(r"[*_ ]*none\b(?!\s+of\b)", re.I)
+
+
+def _open_questions(body):
+    # implements: ARCH-FINDINGS-010  # implements: REQ-FINDINGS-853
+    """`_verify_bullets` less the "None — ..." placeholder. "None of the
+    callers check it?" and "Nonexistent paths ..." are questions."""
+    return [q for q in _verify_bullets(body) if q and not _NONE_RE.match(q)]
 
 
 def _verify_bullets(body):

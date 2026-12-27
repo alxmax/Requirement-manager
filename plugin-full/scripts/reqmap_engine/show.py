@@ -6,7 +6,9 @@ from .model import _as_list, _impl_exempt, risk_advice
 from .risk import _risk_signals
 from .scan import scan_ac_verifies
 from .sections import CONTRACT_LABELS, _from_any
-from .text import _bullets, _distinct_intent, _req_title, _verify_bullets
+from .text import (
+    _bullets, _distinct_intent, _open_questions, _req_title, _verify_bullets
+)
 
 
 def _case_count(ws, cap_id, r):  # implements: REQ-SHOW-1201
@@ -68,9 +70,7 @@ def show_record(ws, cap_id, levels=None):
         "members": [
             {"role": role, "file": fp, "line": ln, "level": at.get((fp, ln))}
             for role, fp, ln in sorted(mem)],
-        "open_verify": [
-            b for b in _verify_bullets(body)
-            if b and not b.lstrip("*_ ").lower().startswith("none")],
+        "open_verify": _open_questions(body),
         "cases": _case_count(ws, cap_id, r),
         # implements: REQ-SHOW-1201
         "exempt_yet_tested": bool(tested and m.get("test_exempt")),

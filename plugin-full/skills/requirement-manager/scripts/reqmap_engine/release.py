@@ -12,15 +12,17 @@ declared version back."""
 import datetime
 import json
 import os
+import re
 
 from .gate import run_gate_rules
-from .git import _git
+from .git import _git, _git_remote_url
 from .history import (
-    changelog_style, entry_body, parse_changelog, release_heading
+    _ENTRY_RE, changelog_style, entry_body, parse_changelog, release_heading,
+    unfenced
 )
 from .author import _parse_todos
 from .mapdata import _read_roadmap
-from .targets import PLANNING_FILES, load_targets
+from .targets import PLANNING_FILES, _parse_milestone_entry, load_targets
 from .versions import (
     VERSION_FILE_CANDIDATES, newest_tag, next_planned_version, semver3,
     shipped_baseline, tag_form, version_files, write_version_file
@@ -42,7 +44,7 @@ def _changelog_path(code_root):
 
 def _read(path):
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             return f.read()
     except OSError:
         return ""
@@ -71,8 +73,8 @@ def _released_work(reqs_dir, key):
     milestones = (raw.get("milestones")
                   if isinstance(raw.get("milestones"), dict) else {})
     name = next((n for n in milestones if semver3(n) == key), None)
-    entry = milestones.get(name) if name else None
-    label = entry.get("label") if isinstance(entry, dict) else None
+    # the plan reader's own label: `note` is one, a number is not
+    label = (_parse_milestone_entry(milestones.get(name)) or {}).get("label")
     raw["bars"] = raw["bars"] if isinstance(raw.get("bars"), list) else []
     bars = [b for b in raw["bars"] if isinstance(b, dict)
             and semver3(b.get("milestone")) == key]
@@ -110,15 +112,17 @@ def _insert_entry(text, entry):
     # implements: REQ-RELEASECMD-1018
     """`text` with `entry` placed newest-first: directly under
     `## [Unreleased]` when the file keeps one, so what was collected
-    there becomes this release's notes; otherwise above the first
-    `## ` heading; otherwise at the end."""
+    there becomes this release's notes; otherwise above the newest
+    release, or the first `## ` heading; otherwise at the end."""
     lines = text.split("\n") if text else ["# Changelog", ""]
-    for i, line in enumerate(lines):
-        if line.strip().lower().startswith("## [unreleased]"):
+    heads = unfenced("\n".join(lines)).split("\n")
+    for i, line in enumerate(heads):
+        if re.match(r"##\s+\[?unreleased\b", line.strip(), re.I):
             return "\n".join(
                 lines[:i + 1] + ["", entry.rstrip("\n")] + lines[i + 1:])
-    for i, line in enumerate(lines):
-        if line.startswith("## "):
+    releases = any(_ENTRY_RE.match(line) for line in heads)
+    for i, line in enumerate(heads):
+        if _ENTRY_RE.match(line) if releases else line.startswith("## "):
             return "\n".join(lines[:i] + [entry.rstrip("\n"), ""] + lines[i:])
     return "\n".join(lines).rstrip("\n") + "\n\n" + entry
 
@@ -192,7 +196,9 @@ def release_plan(ws, code_root, reqs_dir, version=True):
               else next_planned_version(reqs_dir, code_root))
     key = semver3(wanted) if wanted else None
     problems = []
-    if key is None:
+    if key is None and wanted:
+        problems.append("{!r} is not a version - write vX.Y.Z".format(wanted))
+    elif key is None:
         problems.append(
             "no planned milestone above {} - plan one in "
             "_planning.json, or name "
@@ -250,11 +256,11 @@ def apply_release(plan, code_root, reqs_dir):
     root = os.path.abspath(code_root)
     for change in plan["files"]:
         write_version_file(os.path.join(root, change["path"]), change["to"])
+    from .bugs import write_text  # keeps the file's line ending and BOM
     path = _changelog_path(code_root)
     text = _read(path)
     if not any(semver3(e["version"]) == semver3(plan["target"])
                for e in parse_changelog(text)):
-        from .bugs import write_text  # keeps the file's line ending and BOM
         write_text(path, _insert_entry(text, plan["changelog"]))
     key = semver3(plan["target"])
     raw, name, _, bars = _released_work(reqs_dir, key)
@@ -264,8 +270,8 @@ def apply_release(plan, code_root, reqs_dir):
             raw["milestones"] = {n: e for n, e in raw["milestones"].items()
                                  if semver3(n) != key}
         raw["bars"] = [b for b in raw["bars"] if b not in bars]
-        with open(_planning_path(reqs_dir), "w", encoding="utf-8") as f:
-            f.write(json.dumps(raw, ensure_ascii=False, indent=2) + "\n")
+        write_text(_planning_path(reqs_dir),
+                   json.dumps(raw, ensure_ascii=False, indent=2) + "\n")
 
 
 def _print_plan(plan, applied):
@@ -415,9 +421,7 @@ def release_workflow(code_root, reqs_dir):
 
 def _uses_github(code_root):
     return (os.path.isdir(os.path.join(code_root, ".github"))
-            or "github.com" in (_git(
-                ["-C", code_root, "config", "--get",
-                 "remote.origin.url"], timeout=3) or ""))
+            or "github.com" in _git_remote_url(code_root))
 
 
 def seed_release_files(code_root, reqs_dir):

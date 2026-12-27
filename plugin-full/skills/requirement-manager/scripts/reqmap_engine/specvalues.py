@@ -19,6 +19,7 @@ import re
 from . import wikilinks  # noqa: F401 - RM038 registers after RM037
 from . import planinput  # noqa: F401
 from .model import gate_rule
+from .scan import read_source_lines
 from .sections import CONTRACT_LABELS, _from_any
 from .tags import JS_EXTS, _C_SOURCE_EXTS, _visible_lines
 from .text import _bullets
@@ -26,7 +27,7 @@ from .text import _bullets
 _NUM = r"-?(?:0[xX][0-9a-fA-F]+|\d+(?:_\d+)*(?:,\d{3})*(?:\.\d+)?)"
 _CLAIM_RE = re.compile(
     r"`([A-Za-z_]\w{2,})`\s*(?:\(\s*|(?:=|:)\s*|(?:is|equals|is set to|set to)\s+)"
-    r"(" + _NUM + r")(?!\w|[.,]\d)")
+    r"(" + _NUM + r")[uUlLfF]*(?!\w|[.,]\d)")
 _MAX_FILE = 512 * 1024
 
 
@@ -73,8 +74,7 @@ def code_values(code_root, files, name):  # implements: REQ-RULES-1143
         try:
             if os.path.getsize(path) > _MAX_FILE:
                 continue
-            with open(path, encoding="utf-8", errors="ignore") as f:
-                text = f.read()
+            text = "".join(read_source_lines(path)[0] or ())
         except OSError:
             continue
         if name not in text:

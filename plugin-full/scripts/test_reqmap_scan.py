@@ -21,6 +21,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reqmap as R
+from reqmap_engine import memberspans
 
 
 from test_reqmap_common import (  # noqa: F401  (fixtures used across the parts)
@@ -63,8 +64,9 @@ class Parsing(unittest.TestCase):  # tested-by: ARCH-PARSE-001  # tested-by: REQ
         self.assertEqual(R._as_list(""), [])
 
     def test_scalar_and_list_fields_in_meta(self):  # verifies: ARCH-PARSE-001#CASE-1  # verifies: REQ-PARSE-890#CASE-2
-        meta, _ = R.parse_frontmatter(
-            "---\nid: REQ-A-001\nstatus: draft\ndepends_on: [X-Y-001, Z-W-002]\n---\nbody\n")
+        meta, body = R.parse_frontmatter(
+            "---\nid: REQ-A-001\nstatus: draft\ndepends_on: [X-Y-001, Z-W-002]\n---\nbody text\n")
+        self.assertEqual(body, "body text\n")
         self.assertEqual(meta["id"], "REQ-A-001")
         self.assertEqual(meta["status"], "draft")
         self.assertEqual(meta["depends_on"], ["X-Y-001", "Z-W-002"])
@@ -282,6 +284,14 @@ class Scanning(unittest.TestCase):  # tested-by: ARCH-SCAN-002  # tested-by: REQ
             self.assertNotIn("REQ-C-003", got)
             self.assertNotIn("REQ-D-004", got)
 
+    def test_a_level_is_a_whole_word(self):  # verifies: REQ-VLEVEL-944#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "t_word.py"), tb_tag("REQ-A-001") + " @unit-ish\n")
+            _write(os.path.join(d, "t_page.html"), "<!--" + tb_tag("REQ-B-002")[1:] + " @unit-->\n")
+            got = R.scan_test_levels(d)
+        self.assertNotIn("REQ-A-001", got)                    # `unit-ish` is no level
+        self.assertEqual({"unit"}, set(got["REQ-B-002"]))     # a closing `-->` is no suffix
+
     def test_scan_test_levels_ignores_a_tag_inside_a_python_string(self):  # tested-by: ARCH-VLEVEL-037 @unit  # verifies: REQ-VLEVEL-945#CASE-4
         # a levelled tag quoted in a docstring or string literal is prose about tagging,
         # not a claim of coverage — the same masking _scan_file_tags applies
@@ -454,6 +464,18 @@ class ProseExtract(unittest.TestCase):  # tested-by: ARCH-PROSE-024  # tested-by
             rdir = self._extract(d)
             drafts = [f for f in os.listdir(rdir) if f.endswith(".md")]
             self.assertTrue(any("PROMPTS-EDITOR" in f for f in drafts), drafts)
+            draft = R.load_requirements(rdir)["DRAFT-PROMPTS-EDITOR"]
+            self.assertEqual(draft["meta"]["status"], "draft")
+            self.assertIn("# Editor\n", draft["body"])
+            self.assertIn("  - Role\n", draft["body"])
+
+    def test_specs_prose_is_drafted_and_test_code_there_is_not(self):  # verifies: REQ-PROSE-900#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "specs", "refunds.md"), "# Refunds\n\n## Limits\n")
+            _write(os.path.join(d, "specs", "refunds.py"), "x = 1\n")
+            _write(os.path.join(d, "tests", "notes.md"), "# Notes\n")
+            drafts = [f for f in os.listdir(self._extract(d)) if f.startswith("DRAFT-")]
+            self.assertEqual(drafts, ["DRAFT-SPECS-REFUNDS.md"])
 
     def test_sync_only_and_meta_prose_not_drafted(self):  # verifies: ARCH-PROSE-024#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -461,9 +483,10 @@ class ProseExtract(unittest.TestCase):  # tested-by: ARCH-PROSE-024  # tested-by
             _write(os.path.join(d, "docs", "guide.md"), "# Guide\n## How\n")
             _write(os.path.join(d, "report.html"), "<title>R</title><h2>S</h2>")
             _write(os.path.join(d, "CLAUDE.md"), "# Claude\n## Rules\n")
+            _write(os.path.join(d, "CHANGELOG.md"), "# Changelog\n## 1.0\n")
             rdir = self._extract(d)
             drafts = [f for f in os.listdir(rdir) if f.endswith(".md")]
-            for bad in ("README", "GUIDE", "REPORT", "CLAUDE"):
+            for bad in ("README", "GUIDE", "REPORT", "CLAUDE", "CHANGELOG"):
                 self.assertFalse(any(bad in f for f in drafts), (bad, drafts))
 
     def test_explicitly_tagged_prose_not_redrafted(self):  # verifies: REQ-PROSE-901#CASE-1
@@ -556,6 +579,21 @@ class PyFacts(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-by
     def test_syntax_error_yields_empty_facts(self):
         self.assertEqual(R._py_facts("def ("),
                          {"signatures": [], "docstrings": {}, "imports": []})
+
+    def test_a_file_too_deep_to_parse_yields_empty_facts(self):
+        # tested-by: REQ-CANDIDATES-826 @unit
+        deep = "x = " + "1+" * 60000 + "1\n"
+        with mock.patch("ast.parse", side_effect=RecursionError):
+            self.assertEqual([], R._py_facts(deep)["signatures"])
+            self.assertIsNone(memberspans._py_spans_text(deep))
+
+    def test_a_byte_order_mark_hides_nothing(self):
+        # tested-by: REQ-CANDIDATES-826 @unit
+        facts = R._py_facts("\ufeff'Doc.'\ndef f(a):\n    pass\n")
+        self.assertEqual((["def f(a)"], "Doc."),
+                         (facts["signatures"], facts["docstrings"]["module"]))
+        self.assertEqual("Doc.", R.candidates._js_facts("\ufeff/** Doc. */")
+                         ["docstrings"]["module"])
 
     def test_whitespace_only_module_docstring_degrades_to_empty(self):  # bug: py-facts-whitespace-docstring-indexerror
         facts = R._py_facts('"""\n   \n"""\ndef f():\n    pass\n')
@@ -913,6 +951,15 @@ class UntrackedMembers(unittest.TestCase):  # tested-by: ARCH-TRACKED-042  # tes
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "a.py"), "x=1" + chr(10))
             self.assertIsNone(R.untracked_members(d, self._members("a.py")))
+            _write(os.path.join(d, "requirements", "REQ-A-001.md"),
+                   REQ.format(id="REQ-A-001", status="draft", layer="bus", extra="", title="A"))
+            _write(os.path.join(d, "b.py"), tag("REQ-A-001") + "\n")
+            rd, buf = os.path.join(d, "requirements"), io.StringIO()
+            with redirect_stdout(buf):
+                rc = R.cmd_check(R.Workspace(R.load_requirements(rd), R.scan_members(d, rd),
+                                             rd, d), False)
+        self.assertEqual(0, rc)
+        self.assertNotIn("RM022", buf.getvalue())
 
     def _gate_out(self, d, loose):
         rd = os.path.join(d, "requirements")
@@ -1076,13 +1123,25 @@ class UnscannedTags(unittest.TestCase):  # tested-by: ARCH-UNSCANNEDTAG-045  # t
             _write(os.path.join(rd, "map.custom"), "implements: REQ-A-001" + chr(10))        # under the SSOT dir
             _write(os.path.join(d, "vendor", "x.custom"), "implements: REQ-A-001" + chr(10))  # ignored path
             _write(os.path.join(d, ".reqmapignore"), "vendor/**" + chr(10))
+            _write(os.path.join(d, "_scratch.txt"), "implements: REQ-A-001" + chr(10))
+            _write(os.path.join(d, ".reqmap-notes"), "implements: REQ-A-001" + chr(10))
+            line = "implements: REQ-A-001" + chr(10)
+            _write(os.path.join(d, "big.custom"), line + "x" * 2_000_000)
+            _write(os.path.join(d, "fits.custom"), line + "x" * 900_000)
             self._commit_all(d)
-            self.assertEqual(R.tagged_unscanned_files(d, rd), [])
+            self.assertEqual(R.tagged_unscanned_files(d, rd), ["fits.custom"])
 
     def test_outside_git_returns_none(self):  # verifies: ARCH-UNSCANNEDTAG-045#CASE-3  # verifies: REQ-UNSCANNEDTAG-939#CASE-6
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "config.custom"), "implements: REQ-A-001" + chr(10))
             self.assertIsNone(R.tagged_unscanned_files(d))
+            rd, buf = os.path.join(d, "requirements"), io.StringIO()
+            _write(os.path.join(rd, "REQ-A-001.md"),
+                   REQ.format(id="REQ-A-001", status="draft", layer="bus", extra="", title="A"))
+            with redirect_stdout(buf):
+                rc = R.cmd_check(R.Workspace(R.load_requirements(rd), {}, rd, d), False)
+        self.assertEqual(0, rc)
+        self.assertNotIn("RM023", buf.getvalue())
 
 
 class MatrixScanReach(unittest.TestCase):  # tested-by: ARCH-SCAN-002
@@ -1105,6 +1164,17 @@ class ProseBuckets(unittest.TestCase):  # tested-by: ARCH-PROSE-024
     def test_h2_present_wins_over_later_h1(self):
         title, heads = R._prose_facts("# Title\n\n## Real section\n\n# Stray H1\n")
         self.assertEqual(heads, ["Real section"])
+
+    def test_a_frontmatter_title_that_is_no_text_falls_back_to_the_h1(self):
+        for title in ("[WIP] my prompt", ">"):
+            src = "---\ntitle: {}\n---\n# Real title\n\n## One\n".format(title)
+            self.assertEqual(R._prose_facts(src), ("Real title", ["One"]), title)
+
+    def test_fenced_lines_are_no_headings(self):
+        title, heads = R._prose_facts(
+            "```bash\n# install it\n## not a section\n```\n# Real title\n\n## One\n")
+        self.assertEqual(title, "Real title")
+        self.assertEqual(heads, ["One"])
 
 
 class AtomicForm(unittest.TestCase):  # tested-by: REQ-ATOMICFORM-053
@@ -1241,6 +1311,11 @@ class ModuleFile(unittest.TestCase):  # tested-by: REQ-MODULEFILE-056
             _write(os.path.join(d, "AREA-C-001.md"), text)
             reqs = R.load_requirements(d)
             self.assertEqual(sorted(reqs), ["AREA-C-001", "AREA-C-002"])
+            # with block 0 naming itself, a later block's empty id: takes no name
+            _write(os.path.join(d, "AREA-C-001.md"), REQ.format(
+                id="AREA-C-003", status="draft", layer="bus", extra="", title="C")
+                + "\n---\nid:\nstatus: draft\n---\n\n# nameless\n")
+            self.assertEqual(["AREA-C-003"], list(R.load_requirements(d)))
 
     def test_confirm_flips_only_the_named_block(self):  # verifies: REQ-MODULEFILE-056#CASE-4
         with tempfile.TemporaryDirectory() as d:
@@ -1336,11 +1411,11 @@ class DescriptionSection(unittest.TestCase):  # tested-by: REQ-DESCRIPTION-057
         self.assertEqual(R._labeled_acs(self.OLD), ["AC-1"])
 
     def test_a_verifies_tag_may_name_either_label(self):  # verifies: REQ-DESCRIPTION-057#CASE-2
-        for txt, want in (("# verifies: AREA-X-001#CASE-2", "CASE-2"),
-                          ("# verifies: AREA-X-001#AC-2", "AC-2")):
+        for txt, body in (("# verifies: AREA-X-001#CASE-1", self.CUR),
+                          ("# verifies: AREA-X-001#AC-1", self.OLD)):
             m = R.AC_VERIFY_RE.search(txt)
             self.assertIsNotNone(m, txt)
-            self.assertEqual(m.group(2), want)
+            self.assertEqual([m.group(2)], R._labeled_acs(body))
 
     def test_the_intent_quote_is_not_part_of_the_drift_hash(self):  # verifies: REQ-DESCRIPTION-057#CASE-3
         # the quote moved INSIDE the normative section; editing rationale must not drift a
@@ -1422,8 +1497,9 @@ class CasesUnscannedtag045(unittest.TestCase):  # tested-by: REQ-UNSCANNEDTAG-93
             members = R.scan_members(d, rd)
             buf = io.StringIO()
             with redirect_stdout(buf):
-                R.cmd_check(R.Workspace(reqs, members, rd, d), False)
+                rc = R.cmd_check(R.Workspace(reqs, members, rd, d), False)
             out = buf.getvalue()
+        self.assertEqual(0, rc)
         self.assertIn("7 tag(s) in file type(s) the scan never reads", out)
         for i in range(5):
             self.assertIn("f{}.custom".format(i), out)
@@ -1480,8 +1556,9 @@ class CasesTracked042(unittest.TestCase):  # tested-by: REQ-TRACKED-936
             members = R.scan_members(d, rd)
             buf = io.StringIO()
             with redirect_stdout(buf):
-                R.cmd_check(R.Workspace(reqs, members, rd, d), False)
+                rc = R.cmd_check(R.Workspace(reqs, members, rd, d), False)
             out = buf.getvalue()
+        self.assertEqual(0, rc)
         self.assertIn("7 member(s) are not tracked by git", out)
         for i in range(5):
             self.assertIn("f{}.py".format(i), out)
@@ -1640,6 +1717,23 @@ class OneGitRunner(unittest.TestCase):  # tested-by: ARCH-GITRUN-067  # tested-b
         with mock.patch.object(R.git, "_git", return_value="  /repo/root \n"):
             self.assertEqual(R._git_root(d), "/repo/root")
 
+    def test_a_sub_directory_and_a_hook_name_the_same_root(self):  # verifies: ARCH-GITRUN-067#CASE-2
+        # `git commit` in a linked worktree gives its hook GIT_DIR alone, and git then
+        # takes the directory it runs in for the root: RM020 named committed locks.
+        d = os.path.realpath(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, True)
+        main, linked = os.path.join(d, "main"), os.path.join(d, "linked")
+        _write(os.path.join(main, "sub", "requirements", "_reqlock.json"), "{}\n")
+        for args in (("init", "-q"), ("add", "."),
+                     ("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"),
+                     ("worktree", "add", "-q", linked)):
+            subprocess.run(["git", *args], cwd=main, check=True, capture_output=True)
+        sub = os.path.join(linked, "sub")
+        gitdir = os.path.join(main, ".git", "worktrees", "linked")
+        for env in ({}, {"GIT_DIR": gitdir}):
+            with mock.patch.dict(os.environ, env):
+                self.assertEqual(os.path.realpath(R._git_root(sub)), linked, env)
+                self.assertEqual(R.untracked_locks(os.path.join(sub, "requirements")), [])
+
     def test_the_remote_url_is_empty_when_git_cannot_say(self):
         with mock.patch.object(R.git, "_git", return_value=None):
             self.assertEqual(R._git_remote_url("."), "")
@@ -1698,6 +1792,11 @@ class OneSectionReader(unittest.TestCase):  # tested-by: ARCH-SECTIONS-068  # te
     def test_the_fence_is_checked_before_the_heading(self):  # verifies: REQ-SECTIONS-994#CASE-1  # verifies: ARCH-SECTIONS-068#CASE-1
         seen = [line.strip() for is_h, line in R._body_lines(self.FENCED) if is_h]
         self.assertEqual(seen, ["## Notes", "## Cases"])
+
+    def test_a_fenced_comment_is_no_title(self):  # verifies: ARCH-SECTIONS-068#CASE-1
+        body = "\n## Context\n```sh\n# install it\n```\n"
+        self.assertEqual((R._title(body), R._req_title(body, "A-1")), ("", "A-1"))
+        self.assertEqual(R._req_title(body + "# Real\n", "A-1"), "Real")
 
     def test_each_walk_of_a_body_is_whole(self):
         # The walk is memoised: a second reader still sees every line.
@@ -1781,9 +1880,8 @@ class OneSectionReader(unittest.TestCase):  # tested-by: ARCH-SECTIONS-068  # te
             for body in R.split_requirement_blocks(text):
                 blocks += 1
                 atomic = bool(R._atomic_spans(body))
-                headings = list(R._section_headings(body))
                 for name in names:
-                    opened = any(R._heading_label_is(h, name) for h in headings)
+                    opened = any(True for _line in R._section_lines(body, name, raw=True))
                     present = R._has_section(body, name)
                     if atomic and name in R.CONTRACT_LABELS + R.ACCEPTANCE_LABELS:
                         continue          # the atomic form stands in for both by design
@@ -1852,6 +1950,22 @@ class UndecodableSources(unittest.TestCase):  # tested-by: ARCH-UNREADABLE-070 @
             bad = R.orphans.undecodable_source_files(d)
             self.assertEqual([rel for rel, _why in bad], ["nobom.py"])
             self.assertIn("UTF-8", bad[0][1])
+
+    def test_a_utf32_file_is_named_not_half_read(self):  # verifies: REQ-UNREADABLE-1004#CASE-3
+        # Its byte-order mark opens with the UTF-16 one, so it decoded to text
+        # with a NUL after every character: no tag, and no word about it.
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "wide.py"), "wb") as f:
+                f.write(codecs.BOM_UTF32_LE + self.SRC.encode("utf-32-le"))
+            self.assertEqual(["wide.py"], [r for r, _why in R.orphans.undecodable_source_files(d)])
+            self.assertEqual({}, R.scan_members(d, None))
+
+    def test_a_utf16_file_cut_in_half_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "cut.py"), "wb") as f:
+                f.write(codecs.BOM_UTF16_LE + self.SRC.encode("utf-16-le") + b"x")
+            self.assertEqual([("cut.py", "undecodable UTF-16")],
+                             R.orphans.undecodable_source_files(d))
 
     def test_unreadable_file_is_skipped_not_fatal(self):
         text, problem = R.scan.read_source_text(os.path.join(tempfile.gettempdir(), "no-such-f"))

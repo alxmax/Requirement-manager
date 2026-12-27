@@ -129,9 +129,9 @@ def _set_frontmatter_status(text, value):
     comment. Returns (new_text, n_replaced); n=0 when there is no
     frontmatter or no status line."""
     body = text.lstrip("﻿")  # drop a BOM if present (rewritten without it)
-    if not body.startswith("---"):
+    if not body.lstrip().startswith("---"):
         return text, 0
-    end = body.find("\n---", 3)
+    end = body.find("\n---", body.find("---") + 3)
     if end == -1:
         return text, 0
     # only the frontmatter block, never the body
@@ -142,13 +142,13 @@ def _set_frontmatter_status(text, value):
     # (which glued the leftover comment text onto the status, corrupting
     # the YAML).
     def _repl(m):
-        comment = m.group(3)
+        comment, key = m.group(4), m.group(1) + (m.group(2) or " ")
         if comment:
-            return m.group(1) + " " + value + (m.group(2) or "  ") + comment
-        return m.group(1) + " " + value
+            return key + value + (m.group(3) or "  ") + comment
+        return key + value
     new_head, n = re.subn(
-        r"(?m)^([ \t]*status[ \t]*:)[ \t]*[^#\r\n]*?([ \t]*)(#[^\r\n]*)?$",
-        _repl, head, count=1)
+        r"(?m)^([ \t]*status[ \t]*:)(?:([ \t]+)(?=[^\s#]))?[ \t]*[^#\r\n]*?"
+        r"([ \t]*)(#[^\r\n]*)?$", _repl, head, count=1)
     return new_head + rest, n
 
 
@@ -172,8 +172,9 @@ def _write_frontmatter_status(r, new_status):  # implements: ARCH-PROMOTE-011
     os.linesep on write would do exactly that). Per-line EOL, so a file
     with MIXED line endings keeps every untouched bare-LF line bare-LF —
     only the substituted VALUE changes."""
-    with open(r["path"], encoding="utf-8-sig", newline="") as f:
+    with open(r["path"], encoding="utf-8", newline="") as f:
         raw = f.read()
+    bom, raw = raw[:raw.startswith("\ufeff")], raw.lstrip("\ufeff")
     text = raw.replace("\r\n", "\n")
     # A module file holds several requirements; flip the status of THIS
     # one, not of the first block in the file.
@@ -181,14 +182,15 @@ def _write_frontmatter_status(r, new_status):  # implements: ARCH-PROMOTE-011
     blocks = split_requirement_blocks(text)
     if len(blocks) > 1:
         idx = r.get("block", 0)
+        lead = text[:len(text) - sum(map(len, blocks))]     # blank lines, in no block
         blocks[idx], n = _set_frontmatter_status(blocks[idx], new_status)
-        new_text = "".join(blocks)
+        new_text = lead + "".join(blocks)
     else:
         new_text, n = _set_frontmatter_status(text, new_status)
     if n == 0:
         return False
     with open(r["path"], "w", encoding="utf-8", newline="") as f:
-        f.write(_keep_eols(raw, new_text))
+        f.write(bom + _keep_eols(raw, new_text))
     return True
 
 
@@ -213,7 +215,7 @@ def _parse_todos(root):  # implements: REQ-MAP-871
     for base in dict.fromkeys([root, os.path.dirname(os.path.abspath(root))]):
         path = os.path.join(base, "TODO.md")
         try:
-            with open(path, encoding="utf-8") as f:
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
                 return _parse_todos_from_text(f.read())
         except OSError:
             continue

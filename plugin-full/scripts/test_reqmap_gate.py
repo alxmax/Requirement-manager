@@ -286,6 +286,10 @@ class DocBundle(unittest.TestCase):  # tested-by: ARCH-DOCBUNDLE-026  # tested-b
             _write(os.path.join(d, "docs", "arch.html"), self._big())
             members = R.scan_members(d, None)
             self.assertEqual(R.untagged_doc_bundles(d, members), ["docs/arch.html"])
+            exact = R.DOC_BUNDLE_MIN_BYTES - len("<html></html>")
+            for n, want in ((exact, ["docs/arch.html"]), (exact - 1, [])):
+                _write(os.path.join(d, "docs", "arch.html"), self._big(n))
+                self.assertEqual(want, R.untagged_doc_bundles(d, members), n)
 
     def test_small_docs_html_not_flagged(self):  # verifies: ARCH-DOCBUNDLE-026#CASE-2  # verifies: REQ-DOCBUNDLE-840#CASE-5
         with tempfile.TemporaryDirectory() as d:
@@ -353,6 +357,13 @@ class MemberDrift(unittest.TestCase):  # tested-by: ARCH-MEMBERDRIFT-027  # test
             self.assertNotIn("REQ-BB-001", mh)   # shared.py belongs to two requirements
             self.assertNotIn("REQ-CC-001", mh)
 
+    def test_only_code_and_generated_docs_are_members_to_hash(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "doc.md"), gtag_html("REQ-AA-001") + "\n")
+            _write(os.path.join(d, "test_a.py"), "# {}: REQ-AA-001\n".format(_TB_ROLE))
+            mh = R.compute_member_hashes(d, R.scan_members(d, d))
+            self.assertEqual({"REQ-AA-001": ["doc.md"]}, {k: list(v) for k, v in mh.items()})
+
     def test_file_sha_normalizes_line_endings(self):  # CRLF (Windows) == LF (CI)  # verifies: REQ-MEMBERDRIFT-879#CASE-4
         with tempfile.TemporaryDirectory() as d:
             lf = os.path.join(d, "lf.py")
@@ -361,6 +372,9 @@ class MemberDrift(unittest.TestCase):  # tested-by: ARCH-MEMBERDRIFT-027  # test
                 f.write(b"def run():\n    return 0\n")
             with open(crlf, "wb") as f:
                 f.write(b"def run():\r\n    return 0\r\n")
+            self.assertEqual(R._file_sha(lf), R._file_sha(crlf))
+            with open(crlf, "wb") as f:
+                f.write(b"def run():\r    return 0\r")
             self.assertEqual(R._file_sha(lf), R._file_sha(crlf))
 
     def test_memberlock_roundtrip_and_failopen(self):  # verifies: ARCH-MEMBERDRIFT-027#CASE-2  # verifies: REQ-MEMBERDRIFT-879#CASE-1  # verifies: REQ-MEMBERDRIFT-879#CASE-2
@@ -441,6 +455,29 @@ class OrphanCode(unittest.TestCase):  # tested-by: ARCH-ORPHANCODE-034  # tested
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "mod.py"), "x = 1\ny = 2\n")
             self.assertEqual(R.orphan_code_files(d, set()), [])
+
+    def test_the_threshold_itself_is_reported(self):
+        # verifies: ARCH-ORPHANCODE-034#CASE-1  # verifies: ARCH-ORPHANCODE-034#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            n = R.config.ORPHAN_CODE_MIN_LOC
+            _write(os.path.join(d, "at.py"), "x = 1\n" * n)
+            _write(os.path.join(d, "below.py"), "x = 1\n" * (n - 1))
+            self.assertEqual(R.orphan_code_files(d, set()), ["at.py"])
+
+    def test_each_membership_tag_silences_the_gate(self):  # verifies: REQ-ORPHANCODE-888#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "A-FOO-001.md"), REQ.format(
+                id="A-FOO-001", status="baseline", layer="feature", extra="", title="T"))
+            for role in ("implements", "tested-by", "generated-from", "validated-against"):
+                _write(os.path.join(d, role + ".py"),
+                       "# {}: A-FOO-001\n".format(role) + _BIG_PY)
+            _write(os.path.join(d, "untagged.py"), _BIG_PY)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                R.cmd_check(R.Workspace(R.load_requirements(d), R.scan_members(d, d), d, d), False)
+            named = [l for l in buf.getvalue().splitlines() if "no membership tag" in l]
+            self.assertEqual(1, len(named), named)
+            self.assertIn("untagged.py", named[0])
 
     def test_covered_file_not_reported(self):  # verifies: ARCH-ORPHANCODE-034#CASE-3  # verifies: REQ-ORPHANCODE-888#CASE-3
         with tempfile.TemporaryDirectory() as d:
@@ -645,12 +682,14 @@ class GateErrors(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # tested-by: 
             reqs_dir = os.path.join(d, "requirements")
             os.makedirs(reqs_dir)
             R.save_lock(reqs_dir, {"REQ-A-001": "abc"})
+            _write(os.path.join(reqs_dir, "_memberlock.json"), '{"_schema": 2, "members": {}}')
             # not a git work tree yet -> fail open, no false positive
             self.assertEqual([], R.untracked_locks(reqs_dir))
             for args in (["init", "-q"], ["config", "user.email", "t@t"], ["config", "user.name", "t"]):
                 _sp.run(["git", "-C", d, *args], check=True, capture_output=True)
             # lock on disk but untracked -> flagged
-            self.assertTrue(any("_reqlock.json" in p for p in R.untracked_locks(reqs_dir)))
+            self.assertEqual(["_reqlock.json", "_memberlock.json"],
+                             [os.path.basename(p) for p in R.untracked_locks(reqs_dir)])
             # once tracked -> cleared
             _sp.run(["git", "-C", d, "add", "-A"], check=True, capture_output=True)
             self.assertEqual([], R.untracked_locks(reqs_dir))
@@ -704,6 +743,14 @@ class TestLink(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by:
             _write(p, "it('works', () => { expect(1).toBe(1); });\n")
             self.assertEqual("", R._test_link_problem(p))
 
+    def test_a_typescript_module_file_with_a_call_is_a_test(self):
+        # verifies: REQ-TESTLINK-931#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("cart.test.mts", "cart.test.cts"):
+                p = os.path.join(d, name)
+                _write(p, "test('works', () => { expect(1).toBe(1); });\n")
+                self.assertEqual("", R._test_link_problem(p), name)
+
     def test_go_test_func_recognized(self):  # bug-hunt #21  # verifies: REQ-TESTLINK-931#CASE-5
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "scan_test.go")
@@ -739,8 +786,10 @@ class TestLink(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by:
                 code = R.cmd_check(R.Workspace(reqs, members, d, d), False)
             out = buf.getvalue()
             self.assertEqual(code, 0)                              # warn-only -> still passes
-            self.assertIn("tested-by tests/missing_test.py", out)
-            self.assertIn("does not exist", out)
+            named = [ln for ln in out.splitlines() if "tests/missing_test.py" in ln]
+            self.assertEqual(1, len(named), out)
+            self.assertTrue(named[0].startswith("WARN"), named[0])
+            self.assertIn("REQ-A-001: tested-by tests/missing_test.py does not exist", named[0])
 
 
 class AcVerify(unittest.TestCase):  # tested-by: ARCH-ACVERIFY-019  # tested-by: REQ-ACVERIFY-821  # tested-by: REQ-ACVERIFY-822
@@ -836,18 +885,18 @@ class AcVerify(unittest.TestCase):  # tested-by: ARCH-ACVERIFY-019  # tested-by:
         files = self._req("AC-1\n  Given a\n  Then b\nAC-2\n  Given c\n  Then d")
         files["mod.py"] += v_tag("A-FOO-001", "AC-1") + "\n" + v_tag("A-FOO-001", "AC-2") + "\n"
         _, out = self._check(files)
-        self.assertNotIn("criterion unverified", out)
+        self.assertNotIn("automatable criteria", out)
 
     def test_no_verify_tags_is_optin_silent(self):  # verifies: ARCH-ACVERIFY-019#CASE-3  # verifies: REQ-ACVERIFY-822#CASE-1
         files = self._req("AC-1\n  Given a\n  Then b\nAC-2\n  Given c\n  Then d")  # zero verifies tags
         _, out = self._check(files)
-        self.assertNotIn("criterion unverified", out)
+        self.assertNotIn("automatable criteria", out)
 
     def test_bullet_acs_exempt(self):  # verifies: ARCH-ACVERIFY-019#CASE-4  # verifies: REQ-ACVERIFY-822#CASE-2
         files = self._req("- a bullet criterion.\n- another one.")
         files["mod.py"] += v_tag("A-FOO-001", "AC-1") + "\n"   # tag present but ACs unlabelled
         _, out = self._check(files)
-        self.assertNotIn("criterion unverified", out)
+        self.assertNotIn("automatable criteria", out)
 
 
 class AcCoverageEmission(unittest.TestCase):  # tested-by: ARCH-ACVERIFY-019  # tested-by: REQ-ACVERIFY-823
@@ -1046,6 +1095,29 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
                       "  property(\"sum\") = forAll { (n: Int) => n == n }\n",
                       "  @Test\n  def emptyCart(): Unit = ()\n")
 
+    def test_a_marker_after_other_attributes_on_its_line(self):
+        # verifies: REQ-TESTLINK-1166#CASE-1  # verifies: REQ-TESTLINK-1166#CASE-2
+        # verifies: REQ-TESTLINK-1166#CASE-3  # verifies: REQ-TESTLINK-1166#CASE-4
+        self._accepts("CartTest.kt", '@DisplayName("empty (new)") @Test fun empty() {}\n')
+        self._accepts("CartTests.cs", '    [Trait("a", "b")] [Fact]\n',
+                      '    [Trait("a", "b")][Theory, InlineData(1)]\n')
+        self._accepts("CartTests.swift", "    @MainActor @Test func empty() {}\n",
+                      "    @available(iOS 16, *) @Test func empty() {}\n",
+                      "    @available(iOS 16, *) func testEmpty() {}\n",
+                      "    override @objc func testEmpty() {}\n")
+        self._accepts("CartTest.scala", "  @Ignore @Test def empty(): Unit = ()\n")
+        self._refuses("CartTests.cs", "    [Trait] int First() => rows[Test];\n")
+        self._refuses("CartTests.swift", "// call it @Test\nlet a = @Test\n")
+
+    def test_a_utf16_file_is_read_as_the_scan_reads_it(self):
+        # verifies: REQ-TESTLINK-1166#CASE-2  # verifies: REQ-TESTLINK-930#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "CartTests.cs")
+            for body, want in (("    [Fact]\n", ""), ("int a;\n", "no test function")):
+                with open(p, "wb") as f:
+                    f.write(body.encode("utf-16"))
+                (self.assertEqual if not want else self.assertIn)(want, R._test_link_problem(p))
+
     def test_a_mention_is_not_a_test(self):  # verifies: REQ-TESTLINK-1166#CASE-5
         jvm = ("import org.junit.Test\n\n// @Test goes here\n/**\n * @Test\n */\n"
                "class Cart {\n    @TestOnly fun reset() {}\n}\n")
@@ -1119,6 +1191,23 @@ class TestLinkOnDraft(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tes
         code, out = self._check("confirmed")
         self.assertIn("A-FOO-001: tested-by widget.py contains no test function", out)
         self.assertEqual(code, 0)
+
+
+class ListWhereOneValueBelongs(unittest.TestCase):  # tested-by: ARCH-PARSE-001, ARCH-MAP-007
+    def test_it_is_named_or_read_and_never_a_traceback(self):
+        for key, code in (("status", 1), ("layer", 1), ("level", 1), ("form", 1),
+                          ("area", 0), ("priority", 0)):
+            with self.subTest(key), tempfile.TemporaryDirectory() as d:
+                meta = dict({"status": "draft", "layer": "bus"}, **{key: "[one, two]"})
+                _write(os.path.join(d, "A-FOO-001.md"), "---\nid: A-FOO-001\n" + "".join(
+                    "{}: {}\n".format(*kv) for kv in meta.items()) + "---\n\n" + _ac_body())
+                buf = io.StringIO()
+                with redirect_stdout(buf), redirect_stderr(io.StringIO()):
+                    rc = R.cmd_check(R.Workspace.load(d, d), False)
+                    R.cmd_map(R.Workspace.load(d, d), d)
+                    R.cmd_next(R.Workspace.load(d, d), False)
+                self.assertEqual(code, rc, buf.getvalue())
+                self.assertEqual(bool(code), "invalid {} '[one, two]'".format(key) in buf.getvalue())
 
 
 class GateMapFreshness(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: REQ-MAP-871
@@ -1355,7 +1444,11 @@ class Traceability(unittest.TestCase):  # tested-by: ARCH-TRACE-020  # tested-by
                  "## HOW — Acceptance (= tests)\n- a.\n")
         return body
 
-    def test_need_layer_is_valid(self):  # verifies: REQ-TRACE-934#CASE-1
+    def test_satisfies_parses_into_a_list(self):  # verifies: REQ-TRACE-934#CASE-1
+        meta, _body = R.parse_frontmatter("---\nid: A-X-001\nsatisfies: [SYS-SSOT-001]\n---\n# T\n")
+        self.assertEqual(["SYS-SSOT-001"], meta["satisfies"])
+
+    def test_need_layer_is_valid(self):
         self.assertIn("need", R.VALID_LAYER)
 
     def test_dangling_satisfies_warns_not_errors(self):  # verifies: ARCH-TRACE-020#CASE-1  # verifies: REQ-TRACE-934#CASE-2
@@ -1425,6 +1518,39 @@ class Traceability(unittest.TestCase):  # tested-by: ARCH-TRACE-020  # tested-by
         self.assertEqual(out.count("satisfies 2 `level: system` requirements"), 1)
         self.assertIn("ARCH-X-003", out)
         self.assertEqual(code, 0)                                   # warn, not error
+
+    def test_the_same_parent_written_twice_is_one_parent(self):
+        files = {"SYS-A-001.md": self._need("SYS-A-001"),
+                 "ARCH-X-003.md": self._levelled("ARCH-X-003", "architecture",
+                                                 "satisfies: [SYS-A-001, SYS-A-001]\n"),
+                 "REQ-X-004.md": self._levelled("REQ-X-004", "code", "satisfies: [ARCH-X-003]\n"),
+                 "mod.py": self._tagged("ARCH-X-003", "REQ-X-004")}
+        self.assertNotIn("RM032", self._check(files)[1])
+
+    def test_a_parent_on_another_rung_warns(self):
+        files = {"SYS-A-001.md": self._need("SYS-A-001"),
+                 "REQ-X-004.md": self._levelled("REQ-X-004", "code", "satisfies: [SYS-A-001]\n"),
+                 "mod.py": self._tagged("REQ-X-004")}
+        code, out = self._check(files)
+        self.assertIn("REQ-X-004: level: code satisfies SYS-A-001 at another rung", out)
+        self.assertIn("SYS-A-001: level: system groups no `level: architecture`", out)
+        self.assertEqual(0, code)
+
+    def test_the_ladder_is_asked_of_enforced_requirements_once(self):
+        # A draft may still lack its group and its members; a need nothing
+        # satisfies is RM015's finding, and an unknown parent is RM005's.
+        def draft(rid, level, extra=""):
+            return REQ.format(id=rid, status="draft", layer="feature", title="T",
+                              extra="level: {}\n{}".format(level, extra))
+        files = {"SYS-A-001.md": self._need("SYS-A-001"),
+                 "ARCH-X-003.md": draft("ARCH-X-003", "architecture"),
+                 "REQ-X-004.md": draft("REQ-X-004", "code"),
+                 "REQ-X-005.md": self._levelled("REQ-X-005", "code", "satisfies: [GHOST-X-999]\n"),
+                 "mod.py": self._tagged("REQ-X-005")}
+        _, out = self._check(files)
+        self.assertNotIn("RM032", out)
+        self.assertIn("RM015 SYS-A-001", out)
+        self.assertIn("RM005 REQ-X-005", out)
 
     def test_an_apex_with_sub_needs_holds_needs_not_architecture(self):  # verifies: REQ-TRACE-934#CASE-7
         tree = {"SYS-X-001.md": self._need("SYS-X-001"),
@@ -2120,6 +2246,7 @@ class PythonFloor(unittest.TestCase):  # tested-by: ARCH-PYFLOOR-040  # tested-b
         self.assertIn("3.8", msg)          # running
         self.assertIn("stdlib-only", msg)  # the fix: any newer interpreter, no install
         self.assertTrue(msg.isascii(), "message must survive a legacy Windows codepage")
+        self.assertEqual(len(msg.splitlines()), 1)
 
     def test_at_and_above_floor_report_nothing(self):  # verifies: REQ-PYFLOOR-902#CASE-5
         for v in [R.MIN_PYTHON, (3, 12, 0), (3, 14, 1), (4, 0, 0)]:
@@ -2141,7 +2268,21 @@ class PythonFloor(unittest.TestCase):  # tested-by: ARCH-PYFLOOR-040  # tested-b
             R.sys.version_info = old_ver
             sys.argv = old_argv
         self.assertEqual(rc, 2)                        # refusal, not a command result
-        self.assertIn("needs Python 3.9", buf.getvalue())
+        self.assertEqual(buf.getvalue(), R._python_floor_error((3, 8)) + "\n")
+
+    def test_the_modules_loaded_before_the_refusal_parse_on_an_old_interpreter(self):
+        # `main` refuses only once `import reqmap` has worked: newer syntax in a module
+        # it loads would show an old interpreter a SyntaxError, not the refusal.
+        code = ("import sys, reqmap; print('\\n'.join(m.__file__ for n, m in "
+                "sorted(sys.modules.items()) if n.split('.')[0].startswith('reqmap')))")
+        out = subprocess.run([sys.executable, "-X", "utf8", "-c", code], text=True, check=True,
+                             cwd=os.path.dirname(os.path.abspath(R.__file__)),
+                             encoding="utf-8", capture_output=True).stdout.split("\n")
+        files = [p.strip() for p in out if p.strip()]
+        self.assertGreater(len(files), 20)
+        for path in files:
+            with open(path, encoding="utf-8") as f:
+                ast.parse(f.read(), path, feature_version=(3, 6))
 
     def test_floor_matches_the_oldest_python_in_the_ci_matrix(self):  # verifies: REQ-PYFLOOR-902#CASE-2
         """AC-3: the declared floor and the proven floor are one number. Skipped when
@@ -2411,9 +2552,39 @@ class NextSteps(unittest.TestCase):  # tested-by: REQ-NEXT-1163 @unit
             self.assertIn("--root " + d, ln)
             self.assertIn("--code " + d, ln)
 
+    def test_the_order_the_limit_and_one_line_per_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            _write(os.path.join(d, "app.py"), "def f(x):  " + tag("A-FOO-001")
+                   + "\n    return x + 1\n")
+            self._stale(d)                     # member drift and a stale map: one `sync`
+            steps = self._steps(d)
+            self.assertEqual(["sync", "gate --show A-BAR-002"], [c for c, _ in steps])
+            self.assertIn("code of A-FOO-001 changed", steps[0][1])
+            for rid, status in (("A-GON-003", "confirmed"), ("A-BAD-004", "nonsense")):
+                _write(os.path.join(d, "requirements", rid + ".md"),
+                       _spec(rid, ["`h` runs."], status=status))
+            steps = self._steps(d)
+            self.assertEqual(["gate", "sync", "gate --show A-GON-003"], [c for c, _ in steps])
+            self.assertIn("2 error(s)", steps[0][1])
+
+    def test_every_report_repeats_the_flags_it_was_given(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            self._stale(d)
+            for mode in (("--audit", "--root", d), ("--risk", "--roo", d)):
+                out = self._cli(d, "gate", *mode).stdout
+                self.assertIn("1. reqmap.py sync --root " + d + "\n", out, mode)
+
+    def test_a_cache_flag_alone_is_no_verb(self):
+        self.assertTrue(R._no_verb(["--cache", "--root=x", "--code", "y"]))
+        self.assertFalse(R._no_verb(["--cache", "health"]))
+
     def test_no_requirements_and_a_failing_scan(self):  # verifies: REQ-NEXT-1163#CASE-5
         with tempfile.TemporaryDirectory() as d:
             empty = self._cli(d)
+            os.makedirs(os.path.join(d, "requirements"))
+            risk = self._cli(d, "gate", "--risk")
             self._repo(d)
             err = io.StringIO()
             with mock.patch.object(R.nextsteps, "next_steps", side_effect=OSError("x")), \
@@ -2421,6 +2592,8 @@ class NextSteps(unittest.TestCase):  # tested-by: REQ-NEXT-1163 @unit
                 rc = R.usage.intercept(["--root", d])
         self.assertEqual(2, empty.returncode)
         self.assertIn("1. reqmap.py init --minimal", empty.stderr)
+        self.assertIn("1. reqmap.py init --minimal", risk.stdout)
+        self.assertEqual(0, risk.returncode)
         self.assertEqual(2, rc)
         self.assertNotIn("Next:", err.getvalue())
         self.assertNotIn("Traceback", err.getvalue())
@@ -2642,11 +2815,28 @@ class ClosedPipe(unittest.TestCase):  # tested-by: ARCH-PIPE-046  # tested-by: R
             self.assertEqual(R._run_cli(boom_pipe), 0)
             self.assertEqual(R._run_cli(boom_einval), 0)
 
+    def test_a_real_process_whose_reader_leaves_exits_zero(self):  # verifies: REQ-PIPE-893#CASE-1
+        code = ("import sys, reqmap as R\n"
+                "def endless():\n"
+                "    while True: print('x' * 200)\n"
+                "sys.exit(R._run_cli(endless))\n")
+        with subprocess.Popen([sys.executable, "-X", "utf8", "-c", code],
+                              cwd=os.path.dirname(os.path.abspath(R.__file__)),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE) as p:
+            p.stdout.readline()
+            p.stdout.close()
+            err = p.stderr.read()
+            self.assertEqual(p.wait(timeout=60), 0)
+        self.assertEqual(err, b"")
+
     def test_other_oserror_propagates(self):  # verifies: REQ-PIPE-893#CASE-2  # verifies: ARCH-PIPE-046#CASE-2
-        def boom():
-            raise OSError(errno.ENOENT, "missing")
-        with self.assertRaises(OSError):
-            R._run_cli(boom)
+        # an EINVAL that names a file is a bad path, not a reader that left
+        for error in (OSError(errno.ENOENT, "missing"),
+                      OSError(errno.EINVAL, "Invalid argument", "a?b.md")):
+            with mock.patch.object(R, "_pipe_closed", return_value=0), \
+                 self.assertRaises(OSError) as caught:
+                R._run_cli(mock.Mock(side_effect=error))
+            self.assertIs(caught.exception, error)
 
     def test_normal_exit_code_passes_through(self):  # verifies: REQ-PIPE-893#CASE-3  # verifies: ARCH-PIPE-046#CASE-3
         self.assertEqual(R._run_cli(lambda: 3), 3)
@@ -2668,22 +2858,43 @@ class SpecLevel(unittest.TestCase):  # tested-by: ARCH-LEVEL-051  # tested-by: R
             return code, buf.getvalue()
 
     def test_a_known_level_is_accepted(self):  # verifies: ARCH-LEVEL-051#CASE-1  # verifies: REQ-LEVEL-862#CASE-1
-        code, out = self._check({"A-FOO-001.md": REQ.format(
-            id="A-FOO-001", status="baseline", layer="feature",
-            extra="level: architecture\n", title="T")})
-        self.assertNotIn("invalid level", out)
+        for level in ("system", "architecture", "code"):
+            code, out = self._check({"A-FOO-001.md": REQ.format(
+                id="A-FOO-001", status="baseline", layer="feature",
+                extra="level: {}\n".format(level), title="T")})
+            self.assertNotIn("invalid level", out)
+            self.assertEqual(code, 0, out)
 
-    def test_an_unknown_level_is_an_error(self):  # verifies: ARCH-LEVEL-051#CASE-2  # verifies: REQ-LEVEL-862#CASE-2  # verifies: REQ-LEVEL-862#CASE-6
+    def test_an_unknown_level_is_an_error(self):  # verifies: ARCH-LEVEL-051#CASE-2  # verifies: REQ-LEVEL-862#CASE-6
         code, out = self._check({"A-FOO-001.md": REQ.format(
             id="A-FOO-001", status="baseline", layer="feature",
             extra="level: detailed\n", title="T")})
         self.assertIn("invalid level", out)
         self.assertEqual(code, 1)
 
-    def test_absent_level_says_nothing(self):  # verifies: ARCH-LEVEL-051#CASE-3  # verifies: REQ-LEVEL-862#CASE-3
+    def test_a_list_where_one_word_belongs_is_an_error_not_a_crash(self):
+        # verifies: REQ-LEVEL-862#CASE-6
+        good = {"status": "baseline", "layer": "feature", "level": "code"}
+        for key in good:
+            meta = dict(good, **{key: "[code, bus]"})
+            code, out = self._check({"A-FOO-001.md": REQ.format(
+                id="A-FOO-001", status=meta["status"], layer=meta["layer"],
+                extra="level: {}\n".format(meta["level"]), title="T")})
+            self.assertIn("invalid {} '[code, bus]'".format(key), out)
+            self.assertEqual(code, 1)
+
+    def test_absent_level_says_nothing(self):  # verifies: ARCH-LEVEL-051#CASE-3  # verifies: REQ-LEVEL-862#CASE-2
         _, out = self._check({"A-FOO-001.md": REQ.format(
             id="A-FOO-001", status="baseline", layer="feature", extra="", title="T")})
         self.assertNotIn("level", out.replace("levels", ""))
+
+    def test_no_level_is_tied_to_a_layer(self):  # verifies: REQ-LEVEL-862#CASE-3
+        for layer in sorted(R.VALID_LAYER):
+            for level in sorted(R.VALID_LEVEL):
+                code, out = self._check({"A-FOO-001.md": REQ.format(
+                    id="A-FOO-001", status="baseline", layer=layer,
+                    extra="level: {}\n".format(level), title="T")})
+                self.assertEqual((0, 0), (code, out.count("ERROR")), out)
 
     def test_a_level_grants_no_implementation_exemption(self):  # verifies: ARCH-LEVEL-051#CASE-4  # verifies: REQ-LEVEL-862#CASE-4
         # architecture owns code, unlike `aggregate` — the whole reason the two axes stay
@@ -2733,6 +2944,15 @@ class VRungs(unittest.TestCase):  # tested-by: REQ-VRUNGS-054
             id="A-FOO-001", status="confirmed", layer="feature", extra="", title="T")},
             {"A-FOO-001": {"unit": [("t.py", 1)]}})
         self.assertNotIn("not @", out)
+
+    def test_a_draft_is_never_judged_by_its_test_levels(self):
+        # Both level rules read confirmed requirements only.
+        draft = REQ.format(id="A-SYS-001", status="draft", layer="bus",
+                           extra="level: code\n", title="T")
+        for text, judged in ((draft, False), (draft.replace("draft", "confirmed"), True)):
+            out = self._check({"A-SYS-001.md": text}, {"A-SYS-001": {"system": [("t.py", 1)]}})
+            self.assertEqual(judged, "not @unit" in out, out)
+            self.assertEqual(judged, "verified only at @system" in out, out)
 
     def test_the_pairing_is_the_v(self):
         self.assertEqual(R.LEVEL_TEST_PAIR,
@@ -2957,6 +3177,21 @@ class CasesTestlink018(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # te
             _write(p, '"""This module explains: def test_foo():  pass -- for illustration '
                       'only."""\n')
             self.assertEqual(R._test_link_problem(p), "")
+
+    def test_each_named_shape_passes(self):
+        # verifies: REQ-TESTLINK-931#CASE-3  # verifies: REQ-TESTLINK-931#CASE-4
+        # verifies: REQ-TESTLINK-931#CASE-5  # verifies: REQ-TESTLINK-932#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            for name, body in (
+                    ("a.ts", "function testAdd() { assert(1 + 1 === 2); }\n"),
+                    ("a.test.js", "test('adds', () => {});\n"),
+                    ("b_test.go", "func BenchmarkAdd(b *testing.B) {}\n"),
+                    ("e_test.go", "func ExampleAdd() {}\n"),
+                    ("f_test.go", "func FuzzAdd(f *testing.F) {}\n"),
+                    ("checks.sh", "function test_restore {\n  :\n}\n")):
+                p = os.path.join(d, name)
+                _write(p, body)
+                self.assertEqual(R._test_link_problem(p), "", name)
 
     def test_valid_tested_by_produces_no_warning(self):  # verifies: REQ-TESTLINK-933#CASE-4  # verifies: ARCH-TESTLINK-018#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -3394,6 +3629,7 @@ class DocClaims(unittest.TestCase):  # tested-by: ARCH-DOCCLAIMS-071  # tested-b
         self.assertEqual(1, len(found), found)
         self.assertIn("5", found[0])
         self.assertIn("3", found[0])
+        self.assertIn("DOC.md:1", found[0])
 
     def test_a_current_marked_count_is_silent(self):  # verifies: REQ-DOCCLAIMS-1012#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -3407,6 +3643,10 @@ class DocClaims(unittest.TestCase):  # tested-by: ARCH-DOCCLAIMS-071  # tested-b
         self.assertEqual(1, len(found), found)
         self.assertIn("unknown claim kind", found[0])
         self.assertIn("total", found[0])
+        for kind in ("Total", "level", "level:sub_system", "l2"):
+            with tempfile.TemporaryDirectory() as d:
+                found = self._rm035(d, "It has <!--reqmap:{}-->3 of them.\n".format(kind))
+            self.assertEqual(1, len(found), kind)
 
     def test_a_document_with_no_marker_produces_nothing(self):  # verifies: REQ-DOCCLAIMS-1012#CASE-4  # verifies: ARCH-DOCCLAIMS-071#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -3661,6 +3901,15 @@ class QuietGate(unittest.TestCase):  # tested-by: REQ-CHECK-1036
             "RM022", "RM027", "RM037")))
         errors = {r.id for r in R.GATE_RULES if r.severity == "error"}
         self.assertLessEqual(errors, R.gate.DEFAULT_RULES)
+
+    def test_a_readability_warning_waits_for_full(self):
+        # tested-by: REQ-CHECK-1036 @unit
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "REQ-A-001.md"),
+                   _spec("REQ-A-001", ["The lock is written quickly."]))
+            _write(os.path.join(d, "a.py"), tag("REQ-A-001") + "\ndef f():\n    return 1\n")
+            self.assertNotIn("quickly", self._gate(d)[1])
+            self.assertIn("quickly", self._gate(d, "--full")[1])
 
     def test_breakage_still_fails_a_bare_gate(self):  # verifies: REQ-CHECK-1036#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -4064,6 +4313,19 @@ class InputIntegrity(unittest.TestCase):
                 self.assertEqual(1, R.cmd_check(ws, True))
             self.assertFalse(os.path.exists(os.path.join(d, "requirements", "_reqlock.json")))
 
+    def test_an_id_that_is_a_list_and_an_unreadable_file_are_errors(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "a.md"), "---\nid: [A, B]\n---\n# T\n")
+            with open(os.path.join(d, "requirements", "b.md"), "wb") as f:
+                f.write(b"---\nid: B\n---\ncaf\xe9\n")
+            r = self._gate(d, "--json")
+        msgs = [f["msg"] for f in json.loads(r.stdout)["findings"]
+                if f["rule"] == "INPUT:requirements"]
+        self.assertEqual(1, r.returncode)
+        self.assertEqual(2, len(msgs), msgs)
+        self.assertIn("invalid requirement id", msgs[0])
+        self.assertIn("unreadable", msgs[1])
+
     def test_bad_config_is_reported_and_fails_only_strict(self):  # verifies: ARCH-CONFIG-060#CASE-2
         # verifies: REQ-CONFIG-949#CASE-5
         with tempfile.TemporaryDirectory() as d:
@@ -4138,6 +4400,14 @@ class MemberKeyEdges(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-982
             h = self._hashes(d, src)
         self.assertEqual(sorted(h), ["REQ-A-001", "REQ-B-001"])
         self.assertEqual(list(h["REQ-A-001"]), ["src/mod.py#alpha"])
+
+    def test_a_class_an_async_def_and_a_tag_on_the_last_line_key_the_definition(self):
+        src = ("class A:\n    x = 1  " + tag("REQ-A-001") + "\n\n\n"
+               "async def b():\n    " + tag("REQ-B-001") + "\n    return 1\n")
+        with tempfile.TemporaryDirectory() as d:
+            h = self._hashes(d, src)
+        self.assertEqual({"REQ-A-001": ["src/mod.py#A"], "REQ-B-001": ["src/mod.py#b"]},
+                         {rid: list(keys) for rid, keys in h.items()})
 
     def test_every_definition_of_one_key_is_hashed(self):  # verifies: REQ-MEMBERDRIFT-982#CASE-2
         one = tag("REQ-A-001") + "\ndef _(x):\n    return {}\n"

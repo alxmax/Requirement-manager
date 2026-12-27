@@ -30,7 +30,7 @@ def _py_spans_text(text):  # implements: REQ-MEMBERDRIFT-982
     """`_py_def_spans` for text already read, such as an older commit's."""
     try:
         tree = ast.parse(text)
-    except (SyntaxError, ValueError):
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
     lines, out = text.split("\n"), []   # ast counts no form feed as a line
     for n in tree.body:
