@@ -3615,6 +3615,10 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
                 "REQ-A-002": {"meta": {"id": "REQ-A-002", "satisfies": ["ARCH-A-001"]}, "body": body}}
         buf = io.StringIO()
         with redirect_stdout(buf):
+            # GitHub's other spellings, which a case-sensitive match listed as code
+            _write(os.path.join(d, "docs", "pull_request_template.md"), "# PR\n")
+            _write(os.path.join(d, ".github", "PULL_REQUEST_TEMPLATE", "fix.md"), "# PR\n")
+            _write(os.path.join(d, "docs", "dependabot.yaml"), "version: 2\n")
             R.cmd_similar(reqs, 0.35, {})
         out = buf.getvalue()
         self.assertIn("skipped 1 pair(s) linked by tested-by or satisfies", out)
