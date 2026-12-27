@@ -1160,6 +1160,23 @@ class TestLinkOnDraft(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tes
         self.assertEqual(code, 0)
 
 
+class ListWhereOneValueBelongs(unittest.TestCase):  # tested-by: ARCH-PARSE-001, ARCH-MAP-007
+    def test_it_is_named_or_read_and_never_a_traceback(self):
+        for key, code in (("status", 1), ("layer", 1), ("level", 1), ("form", 1),
+                          ("area", 0), ("priority", 0)):
+            with self.subTest(key), tempfile.TemporaryDirectory() as d:
+                meta = dict({"status": "draft", "layer": "bus"}, **{key: "[one, two]"})
+                _write(os.path.join(d, "A-FOO-001.md"), "---\nid: A-FOO-001\n" + "".join(
+                    "{}: {}\n".format(*kv) for kv in meta.items()) + "---\n\n" + _ac_body())
+                buf = io.StringIO()
+                with redirect_stdout(buf), redirect_stderr(io.StringIO()):
+                    rc = R.cmd_check(R.Workspace.load(d, d), False)
+                    R.cmd_map(R.Workspace.load(d, d), d)
+                    R.cmd_next(R.Workspace.load(d, d), False)
+                self.assertEqual(code, rc, buf.getvalue())
+                self.assertEqual(bool(code), "invalid {} 'one, two'".format(key) in buf.getvalue())
+
+
 class GateMapFreshness(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: REQ-MAP-871
     """`gate` said nothing about a stale committed map, so a consumer running only
     `gate` before committing found out from a red CI run (twice, in one repo)."""

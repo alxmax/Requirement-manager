@@ -192,5 +192,9 @@ def load_requirements(reqs_dir):
                                  rid, name,
                                  os.path.basename(reqs[rid]["path"])))
                 continue
+            # a list where one value belongs: as text, RM002 can name it
+            meta.update((k, ", ".join(meta[k])) for k in (
+                "status", "layer", "level", "form", "area", "priority")
+                if isinstance(meta.get(k), list))
             reqs[rid] = Requirement(meta=meta, body=body, path=path, block=_i)
     return reqs
