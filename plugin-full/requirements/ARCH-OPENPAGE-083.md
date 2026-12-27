@@ -32,7 +32,7 @@ CASE-1 - from the command to the file
 
 ---
 id: REQ-OPENPAGE-1191
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

@@ -1400,29 +1400,11 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 ```mermaid
 graph LR
   subgraph sg_REQ["REQ"]
-    REQ_DIAGRAM_1209["One file per requirement, beside the text<br><small>REQ-DIAGRAM-1209</small><br>unreviewed"]
-    REQ_DIAGRAM_1210["What the engine refuses to save<br><small>REQ-DIAGRAM-1210</small><br>unreviewed"]
-    REQ_DIAGRAM_1211["Shown as an illustration<br><small>REQ-DIAGRAM-1211</small><br>unreviewed"]
-    REQ_DIAGRAM_1212["The file opens again as it was drawn<br><small>REQ-DIAGRAM-1212</small><br>unreviewed"]
-    REQ_DIAGRAM_1213["Drawn freely, over the page<br><small>REQ-DIAGRAM-1213</small><br>unreviewed"]
-    REQ_OPENPAGE_1191["The page is served to this computer, and only its own requests count<br><small>REQ-OPENPAGE-1191</small><br>unreviewed"]
-    REQ_PROMOTE_894["A surgical edit to the status line<br><small>REQ-PROMOTE-894</small><br>unreviewed"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
     REQ_REVIEWUI_1198["The page sends an answer into the file<br><small>REQ-REVIEWUI-1198</small><br>untested"]
     REQ_REVIEWUI_1206["An empty draft cannot be confirmed<br><small>REQ-REVIEWUI-1206</small><br>unreviewed"]
     REQ_REVIEWUI_1207["An open question is shown before the yes<br><small>REQ-REVIEWUI-1207</small><br>unreviewed"]
   end
-  subgraph sg_misc["misc"]
-    ARCH_DIAGRAM_084["A requirement can carry a small drawing<br><small>ARCH-DIAGRAM-084</small><br>unreviewed"]
-  end
-  style ARCH_DIAGRAM_084 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_DIAGRAM_1209 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_DIAGRAM_1210 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_DIAGRAM_1211 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_DIAGRAM_1212 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_DIAGRAM_1213 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_OPENPAGE_1191 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_PROMOTE_894 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RETIRE_1130 fill:#fff9c4,stroke:#aa0,color:#550
   style REQ_REVIEWUI_1198 fill:#fff9c4,stroke:#aa0,color:#550
   style REQ_REVIEWUI_1206 fill:#fff3cd,stroke:#a66,color:#630
@@ -1433,14 +1415,6 @@ graph LR
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
-| ARCH-DIAGRAM-084 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-DIAGRAM-1209 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-DIAGRAM-1210 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-DIAGRAM-1211 | draft | 8 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-DIAGRAM-1212 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-DIAGRAM-1213 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-OPENPAGE-1191 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-PROMOTE-894 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
 | REQ-REVIEWUI-1198 | confirmed | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
 | REQ-REVIEWUI-1206 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
