@@ -456,3 +456,69 @@ CASE-3 - a yes to such a draft
   Given  a page that holds a reason for a draft
   When   the draft is confirmed
   Then   its file is unchanged and the page gives the reason
+
+---
+id: REQ-REVIEWUI-1206
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# An empty draft cannot be confirmed
+
+## Description
+> A yes to nothing is worth nothing. `init` leaves drafts with empty sections, and the gate only
+> warns about one, so the page is where the empty yes is stopped.
+
+Every bullet below is binding.
+- A draft whose Description has no clause, or whose Cases hold no case, has a reason not to be
+  confirmed. So has one that still holds the scaffold's unwritten lines.
+- The page treats that reason as it treats the gate's: it lists it, turns the confirm button off
+  and writes nothing.
+- The page says it in plain words: that there is no rule yet, or no case yet.
+- `lint_exempt: [empty-section]` takes the reason away. The gate itself still only warns.
+
+## Cases
+CASE-1 - nothing written
+  Given  a draft with code and with both sections empty
+  When   the reasons are worked out
+  Then   there is one for the rules and one for the cases, and with `lint_exempt` there is none
+
+CASE-2 - in plain words
+  Given  a page that holds the engine's reason for an empty Cases section
+  When   the draft is shown
+  Then   it says that it has no case yet, and names no section
+
+---
+id: REQ-REVIEWUI-1207
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# An open question is shown before the yes
+
+## Description
+> The questions have a list of their own, so a reader could confirm a rule without learning that
+> somebody asked about that very rule.
+
+Every bullet below is binding.
+- A draft that waits for a yes shows its open questions next to the confirm button, both in the
+  inbox and on the requirement's own page. Choosing one opens it to be answered.
+- An open question does not turn the button off.
+- A question answered during the visit is no longer shown there.
+
+## Cases
+CASE-1 - a draft with an open question
+  Given  a draft with one open question
+  When   its inbox card and its own page are shown
+  Then   both show the question, and the confirm button works
+
+CASE-2 - a draft with none
+  Given  a draft with no open question, or with one answered in this visit
+  When   it is shown
+  Then   nothing is said about questions

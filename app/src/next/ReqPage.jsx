@@ -7,7 +7,7 @@ import { EVIDENCE } from "../lib/data.js";
 import { clarifyQuestions } from "../lib/tree.js";
 import { Icon } from "../lib/icons.jsx";
 import { Command } from "./Command.jsx";
-import { Back, Prose, Stops, Title, useWords } from "./text.jsx";
+import { Asked, Back, Prose, Stops, Title, useWords } from "./text.jsx";
 import { stopsOf } from "./confirmFile.js";
 import { Changes, ChangeLines, Dates, testLabel } from "./Changes.jsx";
 import {
@@ -198,7 +198,7 @@ function Around({ r, family }) {
   );
 }
 
-export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy }) {
+export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy, asks, toAsk }) {
   const { t, count, day } = useWords();
   const [asked, setAsked] = useState(false);
   const family = familyOf(r);
@@ -234,6 +234,7 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy }) 
         </div>
       </section>}
       {item && !mine && <Stops id={r.id} />}
+      {item && !mine && <Asked asks={asks} toAsk={toAsk} />}
       {inFile && <section className="nx-review is-ok">
         <p>{t("You confirmed it, and its file says so. Run sync, so the map shows it.")}</p>
         <button type="button" className="nx-btn" onClick={() => takeBack(r.id)}>

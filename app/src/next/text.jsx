@@ -7,6 +7,7 @@ import { useI18n, dateLocale } from "../lib/i18n.jsx";
 import { Command } from "./Command.jsx";
 import { needsFolder, ownFolder, stopsOf } from "./confirmFile.js";
 import { tokens } from "./diff.js";
+import { readQuestion } from "./questions.js";
 import { WORDS } from "./strings.js";
 import { Icon } from "../lib/icons.jsx";
 
@@ -32,9 +33,28 @@ export function Stops({ id }) {
   return (
     <div className="nx-box nx-todo">
       <div className="nx-line"><b className="nx-text">
-        {t("It cannot be confirmed yet. The gate would refuse it:")}</b></div>
+        {t("It cannot be confirmed yet:")}</b></div>
       {why.map((x) => <div className="nx-line" key={x}>
         <span className="nx-text"><Prose text={t(x)} /></span></div>)}
+    </div>
+  );
+}
+
+/** The questions about a draft that nobody has answered, before the yes: an answer
+ * can change what is being confirmed. They do not turn the button off.
+ * implements: REQ-REVIEWUI-1207 */
+export function Asked({ asks, toAsk }) {
+  const { t } = useI18n();
+  if (!asks.length) return null;
+  return (
+    <div className="nx-box nx-asked">
+      <div className="nx-line"><span className="nx-text">
+        <b>{t(asks.length === 1 ? "One question about it is still open." : "{n} questions about it are still open.",
+          { n: asks.length })}</b>{" "}
+        {t("The answer can change its rules, so answer first if you can.")}</span></div>
+      {asks.map((i) => <button type="button" className="nx-row" key={i.key} onClick={() => toAsk(i.key)}>
+        <span className="nx-row-t"><Prose text={readQuestion(i.q).text} links={false} /></span>
+        <span className="nx-row-m">{t("Answer")}</span></button>)}
     </div>
   );
 }

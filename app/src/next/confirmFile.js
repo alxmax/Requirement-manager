@@ -33,9 +33,16 @@ const writes = () => served() || canWrite();
 export const canAnswer = (item) => writes() && item.lines.length > 0;
 export const canConfirm = (id) => writes() && !!(EVIDENCE[id] || {}).hash;
 
-/** Why the gate would refuse `id` once confirmed; the engine worked it out.
- * implements: REQ-REVIEWUI-1204 */
-export const stopsOf = (id) => (EVIDENCE[id] || {}).stops || [];
+/* What the engine says about an empty part, for somebody who reads no markdown. */
+const PLAIN = {
+  "'## Description' section present but has no clauses": "It has no rule yet.",
+  "'## Cases' section present but has no criteria": "It has no case yet.",
+};
+
+/** Why `id` cannot be confirmed yet; the engine worked it out.
+ * implements: REQ-REVIEWUI-1204
+ * implements: REQ-REVIEWUI-1206 */
+export const stopsOf = (id) => ((EVIDENCE[id] || {}).stops || []).map((x) => PLAIN[x] || x);
 
 /** Why nothing can be written for `id`, as the tray shows it. `cmd` where
  * opening the page through the engine is the way out. */

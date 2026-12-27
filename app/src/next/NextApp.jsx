@@ -257,6 +257,11 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const list = only ? items.filter((i) => i.g === only) : items;
   const waits = (i) => !done.includes(i.key);
   const cur = (list.find((i) => i.key === sel && waits(i)) || list.find(waits) || {}).key;
+  const asksOf = (id) => items.filter((i) => i.q && i.id === id && waits(i));
+  const toAsk = (key) => {
+    setSel(key); setDetail(true); window.scrollTo(0, 0);
+    if (!LISTS[view] || (only && only !== "ask")) go("ask");
+  };
   const move = (v) => { setMenu(false); setQ(""); setDetail(false); go(v); };
   const field = (focus) => <SearchField q={q} setQ={setQ} focus={focus}
     first={() => { const h = find(q)[0]; if (h) open(h.r.id); }} />;
@@ -274,11 +279,12 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
         {!searching && LISTS[view] && <Inbox key={view} items={list} done={done} written={written} sel={cur}
           title={only ? LISTS[view].name : null} g={only}
           detail={detail} setDetail={setDetail} pick={pick} agree={agree} answer={answer} open={open}
+          asksOf={asksOf} toAsk={toAsk}
           later={() => { setSel(after(cur, done)); window.scrollTo(0, 0); }} />}
         {!searching && view === "all" && <AllView open={open} mine={mine} />}
         {!searching && r && <ReqPage key={r.id} r={r} item={draftOf(r.id)} mine={mine(r)}
           inFile={!!draftOf(r.id) && written.includes(draftOf(r.id).key)} takeBack={takeBack}
-          back={back} copy={copy} agree={() => agree(draftOf(r.id).key)} />}
+          back={back} copy={copy} asks={asksOf(r.id)} toAsk={toAsk} agree={() => agree(draftOf(r.id).key)} />}
         {!searching && view === "req" && !r && <main className="nx-page">
           <Back go={() => go("inbox")} />
           <p className="nx-sub">{t("No requirement has the id {id} in this map.",

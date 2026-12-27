@@ -1,6 +1,6 @@
 ---
-engine: 2026-12-27.12
-nodes: 435
+engine: 2026-12-27.13
+nodes: 437
 edges: 139
 design pass-rate: 91% (162/179 source files without a design candidate)
 ---
@@ -337,6 +337,8 @@ graph LR
     REQ_REVIEWUI_1198["The page sends an answer into the file<br><small>REQ-REVIEWUI-1198</small>"]
     REQ_REVIEWUI_1203["The command is whole<br><small>REQ-REVIEWUI-1203</small>"]
     REQ_REVIEWUI_1204["A draft the gate would refuse cannot be confirmed<br><small>REQ-REVIEWUI-1204</small>"]
+    REQ_REVIEWUI_1206["An empty draft cannot be confirmed<br><small>REQ-REVIEWUI-1206</small>"]
+    REQ_REVIEWUI_1207["An open question is shown before the yes<br><small>REQ-REVIEWUI-1207</small>"]
     REQ_ROADMAP_907["A behind roadmap and an unversioned heading, both read-only<br><small>REQ-ROADMAP-907</small>"]
     REQ_ROADMAP_983["The roadmap can also be ahead of the requirements<br><small>REQ-ROADMAP-983</small>"]
     REQ_ROADMAP_998["ROADMAP.md: the horizon plan, and the two claims in it that can be checked<br><small>REQ-ROADMAP-998</small>"]
@@ -712,8 +714,8 @@ graph LR
   ARCH_EVIDENCE_081["The page can carry the code and the tests behind each requirement<br><small>ARCH-EVIDENCE-081</small>"]
   f_plugin_full_scripts_test_reqmap_evidence_py_1["plugin-full/scripts/test_reqmap_evidence.py:1"]
   ARCH_EVIDENCE_081 -->|tested-by| f_plugin_full_scripts_test_reqmap_evidence_py_1
-  f_plugin_full_scripts_reqmap_engine_evidence_py_186["plugin-full/scripts/reqmap_engine/evidence.py:186"]
-  ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_evidence_py_186
+  f_plugin_full_scripts_reqmap_engine_evidence_py_187["plugin-full/scripts/reqmap_engine/evidence.py:187"]
+  ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_evidence_py_187
   f_plugin_full_scripts_reqmap_engine_mapcmd_py_50["plugin-full/scripts/reqmap_engine/mapcmd.py:50"]
   ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_50
   ARCH_EXTRACT_008["Legacy extraction<br><small>ARCH-EXTRACT-008</small>"]
@@ -1362,7 +1364,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>76 caps</small>"]
-  a_REQ["REQ<br><small>349 caps</small>"]
+  a_REQ["REQ<br><small>351 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1379,9 +1381,13 @@ graph LR
   subgraph sg_REQ["REQ"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
     REQ_REVIEWUI_1198["The page sends an answer into the file<br><small>REQ-REVIEWUI-1198</small><br>untested"]
+    REQ_REVIEWUI_1206["An empty draft cannot be confirmed<br><small>REQ-REVIEWUI-1206</small><br>unreviewed"]
+    REQ_REVIEWUI_1207["An open question is shown before the yes<br><small>REQ-REVIEWUI-1207</small><br>unreviewed"]
   end
   style REQ_RETIRE_1130 fill:#fff9c4,stroke:#aa0,color:#550
   style REQ_REVIEWUI_1198 fill:#fff9c4,stroke:#aa0,color:#550
+  style REQ_REVIEWUI_1206 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_REVIEWUI_1207 fill:#fff3cd,stroke:#a66,color:#630
 ```
 
 ### Risk Table
@@ -1390,3 +1396,5 @@ graph LR
 | --- | --- | --- | --- | --- | --- |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
 | REQ-REVIEWUI-1198 | confirmed | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
+| REQ-REVIEWUI-1206 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-REVIEWUI-1207 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

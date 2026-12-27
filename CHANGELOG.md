@@ -13,6 +13,16 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.4.3` — 2026-12-27
+
+**A yes on the review page says something: an empty draft cannot get one, and an open question is shown before it.**
+
+- **An empty draft cannot be confirmed on the page.** `init` leaves drafts with empty sections, and the page took a yes to them; `gate` only warned. The page now says that there is no rule yet, or no case yet, and the confirm button is off. `gate` is unchanged (REQ-REVIEWUI-1206).
+- **A draft's open questions stand beside the confirm button.** They were only in the Questions list, so a rule could be confirmed without learning that somebody had asked about it. One click opens the question. The button still works (REQ-REVIEWUI-1207).
+- The page says "It cannot be confirmed yet" without naming the gate, since not every reason is the gate's.
+- ADR-0113 and ADR-0114 are accepted.
+- Engine `2026-12-27.13`.
+
 ## plugin `v9.4.2` — 2026-12-27
 
 **The review page no longer lets you confirm a requirement that the gate would then refuse.**

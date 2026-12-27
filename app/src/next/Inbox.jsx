@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { HEALTH, REQUIREMENTS, GENERATED_AT } from "../lib/data.js";
 import { Command } from "./Command.jsx";
-import { Back, FolderNote, Prose, Stops, Title, useWords } from "./text.jsx";
+import { Asked, Back, FolderNote, Prose, Stops, Title, useWords } from "./text.jsx";
 import { AskCard } from "./AskCard.jsx";
 import { Changes, Dates } from "./Changes.jsx";
 import { canConfirm, stopsOf } from "./confirmFile.js";
@@ -61,7 +61,7 @@ function Group({ title, sub, items, sel, done, written, pick }) {
 function DraftBody({ item, v, at }) {
   const { t, day } = useWords();
   if (!v) {
-    return (
+    return item.r.contract.length > 0 && (
       <>
         <h3 className="nx-h3">{t("What you would be confirming")}</h3>
         <div className="nx-box">
@@ -100,7 +100,7 @@ function LooseBody({ item }) {
   );
 }
 
-function Card({ item, open, agree, later, back }) {
+function Card({ item, asks, toAsk, open, agree, later, back }) {
   const { t } = useWords();
   const r = item.r, draft = item.g === "edited" || item.g === "fresh";
   const versions = item.g === "edited" ? versionsOf(item.id) : [];
@@ -116,6 +116,7 @@ function Card({ item, open, agree, later, back }) {
       {r && r.intent && <p className="nx-why"><Prose text={r.intent} /></p>}
       {draft ? <DraftBody item={item} v={versions[at]} at={at} /> : <LooseBody item={item} />}
       {draft && <Stops id={item.id} />}
+      {draft && <Asked asks={asks} toAsk={toAsk} />}
       <div className="nx-actions">
         <button type="button" className="nx-btn nx-primary" onClick={agree}
           disabled={draft && stopsOf(item.id).length > 0}>
@@ -129,7 +130,7 @@ function Card({ item, open, agree, later, back }) {
   );
 }
 
-export function Inbox({ title: name, g: only, items, done, written, sel, detail, setDetail, pick, agree, answer, later, open }) {
+export function Inbox({ title: name, g: only, items, done, written, sel, detail, setDetail, pick, agree, answer, later, open, asksOf, toAsk }) {
   const { t, count, day } = useWords();
   const left = items.filter((i) => !done.includes(i.key)).length;
   const now = items.find((i) => i.key === sel && !done.includes(i.key));
@@ -174,7 +175,7 @@ export function Inbox({ title: name, g: only, items, done, written, sel, detail,
           ? <AskCard key={now.key} item={now} open={open} later={later}
               send={(text) => answer(now, text)} back={() => setDetail(false)} />
           : now
-          ? <Card key={now.key} item={now} open={open} agree={() => agree(now.key)}
+          ? <Card key={now.key} item={now} asks={asksOf(now.id)} toAsk={toAsk} open={open} agree={() => agree(now.key)}
               later={later} back={() => setDetail(false)} />
           : <article className="nx-card nx-card-main nx-empty">
               <h2 className="nx-h2">{t("Nothing else needs you")}</h2>

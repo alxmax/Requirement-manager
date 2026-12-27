@@ -145,6 +145,8 @@
 .nx-del { color: var(--status-error); background: var(--status-error-bg); text-decoration: line-through; border-radius: 3px; }
 .nx-ins { background: var(--cov-tested-bg); text-decoration: none; border-radius: 3px; }
 .nx-todo { background: var(--status-drift-bg); border-color: transparent; }
+.nx-asked .nx-row { border-top: 1px solid var(--border-soft); }
+.nx-asked .nx-row-m { color: var(--accent-hov); }
 .nx-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
 .nx-card-top + .nx-h2 { margin-top: -4px; }
 .nx-dates { position: relative; display: flex; align-items: center; gap: 8px; font-size: 14px; }

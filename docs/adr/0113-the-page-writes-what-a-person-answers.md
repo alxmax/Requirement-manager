@@ -1,7 +1,7 @@
 # ADR-0113 — The page writes what a person answers
 
-- **Status:** Proposed
-- **Decided:** 2026-12-26 (prototype branch, awaiting the maintainer)
+- **Status:** Accepted.
+- **Decided:** 2026-12-27, by the maintainer's decision.
 - **Evidence:** the maintainer's trial of the review page on one of his own repositories: 26 open
   questions in 21 requirements, 11 of them with lettered options in running text;
   [ADR-0058](0058-an-answered-question-is-closed-where-it-stands.md)

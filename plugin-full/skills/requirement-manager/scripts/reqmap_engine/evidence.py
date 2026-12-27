@@ -171,7 +171,7 @@ def text_hash(body):  # implements: REQ-EVIDENCE-1189
 
 
 def gate_stops(rid, r, coded):  # implements: REQ-REVIEWUI-1204
-    """Why `gate --full` would refuse the draft `r` once it is confirmed."""
+    """Why the draft `r` cannot be confirmed: the gate would refuse it, or it is empty."""
     meta = r.get("meta") or {}
     if meta.get("status") != "draft":
         return []
@@ -179,7 +179,8 @@ def gate_stops(rid, r, coded):  # implements: REQ-REVIEWUI-1204
     said = lint_requirement(rid, dict(r, meta=dict(meta, status="confirmed")))
     return ([] if free else ["No code points to it."]) + [
         f["detail"] for f in said
-        if f["severity"] == "error" or f["check"] in LINT_STRICT_PROMOTE]
+        if f["severity"] == "error" or f["check"] in LINT_STRICT_PROMOTE
+        or f["check"] == "empty-section"]    # implements: REQ-REVIEWUI-1206
 
 
 def evidence_block(code_root, reqs, members, ac_cover, source=True):

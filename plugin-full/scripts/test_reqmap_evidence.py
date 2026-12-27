@@ -154,6 +154,21 @@ class WhatTheGateWouldRefuse(unittest.TestCase):  # tested-by: REQ-REVIEWUI-1204
         self.assertEqual(gate_stops(
             RID, self._req(8, lint_exempt=["ac-count-high"]), [("a.py", 1)]), [])
 
+    def test_an_empty_draft(self):  # tested-by: REQ-REVIEWUI-1206 @unit
+        # verifies: REQ-REVIEWUI-1206#CASE-1
+        r = self._req(0)
+        r["body"] = r["body"].replace("- `pay` charges once.\n", "")
+        why = gate_stops(RID, r, [("a.py", 1)])
+        self.assertEqual(why, ["'## Description' section present but has no clauses",
+                               "'## Cases' section present but has no criteria"])
+        page = os.path.join(os.path.dirname(ENGINE), "..", "..", "app", "src", "next", "confirmFile.js")
+        if os.path.exists(page):         # the page has plain words for exactly these texts
+            with open(page, encoding="utf-8") as f:
+                words = f.read()
+            self.assertTrue(all('"{}":'.format(x) in words for x in why))
+        r["meta"]["lint_exempt"] = ["empty-section"]
+        self.assertEqual(gate_stops(RID, r, [("a.py", 1)]), [])
+
     def test_the_page_is_told(self):  # tested-by: REQ-REVIEWUI-1204
         with tempfile.TemporaryDirectory() as d:
             r = dict(self._req(3), path=os.path.join(d, "X.md"))
