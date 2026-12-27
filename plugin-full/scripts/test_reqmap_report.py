@@ -3528,6 +3528,15 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
 
     def test_config_file_is_read_fail_open(self):  # verifies: REQ-CONFIG-949#CASE-4
         with tempfile.TemporaryDirectory() as d:
+    def test_a_column_map_of_the_wrong_type_is_skipped(self):
+        # tested-by: REQ-CONFIG-949 @unit
+        for bad in (5, None, [1]):
+            said = []
+            got = R.config._coerce("BUG_COLUMNS", {}, {"id": bad, "title": ["Titel"]},
+                                    said.append)
+            self.assertEqual({"title": ("Titel",)}, got)
+            self.assertIn("ignoring BUG_COLUMNS['id']", said[0])
+
             self.assertEqual(R.load_config(d), {})
             _write(os.path.join(d, "_config.json"), "{ not json")
             self.assertEqual(R.load_config(d), {})

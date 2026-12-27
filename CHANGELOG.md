@@ -24,7 +24,10 @@
 - **An open question that starts with "None of" or "Nonexistent" is listed and counted.** It was taken for the `None — ...` placeholder. A `_findings_triage.json` in another encoding no longer stops `sync`.
 - An ignored `parser.c` no longer hides `parser.cpp` from the untagged list and the coverage ratio.
 - Requirement sources: an HTML table row over several lines is one requirement, a commented-out one is not read, `**/*Test.cpp` also finds a file at the top, a source is never listed as untagged, and a wrong field map is reported instead of raising.
-- Engine `2026-12-27.5`.
+- **A closed bug's number is not given again**: `sync --bug` stops when the register cannot be read, and the page reads an indented table. `--duplicate-of` works in a module whose name has a space.
+- A `BUG_SKIP_SECTIONS` that does not compile, or a `BUG_COLUMNS` of the wrong type, no longer ends in a traceback.
+- `clarify --decompose` writes clause 1 when only clause 12 was split before.
+- Engine `2026-12-27.6`.
 
 ## plugin `v9.4.0` — 2026-12-27
 

@@ -73,7 +73,7 @@ parent is yours to do.
 """
 
 
-_LABEL_WITH_TAIL_RE = re.compile(r"\*\*([^*]+)\*\*\s+\S")
+_LABEL_WITH_TAIL_RE = re.compile(r"\*\*([^*]+)\*\*(?:\s+\S|:|$)")
 
 
 def _group_label(raw):  # implements: REQ-DECOMPOSE-994

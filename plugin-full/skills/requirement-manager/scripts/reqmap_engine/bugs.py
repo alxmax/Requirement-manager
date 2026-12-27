@@ -204,7 +204,8 @@ def _bug_paths(root, reqs_dir, problems):
                                  recursive=True))
         if not found:
             problems.append("BUG_SOURCES: {!r} matches no file".format(pattern))
-        paths += [p for p in map(os.path.abspath, found) if p not in paths]
+        paths += [p for p in map(os.path.abspath, found)
+                  if p not in paths and not os.path.isdir(p)]
     return [p for p in paths if p != register]
 
 
@@ -216,6 +217,15 @@ def _skip_pattern(problems):  # implements: REQ-BUGS-1148
         return re.compile(cfg.BUG_SKIP_SECTIONS) if cfg.BUG_SKIP_SECTIONS else None
     except re.error as exc:
         problems.append("BUG_SKIP_SECTIONS: {}".format(exc))
+        return None
+
+
+def _compiled(pattern):
+    # implements: REQ-BUGS-1126
+    """`pattern` compiled, or None: a bad one skips nothing, as in the reader."""
+    try:
+        return re.compile(pattern) if pattern else None
+    except re.error:
         return None
 
 
@@ -348,7 +358,7 @@ def append_bug(text, bug, floor=0, fmt=None):
         ref_numbers(text, fmt.get("columns")) + [floor]))
     values = dict(bug, id=ref)
     lines = text.rstrip("\n").split("\n")
-    skip = re.compile(fmt["skip"]) if fmt.get("skip") else None
+    skip = _compiled(fmt.get("skip"))
     tables = _tables(lines, fmt.get("columns"), skip)
     digit = (_PRIO_RE.search(bug.get("prio") or "") or [""] * 2)[1]
     table = next((t for t in tables if digit and digit in t[3]),
@@ -394,7 +404,8 @@ def _folder_files(folder):
         return []
     files = []
     for name in sorted(os.listdir(folder)):
-        if name.endswith(".md") and name != register_name():
+        if (name.endswith(".md") and name[0] != "."
+                and name != register_name()):
             with open(os.path.join(folder, name), encoding="utf-8-sig") as f:
                 files.append((name, f.read()))
     return files
@@ -445,8 +456,10 @@ def cmd_bug_add(reqs_dir, title, a):  # implements: REQ-BUGS-1149
         print("sync --bug: --date is YYYY-MM-DD, not {!r}".format(a.date))
         return 2
     folder = os.path.join(reqs_dir, cfg.BUGS_DIR)
+    from .bugclose import _read, _register_path, highest_closed
     try:
         files = _folder_files(folder)
+        _read(_register_path(reqs_dir))
     except (OSError, UnicodeDecodeError) as exc:
         print("sync --bug: a file in {} cannot be read: {}".format(folder, exc))
         return 2
@@ -470,7 +483,6 @@ def cmd_bug_add(reqs_dir, title, a):  # implements: REQ-BUGS-1149
         for b in (_lookalikes(body, title, a.where) if other != name else ()):
             print("sync --bug: warning: {} {} may be the same bug: {}".format(
                 other, b["ref"], b["title"]))
-    from .bugclose import highest_closed
     text, ref = append_bug(text, {
         "module": a.module, "title": title, "prio": prio, "date": date,
         "where": a.where, "why": a.why, "source": a.source},

@@ -364,6 +364,16 @@ class FixUnlistedOrDuplicate(unittest.TestCase):
         self.assertEqual({"Billing:B1": ["Billing:B2"]},
                          C.duplicates_of(os.path.join(d, "requirements")))
 
+    def test_a_duplicate_in_a_module_with_a_space(self):
+        # verifies: REQ-BUGS-1156#CASE-3
+        d = _gitrepo(self)
+        folder = os.path.join(d, "requirements", "bugs")
+        os.rename(os.path.join(folder, "Billing.md"), os.path.join(folder, "Pay API.md"))
+        self.assertEqual(0, _run(d, "sync", "--fix", "Pay API:B2",
+                                 "--duplicate-of", "Pay API:B1").returncode)
+        self.assertEqual({"Pay API:B1": ["Pay API:B2"]},
+                         C.duplicates_of(os.path.join(d, "requirements")))
+
     def test_refusals_write_nothing(self):
         # verifies: REQ-BUGS-1156#CASE-5
         d = _gitrepo(self)
@@ -392,6 +402,20 @@ class FixByCommit(unittest.TestCase):  # tested-by: REQ-BUGS-1128 @integration
         self.assertEqual(("Billing:B1", sha, date),
                          (row["id"], row["commit"], row["fixed"]))
         self.assertEqual(["Billing:B2"], _listed(d))
+
+    def test_a_trailer_leaves_a_declared_source_alone(self):
+        # tested-by: REQ-BUGS-1128 @integration
+        d = _gitrepo(self)
+        _write(os.path.join(d, "requirements", "_config.json"),
+               json.dumps({"BUG_SOURCES": ["notes/*.md"]}))
+        src = os.path.join(d, "notes", "Stock.md")
+        _write(src, "# Bugs — Stock\n\n| ID | Bug | Priority |\n|---|---|---|\n"
+                    "| B1 | Lost | P1 |\n")
+        before = _bytes(src)
+        self.assertIn("Lost", _run(d, "ask", "--bugs").stdout)
+        _commit(d, "Fix\n\nFixes-bug: Stock:B1\n")
+        _run(d, "sync")
+        self.assertEqual(before, _bytes(src))
 
     def test_a_second_sync_changes_nothing(self):
         # verifies: REQ-BUGS-1128#CASE-2
@@ -546,6 +570,34 @@ class Safety(unittest.TestCase):  # tested-by: REQ-BUGS-1126 @integration
             self.assertIn("register", done.stdout)
             self.assertEqual(before, _bytes(path))
             self.assertEqual([name], os.listdir(os.path.dirname(path)))
+
+    def test_a_bug_is_not_numbered_past_an_unreadable_register(self):
+        # tested-by: REQ-BUGS-1126 @integration
+        d = _repo(self)
+        path = _bug_file(d, "pay.md", "# Bugs — pay\n")
+        with open(os.path.join(os.path.dirname(path), "_fixed.md"), "wb") as f:
+            f.write(b"# Fixed\n\xff\n")
+        before = _bytes(path)
+        done = _run(d, "sync", "--bug", "Boom", "--module", "pay")
+        self.assertEqual(2, done.returncode, done.stdout + done.stderr)
+        self.assertEqual(before, _bytes(path))
+
+    def test_a_skip_pattern_that_does_not_compile_skips_nothing(self):
+        # tested-by: REQ-BUGS-1148 @integration
+        d = _repo(self)
+        _write(os.path.join(d, "requirements", "_config.json"),
+               json.dumps({"BUG_SKIP_SECTIONS": "("}))
+        done = _run(d, "sync", "--bug", "Boom", "--module", "pay")
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+
+    def test_a_dotfile_is_not_a_module(self):
+        # tested-by: REQ-BUGS-1126 @integration
+        d = _repo(self)
+        old = _bug_file(d, ".old.md", "# Bugs — Core\n")
+        before = _bytes(old)
+        self.assertEqual(0, _run(d, "sync", "--bug", "Boom", "--module", "Core").returncode)
+        self.assertEqual(before, _bytes(old))
+        self.assertIn("Boom", _run(d, "ask", "--bugs").stdout)
 
     def test_an_unlisted_file_is_never_overwritten(self):
         # verifies: REQ-BUGS-1126#CASE-7

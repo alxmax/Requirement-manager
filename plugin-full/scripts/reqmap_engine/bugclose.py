@@ -19,7 +19,7 @@ _KEYS = ("id", "title", "module", "prio", "date", "fixed", "version", "commit",
          "note")
 NOT_A_BUG = "not a bug"
 DUPLICATE = "duplicate"
-_DUP_RE = re.compile(r"duplicate of (\S+)")
+_DUP_RE = re.compile(r"duplicate of (.+?)(?: — |$)")
 _NOTHING = "—"
 _ID_RE = re.compile(r"(.+)[:\s]\s*(\S+)")
 
@@ -193,7 +193,7 @@ def duplicates_of(reqs_dir):
     for row in fixed_rows(reqs_dir):
         m = _DUP_RE.search(row["note"] or "")
         if row["version"] == DUPLICATE and m:
-            out.setdefault(bug_id(m.group(1)), []).append(bug_id(row["id"]))
+            out.setdefault(m.group(1), []).append(row["id"])
     return out
 
 
@@ -269,7 +269,7 @@ def _duplicate_meta(known, wanted, a):
     # implements: REQ-BUGS-1156
     """(meta, None) closing `wanted` as a duplicate of `--duplicate-of`, or
     (None, why) when that names none of the `known` ids, open or closed."""
-    kept = bug_id(a.duplicate_of)
+    kept = _known_id(a.duplicate_of, known)
     if not kept or kept == wanted or kept not in known:
         return None, "--duplicate-of {!r} names no other known bug".format(
             a.duplicate_of)

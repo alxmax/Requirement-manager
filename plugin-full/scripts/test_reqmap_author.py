@@ -2083,6 +2083,12 @@ class Decompose(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # tested-b
         self._lint(decompose=True, reqs_dir=self.reqs_dir)
         self.assertEqual(open(self.parent, "rb").read(), before)
 
+    def test_clause_12_does_not_stand_for_clause_1(self):
+        # tested-by: REQ-DECOMPOSE-839 @unit
+        _write(os.path.join(self.reqs_dir, "X.md"), "<!-- decomposed-from: REQ-A-001#12 -->\n")
+        self.assertTrue(R.decompose._already_decomposed(self.reqs_dir, "REQ-A-001", 12))
+        self.assertFalse(R.decompose._already_decomposed(self.reqs_dir, "REQ-A-001", 1))
+
     def test_the_draft_records_that_the_split_was_by_word_count(self):  # verifies: ARCH-DECOMPOSE-050#CASE-4  # verifies: REQ-DECOMPOSE-839#CASE-2  # verifies: REQ-DECOMPOSE-839#CASE-3
         _, out = self._lint(decompose=True, reqs_dir=self.reqs_dir)
         text = open(os.path.join(self.reqs_dir, self._created()[0]), encoding="utf-8").read()
