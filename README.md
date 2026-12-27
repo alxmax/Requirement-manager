@@ -116,11 +116,10 @@ the plain `- run:` alternative: [docs/integrations.md](docs/integrations.md).
 
 [![How an audit runs in Requirement Manager](docs/requirement-manager-audit-engine.png)](docs/requirement-manager-audit-engine.png)
 
-The engine reads, links and checks a component, plans the audit and writes the report: a Python
-script, offline, no AI tokens. Copilot reviews each planned requirement twice; a person decides
-every finding. **▶ [Watch the walkthrough](https://alxmax.github.io/Requirement-manager/architecture.html#video)**
-· slides: [how the engine audits](docs/RequirementManager_How_The_Engine_Audits.pdf),
-[how to read the map](docs/RequirementManager_How_To_Read_The_Map.pdf)
+The engine checks the links and the tests of a component, offline and with no AI tokens. An
+assistant then reads the code next to each rule, and a person decides every finding.
+**▶ [Watch an audit, 2 minutes](https://alxmax.github.io/Requirement-manager/architecture.html#video)**
+· [all the videos](https://alxmax.github.io/Requirement-manager/#videos)
 
 ## Read more
 

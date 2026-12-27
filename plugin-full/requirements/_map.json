@@ -1,6 +1,6 @@
 {
   "engine_version": "2026-12-27.18",
-  "repo": "alxmax/Requirement-manager",
+  "repo": "alxmax/requirement-manager",
   "nodes": [
     {
       "id": "ARCH-ACVERIFY-019",
@@ -1720,7 +1720,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "app/scripts/smoke/bugs.jsx:231"
+          "loc": "app/scripts/smoke/bugs.jsx:232"
         },
         {
           "role": "tested-by",
@@ -1822,7 +1822,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "app/scripts/smoke/bugs.jsx:235"
+          "loc": "app/scripts/smoke/bugs.jsx:236"
         },
         {
           "role": "tested-by",
@@ -2922,6 +2922,10 @@
         {
           "role": "tested-by",
           "loc": "app/scripts/smoke/bugs.jsx:6"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/ReqPage.jsx:175"
         },
         {
           "role": "implements",
@@ -21506,7 +21510,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "app/scripts/smoke/review.jsx:176"
+          "loc": "app/scripts/smoke/review.jsx:181"
         },
         {
           "role": "implements",
@@ -35460,7 +35464,7 @@
     },
     {
       "month": "2026-12",
-      "count": 47,
+      "count": 48,
       "first": "2026-12-03",
       "last": "2026-12-27",
       "versions": [
@@ -35510,11 +35514,20 @@
         "v9.5.1",
         "v9.6.0",
         "v9.6.1",
-        "v9.6.2"
+        "v9.6.2",
+        "v9.6.3"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.6.3",
+          "date": "2026-12-27",
+          "headline": "The review page lists a requirement's open bugs, and the site has eight new videos",
+          "body": "**The review page lists a requirement's open bugs, and the site has eight new videos.**\n\n- The review page of a requirement shows the bugs recorded against it, as `REQ-BUGS-1131` asks. They were only on the older card.\n- In an edited rule, an old and a new last word no longer run together: \"50 70\", not \"5070\".\n- The presentation page plays eight short videos: an introduction, setup, vague requirements, the review page, tracing, a pull request, MCP and an audit. The new audit video replaces the one recorded with version 8; its slides stay linked from the architecture page.\n- No engine change.",
+          "first_commit": "2026-12-27",
+          "last_commit": "2026-12-27"
+        },
         {
           "version": "v9.6.2",
           "date": "2026-12-27",
@@ -36228,7 +36241,7 @@
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/ReqPage.jsx",
-        "line": 202,
+        "line": 222,
         "name": "ReqPage",
         "detail": "`ReqPage` takes 10 parameters (over 7)"
       },

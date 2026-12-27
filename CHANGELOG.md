@@ -13,6 +13,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.6.3` — 2026-12-27
+
+**The review page lists a requirement's open bugs, and the site has eight new videos.**
+
+- The review page of a requirement shows the bugs recorded against it, as `REQ-BUGS-1131` asks. They were only on the older card.
+- In an edited rule, an old and a new last word no longer run together: "50 70", not "5070".
+- The presentation page plays eight short videos: an introduction, setup, vague requirements, the review page, tracing, a pull request, MCP and an audit. The new audit video replaces the one recorded with version 8; its slides stay linked from the architecture page.
+- No engine change.
+
 ## plugin `v9.6.2` — 2026-12-27
 
 **The page is told why the engine refused a request, instead of losing the connection.**

@@ -22,6 +22,7 @@ import {
 import {
   fixedIn, fixedSince, isFix, medianDays, openPeak, pageOf, spreadLabels, weekly,
 } from "../../src/lib/bugStats.js";
+import NextApp from "../../src/next/NextApp.jsx";
 import { ProblemsView } from "../../src/views/ProblemsView.jsx";
 import {
   BugForm, BugHistory, BugReport, BugsPanel, moduleChoices,
@@ -392,6 +393,16 @@ export async function bugFileChecks() {
   adoptMapExport({ bugs: [] });
   const none = renderToString(
     <I18nProvider initialLocale="en">{specOf(id)}</I18nProvider>);
+  // the review page is the first page a reader opens
+  const review = (locale) => renderToString(<I18nProvider initialLocale={locale}>
+    <NextApp initialRoute={{ view: "req", id }} /></I18nProvider>);
+  const clean = review("en");
+  adoptMapExport({ bugs: [other, named] });
+  const page = review("en"), pagina = review("ro");
+  adoptMapExport({ bugs: [] });
+  test("bugs: the review page of a requirement lists them too",
+    page.includes("Open bugs") && page.includes("Core:B9") && page.includes("core.py:9")
+      && !page.includes("Core:B8") && pagina.includes("Buguri deschise") && !clean.includes("Open bugs"));
   test("bugs: a requirement's document lists the open bugs that name it",
     en.includes("Open bugs") && en.includes("Core:B9") && en.includes("core.py:9")
       && !en.includes("Core:B8") && ro.includes("Buguri deschise")

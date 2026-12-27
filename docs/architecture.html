@@ -478,38 +478,42 @@ footer a:hover{color:var(--fg)}
 <!-- VIDEO -->
 <section id="video">
   <div class="wrap">
-    <div class="kicker">The presentations</div>
-    <h2>Two walkthroughs, in order</h2>
+    <div class="kicker">The videos</div>
+    <h2>Three to start with</h2>
     <p class="intro">
-      Start with the first: what Requirement Manager finds in a repository with GitHub Copilot.
-      The second goes deeper into one audit, start to end.
+      What the tool is for, what an audit adds, and what it finds in a repository with GitHub
+      Copilot. <a href="./index.html#videos">All nine videos →</a>
     </p>
 
-    <h3>1 · Checking a repository with GitHub Copilot</h3>
-    <p class="intro" style="margin-bottom:20px">The problems it finds, and who finds each one.</p>
-    <video controls preload="metadata" playsinline controlsList="nodownload" disablePictureInPicture
+    <h3>1 · What Requirement Manager does</h3>
+    <p class="intro" style="margin-bottom:20px">A rule changes, the code does not, and the tests still pass.</p>
+    <video controls poster="./presentation/posters/intro.webp" preload="none" playsinline controlsList="nodownload" disablePictureInPicture
       oncontextmenu="return false"
-      style="display:block;width:100%;max-width:960px;border:1px solid var(--border);border-radius:var(--r);background:#000">
-      <source src="https://github.com/alxmax/Requirement-manager/releases/download/v8.33.1/RequirementManager_Copilot_Audit_Presentation.mp4" type="video/mp4">
+      style="display:block;width:100%;max-width:960px;aspect-ratio:16/9;border:1px solid var(--border);border-radius:var(--r);background:#000">
+      <source src="https://github.com/alxmax/Requirement-manager/releases/download/v9.6.2/RequirementManager_Intro.mp4" type="video/mp4">
     </video>
-    <p class="more"><a href="./presentation-copilot-audit.pdf" target="_blank" rel="noopener">Slides (PDF) →</a></p>
 
     <h3 style="margin-top:3rem">2 · Auditing a component</h3>
     <p class="intro" style="margin-bottom:20px">
-      Audit mode, start to end: how the engine reads a component, what GitHub Copilot reviews,
-      what a person decides, and how to read the map. No CI and no hooks: the tool only reads the
-      requirements, the code and the tests. Every screen is from a real run on a small demo repository.
-      Recorded with version 8.33: v9.0.0 removed the audit plan and its report, and an assistant
-      now reviews one requirement at a time.
+      Every link is fine and the tests pass, but the code does something else. The engine checks
+      the links, an assistant reads the code next to each rule, and a person decides.
+    </p>
+    <video controls poster="./presentation/posters/audit.webp" preload="none" playsinline controlsList="nodownload" disablePictureInPicture
+      oncontextmenu="return false"
+      style="display:block;width:100%;max-width:960px;aspect-ratio:16/9;border:1px solid var(--border);border-radius:var(--r);background:#000">
+      <source src="https://github.com/alxmax/Requirement-manager/releases/download/v9.6.2/RequirementManager_Auditing_A_Component.mp4" type="video/mp4">
+    </video>
+
+    <h3 style="margin-top:3rem">3 · Checking a repository with GitHub Copilot</h3>
+    <p class="intro" style="margin-bottom:20px">
+      The problems it finds, and who finds each one. Recorded with version 8.33.
     </p>
     <video controls preload="metadata" playsinline controlsList="nodownload" disablePictureInPicture
       oncontextmenu="return false"
-      style="display:block;width:100%;max-width:960px;border:1px solid var(--border);border-radius:var(--r);background:#000">
-      <source src="https://github.com/alxmax/Requirement-manager/releases/download/v8.33.1/RequirementManager_Audit_Mode.mp4" type="video/mp4">
+      style="display:block;width:100%;max-width:960px;aspect-ratio:16/9;border:1px solid var(--border);border-radius:var(--r);background:#000">
+      <source src="https://github.com/alxmax/Requirement-manager/releases/download/v8.33.1/RequirementManager_Copilot_Audit_Presentation.mp4" type="video/mp4">
     </video>
-    <p class="more">The slides, as PDF:
-      <a href="./RequirementManager_How_The_Engine_Audits.pdf" target="_blank" rel="noopener">How the engine works in an audit</a> ·
-      <a href="./RequirementManager_How_To_Read_The_Map.pdf" target="_blank" rel="noopener">How to read the map</a></p>
+    <p class="more"><a href="./presentation-copilot-audit.pdf" target="_blank" rel="noopener">Slides (PDF) →</a></p>
   </div>
 </section>
 
@@ -529,6 +533,9 @@ footer a:hover{color:var(--fg)}
         alt="How an audit runs in Requirement Manager: the engine reads, links and checks a component, plans the audit into _audit.json, Copilot adds findings, an engineer adds decisions, and the report counts them."
         style="display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:var(--r);background:#fff">
     </a>
+    <p class="more">The version 8 slides, as PDF:
+      <a href="./RequirementManager_How_The_Engine_Audits.pdf" target="_blank" rel="noopener">How the engine works in an audit</a> ·
+      <a href="./RequirementManager_How_To_Read_The_Map.pdf" target="_blank" rel="noopener">How to read the map</a></p>
   </div>
 </section>
 

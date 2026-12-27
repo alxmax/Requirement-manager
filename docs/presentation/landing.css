@@ -1849,6 +1849,27 @@ body.cinema {
   background: #081324dc;
   font: 0.88rem Mono;
 }
+/* A poster is a light frame of the video: the marks bring their own ground. */
+.hasPoster:after {
+  background: #0c192c1f;
+  mask-image: none;
+}
+.hasPoster .playMark {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #0c192c;
+  color: #fff;
+}
+.hasPoster .topic {
+  left: 5%;
+  bottom: 8%;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: #081324dc;
+  text-shadow: none;
+  font-size: 0.8rem;
+}
 @media (min-width: 871px) and (max-width: 970px) {
   #theatre .wrap {
     gap: 7px;

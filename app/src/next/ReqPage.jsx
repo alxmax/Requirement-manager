@@ -5,6 +5,7 @@
 import { useRef, useState } from "react";
 import { EVIDENCE } from "../lib/data.js";
 import { clarifyQuestions } from "../lib/tree.js";
+import { bugsNaming } from "../views/spec/SpecParts.jsx";
 import { Icon } from "../lib/icons.jsx";
 import { Command } from "./Command.jsx";
 import { Diagram } from "./Diagram.jsx";
@@ -170,6 +171,25 @@ function History({ r }) {
   );
 }
 
+/** The open bugs whose row names this requirement.
+ * implements: REQ-BUGS-1131 */
+function Bugs({ id }) {
+  const { t } = useWords();
+  const bugs = bugsNaming(id);
+  if (!bugs.length) return null;
+  return (
+    <section className="nx-box nx-todo">
+      <div className="nx-line"><h2 className="nx-h4">{t("Open bugs")}</h2></div>
+      {bugs.map((b) => (
+        <div className="nx-line" key={b.id}>
+          <span className="nx-tag"><b>{b.prio}</b></span>
+          <span className="nx-text">{b.title}
+            <small className="nx-bug-at">{b.id}{b.where ? " · " + b.where : ""}</small></span>
+        </div>))}
+    </section>
+  );
+}
+
 const Links = ({ title, list }) => list.length > 0 && (
   <div><h2 className="nx-h4">{title}</h2>
     {list.map((k) => <a className="nx-link" key={k.id} href={"#/req/" + k.id}>
@@ -241,6 +261,7 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy, as
         <button type="button" className="nx-btn" onClick={() => takeBack(r.id)}>
           {t("Undo the confirmation")}</button>
       </section>}
+      <Bugs id={r.id} />
       <Diagram key={r.id} r={r} />
       <div className="nx-pair">
         <div>
