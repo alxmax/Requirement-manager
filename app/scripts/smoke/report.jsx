@@ -303,6 +303,15 @@ test("report: the PDF prints every list out in full",
       filter={<span>FILTER</span>} />).includes("FILTER")
       && renderToString(<QuestionChart split={[{ prio: "medium", confirmed: 0,
         other: 0 }]} filter={<span>FILTER</span>} />).includes("FILTER"));
+  // verifies: REQ-VIEWER-1155#CASE-2
+  const filters = { present: ["P0", "P2"], bugPrios: ["P0"], qPrios: ["low"],
+    setBugPrios: noop, setQPrios: noop };
+  const paper = renderToString(<ReportBody c={c} filters={filters} full />)
+    .replace(/<!-- -->/g, "");
+  test("report: the printed copy draws the charts the page's filters keep",
+    paper.includes("0 fixed, 1 still open") && !paper.includes("2 (1 on confirmed)")
+      && paper.includes("1 (1 on confirmed)")
+      && /aria-pressed="false">P2</.test(paper));
   // verifies: REQ-VIEWER-1155#CASE-4
   test("report: the charts and their filters are translated",
     ro.includes("Întrebări deschise, pe prioritate") && ro.includes("Ridicată")

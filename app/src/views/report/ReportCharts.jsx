@@ -37,12 +37,20 @@ function Filter({ label, options, on, setOn }) {
   );
 }
 
-export function ReportCharts({ c }) {
-  const { t } = useI18n();
+/** What the two filters keep. The Report holds it, so that the printed copy
+ * of the page, mounted beside the one on screen, draws the same charts. */
+export function useChartFilters(c) {
   const present = BUG_PRIOS.filter((p) => [...c.bugs.open, ...c.bugs.fixedRows]
     .some((b) => b.prio === p));
   const [bugPrios, setBugPrios] = useState(present);
   const [qPrios, setQPrios] = useState(Q_PRIOS.map(([k]) => k));
+  return { present, bugPrios, setBugPrios, qPrios, setQPrios };
+}
+
+export function ReportCharts({ c, filters = null }) {
+  const { t } = useI18n();
+  const own = useChartFilters(c);
+  const { present, bugPrios, setBugPrios, qPrios, setQPrios } = filters || own;
   const weeks = bugWeeksOf(c.bugs.open, c.bugs.fixedRows, bugPrios);
   const split = c.questionSplit.filter((s) => qPrios.includes(s.prio));
   const anyQ = c.questionSplit.some((s) => s.confirmed + s.other);
