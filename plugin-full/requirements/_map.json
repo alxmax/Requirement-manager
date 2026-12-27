@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-27.15",
+  "engine_version": "2026-12-27.16",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -355,7 +355,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/commands.py:13"
+          "loc": "plugin-full/scripts/reqmap_engine/commands.py:21"
         }
       ],
       "test_exempt": null,
@@ -534,7 +534,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/commands.py:13"
+          "loc": "plugin-full/scripts/reqmap_engine/commands.py:21"
         }
       ],
       "test_exempt": null,
@@ -3957,15 +3957,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:302"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:295"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:441"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:434"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:449"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:442"
         },
         {
           "role": "implements",
@@ -4231,7 +4231,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:302"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:295"
         }
       ],
       "test_exempt": null,
@@ -5004,15 +5004,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:269"
-        },
-        {
-          "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/locks.py:273"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:293"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:277"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:286"
         }
       ],
       "test_exempt": null,
@@ -5349,7 +5349,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/commands.py:12"
+          "loc": "plugin-full/scripts/reqmap_engine/commands.py:20"
         },
         {
           "role": "implements",
@@ -5625,7 +5625,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/commands.py:12"
+          "loc": "plugin-full/scripts/reqmap_engine/commands.py:20"
         },
         {
           "role": "implements",
@@ -5799,7 +5799,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/commands.py:488"
+          "loc": "plugin-full/scripts/reqmap_engine/commands.py:377"
         },
         {
           "role": "implements",
@@ -8417,7 +8417,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:237"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:241"
         },
         {
           "role": "implements",
@@ -8598,19 +8598,23 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:180"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:177"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:184"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:195"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:224"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:199"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:237"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:228"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:241"
         }
       ],
       "test_exempt": null,
@@ -8724,11 +8728,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:205"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:209"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:255"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:259"
         }
       ],
       "test_exempt": null,
@@ -12268,6 +12272,10 @@
         },
         {
           "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:252"
+        },
+        {
+          "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/lintrules.py:84"
         },
         {
@@ -12508,6 +12516,10 @@
         {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:240"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/lintprose.py:252"
         },
         {
           "role": "implements",
@@ -14854,15 +14866,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:326"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:319"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:338"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:331"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:385"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:378"
         },
         {
           "role": "implements",
@@ -14940,7 +14952,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:338"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:331"
         },
         {
           "role": "implements",
@@ -14998,7 +15010,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:385"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:378"
         },
         {
           "role": "implements",
@@ -34993,7 +35005,7 @@
     },
     {
       "month": "2026-12",
-      "count": 43,
+      "count": 44,
       "first": "2026-12-03",
       "last": "2026-12-27",
       "versions": [
@@ -35039,11 +35051,20 @@
         "v9.4.1",
         "v9.4.2",
         "v9.4.3",
-        "v9.5.0"
+        "v9.5.0",
+        "v9.5.1"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.5.1",
+          "date": "2026-12-27",
+          "headline": "The engine is 122 lines shorter and does the same",
+          "body": "**The engine is 122 lines shorter and does the same.**\n\n- The command registry names the places a flag is used from once, instead of spelling each path out. Its data, `tool_definition.json` and the command table are unchanged.\n- The drift log and the open-question lock are read by one function, and the vague-word and modal-word checks share one loop.\n- Engine `2026-12-27.16`.",
+          "first_commit": "2026-12-27",
+          "last_commit": "2026-12-27"
+        },
         {
           "version": "v9.5.0",
           "date": "2026-12-27",

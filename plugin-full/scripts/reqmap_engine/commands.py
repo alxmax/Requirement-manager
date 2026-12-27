@@ -2,6 +2,14 @@
 command (data only).
 """
 
+# The places most flags are used from; `consumer` names them.
+_BUGS = "plugin-full/skills/requirement-manager/references/bugs.md"
+_DOCS = "docs/commands.md"
+_MCP = "plugin-full/scripts/reqmap_engine/mcp.py"
+_MCP_DOC = "plugin-full/skills/requirement-manager/references/mcp.md"
+_PANEL = "app/src/views/problems/BugsPanel.jsx"
+_SKILL = "plugin-full/skills/requirement-manager/SKILL.md"
+
 # ---------------------------------------------------------------------------
 # COMMANDS registry — single source of truth for the CLI command set.
 # Each entry describes one user-facing command: its summary, the positional
@@ -20,36 +28,27 @@ COMMANDS = {
             "to re-run; never clobbers an existing .reqmapignore. --plan emits "
             "the extraction plan as JSON and writes no requirement files, for "
             "looking before authoring. "
-       
         ),
         "arg": None,
         "params": [
-            {"name": "plan", "flag": "--plan",
-             "consumer": "plugin-full/skills/requirement-manager/SKILL.md",
-             "type": "bool",
+            {"name": "plan", "flag": "--plan", "consumer": _SKILL, "type": "bool",
              "help": "Emit the extraction plan as JSON instead of writing "
                      "requirement files."},
-            {"name": "wipe", "flag": "--wipe", "consumer": "none recorded",
-             "type": "bool",
+            {"name": "wipe", "flag": "--wipe", "consumer": "none recorded", "type": "bool",
              "help": "Hard-reset: delete all non-generated requirements and "
                      "strip membership tags from source files before "
                      "re-extracting."},
-            {"name": "dry_run", "flag": "--dry-run",
-             "consumer": "docs/commands.md", "type": "bool",
+            {"name": "dry_run", "flag": "--dry-run", "consumer": _DOCS, "type": "bool",
              "help": "With --wipe: list every requirement file it would "
                      "delete and every source file it would strip, then "
                      "stop. Writes nothing, scaffolding included."},
-            {"name": "do_apply", "flag": "--apply",
-             "consumer": "docs/commands.md", "type": "bool",
+            {"name": "do_apply", "flag": "--apply", "consumer": _DOCS, "type": "bool",
              "help": "With --wipe: perform the wipe. A bare --wipe "
                      "previews it and exits 1."},
-            {"name": "minimal", "flag": "--minimal", "type": "bool",
-             "consumer": "docs/commands.md",
+            {"name": "minimal", "flag": "--minimal", "type": "bool", "consumer": _DOCS,
              "help": "Skip planning, release, MCP and site scaffolding."},
             {"name": "no_site", "flag": "--no-site",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/references/site.md",
-             ],
+             "consumer": ["plugin-full/skills/requirement-manager/references/site.md"],
              "type": "bool",
              "help": "Skip the final site step (scaffolding "
                      "docs/architecture.html)."},
@@ -69,70 +68,38 @@ COMMANDS = {
         ),
         "arg": None,
         "params": [
-            {"name": "mode_audit", "flag": "--audit",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/SKILL.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
-             "type": "bool",
+            {"name": "mode_audit", "flag": "--audit", "consumer": [_SKILL, _MCP], "type": "bool",
              "help": "Print every pass that discovers a problem as one "
                      "report: the gate, corpus risk, duplicate contracts and "
                      "tag coverage. The exit code still comes from the gate "
                      "alone."},
-            {"name": "mode_risk", "flag": "--risk",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/SKILL.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
-             "type": "bool",
+            {"name": "mode_risk", "flag": "--risk", "consumer": [_SKILL, _MCP], "type": "bool",
              "help": "Print the corpus risk snapshot and the actionable "
                      "signals, most urgent first."},
-            {"name": "mode_show", "flag": "--show",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/references/mcp.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
-             "type": "str",
+            {"name": "mode_show", "flag": "--show", "consumer": [_MCP_DOC, _MCP], "type": "str",
              "help": "Print one requirement's dossier: intent, contract, "
                      "dependencies both ways, code members with file:line, "
                      "open questions and risk signals."},
-            {"name": "history", "flag": "--history",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/references/mcp.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
-             "type": "bool",
+            {"name": "history", "flag": "--history", "consumer": [_MCP_DOC, _MCP], "type": "bool",
              "help": "With --show: add the requirement's contract "
                      "revisions, read from git, newest first, each with "
                      "the clauses and cases it added and removed."},
-            {"name": "show_all", "flag": "--all",
-             "consumer": "plugin-full/scripts/reqmap_engine/mcp.py", "type": "bool",
+            {"name": "show_all", "flag": "--all", "consumer": _MCP, "type": "bool",
              "help": "With --risk: expand every bucket instead of the top "
                      "few."},
-            {"name": "untagged", "flag": "--untagged",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/references/mcp.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
+            {"name": "untagged", "flag": "--untagged", "consumer": [_MCP_DOC, _MCP],
              "type": "bool",
              "help": "With --risk: report membership-tag coverage per "
                      "directory; with --since too, the new public Python "
                      "functions no requirement names."},
-            {"name": "strict", "flag": "--strict",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/SKILL.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
-             "type": "bool",
+            {"name": "strict", "flag": "--strict", "consumer": [_SKILL, _MCP], "type": "bool",
              "help": "Promote drift and test-link integrity warnings to "
                      "errors. Useful in CI when all requirements are "
                      "confirmed."},
-            {"name": "json", "flag": "--json",
-             "consumer": "plugin-full/scripts/reqmap_engine/mcp.py", "type": "bool",
+            {"name": "json", "flag": "--json", "consumer": _MCP, "type": "bool",
              "help": "Emit structured JSON output instead of human-readable "
                      "text."},
-            {"name": "since", "flag": "--since",
-             "consumer": "plugin-full/scripts/reqmap_engine/mcp.py", "type": "str",
+            {"name": "since", "flag": "--since", "consumer": _MCP, "type": "str",
              "help": "Scope the gate to requirements whose member files "
                      "changed since this git ref (e.g. 'main', 'HEAD~1'), and "
                      "list the confirmed ones whose code changed."},
@@ -162,65 +129,41 @@ COMMANDS = {
             "these flags and names `ask`. "
         ),
         "arg": None,
-        "consumer": [
-            "plugin-full/skills/requirement-manager/SKILL.md",
-            "plugin-full/skills/requirement-quality-review/SKILL.md",
-            "plugin-full/scripts/reqmap_engine/mcp.py",
-        ],
+        "consumer": [_SKILL, "plugin-full/skills/requirement-quality-review/SKILL.md", _MCP],
         "params": [
-            {"name": "mode_search", "flag": "--search",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/references/mcp.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
+            {"name": "mode_search", "flag": "--search", "consumer": [_MCP_DOC, _MCP],
              "type": "str",
              "help": "Rank requirements by lexical relevance to a free-text "
                      "query."},
-            {"name": "mode_dupes", "flag": "--dupes",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/SKILL.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
-             "type": "bool",
+            {"name": "mode_dupes", "flag": "--dupes", "consumer": [_SKILL, _MCP], "type": "bool",
              "help": "Rank requirement pairs whose contracts overlap, most "
                      "similar first."},
             {"name": "mode_design", "flag": "--design",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/SKILL.universal.md",
-             ],
+             "consumer": ["plugin-full/skills/requirement-manager/SKILL.universal.md"],
              "type": "bool",
              "help": "Advisory design review of the code: encapsulation, "
                      "abstraction, inheritance and polymorphism candidates "
                      "plus file length and line width, grouped by pillar. "
                      "Read-only, exit 0, never the gate."},
             {"name": "mode_review", "flag": "--review",
-             "consumer": [
-                 "plugin-full/skills/requirement-quality-review/SKILL.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
+             "consumer": ["plugin-full/skills/requirement-quality-review/SKILL.md", _MCP],
              "type": "str",
              "help": "Emit the deterministic review plan as JSON: for one "
                      "requirement, or with no id for the whole corpus."},
-            {"name": "mode_bugs", "flag": "--bugs",
-             "consumer": "docs/commands.md", "type": "bool",
+            {"name": "mode_bugs", "flag": "--bugs", "consumer": _DOCS, "type": "bool",
              "help": "List the known bugs by module, highest priority first: "
                      "`requirements/bugs/*.md` and any file `BUG_SOURCES` "
                      "names. Takes --module and --prio."},
-            {"name": "module", "flag": "--module",
-             "consumer": "docs/commands.md", "type": "str",
+            {"name": "module", "flag": "--module", "consumer": _DOCS, "type": "str",
              "help": "With --bugs: only modules whose name contains this, "
                      "ignoring case, diacritics and punctuation."},
-            {"name": "prio", "flag": "--prio",
-             "consumer": "docs/commands.md", "type": "str",
+            {"name": "prio", "flag": "--prio", "consumer": _DOCS, "type": "str",
              "help": "With --bugs: only these priorities, as P1 or P0,P1."},
-            {"name": "top", "flag": "--top",
-             "consumer": "plugin-full/scripts/reqmap_engine/mcp.py", "type": "int",
+            {"name": "top", "flag": "--top", "consumer": _MCP, "type": "int",
              "help": "With --search or --dupes: how many results to print."},
-            {"name": "threshold", "flag": "--threshold",
-             "consumer": "plugin-full/scripts/reqmap_engine/mcp.py", "type": "str",
+            {"name": "threshold", "flag": "--threshold", "consumer": _MCP, "type": "str",
              "help": "With --dupes: override the similarity threshold."},
-            {"name": "json", "flag": "--json",
-             "consumer": "plugin-full/scripts/reqmap_engine/mcp.py", "type": "bool",
+            {"name": "json", "flag": "--json", "consumer": _MCP, "type": "bool",
              "help": "Emit structured JSON output instead of human-readable "
                      "text."},
         ],
@@ -233,16 +176,11 @@ COMMANDS = {
             "files or tagging new code members. A confirmed or implemented "
             "contract that changed goes back to draft unless --accept-drift "
             "is given. "
-       
         ),
         "arg": None,
         "params": [
             {"name": "mode_release", "flag": "--release",
-             "consumer": [
-                 "docs/planning.md",
-                 "plugin-full/scripts/reqmap_engine/release.py",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
+             "consumer": ["docs/planning.md", "plugin-full/scripts/reqmap_engine/release.py", _MCP],
              "type": "str",
              "help": "Cut a release instead of syncing: the next version "
                      "planned in _planning.json above what is already "
@@ -252,20 +190,14 @@ COMMANDS = {
                      "--apply. With --json it also reports the declared "
                      "version, whether its tag exists and its notes, which "
                      "is what a release workflow reads."},
-            {"name": "do_apply", "flag": "--apply",
-             "consumer": [
-                 "docs/planning.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
+            {"name": "do_apply", "flag": "--apply", "consumer": ["docs/planning.md", _MCP],
              "type": "bool",
              "help": "With --release: actually write the change. "
                      "Without it, the run is a dry report."},
-            {"name": "force", "flag": "--force", "consumer": "none recorded",
-             "type": "bool",
+            {"name": "force", "flag": "--force", "consumer": "none recorded", "type": "bool",
              "help": "With --bug: add the bug even though its module already "
                      "holds one with a title like it."},
-            {"name": "history", "flag": "--history",
-             "consumer": "docs/commands.md", "type": "bool",
+            {"name": "history", "flag": "--history", "consumer": _DOCS, "type": "bool",
              "help": "Also put every requirement's contract revisions, read "
                      "from git, in _map.html, where the viewer shows them "
                      "under each requirement. Never in _map.json; a plain "
@@ -277,19 +209,14 @@ COMMANDS = {
                      "requirement and the test behind each case. The page "
                      "then holds source code, so publish it on purpose. "
                      "Never in _map.json."},
-            {"name": "mode_open", "flag": "--open",
-             "consumer": "docs/commands.md", "type": "bool",
+            {"name": "mode_open", "flag": "--open", "consumer": _DOCS, "type": "bool",
              "help": "Do what --evidence does, then open the page in the "
                      "browser for a person to review. What they confirm "
                      "there is written as `status: confirmed` in the "
                      "requirement's file. Finds the repository by itself, from "
                      "any folder in it. Serves this computer only, until "
                      "Ctrl+C. Never for an assistant to answer."},
-            {"name": "accept_drift", "flag": "--accept-drift",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/SKILL.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
+            {"name": "accept_drift", "flag": "--accept-drift", "consumer": [_SKILL, _MCP],
              "type": "str",
              "help": "Explicitly advance the baseline when a confirmed or "
                      "implemented contract changed, keeping its status. "
@@ -299,77 +226,53 @@ COMMANDS = {
                      "requirements/_driftlog.json so the waiver and its "
                      "justification land in the diff."},
             {"name": "json", "flag": "--json",
-             "consumer": [
-                 "plugin-full/scripts/reqmap_engine/release.py",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
+             "consumer": ["plugin-full/scripts/reqmap_engine/release.py", _MCP],
              "type": "bool",
              "help": "With --release: emit the plan as JSON."},
-            {"name": "mode_bug", "flag": "--bug",
-             "consumer": "app/src/views/problems/BugsPanel.jsx", "type": "str",
+            {"name": "mode_bug", "flag": "--bug", "consumer": _PANEL, "type": "str",
              "help": "Add one bug to the module's file under "
                      "`requirements/bugs/` instead of syncing, creating the "
                      "file if needed. Needs --module; a title the module "
                      "already holds needs --force. Run `sync` after it to "
                      "show the bug on the map."},
-            {"name": "bugs_from", "flag": "--bugs-from",
-             "consumer": "plugin-full/skills/requirement-manager/references/bugs.md",
-             "type": "str",
+            {"name": "bugs_from", "flag": "--bugs-from", "consumer": _BUGS, "type": "str",
              "help": "Add and close many bugs in one run: a JSON list, each "
                      "object one --bug or --fix call, its keys the flags "
                      "without the dashes."},
-            {"name": "module", "flag": "--module",
-             "consumer": "app/src/views/problems/BugsPanel.jsx", "type": "str",
+            {"name": "module", "flag": "--module", "consumer": _PANEL, "type": "str",
              "help": "With --bug: the module the bug belongs to, which names "
                      "its file."},
-            {"name": "prio", "flag": "--prio",
-             "consumer": "app/src/views/problems/BugsPanel.jsx", "type": "str",
+            {"name": "prio", "flag": "--prio", "consumer": _PANEL, "type": "str",
              "help": "With --bug: P0 critical, P1 high, P2 medium (the "
                      "default), P3 low or P4 minor; `*` after it marks an "
                      "estimate no person has confirmed."},
-            {"name": "date", "flag": "--date",
-             "consumer": "app/src/views/problems/BugsPanel.jsx", "type": "str",
+            {"name": "date", "flag": "--date", "consumer": _PANEL, "type": "str",
              "help": "With --bug: the day it was found, YYYY-MM-DD (default: "
                      "today)."},
-            {"name": "where", "flag": "--where",
-             "consumer": "app/src/views/problems/BugsPanel.jsx", "type": "str",
+            {"name": "where", "flag": "--where", "consumer": _PANEL, "type": "str",
              "help": "With --bug: where it is, usually `file:line`."},
-            {"name": "why", "flag": "--why",
-             "consumer": "app/src/views/problems/BugsPanel.jsx", "type": "str",
+            {"name": "why", "flag": "--why", "consumer": _PANEL, "type": "str",
              "help": "With --bug: why it matters."},
-            {"name": "source", "flag": "--source",
-             "consumer": "app/src/views/problems/BugsPanel.jsx", "type": "str",
+            {"name": "source", "flag": "--source", "consumer": _PANEL, "type": "str",
              "help": "With --bug: where the report came from."},
-            {"name": "mode_fix", "flag": "--fix",
-             "consumer": "plugin-full/skills/requirement-manager/references/bugs.md",
-             "type": "str",
+            {"name": "mode_fix", "flag": "--fix", "consumer": _BUGS, "type": "str",
              "help": "Close one bug instead of syncing: move its row to the "
                      "register, `requirements/bugs/_fixed.md`, as `FILE:REF` "
                      "or `FILE REF`. A plain `sync` does the same for every "
                      "`Fixes-bug: ID` trailer in the commit history."},
-            {"name": "commit", "flag": "--commit",
-             "consumer": "plugin-full/skills/requirement-manager/references/bugs.md",
-             "type": "str",
+            {"name": "commit", "flag": "--commit", "consumer": _BUGS, "type": "str",
              "help": "With --fix: the commit that fixed it (default: HEAD)."},
-            {"name": "bug_version", "flag": "--version",
-             "consumer": "plugin-full/skills/requirement-manager/references/bugs.md",
-             "type": "str",
+            {"name": "bug_version", "flag": "--version", "consumer": _BUGS, "type": "str",
              "help": "With --fix: the version that fixed it (default: the "
                      "repository's version file, when it has one)."},
-            {"name": "note", "flag": "--note",
-             "consumer": "plugin-full/skills/requirement-manager/references/bugs.md",
-             "type": "str",
+            {"name": "note", "flag": "--note", "consumer": _BUGS, "type": "str",
              "help": "With --fix: close without a fix, and say why."},
-            {"name": "fix_new", "flag": "--new",
-             "consumer": "plugin-full/skills/requirement-manager/references/bugs.md",
-             "type": "bool",
+            {"name": "fix_new", "flag": "--new", "consumer": _BUGS, "type": "bool",
              "help": "With --fix: the argument is a TITLE, not an id. Record "
                      "a fix that never had a row, under --module's next free "
                      "number, found on --date (default: the --commit's day, "
                      "else today). The module's file is not written."},
-            {"name": "duplicate_of", "flag": "--duplicate-of",
-             "consumer": "plugin-full/skills/requirement-manager/references/bugs.md",
-             "type": "str",
+            {"name": "duplicate_of", "flag": "--duplicate-of", "consumer": _BUGS, "type": "str",
              "help": "With --fix: close the bug as a duplicate of this "
                      "`FILE:REF`. It is no fix, and `ask --bugs` names it "
                      "under the bug it duplicates."},
@@ -386,40 +289,29 @@ COMMANDS = {
             "scaffolds one draft per over-long clause when it has none. Run it "
             "before implementing, so the ambiguity is resolved in the "
             "requirement instead of guessed in code. "
-       
         ),
         "arg": "AREA-NAME-NNN",
-        "consumer": [
-            "plugin-full/skills/requirement-manager/SKILL.md",
-            "plugin-full/skills/requirement-manager/references/assistant-steps.md",
-            "plugin-full/scripts/reqmap_engine/mcp.py",
-        ],
+        "consumer": [_SKILL,
+                     "plugin-full/skills/requirement-manager/references/assistant-steps.md",
+                     _MCP],
         "params": [
-            {"name": "decompose", "flag": "--decompose",
-             "consumer": "plugin-full/skills/requirement-manager/SKILL.md",
-             "type": "bool",
+            {"name": "decompose", "flag": "--decompose", "consumer": _SKILL, "type": "bool",
              "help": "Split a requirement into code-rung children along the "
                      "bold group labels its author wrote in the Description; "
                      "--apply writes them and never edits the parent. With "
                      "no id, every requirement carrying groups. A "
                      "requirement with no groups falls back to one draft per "
                      "over-long clause."},
-            {"name": "levels", "flag": "--levels", "consumer": "none recorded",
-             "type": "bool",
+            {"name": "levels", "flag": "--levels", "consumer": "none recorded", "type": "bool",
              "help": "Propose a V-model rung for every requirement that "
                      "declares no `level:`, plus the rungs above: one draft "
                      "`ARCH-<FAMILY>-001` per id-prefix family, "
                      "`SYS-NEEDS-A-NAME-001` at the apex, and the "
                      "`satisfies:` edges between them. --apply writes all of "
                      "it, each line marked `level_source: auto`."},
-            {"name": "as_json", "flag": "--json", "type": "bool",
-             "consumer": [
-                 "plugin-full/skills/requirement-manager/references/mcp.md",
-                 "plugin-full/scripts/reqmap_engine/mcp.py",
-             ],
+            {"name": "as_json", "flag": "--json", "type": "bool", "consumer": [_MCP_DOC, _MCP],
              "help": "Emit the questions as JSON for an agent to answer."},
-            {"name": "do_apply", "flag": "--apply", "type": "bool",
-             "consumer": "plugin-full/skills/requirement-manager/SKILL.md",
+            {"name": "do_apply", "flag": "--apply", "type": "bool", "consumer": _SKILL,
              "help": (
                  "With --decompose or --levels: write the proposal instead of "
                  "printing it."
@@ -436,10 +328,7 @@ COMMANDS = {
             "invocation in a fresh process. Read-only unless --allow-writes."
         ),
         "arg": None,
-        "consumer": [
-            ".mcp.json",
-            ".vscode/mcp.json",
-        ],
+        "consumer": [".mcp.json", ".vscode/mcp.json"],
         "tool": False,
         "params": [
             {"name": "allow_writes", "flag": "--allow-writes",
