@@ -27,7 +27,9 @@ import sys
 # The version's shape (ISO date + optional same-day `.N` suffix) is defined by
 # MAP_ENGINE_VERSION in plugin-full/scripts/reqmap_engine/__init__.py and asserted by
 # scripts/check_versions.py.
-_VERSION_RE = re.compile(r'(?m)^MAP_ENGINE_VERSION\s*=\s*"([^"]+)"')
+# Any other value is unreadable: compared as text it read as current or as stale.
+_VERSION_RE = re.compile(
+    r'(?m)^MAP_ENGINE_VERSION\s*=\s*"(\d{4}-\d\d-\d\d(?:\.\d+)?)"')
 
 # The engine this action ships, relative to this file:
 # check/ -> plugin-full/scripts/reqmap.py.

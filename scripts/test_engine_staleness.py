@@ -105,6 +105,15 @@ class StalenessProbe(unittest.TestCase):  # tested-by: REQ-STALEENGINE-925  # te
                 self.assertEqual(code, 0, (vendored, reference))
                 self.assertIn("skipped", out.lower(), (vendored, reference))
 
+    def test_a_value_that_is_no_version_is_a_skip(self):  # verifies: REQ-STALEENGINE-926#CASE-3
+        """`dev` sorted after every date and read as up to date; `1.0` read as stale."""
+        with tempfile.TemporaryDirectory() as d:
+            for value in ("dev", "1.0", "2026-08-20.x"):
+                v, r = self._pair(d, value, "2026-08-20.2")
+                code, out = self._run(v, r, mode="error")
+                self.assertEqual(code, 0, value)
+                self.assertIn("skipped", out.lower(), value)
+
     def test_internal_failure_is_a_skip_not_a_failure(self):  # verifies: REQ-STALEENGINE-926#CASE-4
         """AC-5, second half: whatever goes wrong inside the probe, the gate run it is
         attached to must not go red because of it."""
