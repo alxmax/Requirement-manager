@@ -4863,6 +4863,46 @@ class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit
             self.assertEqual("**Export to CSV.**\n\n- CSV writer (REQ-CSV-001)",
                              R.history.entry_body(_text(d, "CHANGELOG.md"), "v1.5.0"))
 
+    def test_the_entry_goes_under_unreleased_or_above_the_newest_release(self):  # verifies: REQ-RELEASECMD-1018#CASE-2
+        last = "## 1.4.0 (2026-09-01)\nx\n"
+        for head, order in (("## Unreleased\n- fix\n\n", ["## Unreleased", "## v1.5.0", "- fix"]),
+                            ("## How to read\ntext\n\n", ["text", "## v1.5.0", "## 1.4.0"])):
+            with tempfile.TemporaryDirectory() as d:
+                reqs = _release_repo(d, "1.4.0", self.PLAN, self.BARS, changelog=head + last)
+                self.assertEqual(0, _release(d, reqs, apply_it=True)[0])
+                at = [_text(d, "CHANGELOG.md").index(part) for part in order]
+                self.assertEqual(sorted(at), at, head)
+
+    def test_a_release_keeps_the_byte_order_mark_and_line_endings(self):  # verifies: REQ-RELEASECMD-1018#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            reqs = _release_repo(d, "1.4.0")
+            plan = json.dumps({"milestones": self.PLAN, "bars": self.BARS}, indent=2) + "\n"
+            for path, text in ((os.path.join(d, "CHANGELOG.md"),
+                                "\ufeff## v1.4.0 - 2026-09-01\r\nx\r\n"),
+                               (os.path.join(reqs, "_planning.json"), plan.replace("\n", "\r\n"))):
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    f.write(text)
+            self.assertEqual(0, _release(d, reqs, apply_it=True)[0])
+            with open(os.path.join(d, "CHANGELOG.md"), encoding="utf-8", newline="") as f:
+                log = f.read()
+            with open(os.path.join(reqs, "_planning.json"), "rb") as f:
+                raw = f.read()
+        self.assertTrue(log.startswith("\ufeff## v1.5.0 - "), log[:20])
+        self.assertEqual(1, log.count("\ufeff"))
+        self.assertNotIn(b"v1.5.0", raw)
+        self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
+
+    def test_a_note_is_the_label_and_a_wrong_type_never_crashes(self):  # verifies: REQ-RELEASECMD-1018#CASE-2
+        for entry, bar, want in (
+                ({"note": "Export"}, {"title": "CSV"}, "**Export.**\n\n- CSV"),
+                ({"due": "2026-10-02", "label": 5}, {"title": 7, "roadmap": 8},
+                 "**Release v1.5.0.**\n\n- 7")):
+            bars = [dict(bar, start="2026-09-28", milestone="v1.5.0")]
+            with tempfile.TemporaryDirectory() as d:
+                reqs = _release_repo(d, "1.4.0", {"v1.5.0": entry}, bars, "# Changelog\n")
+                self.assertEqual(0, _release(d, reqs, apply_it=True)[0])
+                self.assertEqual(want, R.history.entry_body(_text(d, "CHANGELOG.md"), "v1.5.0"))
+
     def test_the_plan_drops_the_released_version_and_keeps_the_rest(self):  # verifies: REQ-PLANADVANCE-1020#CASE-1
         with tempfile.TemporaryDirectory() as d:
             reqs = _release_repo(d, "1.4.0", self.PLAN, self.BARS, changelog="# Changelog\n")

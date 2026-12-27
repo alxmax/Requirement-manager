@@ -315,7 +315,7 @@ def bar_item_name(bar):
     """The ROADMAP item name `bar` answers to, lowercased: its `roadmap:`
     when it has one, else its title. The title is drawn at the bar's
     width, so a count or a short form in it must not break the link."""
-    return (bar.get("roadmap") or bar.get("title") or "").strip().lower()
+    return str(bar.get("roadmap") or bar.get("title") or "").strip().lower()
 
 
 def bar_items(bar, items, bars):
