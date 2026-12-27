@@ -3378,6 +3378,8 @@ class PlanDrift(unittest.TestCase):  # tested-by: ARCH-PLANDRIFT-069  # tested-b
             items = [{"name": "still true of pkg/mod.py", "context": "as of 2000-01-01",
                       "done": False}]
             got = R.plandrift.plan_drift(items, d, rd)
+            later = [dict(items[0], context="as of 2999-01-01")]
+            self.assertEqual([], R.plandrift.plan_drift(later, d, rd)["rederive"])
         self.assertEqual([], got["sure"])
         self.assertEqual(1, len(got["rederive"]))
         self.assertEqual("pkg/mod.py", got["rederive"][0]["files"][0]["path"])

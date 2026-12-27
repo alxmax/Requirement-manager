@@ -3384,6 +3384,34 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             # the baseline advanced in the same run, so a second sync is quiet
             self.assertNotIn("demoted:", self._sync(d))
 
+    def test_an_implemented_contract_is_demoted_and_its_old_status_named(self):  # verifies: REQ-PROMOTE-974#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            rq = self._seed(d)
+            path = os.path.join(rq, "AREA-E-001.md")
+            _write(path, self.BODY.replace("status: confirmed", "status: implemented"))
+            self._sync(d)
+            self._edit(rq)
+            reqs = R.load_requirements(rq)
+            buf = io.StringIO()
+            with redirect_stdout(buf), redirect_stderr(io.StringIO()):
+                R.cmd_check(R.Workspace(reqs, R.scan_members(d, rq), rq, d), True)
+            self.assertIn("demoted: AREA-E-001  implemented -> draft", buf.getvalue())
+            self.assertEqual(self._status(rq), "status: draft")
+            # the same run's own summary counts it as a draft
+            self.assertEqual("draft", reqs["AREA-E-001"]["meta"]["status"])
+
+    def test_a_file_git_does_not_track_is_demoted(self):  # verifies: REQ-PROMOTE-974#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            rq = self._seed(d)
+            self._commit_with_older_hash(d, rq)
+            for args in (["rm", "-q", "--cached", "requirements/AREA-E-001.md"],
+                         ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q",
+                          "--amend", "-m", "baseline"]):
+                subprocess.run(["git"] + args, cwd=d, check=True, capture_output=True)
+            out = self._sync(d)
+            self.assertIn("demoted: AREA-E-001", out)
+            self.assertNotIn("re-baselined", out)
+
     def test_the_run_that_demoted_does_not_report_the_drift(self):  # verifies: REQ-PROMOTE-974#CASE-1
         with tempfile.TemporaryDirectory() as d:
             rq = self._seed(d)
@@ -4505,6 +4533,12 @@ class VersionFiles(unittest.TestCase):  # tested-by: REQ-VERSIONFILES-1014 @unit
             reqs = _release_repo(d, version=None)
             self.assertEqual([], R.version_files(reqs, d))
 
+    def test_the_files_beside_the_requirements_directory_are_probed(self):  # verifies: REQ-VERSIONFILES-1014#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "pkg", "VERSION"), "1.4.0\n")
+            self.assertEqual([("pkg/VERSION", "1.4.0")],
+                             R.version_files(os.path.join(d, "pkg", "requirements"), d))
+
     def test_a_marketplace_moves_both_of_its_versions(self):  # verifies: REQ-VERSIONFILES-1014#CASE-5
         market = ('{\n  "version": "1.4.0",\n  "plugins": [\n'
                   '    {"name": "x", "version": "1.4.0"},\n'
@@ -4671,7 +4705,7 @@ class VersionAlignment(unittest.TestCase):  # tested-by: REQ-VERSIONALIGN-1016 @
             reqs = _release_repo(d, "1.4.0")
             _write(os.path.join(d, "VERSION"), "1.3.0\n")
             lines = R.version_alignment_lines(reqs, d)
-            self.assertEqual(1, sum("version files disagree" in ln for ln in lines))
+            self.assertEqual(["version files disagree: package.json 1.4.0, VERSION 1.3.0"], lines)
 
     def test_a_changelog_behind_the_files_asks_for_the_entry(self):  # verifies: REQ-VERSIONALIGN-1016#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -4720,6 +4754,15 @@ class NextVersion(unittest.TestCase):  # tested-by: REQ-NEXTVERSION-1017 @unit
             reqs = _release_repo(d, "1.4.0", bars=[{"title": "b", "start": "2026-09-21",
                                                     "milestone": "v1.4.1"}])
             self.assertEqual("v1.4.1", R.next_planned_version(reqs, d))
+
+    def test_the_baseline_is_the_highest_of_files_tag_and_changelog(self):  # verifies: REQ-NEXTVERSION-1017#CASE-1
+        plan = {"v1.5.0": {"due": "2026-10-02"}, "v1.6.0": {"due": "2026-10-09"}}
+        with tempfile.TemporaryDirectory() as d:
+            reqs = _release_repo(d, "1.4.0", plan)
+            with mock.patch.object(R.versions, "newest_tag", return_value=((1, 5, 0), "v1.5.0")):
+                self.assertEqual("v1.6.0", R.next_planned_version(reqs, d))
+            _write(os.path.join(d, "CHANGELOG.md"), "## [1.5.0] - 2026-10-02\nx\n")
+            self.assertEqual("v1.6.0", R.next_planned_version(reqs, d))
 
 
 class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit  # tested-by: REQ-PLANADVANCE-1020 @unit  # tested-by: REQ-RELEASEREADY-1176 @unit
@@ -4811,6 +4854,23 @@ class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit
                 rc, out = _release(d, reqs, version=version, apply_it=True)
                 self.assertEqual(0, rc, out)
                 self.assertIn('"version": "{}"'.format(shipped), _text(d, "package.json"))
+
+    def test_a_milestone_due_today_is_ready(self):  # verifies: REQ-RELEASEREADY-1176#CASE-3
+        today = R.release.datetime.date.today().isoformat()
+        with tempfile.TemporaryDirectory() as d:
+            reqs = _release_repo(d, "1.4.0", {"v2.0.0": {"due": today}}, changelog="# C\n")
+            self.assertEqual(0, _release(d, reqs, apply_it=True)[0])
+
+    def test_a_gate_error_refuses_the_release(self):
+        with tempfile.TemporaryDirectory() as d:
+            reqs = _release_repo(d, "1.4.0", self.PLAN, self.BARS, changelog="# Changelog\n")
+            _write(os.path.join(d, "app.py"), tag("AREA-GONE-001") + "\ndef f(): pass\n")
+            before = (_text(d, "CHANGELOG.md"), _text(reqs, "_planning.json"))
+            rc, out = _release(d, reqs, apply_it=True)
+            self.assertEqual(2, rc)
+            self.assertIn("gate reports 1 error(s)", out)
+            self.assertIn('"version": "1.4.0"', _text(d, "package.json"))
+            self.assertEqual(before, (_text(d, "CHANGELOG.md"), _text(reqs, "_planning.json")))
 
     def test_a_second_apply_does_not_write_the_entry_twice(self):  # verifies: REQ-RELEASECMD-1018#CASE-5
         with tempfile.TemporaryDirectory() as d:
@@ -4961,6 +5021,19 @@ class ReleaseWorkflow(unittest.TestCase):  # tested-by: REQ-RELEASEWORKFLOW-1019
                     R.cmd_init(os.path.join(d, "requirements"), d)
             self.assertEqual("name: release\nsync --release --json\n", _text(d, self.WORKFLOW))
 
+    def test_a_github_remote_is_enough_and_a_missing_engine_is_said(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-1  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-4
+        for url, made in (("https://github.com/o/r.git", True), ("https://example.org/r.git", False)):
+            with tempfile.TemporaryDirectory() as d:
+                for args in (["init", "-q"], ["remote", "add", "origin", url]):
+                    subprocess.run(["git", "-C", d] + args, check=True, capture_output=True)
+                reqs = os.path.join(d, "requirements")
+                created, notes = R.seed_release_files(d, reqs)
+                self.assertNotIn(".github/workflows/reqmap-release.yml", created)
+                self.assertEqual(made, "the engine is not inside" in " ".join(notes), url)
+                with mock.patch.object(R.release, "release_workflow", return_value="name: r\n"):
+                    R.seed_release_files(d, reqs)
+                self.assertEqual(made, os.path.exists(os.path.join(d, self.WORKFLOW)), url)
+
     def test_a_subdirectory_of_a_repository_gets_no_workflow(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-3
         with tempfile.TemporaryDirectory() as d:
             subprocess.run(["git", "init", "-q", d], check=True)
@@ -5018,7 +5091,8 @@ class ReleaseWorkflow(unittest.TestCase):  # tested-by: REQ-RELEASEWORKFLOW-1019
     def test_json_reports_the_declared_version_its_tag_and_notes(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-5
         with tempfile.TemporaryDirectory() as d:
             reqs = _release_repo(d, "1.5.0",
-                                 changelog="## [1.5.0] - 2026-10-02\n**Export to CSV.**\n")
+                                 changelog="## [1.6.0] - 2026-10-09\n**Not yet.**\n\n"
+                                           "## [1.5.0] - 2026-10-02\n**Export to CSV.**\n")
             _, out = _release(d, reqs, as_json=True)
             got = json.loads(out)
             self.assertEqual(("v1.5.0", False, "**Export to CSV.**"),
@@ -5077,6 +5151,11 @@ class ReleaseEndToEnd(unittest.TestCase):  # tested-by: ARCH-RELEASE-072 @integr
             audit = self._run(d, "gate", "--audit")
             self.assertEqual(0, audit.returncode, audit.stdout + audit.stderr)
             self.assertIn("while the version files declare v0.3.0", audit.stdout)
+            sync = self._run(d, "sync")
+            self.assertEqual(0, sync.returncode, sync.stdout + sync.stderr)
+            self.assertIn("while the version files declare v0.3.0", sync.stdout)
+            health = json.loads(self._run(d, "gate", "--risk", "--json").stdout)
+            self.assertIn("v0.3.0", " ".join(health["version_alignment"]))
 
 
 class PlanDates(unittest.TestCase):  # tested-by: REQ-PLANDATES-1022 @unit
@@ -5098,6 +5177,20 @@ class PlanDates(unittest.TestCase):  # tested-by: REQ-PLANDATES-1022 @unit
         self.assertEqual([("done", "2026-10-02", "2026-09-12")],
                          [(s["kind"], s["planned"], s["actual"]) for s in got])
         self.assertIn("set its `end` to 2026-09-12", R.bar_date_lines(got)[0])
+
+    def test_the_first_day_counts_and_the_last_is_not_late(self):  # verifies: REQ-PLANDATES-1022#CASE-3  # verifies: REQ-PLANDATES-1022#CASE-4
+        same = {"title": "A", "req": "REQ-DONE-001", "start": "2026-09-12", "end": "2026-10-02"}
+        self.assertEqual(["2026-09-12"], [s["actual"] for s in self._suggest([same])])
+        self.assertEqual([], self._suggest([{"title": "B", "req": "REQ-OPEN-002",
+                                             "start": "2026-09-01", "end": "2026-09-16"}]))
+
+    def test_only_implementing_code_dates_an_implemented_requirement(self):  # verifies: REQ-PLANDATES-1022#CASE-1
+        reqs = {"REQ-DONE-001": {"meta": {"status": "implemented"}}}
+        bar = {"title": "A", "req": "REQ-DONE-001", "start": "2026-09-07", "end": "2026-10-02"}
+        with mock.patch.object(R.plandrift, "_last_touched", side_effect=lambda _root, path: (
+                "2026-09-20" if path.startswith("tests/") else "2026-09-12")):
+            got = R.bar_date_suggestions([bar], reqs, self.MEMBERS, ".", "2026-09-25")
+        self.assertEqual(["2026-09-12"], [s["actual"] for s in got])
 
     def test_work_that_matches_its_plan_is_silent(self):  # verifies: REQ-PLANDATES-1022#CASE-2
         self.assertEqual([], self._suggest([{"title": "A", "req": "REQ-DONE-001",
