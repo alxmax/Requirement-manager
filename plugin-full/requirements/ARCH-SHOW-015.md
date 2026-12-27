@@ -26,6 +26,7 @@ Every bullet below is binding.
 - `show --history` adds the requirement's contract revisions, read from git and never stored, each with the clauses and cases it changed. [[REQ-REVISION-1157]]
 - `show --history` says where git cannot answer, instead of printing a shorter list that looks complete. [[REQ-REVISION-1158]]
 - `sync --history` puts every requirement's revisions in `_map.html` only, and the viewer shows them under the requirement. [[REQ-REVISION-1159]]
+- `show` says how many of the requirement's cases have a test, and which have none. [[REQ-SHOW-1201]]
 
 ## Cases
 CASE-1

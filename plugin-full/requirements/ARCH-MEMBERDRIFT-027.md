@@ -27,6 +27,7 @@ Every bullet below is binding.
 - The hash keys on the definition a tag sits in, not the whole file, so a file shared by several requirements is still attributable. [[REQ-MEMBERDRIFT-982]]
 - A tag in the comments right above a Python definition owns that definition, so the code most repositories already tag keeps its drift. [[REQ-MEMBERDRIFT-1134]]
 - A top-level C or C++ definition keys its tags as a Python one does, read by a reader that falls back to the whole file on any doubt. [[REQ-MEMBERDRIFT-1140]]
+- `gate --since REF` lists the confirmed requirements whose code a branch changed, until the branch merges. [[REQ-MEMBERDRIFT-1172]]
 
 ## Cases
 CASE-1

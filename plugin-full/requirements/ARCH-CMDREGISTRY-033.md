@@ -24,6 +24,8 @@ Every bullet below is binding.
 - `gate` owns the verdict and the reports on it, and `ask` owns every other read-only question; `gate`'s old spellings of those questions run the same call with one migration line on stderr until v8.0.0. [[REQ-CMDREGISTRY-1031]]
 - The registry holds six verbs: `new` and `new --from-todo` are removed, and the template they stamped stays as the documented shape. [[REQ-NEWGONE-1034]]
 - The CLI's help is rendered from the registry: `--help` lists the six verbs, `<verb> --help` that verb's everyday flags and `--help --all` every one, and a call with no verb points to where to start and what to run next, and still fails. [[REQ-CMDREGISTRY-1085]]
+- A refused call says what was wrong in at most three lines, and a `gate` that found nothing to check never prints `PASS`. [[REQ-CMDREGISTRY-1169]]
+- The verdict line of `gate` counts the confirmed requirements and the drafts, whose text is not enforced. [[REQ-CMDREGISTRY-1174]]
 
 ## Cases
 CASE-1

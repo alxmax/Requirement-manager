@@ -30,6 +30,7 @@ Every bullet below is binding.
 - `next` names each tagged test that cannot fail, the sync'd map carries the same list, and the viewer's Report counts it. [[REQ-TESTGAPS-1146]]
 - `gate --risk` opens with a Next block of at most three commands, each with its reason, and a call with no verb prints the same block. [[REQ-NEXT-1163]]
 - The same three shapes are read from C and C++ tests: GoogleTest, Catch2, CppUTest and Unity. [[REQ-TESTGAPS-1147]]
+- `gate --risk` names each requirement that is exempt from tests and has one linked all the same. [[REQ-TESTGAPS-1202]]
 
 ## Cases
 CASE-1

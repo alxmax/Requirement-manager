@@ -1113,10 +1113,12 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
         # verifies: REQ-TESTLINK-1166#CASE-2  # verifies: REQ-TESTLINK-930#CASE-3
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "CartTests.cs")
-            for body, want in (("    [Fact]\n", ""), ("int a;\n", "no test function")):
-                with open(p, "wb") as f:
-                    f.write(body.encode("utf-16"))
-                (self.assertEqual if not want else self.assertIn)(want, R._test_link_problem(p))
+            with open(p, "wb") as f:
+                f.write("    [Fact]\n".encode("utf-16"))
+            self.assertEqual("", R._test_link_problem(p))
+            with open(p, "wb") as f:
+                f.write("int a;\n".encode("utf-16"))
+            self.assertIn("no test function", R._test_link_problem(p))
 
     def test_a_mention_is_not_a_test(self):  # verifies: REQ-TESTLINK-1166#CASE-5
         jvm = ("import org.junit.Test\n\n// @Test goes here\n/**\n * @Test\n */\n"

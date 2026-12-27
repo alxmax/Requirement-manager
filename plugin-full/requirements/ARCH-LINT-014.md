@@ -21,6 +21,7 @@ satisfies: [SYS-QUALITY-104]
 Every bullet below is binding.
 - `gate` reports readability problems and structure problems in requirement files, scoped to non-draft requirements, and writes no file. [[REQ-LINT-863]]
 - The prose checks read the Contract and the Acceptance sections and no other section, skipping non-prose lines; the question checks read only `## Verify intent`; `--strict` fails only on an error-severity finding. [[REQ-LINT-864]]
+- `gate` warns about a non-draft requirement that still holds a `TODO` as a clause or as a case. [[REQ-LINT-1171]]
 
 ## Cases
 CASE-1
