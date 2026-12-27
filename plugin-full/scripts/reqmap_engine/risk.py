@@ -290,7 +290,7 @@ def cmd_next(ws, show_all=False, top_n=3, flags=""):
     plan itself (Plan bucket). Read-only, always exit 0."""
     reqs, members, reqs_dir, code_root = (
         ws.reqs, ws.members, ws.reqs_dir, ws.code_root)
-    if reqs and reqs_dir:  # implements: REQ-NEXT-1163 (a real workspace only)
+    if reqs_dir:  # implements: REQ-NEXT-1163 (a real workspace only)
         try:
             from .nextsteps import next_steps, render
             print(render(next_steps(ws, flags)) + "\n")

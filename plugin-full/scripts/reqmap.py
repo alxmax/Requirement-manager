@@ -110,8 +110,10 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         return _dispatch_ask(a, ws)
     if a.mode_audit:
         from reqmap_engine.audit import cmd_audit
+        from reqmap_engine.nextsteps import workspace_flags
         return cmd_audit(ws, strict=a.strict, as_json=a.as_json,
-                         inputs=getattr(a, "config_problems", ()))
+                         inputs=getattr(a, "config_problems", ()),
+                         flags=workspace_flags(sys.argv[1:]))
     if a.mode_risk:
         if a.as_json:
             return cmd_health(ws, True)

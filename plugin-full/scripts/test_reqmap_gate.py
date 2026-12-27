@@ -2417,9 +2417,39 @@ class NextSteps(unittest.TestCase):  # tested-by: REQ-NEXT-1163 @unit
             self.assertIn("--root " + d, ln)
             self.assertIn("--code " + d, ln)
 
+    def test_the_order_the_limit_and_one_line_per_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            _write(os.path.join(d, "app.py"), "def f(x):  " + tag("A-FOO-001")
+                   + "\n    return x + 1\n")
+            self._stale(d)                     # member drift and a stale map: one `sync`
+            steps = self._steps(d)
+            self.assertEqual(["sync", "gate --show A-BAR-002"], [c for c, _ in steps])
+            self.assertIn("code of A-FOO-001 changed", steps[0][1])
+            for rid, status in (("A-GON-003", "confirmed"), ("A-BAD-004", "nonsense")):
+                _write(os.path.join(d, "requirements", rid + ".md"),
+                       _spec(rid, ["`h` runs."], status=status))
+            steps = self._steps(d)
+            self.assertEqual(["gate", "sync", "gate --show A-GON-003"], [c for c, _ in steps])
+            self.assertIn("2 error(s)", steps[0][1])
+
+    def test_every_report_repeats_the_flags_it_was_given(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            self._stale(d)
+            for mode in (("--audit", "--root", d), ("--risk", "--roo", d)):
+                out = self._cli(d, "gate", *mode).stdout
+                self.assertIn("1. reqmap.py sync --root " + d + "\n", out, mode)
+
+    def test_a_cache_flag_alone_is_no_verb(self):
+        self.assertTrue(R._no_verb(["--cache", "--root=x", "--code", "y"]))
+        self.assertFalse(R._no_verb(["--cache", "health"]))
+
     def test_no_requirements_and_a_failing_scan(self):  # verifies: REQ-NEXT-1163#CASE-5
         with tempfile.TemporaryDirectory() as d:
             empty = self._cli(d)
+            os.makedirs(os.path.join(d, "requirements"))
+            risk = self._cli(d, "gate", "--risk")
             self._repo(d)
             err = io.StringIO()
             with mock.patch.object(R.nextsteps, "next_steps", side_effect=OSError("x")), \
@@ -2427,6 +2457,8 @@ class NextSteps(unittest.TestCase):  # tested-by: REQ-NEXT-1163 @unit
                 rc = R.usage.intercept(["--root", d])
         self.assertEqual(2, empty.returncode)
         self.assertIn("1. reqmap.py init --minimal", empty.stderr)
+        self.assertIn("1. reqmap.py init --minimal", risk.stdout)
+        self.assertEqual(0, risk.returncode)
         self.assertEqual(2, rc)
         self.assertNotIn("Next:", err.getvalue())
         self.assertNotIn("Traceback", err.getvalue())

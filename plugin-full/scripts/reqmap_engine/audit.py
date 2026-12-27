@@ -268,7 +268,7 @@ def _print_audit_corpus_shape(shape):
     print("")
 
 
-def cmd_audit(ws, strict=False, as_json=False, inputs=()):
+def cmd_audit(ws, strict=False, as_json=False, inputs=(), flags=""):
     # implements: ARCH-AUDIT-065  # implements: REQ-AUDIT-970
     """Run every pass that discovers a problem, and print one report.
 
@@ -309,7 +309,7 @@ def cmd_audit(ws, strict=False, as_json=False, inputs=()):
                        lambda: _gate_verdict(ws, strict, inputs).exit_code,
                        fail_rc=1),
         _audit_section("Risk", "reqmap.py gate --risk",
-                       lambda: cmd_next(ws, False)),
+                       lambda: cmd_next(ws, False, flags=flags)),
         _audit_section("Duplicates", "reqmap.py ask --dupes",
                        lambda: cmd_similar(reqs, cfg.SIMILAR_THRESHOLD,
                                            members)),
