@@ -2566,6 +2566,17 @@ class NextOrphanHint(unittest.TestCase):  # tested-by: ARCH-NEXT-013
             self.assertIn("Orphans", out)
             self.assertNotIn("--code", out)
 
+    def test_a_map_of_another_shape_is_no_note_and_no_crash(self):
+        for text in ("[]", '{"nodes": null}', '{"nodes": ["x"]}',
+                     '{"nodes": [{"id": ["x"]}]}',
+                     '{"nodes": [{"id": "REQ-A-001", "members": ["a.py:1"]}]}'):
+            with tempfile.TemporaryDirectory() as d:
+                _write(os.path.join(d, "requirements", "_map.json"), text)
+                code, out = self._run(self._reqs(), os.path.join(d, "requirements"))
+            self.assertEqual(code, 0, text)
+            self.assertIn("Orphans", out)
+            self.assertNotIn("--code", out)
+
     def test_no_note_when_map_records_no_member(self):
         with tempfile.TemporaryDirectory() as d:
             rd = os.path.join(d, "requirements"); os.makedirs(rd)

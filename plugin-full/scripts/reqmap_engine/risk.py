@@ -34,15 +34,11 @@ def _recorded_members(reqs_dir, ids):  # implements: ARCH-NEXT-013
     when the map is absent or unreadable."""
     try:
         with open(os.path.join(reqs_dir, "_map.json"), encoding="utf-8") as f:
-            nodes = json.load(f).get("nodes", [])
-    except (OSError, ValueError):
+            nodes = {n["id"]: n.get("members") for n in json.load(f)["nodes"]}
+        return {rid: nodes[rid][0].get("loc", "")
+                for rid in ids if nodes.get(rid)}
+    except (OSError, ValueError, LookupError, TypeError, AttributeError):
         return {}
-    want, out = set(ids), {}
-    for n in nodes:
-        mem = n.get("members") or []
-        if n.get("id") in want and mem and isinstance(mem[0], dict):
-            out[n["id"]] = mem[0].get("loc", "")
-    return out
 
 
 def _plan_gaps(reqs, code_root, reqs_dir):
