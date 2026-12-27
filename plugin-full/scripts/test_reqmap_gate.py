@@ -456,6 +456,29 @@ class OrphanCode(unittest.TestCase):  # tested-by: ARCH-ORPHANCODE-034  # tested
             _write(os.path.join(d, "mod.py"), "x = 1\ny = 2\n")
             self.assertEqual(R.orphan_code_files(d, set()), [])
 
+    def test_the_threshold_itself_is_reported(self):
+        # verifies: ARCH-ORPHANCODE-034#CASE-1  # verifies: ARCH-ORPHANCODE-034#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            n = R.config.ORPHAN_CODE_MIN_LOC
+            _write(os.path.join(d, "at.py"), "x = 1\n" * n)
+            _write(os.path.join(d, "below.py"), "x = 1\n" * (n - 1))
+            self.assertEqual(R.orphan_code_files(d, set()), ["at.py"])
+
+    def test_each_membership_tag_silences_the_gate(self):  # verifies: REQ-ORPHANCODE-888#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "A-FOO-001.md"), REQ.format(
+                id="A-FOO-001", status="baseline", layer="feature", extra="", title="T"))
+            for role in ("implements", "tested-by", "generated-from", "validated-against"):
+                _write(os.path.join(d, role + ".py"),
+                       "# {}: A-FOO-001\n".format(role) + _BIG_PY)
+            _write(os.path.join(d, "untagged.py"), _BIG_PY)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                R.cmd_check(R.Workspace(R.load_requirements(d), R.scan_members(d, d), d, d), False)
+            named = [l for l in buf.getvalue().splitlines() if "no membership tag" in l]
+            self.assertEqual(1, len(named), named)
+            self.assertIn("untagged.py", named[0])
+
     def test_covered_file_not_reported(self):  # verifies: ARCH-ORPHANCODE-034#CASE-3  # verifies: REQ-ORPHANCODE-888#CASE-3
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "mod.py"), _BIG_PY)

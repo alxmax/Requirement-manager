@@ -268,12 +268,35 @@ class TraceBlock(unittest.TestCase):  # tested-by: REQ-MAP-1144 @unit
         self.assertEqual({"tier": "B", "tests": ["tests/pedal_test.c"]}, s["R-2"])
         self.assertEqual({"tier": "C", "tests": []}, s["R-3"])
 
+    def test_a_definition_name_is_enough_and_an_exempt_one_is_left_out(self):
+        d = _repo(self)
+        reqs = {rid: self._req(rid) for rid in ("R-1", "R-2", "R-3", "R-4", "R-5")}
+        reqs["R-2"]["meta"]["status"] = "deprecated"
+        reqs["R-3"]["meta"]["layer"] = "aggregate"
+        reqs["R-4"]["meta"]["test_exempt"] = "manual"
+        files = {"src/m{}.c".format(i): CTAG + "R-{}\nint f{}(void) {{ return 1; }}\n".format(i, i)
+                 for i in range(1, 6)}
+        for sub in "abcd":
+            files["tests/{}/m1_test.c".format(sub)] = "void t(void) { f1(); }\n"
+            files["tests/{}/m5_test.c".format(sub)] = "void t(void) {}\n"
+        tc, reqs, members = self._ws(d, reqs, files)
+        rd = os.path.join(d, "requirements")
+        _write(os.path.join(rd, "_memberlock.json"), '{"members": {"R-1": {"src/m1.c#f1": "x"}}}')
+        s = tc._suggestions(reqs, members, tc._code_files(d, rd), d, rd)
+        self.assertEqual(["R-1", "R-5"], sorted(s))
+        self.assertEqual(("A", 3), (s["R-1"]["tier"], len(s["R-1"]["tests"])))   # at most three
+        self.assertEqual(("B", 3), (s["R-5"]["tier"], len(s["R-5"]["tests"])))
+
     def test_duplicates_and_empty_confirmed_are_listed(self):  # verifies: REQ-MAP-1144#CASE-3
         reqs = {"R-1": self._req("R-1"), "R-2": self._req("R-2"),
                 "R-3": self._req("R-3", clauses=())}
         h = R.tracecover._hygiene(reqs)
         self.assertEqual([["R-1", "R-2"]], h["duplicates"])
         self.assertEqual(["R-3"], h["title_only_confirmed"])
+        self.assertEqual(0, h["structural"])
+        reqs["R-3"]["meta"].update(source="text", layer="aggregate")
+        h = R.tracecover._hygiene(reqs)
+        self.assertEqual((1, []), (h["structural"], h["title_only_confirmed"]))
 
     def test_a_design_rule_counts_production_code_only(self):  # verifies: REQ-MAP-1144#CASE-4
         d = _repo(self)

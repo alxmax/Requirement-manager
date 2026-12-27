@@ -93,6 +93,16 @@ class Rendering(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # tested
         self.assertNotIn("--> BUS_PATHS_001", out)
         self.assertIn("--> DASH_BUILD_001", out)
 
+    def test_system_map_hides_edges_into_a_hub(self):
+        n = R.config.SYSTEM_HUB_FANIN
+        nodes = [self._node("A-HUB-000")] + [
+            self._node("A-USE-{:03d}".format(i)) for i in range(1, n + 1)]
+        edges = [[x["id"], "A-HUB-000"] for x in nodes[1:]]
+        out = R._mermaid_system({"nodes": nodes, "edges": edges})
+        self.assertNotIn("--> A_HUB_000", out)
+        out = R._mermaid_system({"nodes": nodes, "edges": edges[:-1]})
+        self.assertEqual(n - 1, out.count("--> A_HUB_000"))   # one fewer is no hub
+
     def test_system_map_area_override_via_frontmatter(self):  # verifies: REQ-MAPDIAGRAMS-876#CASE-1
         a = self._node("RULESFLOW-REPORT-001"); a["area"] = "ANALYSIS"
         b = self._node("PLAYBOOK-ANALYSIS-001"); b["area"] = "ANALYSIS"
@@ -124,6 +134,12 @@ class Rendering(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # tested
         self.assertIn('a_AI["AI', out)
         self.assertEqual(out.count("a_AI --> a_BUS"), 1)  # two AI->bus edges aggregate to one
         self.assertNotIn("BUS_PATHS_001", out)           # no per-capability hub hairball
+        self.assertIn('a_AI["AI<br><small>2 caps</small>"]', out)
+        data["nodes"] += [self._node("AI-Z-003"), self._node("AI-W-004")]
+        data["edges"].append(["AI-Z-003", "AI-W-004"])
+        out = R._mermaid_deps(data)
+        self.assertIn('a_AI["AI<br><small>4 caps</small>"]', out)
+        self.assertNotIn("a_AI --> a_AI", out)           # an edge inside an area is no coupling
 
     def test_deps_area_ids_distinct_on_safeid_collision(self):  # bug: deps-safeid-collision
         # reuses the exact fixture test_area_subgraphs_distinct_ids_for_safeid_collision uses:
@@ -444,6 +460,29 @@ class MapPayloadShape(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-b
             "(and this set) in the same commit."
             .format(sorted(got - _NODE_KEYS) or "-", sorted(_NODE_KEYS - got) or "-"))
 
+    def test_a_node_carries_the_values_and_not_only_the_keys(self):  # verifies: REQ-MAP-870#CASE-3
+        # verifies: ARCH-MAP-007#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "AREA-A-001.md"), REQ.format(
+                id="AREA-A-001", status="confirmed", layer="bus", title="Alpha",
+                extra="level: architecture\narea: payments\n"))
+            _write(os.path.join(d, "AREA-B-002.md"),
+                   "---\nid: AREA-B-002\nstatus: draft\nlayer: feature\n"
+                   "depends_on: [AREA-A-001]\n---\n\n# Beta\n\n## Description\n> The why.\n\n"
+                   "Every bullet below is binding.\n- `b` does it.\n")
+            data = R._build_map_data(R.load_requirements(d),
+                                     {"AREA-B-002": [("implements", "src/b.py", 7)]})
+        a, b = sorted(data["nodes"], key=lambda n: n["id"])
+        self.assertEqual(("bus", "confirmed", "architecture", "payments", "Alpha"),
+                         tuple(a[k] for k in ("layer", "status", "level", "area", "title")))
+        self.assertEqual((["AREA-B-002"], []), (a["used_by"], a["members"]))
+        self.assertEqual(["unimplemented"], [r["signal"] for r in a["risks"]])
+        self.assertEqual(("AREA", "Beta", "The why.", ["`b` does it."], ["AREA-A-001"]),
+                         tuple(b[k] for k in ("area", "title", "intent", "contract",
+                                              "depends_on")))
+        self.assertEqual([{"role": "implements", "loc": "src/b.py:7"}], b["members"])
+        self.assertEqual([["AREA-B-002", "AREA-A-001"]], data["edges"])
+
     def test_coverage_and_i18n_keys_are_attached_after_build(self):  # verifies: ARCH-MAP-007#CASE-1
         # guards the split itself: if one of these ever moves into _build_map_data the
         # frozen set above is wrong, and this names which one rather than failing twice.
@@ -667,6 +706,7 @@ class ViewerInject(unittest.TestCase):  # tested-by: ARCH-VIEWERFILE-074  # test
                                 "requirements/_map.md"], check=True, capture_output=True)
                 out = sync()
             self.assertNotIn("git rm --cached", sync())          # small: silent
+            self.assertEqual(1000000, R.mapcmd.LARGE_MAP_BYTES)  # the 1 MB the rule names
         self.assertEqual(1, out.count(
             "`git rm --cached requirements/_map.md requirements/_map.json`"), out)
 
@@ -729,9 +769,11 @@ class MapInternals(unittest.TestCase):  # tested-by: ARCH-MAP-007, ARCH-CONTEXT-
 
     def test_req_to_code_collapses_line_range(self):  # bug: mermaid-req-to-code-line-range-untested  # verifies: REQ-MAPDIAGRAMS-877#CASE-4
         out = R._mermaid_req_to_code({"nodes": [self._node(
-            [{"role": "implements", "loc": "src/a.py:10"},
-             {"role": "implements", "loc": "src/a.py:25"}])], "edges": []})
-        self.assertIn("src/a.py:10-25", out)            # min-max collapsed
+            [{"role": "implements", "loc": "src/a.py:25"},
+             {"role": "implements", "loc": "src/a.py:40"},
+             {"role": "implements", "loc": "src/a.py:10"}])], "edges": []})
+        self.assertIn("src/a.py:10-40", out)            # min-max collapsed
+        self.assertEqual(1, out.count("src/a.py"))      # one box, not three
 
     def test_req_to_code_single_member_no_range(self):
         out = R._mermaid_req_to_code({"nodes": [self._node(
@@ -984,6 +1026,9 @@ class RiskSignals(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: R
             R._bullets(body, "contract"),
             ["It shall do the first thing across a wrapped second line and a third line.",
              "A short clause."])
+        # a wrapped line that opens on a flag is not a new clause
+        self.assertEqual(["It takes `x` or -y."], R._bullets(
+            "# T\n\n## WHAT — Contract\n- It takes `x` or\n  -y.\n", "contract"))
 
     def test_bullets_skips_clause_group_labels(self):  # voice rule 6: **What it creates**  # verifies: REQ-MAP-872#CASE-2
         # a bold-only line groups the clauses below it; folding it into the bullet above
@@ -2683,6 +2728,13 @@ class MapDocument(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # test
         md = R._build_md_text(dict(self.DATA, todos=[]))
         self.assertEqual(md.count("```mermaid"), 4)
         self.assertNotIn("Specification Hierarchy", md)
+        data = dict(self.DATA, todos=[])
+        for title, draw in (("System Map", R._mermaid_system),
+                            ("Requirement-to-Code", R._mermaid_req_to_code),
+                            ("Dependency Map", R._mermaid_deps),
+                            ("Risk & Unknowns", R._mermaid_risk)):
+            section = md.split("## " + title + "\n", 1)[1].split("\n## ", 1)[0]
+            self.assertIn("```mermaid\n" + draw(data) + "\n```", section, title)
 
     def test_the_legend_matches_the_diagram_order(self):  # bug: legend-md-missing-hierarchy-entry  # verifies: REQ-MAPDIAGRAMS-874#CASE-3
         # _LEGEND_MD must carry one entry per diagram _build_md_text emits, in the same
@@ -2696,6 +2748,10 @@ class MapDocument(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # test
         self.assertIn("thick border = bus", md[idx:idx + 400])
         idx = md.index("## Risk & Unknowns")
         self.assertIn("unimplemented", md[idx:idx + 400])
+        for title, said in (("Requirement-to-Code", "arrow label = role"),
+                            ("Dependency Map", "Area-level coupling")):
+            legend = md.split("## " + title + "\n", 1)[1].split("```mermaid", 1)[0]
+            self.assertIn(said, legend)
 
     def test_the_graph_carries_the_satisfies_edges(self):
         # They were computed since ARCH-TRACE-020 and dropped by _build_json_text until now.
@@ -2718,6 +2774,10 @@ class PlanCadence(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: R
         got = self._load(cadence={"every": "week"})
         self.assertEqual("friday", got["cadence"]["on"])
         self.assertEqual(["2026-09-18", "2026-09-25"], got["releases"])
+        # a milestone due after the last bar is part of the plan's span
+        got = self._load(cadence={"every": "week"}, milestones={"v1.0": "2026-10-09"})
+        self.assertEqual(["2026-09-18", "2026-09-25", "2026-10-02", "2026-10-09"],
+                         got["releases"])
 
     def test_no_cadence_block_means_no_releases(self):  # verifies: REQ-PLANCADENCE-1000#CASE-2
         got = self._load()
@@ -3036,6 +3096,7 @@ class ShippedHistory(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by
         got = R.history.parse_changelog(self.LOG)
         self.assertNotIn("v1.9.0", [e["version"] for e in got])
         self.assertNotIn("Never shipped", got[-1]["headline"])
+        self.assertTrue(got[-1]["body"].endswith("- a bullet that is not the headline"))
 
     def test_a_colon_terminated_bold_run_is_a_lead_in(self):  # verifies: REQ-HISTORY-1003#CASE-3
         got = R.history.parse_changelog(self.LOG)
@@ -7306,7 +7367,13 @@ class CompactExports(unittest.TestCase):
     def test_compact_markdown_links_to_full_content(self):
         # verifies: REQ-MAPDIAGRAMS-874#CASE-4
         with mock.patch.object(R.config, 'MAP_PROFILE', 'compact'):
-            md = R._build_md_text(Rendering()._data('Title'))
+            data = Rendering()._data('Title')
+            data['nodes'].append(dict(data['nodes'][0], id='SYS-1', level='system',
+                                      title='A need | piped'))
+            md = R._build_md_text(data)
+        self.assertIn('| draft | 2 |', md)
+        self.assertIn('| SYS-1 | A need / piped |', md)
+        self.assertNotIn('| A-1 |', md)                 # only system needs are listed
         self.assertIn('_map.json', md)
         self.assertIn('_map.html', md)
         self.assertNotIn('```mermaid', md)
