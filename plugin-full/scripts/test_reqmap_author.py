@@ -5419,7 +5419,9 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
                          R._normalise_remote("https://github.com/o/r.git"))
         self.assertEqual(want,
                          R._normalise_remote("ssh://git@github.com:2222/o/r"))
-        self.assertIsNone(R._normalise_remote(""))
+        self.assertEqual(want, R._normalise_remote("https://u:p@ss@github.com/o/r"))
+        for no_page in ("", "file:///srv/git/r.git", "/srv/git/r.git"):
+            self.assertIsNone(R._normalise_remote(no_page), no_page)
 
     def test_remote_override(self):
         with mock.patch.dict(os.environ, {"REQMAP_REPO": "o/r"}):
