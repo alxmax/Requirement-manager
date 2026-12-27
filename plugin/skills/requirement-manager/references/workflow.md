@@ -343,6 +343,15 @@ group labels is split along those labels into `level: code` children (`--apply` 
 them and leaves the parent untouched; without it you get the plan), and a Description with no
 groups gets one draft per over-long clause. With neither, the command writes nothing and
 the split is the author's to write, one obligation per child.
+
+**Writing a parent.** A requirement that groups others opens with one sentence that says what
+the area is for, then has one obligation per child, ending in its `[[ID]]`. While it is still over
+the `fan-out` ceiling, write one obligation per area with the main links, and split it along those
+areas. How the group was found (a triage, a folder, counts) goes in `## Context`. To make it
+confirmable, first settle the children: code tagged, no TODO case. Then tag the code the parent
+owns. Only a parent that adds no behaviour of its own takes `layer: aggregate`, with its children
+in `depends_on`; that waives its own code and test checks. A stakeholder need is `layer: need`.
+
 Decomposition builds downward only: the children `satisfies:` the requirement you split,
 and nothing above it is created, linked or checked. Only `init` drafts a system-level
 placeholder; a corpus that started at the architecture rung names its own needs by hand

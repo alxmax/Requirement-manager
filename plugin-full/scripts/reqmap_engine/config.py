@@ -61,13 +61,6 @@ LINT_FANOUT_MAX = 20
 # pre-committed the response: "the band is wrong for this shape of corpus and
 # should be widened or dropped — not lived with."
 #
-# NOTE: an earlier version of this comment claimed "a blind review confirmed 0
-# of 9 as real". That figure was withdrawn — no commit ever produced 9 FLOOR
-# findings (4, then 6, then 7 as the corpus changed), and the one flag it called
-# plausibly real, ARCH-CHECK-006, is a CEILING finding. The floor rests on the
-# distribution and the anti-correlation above, both of which reproduce from a
-# sha and a filter.
-#
 # The ceiling stays: the distribution DOES break at 19 -> 22 -> 23 -> 32, and
 # the single finding above it is ARCH-CHECK-006 at 32, which is real and left
 # standing. Measured after this change: 1 finding over 72 lintable requirements.

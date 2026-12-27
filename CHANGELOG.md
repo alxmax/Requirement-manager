@@ -13,6 +13,14 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.7.0` — 2026-12-27
+
+**`sync` names a parent that holds too many requirements while it is still a draft.**
+
+- The `fan-out` check skips drafts, so a parent could pass its ceiling several times over with no word about it. `sync` now prints one note per level, with the count and the largest parent. The ceilings are the same (`system` 10, `architecture` 30), it is only a note, and `gate` does not print it (REQ-FANOUT-1214).
+- The guides say how to write a parent: what the area is for, then one obligation per child with its link. Triage counts go in `## Context`. They also say how a parent becomes confirmable, and when `layer: aggregate` fits.
+- Engine `2026-12-27.19`.
+
 ## plugin `v9.6.3` — 2026-12-27
 
 **The review page lists a requirement's open bugs, and the site has eight new videos.**

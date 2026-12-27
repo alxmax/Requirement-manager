@@ -4,6 +4,8 @@ deep — an apex, then its sub-needs — and no parent past its fan-out band.
 Loaded at call time, only for a corpus that declares a `level:` or by the
 commands that write one, the way the plan's modules load only for a repo
 that keeps a plan (ADR-0057); a corpus with no rung never imports it."""
+from collections import Counter
+
 from . import config as cfg
 from .axis import _RUNG_ABOVE, _level_of
 from .model import _as_list
@@ -51,3 +53,15 @@ def note_over_band(children, level):
               "(largest: {}, {}) - split each into the areas a reader would "
               "name, ex. by the words its children's names share".format(
                   len(over), level, ceiling, over[-1][1], over[-1][0]))
+
+
+def note_draft_breadth(reqs):
+    # implements: ARCH-FANOUT-052  # implements: REQ-FANOUT-1214
+    """`note_over_band` for the draft parents, which the `fan-out` lint skips."""
+    kids = Counter(p for r in reqs.values()
+                   for p in set(_as_list(r["meta"].get("satisfies"))) if p in reqs)
+    drafts = {p: m for p, m in ((p, reqs[p]["meta"]) for p in kids)
+              if m.get("status") == "draft"
+              and "fan-out" not in _as_list(m.get("lint_exempt"))}
+    for level in cfg.LINT_FANOUT_BANDS:
+        note_over_band({p: kids[p] for p in drafts if drafts[p].get("level") == level}, level)

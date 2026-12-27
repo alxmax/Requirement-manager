@@ -148,3 +148,55 @@ CASE-7 — lint_exempt: [fan-out] suppresses the finding
   When   `lint_requirement` runs
   Then   no `fan-out` finding is reported for that requirement
 
+
+--------------------
+
+
+---
+id: REQ-FANOUT-1214
+status: draft
+level: code
+layer: feature
+owner: Alex
+milestone: v9.7
+satisfies: [ARCH-FANOUT-052]
+---
+
+# Naming an oversized parent while it is still a draft
+
+## Description
+> The `fan-out` check reads no draft, so a parent can collect far more children than its ceiling
+> before anybody confirms it. That is when a split is cheapest, so `sync` says it then.
+
+Every bullet below is binding.
+- A passing `sync` prints one note per declared level that has draft parents over that level's `fan-out` ceiling.
+- The note gives how many such parents there are, the ceiling, and the largest parent with its child count.
+- A parent that is not a draft is left to the `fan-out` check.
+- `lint_exempt: [fan-out]` silences the note for one parent.
+- The note never changes the exit code, and `gate` does not print it.
+
+## Cases
+CASE-1 — an oversized draft parent is named
+  Given  a draft `architecture` parent with 31 children
+  When   `sync` runs
+  Then   it prints one note with the parent's id, 31 and the ceiling 30, and exits zero
+
+CASE-2 — a parent at its ceiling is not named
+  Given  a draft `architecture` parent with 30 children
+  When   `sync` runs
+  Then   no such note is printed
+
+CASE-3 — a confirmed parent is left to the check
+  Given  a confirmed `architecture` parent with 31 children
+  When   the note is computed
+  Then   nothing is printed
+
+CASE-4 — an exempt parent is not named
+  Given  a draft `architecture` parent with 31 children and `lint_exempt: [fan-out]`
+  When   the note is computed
+  Then   nothing is printed
+
+CASE-5 — the gate stays quiet
+  Given  a draft `architecture` parent with 31 children
+  When   `gate` runs
+  Then   it does not print the note

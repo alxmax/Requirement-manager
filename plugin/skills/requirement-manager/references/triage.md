@@ -32,4 +32,7 @@ intent triage before any other action.
      code (check for load-bearing callers first with `grep` before deleting).
 4. For Accidental code that IS still referenced: keep the code, strip the
    `implements:` tag, delete only the requirement file.
-5. Run `reqmap.py sync` to verify.
+5. When you group requirements under a parent, write the parent for its reader: what the area
+   is for, then its obligations with links to the children ("Writing a parent" in
+   [workflow.md](workflow.md)). The C/E/A counts go in its `## Context`, never in the intent.
+6. Run `reqmap.py sync` to verify. It names a draft parent that holds too many children.
