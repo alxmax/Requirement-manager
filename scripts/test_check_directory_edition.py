@@ -43,6 +43,15 @@ class DirectoryEdition(unittest.TestCase):
         self.assertEqual(1, rc)
         self.assertIn("scripts/reqmap.py: disallowed file type", out)
 
+    @unittest.skipIf(os.name == "nt", "a symlink needs a privilege on Windows")
+    def test_a_script_behind_a_linked_folder_fails(self):  # verifies: REQ-SELFGATE-1130#CASE-1
+        outside = _edition({"run.sh": b"echo\n"})
+        root = _edition({})
+        os.symlink(outside, os.path.join(root, "linked"))
+        rc, out = _run(root)
+        self.assertEqual(rc, 1)
+        self.assertIn("linked/run.sh: disallowed file type", out)
+
     def test_a_shebang_fails_whatever_the_name(self):  # verifies: REQ-SELFGATE-1130#CASE-2
         rc, out = _run(_edition({"hooks/pre-commit.md": b"#!/bin/sh\necho hi\n"}))
         self.assertEqual(1, rc)
