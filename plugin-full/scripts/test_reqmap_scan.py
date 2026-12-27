@@ -284,6 +284,14 @@ class Scanning(unittest.TestCase):  # tested-by: ARCH-SCAN-002  # tested-by: REQ
             self.assertNotIn("REQ-C-003", got)
             self.assertNotIn("REQ-D-004", got)
 
+    def test_a_level_is_a_whole_word(self):  # verifies: REQ-VLEVEL-944#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "t_word.py"), tb_tag("REQ-A-001") + " @unit-ish\n")
+            _write(os.path.join(d, "t_page.html"), "<!--" + tb_tag("REQ-B-002")[1:] + " @unit-->\n")
+            got = R.scan_test_levels(d)
+        self.assertNotIn("REQ-A-001", got)                    # `unit-ish` is no level
+        self.assertEqual({"unit"}, set(got["REQ-B-002"]))     # a closing `-->` is no suffix
+
     def test_scan_test_levels_ignores_a_tag_inside_a_python_string(self):  # tested-by: ARCH-VLEVEL-037 @unit  # verifies: REQ-VLEVEL-945#CASE-4
         # a levelled tag quoted in a docstring or string literal is prose about tagging,
         # not a claim of coverage — the same masking _scan_file_tags applies
