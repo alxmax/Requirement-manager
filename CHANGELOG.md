@@ -31,7 +31,21 @@
 - A `_clarifylock.json` with a wrong inner type no longer stops `sync`. A gate that could not read any requirement says so instead of blaming tags. A bare `reqmap.py --cache` writes no file.
 - A mistyped `<!--reqmap:Total-->` claim is named. `sync --evidence` shows a one-line function, and only that one.
 - **`init` never tags a PHP file outside `<?php`**, where the tag was printed on the page. The file gets its draft and is reported as not tagged.
-- Engine `2026-12-27.9`.
+- **`sync --open` no longer hangs** when the browser holds a connection it does not use. An answer that no file can hold is refused before the file is opened; it used to leave the file empty.
+- **The review page writes into every file the engine reads**: one with a byte order mark, a fenced frontmatter example, a quoted or commented `id:`, or an `id:` that is not the first key. Undo gives back a CRLF file with no last line break, and blank lines above a file with several requirements stay.
+- The review page, built without git's history, shows a requirement again when its text changes. Two requirements that name each other as parent are listed. The command is whole on a network share. `sync` names the question of a waiting answer, not its last option.
+- **The repository's name in the map never carries a credential** from the remote's URL. With a one-part path, `user:TOKEN@` ended up in `_map.json`.
+- **A list where one word belongs** (`status: [draft]`) is a gate error that names it, not a traceback. A comment or a blank line inside a `depends_on:` list no longer drops the items after it.
+- `ROADMAP.md`, `TODO.md` and `_planning.json` with a byte order mark are read whole, and a Latin-1 byte in the two Markdown files no longer ends `gate` and `sync`. An impossible date, a cadence such as `on: "²"` and a wrong `exts` in `DESIGN_RULES` no longer stop `sync`.
+- **`init` keeps a prompt's frontmatter first** and tags below it, drafts prose under `specs/`, and leaves a `REQUIREMENT_SOURCES` file alone. `init --wipe` cuts tags in UTF-16 files and after `/**`; a file it cannot decode stops the wipe.
+- `clarify --levels` for one requirement keeps its family's parent, fills an empty `satisfies:`, and never writes a key between `---` and `id:`, which hid the requirement.
+- **Releases**: the entry goes under `## Unreleased` too and never inside a code fence, `VERSION` with two parts finds its notes, and a TOML header with a comment no longer gives another table's version.
+- In a hook run from a linked worktree, `gate` finds the repository's root. `gate --risk` and the *Next* block repeat the folders they were given, with `--audit` too.
+- C and C++ drift tells `A::operator==` from `B::operator==` and reads past `alignas(16)`, `__declspec(..)` and a macro with a comment. Such members get a new key at the next `sync`.
+- `gate --risk` no longer lists sound tests as unable to fail: a not-equal check, strings that differ in spaces, a test that asserts through another one.
+- The linter reads a code span over two lines as code, and `<!--` in code hides nothing. The MCP server survives a number too long to read. A path that cannot be opened is an error, not a silent exit 0.
+- Two ids that differ by one mark (`SR-1.2`, `SR-1-2`) stay two nodes in the diagrams of `_map.md`.
+- Engine `2026-12-27.10`.
 
 ## plugin `v9.4.0` — 2026-12-27
 

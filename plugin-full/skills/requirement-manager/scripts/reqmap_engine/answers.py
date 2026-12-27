@@ -67,6 +67,8 @@ def write_answer(r, lines, text=None, line=None):  # implements: REQ-OPENPAGE-11
         if after >= last or bare[after] != line or not _LINE_RE.match(line):
             return "", "The answer is no longer in the file as this page wrote it."
         del raw[after]
+        if after == len(raw):           # the file did not end in a line break
+            raw[-1] = raw[-1].rstrip("\r")
     else:
         said = " ".join(re.sub(r"<!--|-->", " ", text or "").split())[:MAX_ANSWER]
         if not said:
@@ -80,8 +82,9 @@ def write_answer(r, lines, text=None, line=None):  # implements: REQ-OPENPAGE-11
             raw[after - 1] += crlf      # the file did not end in a line break
             crlf = ""
         raw.insert(after, line + crlf)
-    with open(r["path"], "w", encoding="utf-8", newline="") as f:
-        f.write("\n".join(raw))
+    data = "\n".join(raw).encode("utf-8")    # may raise: before the file is emptied
+    with open(r["path"], "wb") as f:
+        f.write(data)
     return line, ""
 
 
@@ -96,7 +99,9 @@ def waiting_answers(reqs):  # implements: REQ-ANSWERS-1196
         for i, s in enumerate(lines):
             said = _LINE_RE.match(s.rstrip())
             if said:
-                asked = next((x for x in reversed(lines[:i]) if _BULLET_RE.match(x)), "")
+                deep = len(s) - len(s.lstrip())     # an option in a list is no question
+                asked = next((x for x in reversed(lines[:i]) if _BULLET_RE.match(x)
+                              and len(x) - len(x.lstrip()) < deep), "")
                 out.append((rid, r["path"], asked.strip(" -*"), said.group(1)))
     return out
 

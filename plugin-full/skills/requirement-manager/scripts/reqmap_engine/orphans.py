@@ -153,10 +153,10 @@ def untagged_doc_bundles(code_root, members, reqs_dir=None):
 # templates, security policy, dependabot config. Everything else
 # scannable and tagless is a real signal.
 _UNTAGGED_NOISE = ("adr/*", "*/adr/*", "decisions/*", "*/decisions/*",
-                   "*/ISSUE_TEMPLATE/*", "*PULL_REQUEST_TEMPLATE.md",
-                   "SECURITY.md", "*/SECURITY.md", "CODE_OF_CONDUCT.md",
-                   "*/CODE_OF_CONDUCT.md",
-                   "*dependabot.yml", "*/FUNDING.yml")
+                   "*/issue_template/*", "*pull_request_template.md",
+                   "*/pull_request_template/*", "security.md", "*/security.md",
+                   "code_of_conduct.md", "*/code_of_conduct.md",
+                   "*dependabot.y*ml", "*/funding.yml")
 
 
 def untaggable_by_design(rel):
@@ -174,7 +174,8 @@ def untaggable_by_design(rel):
     fn = os.path.basename(rel)
     if fn.endswith(PROSE_EXTS) and classify_prose(rel) == "ignore":
         return True
-    return any(fnmatch.fnmatch(rel, pat) for pat in _UNTAGGED_NOISE)
+    # GitHub reads these names in any case, so the answer is the same on every OS
+    return any(fnmatch.fnmatchcase(rel.lower(), pat) for pat in _UNTAGGED_NOISE)
 
 
 def git_ignored(code_root):  # implements: REQ-UNTAGGEDSET-1007

@@ -130,8 +130,9 @@ def cmd_levels(ws, apply_it=False, only=None):
         print("no requirement with id {}".format(only))
         return 1
     scope = {only: reqs[only]} if only else reqs
-    proposals = _propose_levels(scope, ws.members, ws.ac_cover)
-    plan = plan_edges(scope, proposals)
+    proposals = _propose_levels(reqs, ws.members, ws.ac_cover)
+    plan = plan_edges(reqs, proposals, only)
+    proposals = {rid: p for rid, p in proposals.items() if rid in scope}
     already = sum(1 for r in scope.values() if r["meta"].get("level"))
     if not proposals and plan_is_empty(plan):
         print("{} of {} requirement(s) already declare a `level:`, and "

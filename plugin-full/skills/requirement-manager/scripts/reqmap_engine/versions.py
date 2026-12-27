@@ -30,8 +30,9 @@ VERSION_FILE_CANDIDATES = ("package.json", "pyproject.toml", "Cargo.toml",
 # `version` key (a
 # dependency pin, a tool setting) is not the project's version.
 _TOML_TABLES = ("project", "tool.poetry", "package", "workspace.package")
-_TOML_TABLE_RE = re.compile(r"^\s*\[([^\[\]]+)\]\s*$")
-_TOML_VERSION_RE = re.compile(r'^(\s*version\s*=\s*")([^"]*)(".*)$')
+# `[[bin]]` opens a table too: its name is read as `[bin`, never a project's.
+_TOML_TABLE_RE = re.compile(r"^\s*\[(\[?[^\[\]]+)\]{1,2}\s*(?:#.*)?$")
+_TOML_VERSION_RE = re.compile(r"""^(\s*version\s*=\s*["'])([^"']*)(["'].*)$""")
 _JSON_VERSION_RE = re.compile(r'("version"\s*:\s*")([^"]*)(")')
 
 
@@ -69,7 +70,7 @@ def read_version_file(path):  # implements: REQ-VERSIONFILES-1014
     """The version string one file declares, or None when it declares
     none it can read."""
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             text = f.read()
     except (OSError, UnicodeDecodeError):
         return None
@@ -97,6 +98,7 @@ def write_version_file(path, new):  # implements: REQ-RELEASECMD-1018
     every line a human formatted."""
     with open(path, encoding="utf-8", newline="") as f:
         text = f.read()
+    bom, text = text[:text.startswith("\ufeff")], text.lstrip("\ufeff")
     name = os.path.basename(path)
     if name == "marketplace.json":
         # A marketplace states the version twice, at the top and on
@@ -129,7 +131,7 @@ def write_version_file(path, new):  # implements: REQ-RELEASECMD-1018
         out, changed = re.subn(r"\d\S*", new, text, count=1)
     if changed and out != text:
         with open(path, "w", encoding="utf-8", newline="") as f:
-            f.write(out)
+            f.write(bom + out)
         return True
     return False
 

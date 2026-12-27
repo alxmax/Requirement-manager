@@ -64,7 +64,7 @@ def _question_checks(whole, question, options, labels):
     context = _label(labels, cfg.LINT_QUESTION_CONTEXT_LABELS)
     if "**" in context or _overlap(question, context) > cfg.LINT_QUESTION_OVERLAP:
         found.append(("context-repeats-question", "context restates the question"))
-    if (_count(whole, cfg.LINT_QUESTION_RECOMMENDED_MARKS)
+    if (cfg.LINT_QUESTION_SOURCE_LABELS and _count(whole, cfg.LINT_QUESTION_RECOMMENDED_MARKS)
             > _count(whole, cfg.LINT_QUESTION_SOURCE_LABELS)):
         found.append(("recommendation-without-source", "recommendation has no source"))
     words = cfg.LINT_QUESTION_DEFER_WORDS

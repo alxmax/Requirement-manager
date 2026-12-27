@@ -110,8 +110,10 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         return _dispatch_ask(a, ws)
     if a.mode_audit:
         from reqmap_engine.audit import cmd_audit
+        from reqmap_engine.nextsteps import workspace_flags
         return cmd_audit(ws, strict=a.strict, as_json=a.as_json,
-                         inputs=getattr(a, "config_problems", ()))
+                         inputs=getattr(a, "config_problems", ()),
+                         flags=workspace_flags(sys.argv[1:]))
     if a.mode_risk:
         if a.as_json:
             return cmd_health(ws, True)
@@ -452,13 +454,14 @@ def _run_cli(entry=None):
     exit 0. Windows has no SIGPIPE: a reader that closes early surfaces as
     OSError EINVAL (22), on POSIX as BrokenPipeError/EPIPE — `dupes | head`
     on a 1,141-requirement corpus died with a traceback on the primary
-    supported OS. Every other OSError propagates."""
+    supported OS. Every other OSError propagates, one that names a file
+    included: Windows also answers EINVAL to a path it cannot open."""
     try:
         return (entry or main)() or 0
     except BrokenPipeError:
         return _pipe_closed()
     except OSError as e:
-        if e.errno in (errno.EPIPE, errno.EINVAL):
+        if e.errno in (errno.EPIPE, errno.EINVAL) and e.filename is None:
             return _pipe_closed()
         raise
 

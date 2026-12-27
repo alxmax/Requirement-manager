@@ -42,9 +42,11 @@ LINT_VAGUE_TERMS = frozenset({
 LINT_MODAL_WORDS = frozenset({"shall", "must"})
 _WORD_RE = re.compile(r"[A-Za-z][A-Za-z-]*")
 # An HTML comment, on one line or across several; an unclosed one runs to
-# the end of the section.
-_COMMENT_RE = re.compile(r"<!--.*?(?:-->|\Z)", re.S)
+# the end of the section. A code span is matched first: `<!--` opens nothing.
+_COMMENT_RE = re.compile(r"(`[^`\n]*`)|<!--.*?(?:-->|\Z)", re.S)
 _CODE_SPAN_RE = re.compile(r"`[^`]*`")
+# a code span, wrapped or not; a blank line or a new bullet ends the paragraph
+_WRAPPED_SPAN_RE = re.compile(r"`[^`\n]*(?:\n(?!\s*(?:-\s|\n))[^`\n]*)*`")
 # A sentence ends at '.', '!' or '?' followed by whitespace — except the
 # period of a closed list of abbreviations.
 _SENTENCE_END_RE = re.compile(
@@ -62,7 +64,7 @@ def _section_prose(body, name):
     `_contract_clauses` share; `_bare` masks code spans for measuring."""
     text = "\n".join(_section_lines(body, name))
     out = []
-    for s in _COMMENT_RE.sub("\x00", text).split("\n"):
+    for s in _COMMENT_RE.sub(lambda m: m.group(1) or "\x00", text).split("\n"):
         kept = s.replace("\x00", "").strip()
         if kept or "\x00" not in s:
             out.append(kept)
@@ -91,7 +93,9 @@ def _prose_lint(body, name):
     out = []
     if name in CONTRACT_LABELS and _atomic_spans(body):
         return _bullets(body, name) if name == CONTRACT_LABELS[0] else []
-    for s in _section_prose(body, name):
+    text = _WRAPPED_SPAN_RE.sub(lambda m: m.group().replace("\n", "`\n`"),
+                                "\n".join(_section_prose(body, name)))
+    for s in text.split("\n"):
         if not s or s.startswith(("|", ">", "#")):
             continue
         if s == "-" or s.startswith("- "):  # a real bullet marker (not

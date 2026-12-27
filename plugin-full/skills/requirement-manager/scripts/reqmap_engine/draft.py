@@ -1,11 +1,14 @@
 """Drafting requirements from untagged code (`init`'s draft step, `plan`)."""
 import os, re
 
+from . import config as cfg
 from .candidates import (
     SYS_PLACEHOLDER_ID, _assign_arch_ids, _draft_id, _file_facts, _foreign_ids
 )
+from .orphans import _requirement_source
 from .parse import parse_frontmatter
 from .scan import _walk_files, read_source_text
+from .sections import _fence_transition
 from .tags import (
     PROSE_EXTS, TAG_RE, _is_code_file, _is_test_path, classify_prose,
     tag_comment_for, tag_insert_index, tagged_files
@@ -27,9 +30,14 @@ def _prose_facts(src):
     (None, []) when absent. The scaffold lists headings as an authoring
     hint — never the contract."""
     meta, body = parse_frontmatter(src)
-    title = meta.get("title") or None
-    headings, h1_sections = [], []
+    title = meta.get("title")
+    if not isinstance(title, str) or not title.strip(">|+- "):
+        title = None                     # absent, `[WIP] x` or a block scalar
+    headings, h1_sections, fence = [], [], None
     for line in body.splitlines():
+        fence, marker = _fence_transition(line, fence)
+        if fence or marker:
+            continue                     # `# comment` in a shell example
         s = line.strip()
         if title is None:
             m = re.match(r"#\s+(.+)", s)                      # markdown H1
@@ -256,6 +264,9 @@ def _tag_the_source(fp, rel, cap):
     # bytes outside the inserted line are untouched.
     lines = text.splitlines(keepends=True)
     at = tag_insert_index(lines)
+    if rel.endswith(PROSE_EXTS) and lines and lines[0].rstrip() == "---":
+        # frontmatter below line 1 is no frontmatter: the tag goes under it
+        at = next((n for n, s in enumerate(lines[1:], 2) if s.rstrip() == "---"), 0)
     if rel.lower().endswith(".php") and (
             not at or not lines[at - 1].lower().startswith("<?php")
             or "?>" in lines[at - 1]):
@@ -294,8 +305,9 @@ def cmd_extract(ws):
             lambda fn, _r: _is_code_file(fn) or fn.endswith(PROSE_EXTS)):
         dirpath, fn = os.path.dirname(fp), os.path.basename(fp)
         is_prose = fn.endswith(PROSE_EXTS)
-        if rel in tagged:
-            continue
+        if rel in tagged or (
+                cfg.REQUIREMENT_SOURCES and _requirement_source(fp)):
+            continue                     # a requirement is not untagged code
         if is_prose and classify_prose(rel) != "capability":
             continue                     # bucket 1/2 -> never auto-drafted
         if _is_test_path(rel, fp):

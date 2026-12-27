@@ -37,12 +37,16 @@ def _git(args, cwd=None, timeout=10, stdin=None):
     """
     # implements: REQ-REVISION-1159
     binary = stdin is not None
+    # `git commit` in a linked worktree hands its hook GIT_DIR alone, and git
+    # then reads any `-C dir` as the root. Without it, git finds the root itself.
+    env = {k: v for k, v in os.environ.items()
+           if k != "GIT_DIR" or "GIT_WORK_TREE" in os.environ}
     try:
         r = subprocess.run(["git", "-c", "core.quotePath=false"] + list(args), cwd=cwd or None,
                            input=stdin.encode("utf-8") if binary else None,
                            capture_output=True, text=not binary,
                            encoding=None if binary else "utf-8",
-                           timeout=timeout)
+                           timeout=timeout, env=env)
     except Exception:
         return None
     return r.stdout if r.returncode == 0 else None
@@ -84,10 +88,11 @@ def _repo_name(root):  # implements: ARCH-MAP-007  # implements: REQ-MAP-871
     override = os.environ.get("REQMAP_REPO")
     if override is not None:
         return override or None
-    url = _git_remote_url(root)
+    # the part before `@` can hold a token, and this name is committed
+    url = re.sub(r"//[^/]*@", "//", _git_remote_url(root)).rstrip("/\\")
     if url:
         slug = url[:-4] if url.endswith(".git") else url
-        parts = [p for p in re.split(r"[:/]", slug.rstrip("/")) if p]
+        parts = [p for p in re.split(r"[:/\\]", slug) if p]
         if len(parts) >= 2:
             return "/".join(parts[-2:])
     return os.path.basename(os.path.abspath(root)) or None
@@ -150,10 +155,9 @@ def _git_branch(root):
     # implements: ARCH-GITRUN-067  # implements: REQ-PLANBRANCH-1011
     """The checked-out branch name, or None when git cannot say.
 
-    Fail-open like every git call here: a detached HEAD answers "HEAD",
-    which is not a branch, and a tarball with no work tree answers
-    nothing. Both read as unknown, and the caller shows what it showed
-    before."""
-    out = _git(["rev-parse", "--abbrev-ref", "HEAD"], cwd=root)
-    name = (out or "").strip()
-    return name or None if name and name != "HEAD" else None
+    Fail-open like every git call here: a detached HEAD is on no branch, and
+    a tarball with no work tree answers nothing. Both read as unknown, and
+    the caller shows what it showed before. A branch with no commit yet has
+    a name already."""
+    return (_git(["symbolic-ref", "--short", "-q", "HEAD"], cwd=root)
+            or "").strip() or None
