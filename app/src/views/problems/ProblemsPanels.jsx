@@ -178,7 +178,8 @@ export function HealthPanel({
   const all = health.unhealthy || [];
   const rows = all.filter((u) => !onlyUnconfirmed(u));
   const inReview = all.length - rows.length;
-  const exempt = health.exempt_ids || [];
+  // a waived requirement fails no axis, so a chosen axis leaves it out
+  const exempt = axis ? [] : health.exempt_ids || [];
   const counts = {};
   rows.forEach((u) => u.why.forEach((w) => {
     counts[w] = (counts[w] || 0) + 1;

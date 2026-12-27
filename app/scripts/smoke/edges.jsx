@@ -71,4 +71,14 @@ test("roadmap: a version's bar offers no button for an id the map lacks",
     && planned.includes("GONE-X-9")
     && !/<button[^>]*>GONE-X-9<\/button>/.test(planned));
 
+// ---- an axis chip and the exempt rows --------------------------------------
+const waived = { unhealthy: [{ id: "A-1", status: "confirmed", why: ["drift"] }],
+  exempt_ids: [{ id: "WAIVED-1", keys: ["test_exempt"] }] };
+const panel = (axis) => renderToString(
+  <HealthPanel health={waived} openSpec={noop} initialAxis={axis} />);
+// verifies: REQ-VIEWER-1084#CASE-2
+test("filters: an axis chip leaves out the exempt rows, and All brings them back",
+  panel("drift").includes("A-1") && !panel("drift").includes("WAIVED-1")
+    && panel(null).includes("WAIVED-1"));
+
 adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });
