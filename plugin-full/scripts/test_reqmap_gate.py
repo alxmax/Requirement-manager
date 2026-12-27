@@ -743,7 +743,8 @@ class TestLink(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by:
             _write(p, "it('works', () => { expect(1).toBe(1); });\n")
             self.assertEqual("", R._test_link_problem(p))
 
-    def test_a_typescript_module_file_with_a_call_is_a_test(self):  # verifies: REQ-TESTLINK-931#CASE-4
+    def test_a_typescript_module_file_with_a_call_is_a_test(self):
+        # verifies: REQ-TESTLINK-931#CASE-4
         with tempfile.TemporaryDirectory() as d:
             for name in ("cart.test.mts", "cart.test.cts"):
                 p = os.path.join(d, name)

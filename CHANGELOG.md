@@ -45,7 +45,21 @@
 - `gate --risk` no longer lists sound tests as unable to fail: a not-equal check, strings that differ in spaces, a test that asserts through another one.
 - The linter reads a code span over two lines as code, and `<!--` in code hides nothing. The MCP server survives a number too long to read. A path that cannot be opened is an error, not a silent exit 0.
 - Two ids that differ by one mark (`SR-1.2`, `SR-1-2`) stay two nodes in the diagrams of `_map.md`.
-- Engine `2026-12-27.10`.
+- **`ask --search` finds words with diacritics or in another alphabet**, a phrase wrapped over two lines, and an exact id in small letters. The page finds the wrapped phrase too, and no longer lists ids past its cap as text matches.
+- **`.reqmapignore` with a byte order mark or in UTF-16 keeps every pattern.** Ignoring only `reqmap_engine/` no longer brings a copied `reqmap.py` back as dangling tags, and `gate --reqs . --code ..` run inside the requirements folder does not scan it as code. A damaged `_scancache.json` entry is read again.
+- **The project page**: an unclosed region marker no longer costs the page its own text, and the link to the repository never shows a password that contains `@` or points at a `file://` remote.
+- **A `tested-by` file is no longer reported as holding no test** when it is UTF-16, a `.mts`/`.cts` file, or has another attribute before `[Fact]`, `@Test` or `func testX()`. `@unit-ish` no longer counts as `@unit`.
+- **A translation of a requirement written as a story with a `Scenario:` is dropped when the scenario changes.** Such entries in `_i18n/` go stale once. A locale file with a byte order mark is read.
+- `v2.10` and `v2.10.0` are one milestone in the roadmap checks, and `## v2.x ideas` is named as a heading without a version. In `ROADMAP.md`, `unpark:` ends at the next `| key:`, and `req:` may name an id with a dot.
+- RM038 reads UTF-16 sources and a value with a C suffix (`60UL`). A UTF-32 file is named by RM033. `satisfies: [A, A]` is one parent.
+- `ask --dupes` counts the retired requirements it left out even when one remains, and reads no quote from Context or Notes. A `# comment` in a code block is not a requirement's title.
+- `gate --show ID --history` names only requirement files where a trail ends, and says when a requirement is kept in a source file.
+- **The Report's PDF prints its charts as filtered**, and Health and Design print only the rows of the chosen chip. Tables and long paths fit a 360px phone.
+- **An open question that starts with "None of" is on the page too**, as `sync` lists it. In the classic view, `#/req/SR-1.2` opens that requirement.
+- The Roadmap: a joined version pill no longer covers the next milestone, a pre-release is below its release, and a block of one day names two versions. A bar shows an id the map lacks as text.
+- The Health chips count and list the rows they name. An estimated priority (`P0*`) sorts with its own in the spreadsheet. Left steps out of a row under a filter. More of the page follows Romanian and German.
+- The GitHub Action skips its staleness check when `MAP_ENGINE_VERSION` is not a version; it used to pass or fail on it.
+- Engine `2026-12-27.11`.
 
 ## plugin `v9.4.0` — 2026-12-27
 

@@ -5,7 +5,8 @@ show them.
 import hashlib, json, os
 
 from . import config as cfg
-from .sections import ACCEPTANCE_LABELS, CONTRACT_LABELS, _from_any
+from .sections import (ACCEPTANCE_LABELS, CONTRACT_LABELS, _atomic_spans,
+                       _from_any)
 from .text import _first_quote, _section_raw, _title
 
 
@@ -29,11 +30,13 @@ TRANSLATOR_VERSION = "1"
 def _translation_source_text(body, title):  # implements: ARCH-TRANSLATE-044
     """The exact span that gets translated and hashed: title + WHY + Contract +
     Acceptance. Deliberately wider than binding_hash() (Contract+Acceptance
-    only) — a title-only edit must also invalidate a cached translation."""
+    only) — a title-only edit must also invalidate a cached translation. The
+    atomic form has neither heading: its story and Scenario are those two."""
     return "\n".join([
         title, _first_quote(body),
         _from_any(_section_raw, body, CONTRACT_LABELS),
         _from_any(_section_raw, body, ACCEPTANCE_LABELS),
+        *sum(_atomic_spans(body) or (), []),
     ])
 
 
@@ -69,9 +72,9 @@ def _load_translations(reqs, reqs_dir):
         if "*" not in cfg.MAP_LOCALES and locale not in cfg.MAP_LOCALES:
             continue
         try:
-            with open(os.path.join(i18n_dir, fname), encoding="utf-8") as f:
+            with open(os.path.join(i18n_dir, fname), encoding="utf-8-sig") as f:
                 cache = json.load(f)
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):
             continue
         if not isinstance(cache, dict):
             continue

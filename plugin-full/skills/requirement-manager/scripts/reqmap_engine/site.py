@@ -37,6 +37,7 @@ def _inject_region(html, name, inner, anchor="<body>"):
     i = html.find(open_m)
     j = html.find(close_m, i + len(open_m)) if i != -1 else -1
     if i != -1 and j != -1:
+        i = html.rfind(open_m, i, j)   # an unclosed open earlier owns nothing
         return html[:i] + block + html[j + len(close_m):]
     # `<body class="...">` is still the body tag: a literal find appended the
     # block after `</html>` on any page whose body carries attributes
@@ -57,8 +58,8 @@ def _extract_region(html, name):  # implements: ARCH-SITE-026
     i = html.find(open_m)
     if i == -1:
         return None
-    i += len(open_m)
     j = html.find(close_m, i)
+    i = html.rfind(open_m, i, j) + len(open_m)
     return html[i:j].strip("\n") if j != -1 else None
 
 

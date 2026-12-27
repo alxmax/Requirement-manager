@@ -186,7 +186,7 @@ def default_horizon(today=None):
     reader needs the next quarter most. Three months alone never shows
     the year. Taking the later of the two means the chart reaches the
     end of the year for most of it and rolls into the next one near the
-    close: asked in December 2026 it answers February 2027."""
+    close: asked in December 2026 it answers the end of March 2027."""
     d = today or datetime.date.today()
     year_end = datetime.date(d.year, 12, 31)
     month = d.month + 3

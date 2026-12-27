@@ -74,7 +74,7 @@ AC_VERIFY_RE = re.compile(
 TEST_LEVELS = ("unit", "integration", "system")
 TEST_LEVEL_RE = re.compile(
     r"(?<![\w-])tested-by\s*:\s*(" + _ID_PAT + r"(?:\s*,\s*" + _ID_PAT + r")*)"
-    r"\s*@(" + "|".join(TEST_LEVELS) + r")\b")
+    r"\s*@(" + "|".join(TEST_LEVELS) + r")(?!-?\w)")
 
 # Extensionless filenames scanned by exact basename match (no case-fold —
 # CODE_EXTS is suffix-based and case-sensitive too, so this stays consistent).

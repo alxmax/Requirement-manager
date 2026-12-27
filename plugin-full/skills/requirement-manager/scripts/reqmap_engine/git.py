@@ -100,8 +100,8 @@ def _repo_name(root):  # implements: ARCH-MAP-007  # implements: REQ-MAP-871
 
 def _normalise_remote(url):  # implements: ARCH-SITE-026
     """A git remote URL as a https web URL (https://host/owner/repo), or None
-    when empty or unparseable. Handles scp-style (git@host:owner/repo.git),
-    ssh:// and https:// forms; strips `.git` and an ssh port."""
+    for any other form: a `file://` remote is no web page. Reads scp-style
+    (git@host:owner/repo.git), ssh:// and https://; strips `.git` and a port."""
     url = (url or "").strip()
     if not url:
         return None
@@ -110,11 +110,11 @@ def _normalise_remote(url):  # implements: ARCH-SITE-026
     m = re.match(r"^[\w.+-]+@([\w.-]+):(.+)$", url)          # scp-style
     if m:
         return "https://{}/{}".format(m.group(1), m.group(2))
-    m = re.match(r"^(?:ssh|git|https?)://(?:[^@/]+@)?([\w.-]+)(?::\d+)?/(.+)$",
+    m = re.match(r"^(?:ssh|git|https?)://(?:[^/]+@)?([\w.-]+)(?::\d+)?/(.+)$",
                  url)
     if m:
         return "https://{}/{}".format(m.group(1), m.group(2))
-    return url if "://" in url else None
+    return None
 
 
 def _git_remote_web_url(root):  # implements: ARCH-SITE-026
