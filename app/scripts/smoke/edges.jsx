@@ -1,4 +1,5 @@
 // implements: ARCH-VIEWER-007
+// tested-by: REQ-VIEWER-943
 // tested-by: REQ-VIEWER-944
 // tested-by: REQ-VIEWER-964
 // tested-by: REQ-VIEWER-999
@@ -12,12 +13,14 @@ import { renderToString } from "react-dom/server";
 import App from "../../src/App.jsx";
 import { adoptMapExport } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
-import { commandSummary } from "../../src/lib/i18n.jsx";
+import { I18nProvider, commandSummary } from "../../src/lib/i18n.jsx";
 import { mdInline } from "../../src/lib/ui.jsx";
 import { layoutPlan } from "../../src/views/roadmap/ganttLayout.js";
 import {
   PlanGantt, ReleaseNote, VersionNote,
 } from "../../src/views/roadmap/PlanGantt.jsx";
+import { ExplorerView } from "../../src/views/ExplorerView.jsx";
+import { RoadmapView } from "../../src/views/RoadmapView.jsx";
 import { HealthPanel } from "../../src/views/problems/ProblemsPanels.jsx";
 import { TranslatedProse } from "../../src/views/spec/SpecParts.jsx";
 import { json, noop, test } from "./harness.jsx";
@@ -131,5 +134,28 @@ test("commands: Romanian and German say what every command of this map does",
 test("commands: no language says clarify always ends with 0 or only reads",
   json.commands.filter((c) => c.name === "clarify").every((c) =>
     ["ro", "de"].every((loc) => commandSummary(c, loc).includes("--apply"))));
+
+// ---- the coverage strip, the outline's chips and the zoom hint -------------
+{
+  const impl = { role: "implements", loc: "a.py:1" };
+  adoptMapExport({ nodes: [node("S-1", { layer: "need" }),
+    node("S-2", { satisfies: ["S-1"], members: [impl], clauses: 3, covered: 2 }),
+    node("S-3", { satisfies: ["S-1"], members: [impl] }),
+    node("S-4", { level: "code", satisfies: ["S-3"], members: [impl,
+      { role: "tested-by", loc: "t.py:1" }] })] });
+  const page = (loc, id) => renderToString(<I18nProvider initialLocale={loc}>
+    <ExplorerView selId={id} setSelId={noop} clearFocus={noop} />
+    <RoadmapView openSpec={noop} /></I18nProvider>).replace(/<!-- -->/g, "");
+  const all = (loc) => ["S-1", "S-2", "S-3", "S-4"].map((id) => page(loc, id))
+    .join("");
+  const english = ["criteria verified", "no acceptance test linked",
+    "acceptance test linked · no", "no code of its own", ">1 clause<",
+    "ctrl + scroll"];
+  // verifies: REQ-VIEWER-943#CASE-2
+  test("i18n: the coverage strip, the outline's chips and the zoom hint follow it",
+    english.every((s) => all("en").includes(s))
+      && ["ro", "de"].every((loc) => english.every((s) => !all(loc).includes(s)))
+      && page("ro", "S-2").includes("2 / 3 criterii verificate"));
+}
 
 adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });

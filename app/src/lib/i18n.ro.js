@@ -469,6 +469,31 @@ export const RO = {  // implements: REQ-VIEWER-943
     "nu există în această hartă",
   "{fixed} fixed, {open} still open.":
     "{fixed} rezolvate, {open} încă deschise.",
+  // the coverage strip, the outline's chips, the zoom hint
+  "{n} clause":
+    "{n} clauză",
+  "{n} clauses":
+    "{n} clauze",
+  "{n} child":
+    "{n} copil",
+  "{n} children":
+    "{n} copii",
+  "{a} / {b} criteria verified":
+    "{a} / {b} criterii verificate",
+  "acceptance test linked · no per-criterion tags":
+    "test de acceptanță legat · fără tag-uri pe criteriu",
+  "no acceptance test linked":
+    "niciun test de acceptanță legat",
+  "deprecated — skipped by the gate":
+    "deprecated — gate-ul o sare",
+  "test-exempt — skipped by the gate":
+    "scutită de test — gate-ul o sare",
+  "satisfied by other requirements — no code of its own":
+    "satisfăcută de alte cerințe — fără cod propriu",
+  "covered by its dependencies — no code of its own":
+    "acoperită de dependențele ei — fără cod propriu",
+  "ctrl + scroll":
+    "ctrl + rotița mouse-ului",
 };
 
 /* The CLI's own description of itself is chrome, not an artifact under

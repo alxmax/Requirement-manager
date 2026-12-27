@@ -427,6 +427,31 @@ export const DE = {
     "nicht in dieser Karte",
   "{fixed} fixed, {open} still open.":
     "{fixed} behoben, {open} noch offen.",
+  // the coverage strip, the outline's chips, the zoom hint
+  "{n} clause":
+    "{n} Klausel",
+  "{n} clauses":
+    "{n} Klauseln",
+  "{n} child":
+    "{n} Kind",
+  "{n} children":
+    "{n} Kinder",
+  "{a} / {b} criteria verified":
+    "{a} / {b} Kriterien geprüft",
+  "acceptance test linked · no per-criterion tags":
+    "Abnahmetest verknüpft · keine Tags je Kriterium",
+  "no acceptance test linked":
+    "kein Abnahmetest verknüpft",
+  "deprecated — skipped by the gate":
+    "deprecated — vom Gate übersprungen",
+  "test-exempt — skipped by the gate":
+    "vom Test befreit — vom Gate übersprungen",
+  "satisfied by other requirements — no code of its own":
+    "von anderen Anforderungen erfüllt — kein eigener Code",
+  "covered by its dependencies — no code of its own":
+    "durch ihre Abhängigkeiten abgedeckt — kein eigener Code",
+  "ctrl + scroll":
+    "Strg + Mausrad",
 };
 
 /* The CLI's description of itself, as in COMMAND_RO. Flags stay literal. */

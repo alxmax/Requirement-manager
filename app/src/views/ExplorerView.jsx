@@ -27,14 +27,15 @@ function statusDot(s) {
 }
 
 function Row({ row, selected, tabStop, onSelect, onToggle }) {
+  const { t } = useI18n();
   const r = row.r;
   const lvl = levelOf(r);
   const cls = ["ex-row", selected ? "sel" : "", row.context ? "ctx" : ""]
     .join(" ").trim();
   const n = row.childCount;
   const chip = row.codeChildren === n
-    ? `${n} ${n === 1 ? "clause" : "clauses"}`
-    : `${n} ${n === 1 ? "child" : "children"}`;
+    ? t(n === 1 ? "{n} clause" : "{n} clauses", { n })
+    : t(n === 1 ? "{n} child" : "{n} children", { n });
   return (
     <div className={cls} data-req-row={r.id}
       role="treeitem" aria-level={row.depth + 1} aria-selected={selected}
