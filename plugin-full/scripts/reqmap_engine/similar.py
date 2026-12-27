@@ -153,9 +153,9 @@ def _sim_text(body):
     # implements: ARCH-SIMILAR-016  # implements: REQ-SIMILAR-921
     """The text similarity is computed on: title, intent line, and
     Contract bullets.
-    Notes & limitations is left out — it is dense and would only add noise."""
+    Context and Notes are left out, quotes too: dense, they would only add noise."""
     parts = [_req_title(body, "")]
-    for line in body.splitlines():
+    for line in re.split(r"(?mi)^## (?:context|.*notes)\b", body)[0].splitlines():
         if line.strip().startswith(">"):
             parts.append(line.strip().lstrip(">").strip())
             break
@@ -381,10 +381,10 @@ def cmd_similar(reqs, threshold=cfg.SIMILAR_THRESHOLD, members=None,
               "draft placeholder — dupes compares authored contracts "
               "only.\n"
               .format(rec["skipped"]["placeholder"]))
+    _similar_skips(rec["skipped"])
     if rec["compared"] is None:
         print("Need at least two requirements with contract text to compare.")
         return 0
-    _similar_skips(rec["skipped"])
     pairs = rec["pairs"]
     if not pairs:
         print("No overlapping requirement pairs at or above {:.2f}. "

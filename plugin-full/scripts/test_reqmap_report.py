@@ -3891,6 +3891,17 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
         self.assertIn("skipped 1 deprecated requirement(s)", out)
         self.assertNotIn("<->", out)
 
+    def test_a_retired_requirement_is_counted_when_one_is_left(self):
+        # verifies: REQ-SIMILARDISTINCT-1026#CASE-3
+        body = "## Description\n- the scanner walks the tree and collects membership tags\n"
+        reqs = {"REQ-A-001": {"meta": {"status": "deprecated"}, "body": body},
+                "REQ-B-002": {"meta": {}, "body": body}}
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            R.cmd_similar(reqs, 0.35, {})
+        self.assertIn("skipped 1 deprecated requirement(s)", buf.getvalue())
+        self.assertIn("at least two", buf.getvalue())
+
     def test_dupes_json_carries_every_pair_and_what_was_skipped(self):  # verifies: REQ-SIMILAR-923#CASE-7
         body = "## Description\n- the scanner walks the tree and collects membership tags per file\n"
         reqs = {"A-A-001": {"meta": {}, "body": body}, "A-B-002": {"meta": {}, "body": body},
@@ -5045,6 +5056,11 @@ class CasesSimilar(unittest.TestCase):  # tested-by: ARCH-SIMILAR-016  # tested-
         code, out = self._sim(reqs, 0.35)
         # unrelated title/contract; only the (excluded) Notes section overlaps
         self.assertIn("No overlapping", out)
+
+    def test_a_quote_in_the_notes_is_not_the_intent(self):  # verifies: REQ-SIMILAR-921#CASE-2
+        for heading in ("## Context", "## WHAT — Notes & known limitations"):
+            body = "# T\n\n## Description\n- renders it\n\n" + heading + "\n> legacy caveat\n"
+            self.assertEqual("T renders it", R._sim_text(body))
 
     def test_two_letter_tokens_dropped(self):  # verifies: REQ-SIMILAR-921#CASE-3
         toks = R._sim_tokens("ab cd widget pipeline")
