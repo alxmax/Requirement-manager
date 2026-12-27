@@ -2748,10 +2748,12 @@ class SpecLevel(unittest.TestCase):  # tested-by: ARCH-LEVEL-051  # tested-by: R
             return code, buf.getvalue()
 
     def test_a_known_level_is_accepted(self):  # verifies: ARCH-LEVEL-051#CASE-1  # verifies: REQ-LEVEL-862#CASE-1
-        code, out = self._check({"A-FOO-001.md": REQ.format(
-            id="A-FOO-001", status="baseline", layer="feature",
-            extra="level: architecture\n", title="T")})
-        self.assertNotIn("invalid level", out)
+        for level in ("system", "architecture", "code"):
+            code, out = self._check({"A-FOO-001.md": REQ.format(
+                id="A-FOO-001", status="baseline", layer="feature",
+                extra="level: {}\n".format(level), title="T")})
+            self.assertNotIn("invalid level", out)
+            self.assertEqual(code, 0, out)
 
     def test_an_unknown_level_is_an_error(self):  # verifies: ARCH-LEVEL-051#CASE-2  # verifies: REQ-LEVEL-862#CASE-2  # verifies: REQ-LEVEL-862#CASE-6
         code, out = self._check({"A-FOO-001.md": REQ.format(

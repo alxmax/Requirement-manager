@@ -546,8 +546,9 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "app.py"), "x = 1\n")
             self._init(d)
-            code, _, _ = self._init(d)   # second run
+            code, out, _ = self._init(d)   # second run
             self.assertEqual(code, 0)
+            self.assertIn("Next: run `reqmap.py gate --risk`", out)
 
     def test_summary_points_at_next(self):  # verifies: REQ-INIT-861#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -561,6 +562,8 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
             code, out, reqs_dir = self._init(d)
             self.assertEqual(code, 0)
             self.assertIn("no requirements were extracted", out)
+            self.assertIn("requirements/AREA-NAME-NNN.md", out)
+            self.assertNotIn("requirement(s) tracked", out)
             self.assertEqual([n for n in os.listdir(reqs_dir) if n.startswith("DRAFT-")], [])
 
     # --wipe tests
@@ -660,11 +663,12 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "app.py"), "def f(): pass\n")
             before = self._tree(d)
-            with redirect_stdout(io.StringIO()):
-                code = R.cmd_init(os.path.join(d, "requirements"), d,
-                                  dry_run=True)
-            self.assertEqual(2, code)
-            self.assertEqual(before, self._tree(d))
+            for flag in ("dry_run", "apply_it"):
+                with redirect_stdout(io.StringIO()):
+                    code = R.cmd_init(os.path.join(d, "requirements"), d,
+                                      **{flag: True})
+                self.assertEqual(2, code, flag)
+                self.assertEqual(before, self._tree(d))
 
     def test_a_failed_delete_stops_before_drafting(self):  # verifies: REQ-INIT-1161#CASE-3
         import reqmap_engine.init as init_mod
@@ -681,6 +685,19 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
             self.assertTrue(os.path.exists(req_path))
             self.assertEqual([], [n for n in os.listdir(reqs_dir)
                                   if n.startswith("DRAFT-")])
+
+    def test_a_dry_run_that_could_not_read_a_path_exits_1(self):
+        import reqmap_engine.init as init_mod
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "app.py"), "def f(): pass\n")
+            out = io.StringIO()
+            with mock.patch.object(init_mod, "_visible_lines",
+                                   side_effect=PermissionError("locked")), \
+                    redirect_stdout(out):
+                code = R.cmd_init(os.path.join(d, "requirements"), d,
+                                  wipe=True, dry_run=True)
+            self.assertEqual(1, code)
+            self.assertIn("could not change app.py: locked", out.getvalue())
 
     @staticmethod
     def _cli(*argv):
@@ -1469,11 +1486,22 @@ class LevelRetrofit(unittest.TestCase):  # tested-by: ARCH-LEVELRETROFIT-066  # 
             ac_cover={"REQ-A-001": {"CASE-1": ["t"]}})
         got = R._propose_levels(ws.reqs, ws.members, ws.ac_cover)
         self.assertEqual(got["REQ-G-000"][0], "architecture")
-        self.assertIn("--decompose", got["REQ-G-000"][1])
+        self.assertIn("`clarify REQ-G-000 --decompose --apply`", got["REQ-G-000"][1])
         self.assertEqual(got["REQ-A-001"][0], "code")
         self.assertIn("3 case(s), 1 linked to a test, 1 implementing member(s)", got["REQ-A-001"][1])
         self.assertEqual(got["REQ-B-002"][0], "code")
         self.assertIn("0 case(s)", got["REQ-B-002"][1])
+
+    def test_one_group_is_code_and_an_over_scope_exemption_is_architecture(self):
+        one = self._grouped_req("REQ-A-001").replace("**Sending**\n", "")
+        files = {"REQ-A-001.md": one}
+        for rid, waiver in (("REQ-B-002", "over-scoped"), ("REQ-C-003", "ac-count-high")):
+            files[rid + ".md"] = self._req(rid, extra="lint_exempt: [%s]\n" % waiver)
+        _d, ws = self._repo(files)
+        got = R._propose_levels(ws.reqs, ws.members, ws.ac_cover)
+        self.assertEqual([got[rid][0] for rid in sorted(got)],
+                         ["code", "architecture", "architecture"])
+        self.assertIn("over-scope exemption", got["REQ-B-002"][1])
 
     def test_a_declared_rung_is_never_overruled(self):  # verifies: ARCH-LEVELRETROFIT-066#CASE-3  # verifies: REQ-LEVELRETROFIT-985#CASE-3
         # Shape says `code`; the author said `architecture`. The author wins, and

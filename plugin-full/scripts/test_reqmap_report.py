@@ -1669,6 +1669,13 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         self.assertEqual(code, 0)
         self.assertIn("100/100", out)
 
+    def test_the_score_is_a_percentage(self):  # verifies: REQ-HEALTH-857#CASE-3
+        reqs = {"REQ-A-%03d" % i: self._green() for i in range(10)}
+        members = {rid: [("implements", "x.py", 1), ("tested-by", "t.py", 2)]
+                   for rid in sorted(reqs)[:6]}
+        _, out = self._health(reqs, members)
+        self.assertIn(" 60/100  (6/10 green", out)
+
     def test_map_carries_the_score_the_console_prints(self):  # verifies: REQ-HEALTH-968#CASE-1
         """The map's `health.score` and `next --json`'s score come from one computation."""
         reqs = {"REQ-A-001": self._green()}
@@ -1717,7 +1724,7 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
     def test_all_draft_is_zero(self):  # verifies: ARCH-HEALTH-017#CASE-2
         reqs = {"REQ-A-001": {"meta": {"status": "draft"}, "body": "# T\n"}}
         _, out = self._health(reqs, {})
-        self.assertIn("0/100", out)
+        self.assertIn(" 0/100 ", out)        # "0/100" alone is also inside "100/100"
 
     def test_json_has_all_component_fields(self):  # bug-hunt #18: assert every emitted key  # verifies: REQ-HEALTH-859#CASE-1  # verifies: ARCH-HEALTH-017#CASE-3
         members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
@@ -1764,7 +1771,7 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
         _, out = self._health(reqs, members)
         self.assertIn("reviewed only", out)
-        self.assertIn("1 not confirmed yet", out)
+        self.assertIn("(1/1 confirmed, 1 not confirmed yet)", out)
 
     def test_reviewed_score_denominator_is_confirmed_not_merely_non_draft(self):  # verifies: REQ-REVIEWEDSCORE-109#CASE-5
         """`healthy`'s first axis is `status == confirmed`, so a non-draft that is not
@@ -1906,12 +1913,12 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         # confirmed but no implements member -> orphan, drops out of green
         _, out = self._health({"REQ-A-001": self._green()}, {})
         self.assertIn("orphans", out)
-        self.assertIn("0/100", out)
+        self.assertIn(" 0/100 ", out)
 
     def test_empty_corpus(self):  # verifies: REQ-HEALTH-859#CASE-3  # verifies: REQ-HEALTH-859#CASE-4  # verifies: ARCH-HEALTH-017#CASE-5
         code, out = self._health({}, {})
         self.assertEqual(code, 0)
-        self.assertIn("0/100", out)
+        self.assertIn(" 0/100 ", out)
 
     def _need(self):
         return {"meta": {"status": "confirmed", "layer": "need"},
@@ -4631,12 +4638,43 @@ class CasesHealth017(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested
         reqs = {"REQ-A-001": self._green()}
         members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
         with tempfile.TemporaryDirectory() as d:
-            before = sorted(os.listdir(d))
-            with redirect_stdout(io.StringIO()):
-                R.cmd_health(R.Workspace(reqs, members, d), False)
-            after = sorted(os.listdir(d))
-        self.assertEqual(before, after)
-        self.assertEqual(before, [])
+            # a stale lock and a source file are what a run could rewrite
+            _write(os.path.join(d, "_reqlock.json"), '{"REQ-A-001": "staleHASH0000"}')
+            _write(os.path.join(d, "x.py"), "x = 1\n")
+
+            def tree():
+                got = {}
+                for name in sorted(os.listdir(d)):
+                    with open(os.path.join(d, name), "rb") as f:
+                        got[name] = f.read()
+                return got
+            before = tree()
+            for as_json in (False, True):
+                with redirect_stdout(io.StringIO()):
+                    R.cmd_health(R.Workspace(reqs, members, d, d), as_json)
+            self.assertEqual(before, tree())
+        self.assertEqual(sorted(before), ["_reqlock.json", "x.py"])
+
+    def test_every_count_is_printed_and_the_exit_stays_zero(self):
+        # verifies: REQ-HEALTH-859#CASE-1  # verifies: REQ-HEALTH-859#CASE-4
+        # one requirement per axis, so each count is 1 and has its own line
+        asks = dict(self._green(), body="# T\n\n## WHAT — Verify intent\n- Does X hold?\n")
+        reqs = {"REQ-A-001": self._green(), "REQ-B-002": asks, "REQ-C-003": self._green(),
+                "REQ-D-004": self._green(),
+                "REQ-E-005": {"meta": {"status": "draft"}, "body": "# T\n"}}
+        both = [("implements", "x.py", 1), ("tested-by", "t.py", 2)]
+        members = {"REQ-A-001": both, "REQ-B-002": both, "REQ-D-004": both[:1]}
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "_reqlock.json"), '{"REQ-A-001": "staleHASH0000"}')
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = R.cmd_health(R.Workspace(reqs, members, d))
+        self.assertEqual(0, code)
+        flat = re.sub(r" +", " ", buf.getvalue())
+        for line in ("confirmed: 4/5", "implemented: 3/5", "tested: 2/5", "drafts: 1",
+                     "orphans (confirmed, no code): 1", "untested (code, no tests): 1",
+                     "open verify-intent: 1", "drift (contract changed vs lock): 1"):
+            self.assertIn("\n " + line + "\n", flat)
 
     def test_open_verify_intent_excludes_from_green(self):  # verifies: REQ-HEALTH-857#CASE-4  # verifies: REQ-HEALTH-858#CASE-6
         body = "# T\n\n## WHAT — Verify intent\n- Does X still hold under Y? Unclear.\n"
@@ -7044,6 +7082,21 @@ class HealthRows(unittest.TestCase):  # tested-by: REQ-HEALTHROWS-1083
         self.assertEqual(rec["unhealthy"], [
             {"id": "REQ-A-002", "status": "draft",
              "why": ["not confirmed"]}])
+
+    def test_every_failed_axis_is_named_in_id_order(self):
+        asks = self._req("confirmed")
+        asks["body"] += "\n## Verify intent\n- Does it hold?\n"
+        reqs = {"REQ-B-002": self._req("confirmed"), "REQ-A-001": asks,
+                "REQ-C-003": self._req("deprecated", test_exempt="gone")}
+        members = {"REQ-A-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
+        with tempfile.TemporaryDirectory() as d:
+            with io.open(os.path.join(d, "_reqlock.json"), "w", encoding="utf-8") as f:
+                f.write('{"REQ-A-001": "staleHASH0000"}')
+            rec = R._health_record(reqs, members, d, with_rows=True)
+        self.assertEqual([(u["id"], u["why"]) for u in rec["unhealthy"]],
+                         [("REQ-A-001", ["open question", "drift"]),
+                          ("REQ-B-002", ["not implemented", "not tested"])])
+        self.assertEqual(rec["exempt_ids"], [])       # a retired one is in neither list
 
     def test_a_waiver_is_listed_with_its_keys(self):
         # verifies: REQ-HEALTHROWS-1083#CASE-2
