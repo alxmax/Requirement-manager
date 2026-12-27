@@ -23,10 +23,22 @@ the word after `status:`, and one `*Answer (YYYY-MM-DD):*` line under a question
   step (`assistant-steps.md`), and the changed requirement goes back to the person to confirm.
 - Neither is offered through MCP: an assistant must not answer for a person.
 
+**Without the server, the page writes the same two things itself,** where the browser lets a page
+write into a folder: Chrome and Edge do (`showDirectoryPicker`). Since v9.4.0 a page from a plain
+`sync` can do it too.
+
+- The person picks the requirements folder, and the browser keeps the choice. A folder without
+  `_map.json` is refused.
+- The page reads the file again before it writes, and checks what the server checks. A status moves
+  only if it and the text are still the ones shown. An answer goes in only if its question stands
+  there once, as shown, with no answer yet. Otherwise the file stays as it is and the page says why.
+- Where the browser cannot write, nothing is written, and the page shows the `sync --open` command.
+
 ## Consequences
 
 - ADR-0058's "`sync` never writes a body" now has one exception, made by a person's click.
 - An answer can wait unapplied for as long as nobody runs an assistant. `sync` says so each time.
+- A page without the server cannot rebuild the map, so it asks the person to run `sync`.
 
 ## Revisit when
 
