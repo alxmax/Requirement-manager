@@ -1,6 +1,6 @@
 ---
 id: ARCH-RELEASE-072
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -546,7 +546,7 @@ CASE-4 — a bar's `roadmap:` names its item
 
 ---
 id: REQ-RELEASEREADY-1176
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

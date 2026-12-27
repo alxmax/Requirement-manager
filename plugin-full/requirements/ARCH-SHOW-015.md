@@ -436,7 +436,7 @@ CASE-5 — a page without history shows none
 
 ---
 id: REQ-SHOW-1201
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

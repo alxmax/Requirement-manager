@@ -1,6 +1,6 @@
 ---
 id: ARCH-EVIDENCE-081
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -63,7 +63,7 @@ CASE-2 - a plain sync carries no source
 
 ---
 id: REQ-EVIDENCE-1179
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -107,7 +107,7 @@ CASE-4 - a file that is gone
 
 ---
 id: REQ-EVIDENCE-1180
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -144,7 +144,7 @@ CASE-3 - a decorator over several lines
 
 ---
 id: REQ-EVIDENCE-1181
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -180,7 +180,7 @@ CASE-3 - never confirmed
 
 ---
 id: REQ-EVIDENCE-1189
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -207,7 +207,7 @@ CASE-1 - line endings, status and text
 
 ---
 id: REQ-EVIDENCE-1195
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

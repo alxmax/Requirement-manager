@@ -1,6 +1,6 @@
 ---
 id: ARCH-OPENPAGE-083
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -32,7 +32,7 @@ CASE-1 - from the command to the file
 
 ---
 id: REQ-OPENPAGE-1191
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -67,7 +67,7 @@ CASE-2 - someone else asks
 
 ---
 id: REQ-OPENPAGE-1192
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -104,7 +104,7 @@ CASE-3 - a status that is not the page's to write
 
 ---
 id: REQ-OPENPAGE-1193
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -151,7 +151,7 @@ CASE-4 - one of the two is an example
 
 ---
 id: REQ-OPENPAGE-1194
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -185,7 +185,7 @@ CASE-2 - the question changed
 
 ---
 id: REQ-ANSWERS-1196
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -213,7 +213,7 @@ CASE-1 - one of two is waiting
 
 ---
 id: REQ-ANSWERS-1199
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -244,7 +244,7 @@ CASE-1 - one of each
 
 ---
 id: REQ-ANSWERS-1200
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

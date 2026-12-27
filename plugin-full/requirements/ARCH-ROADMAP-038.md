@@ -1,6 +1,6 @@
 ---
 id: ARCH-ROADMAP-038
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -689,7 +689,7 @@ CASE-3 — the line reaches the audit report
 
 ---
 id: REQ-PLANOVERDUE-1177
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

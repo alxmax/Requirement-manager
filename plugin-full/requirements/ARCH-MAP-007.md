@@ -1,6 +1,6 @@
 ---
 id: ARCH-MAP-007
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -675,7 +675,7 @@ CASE-7 — a bad design rule is reported, and hits are capped
 
 ---
 id: REQ-MAPUNTRACKED-1175
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

@@ -78,7 +78,7 @@ CASE-4
 
 ---
 id: REQ-MEMBERDRIFT-879
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
