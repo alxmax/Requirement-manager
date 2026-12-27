@@ -785,8 +785,10 @@ class TestLink(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by:
                 code = R.cmd_check(R.Workspace(reqs, members, d, d), False)
             out = buf.getvalue()
             self.assertEqual(code, 0)                              # warn-only -> still passes
-            self.assertIn("tested-by tests/missing_test.py", out)
-            self.assertIn("does not exist", out)
+            named = [ln for ln in out.splitlines() if "tests/missing_test.py" in ln]
+            self.assertEqual(1, len(named), out)
+            self.assertTrue(named[0].startswith("WARN"), named[0])
+            self.assertIn("REQ-A-001: tested-by tests/missing_test.py does not exist", named[0])
 
 
 class AcVerify(unittest.TestCase):  # tested-by: ARCH-ACVERIFY-019  # tested-by: REQ-ACVERIFY-821  # tested-by: REQ-ACVERIFY-822
@@ -3128,6 +3130,21 @@ class CasesTestlink018(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # te
             _write(p, '"""This module explains: def test_foo():  pass -- for illustration '
                       'only."""\n')
             self.assertEqual(R._test_link_problem(p), "")
+
+    def test_each_named_shape_passes(self):
+        # verifies: REQ-TESTLINK-931#CASE-3  # verifies: REQ-TESTLINK-931#CASE-4
+        # verifies: REQ-TESTLINK-931#CASE-5  # verifies: REQ-TESTLINK-932#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            for name, body in (
+                    ("a.ts", "function testAdd() { assert(1 + 1 === 2); }\n"),
+                    ("a.test.js", "test('adds', () => {});\n"),
+                    ("b_test.go", "func BenchmarkAdd(b *testing.B) {}\n"),
+                    ("e_test.go", "func ExampleAdd() {}\n"),
+                    ("f_test.go", "func FuzzAdd(f *testing.F) {}\n"),
+                    ("checks.sh", "function test_restore {\n  :\n}\n")):
+                p = os.path.join(d, name)
+                _write(p, body)
+                self.assertEqual(R._test_link_problem(p), "", name)
 
     def test_valid_tested_by_produces_no_warning(self):  # verifies: REQ-TESTLINK-933#CASE-4  # verifies: ARCH-TESTLINK-018#CASE-2
         with tempfile.TemporaryDirectory() as d:

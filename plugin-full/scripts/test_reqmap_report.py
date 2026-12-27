@@ -1427,9 +1427,7 @@ class Show(unittest.TestCase):  # tested-by: ARCH-SHOW-015  # tested-by: REQ-SHO
     def test_known_id_header_and_zero(self):  # verifies: REQ-SHOW-917#CASE-3  # verifies: REQ-SHOW-919#CASE-3  # verifies: ARCH-SHOW-015#CASE-1
         code, out = self._show({"REQ-X-001": self._req()}, {}, "REQ-X-001")
         self.assertEqual(code, 0)
-        self.assertIn("REQ-X-001", out)
-        self.assertIn("confirmed", out)
-        self.assertIn("feature", out)
+        self.assertEqual("REQ-X-001 · confirmed · feature", out.splitlines()[0])
 
     def test_unknown_id_returns_one(self):  # verifies: REQ-SHOW-919#CASE-3  # verifies: ARCH-SHOW-015#CASE-3
         code, out = self._show({}, {}, "NOPE-000")
@@ -1440,6 +1438,11 @@ class Show(unittest.TestCase):  # tested-by: ARCH-SHOW-015  # tested-by: REQ-SHO
         reqs = {"REQ-X-001": self._req(extra="priority: must-have")}
         _, out = self._show(reqs, {}, "REQ-X-001")
         self.assertIn("must-have", out.splitlines()[0])
+
+    def test_the_milestone_follows_the_priority(self):  # verifies: REQ-SHOW-917#CASE-4
+        reqs = {"REQ-X-001": self._req(extra="milestone: v1.2\npriority: must-have")}
+        _, out = self._show(reqs, {}, "REQ-X-001")
+        self.assertTrue(out.splitlines()[0].endswith(" · feature · must-have · v1.2"), out)
 
     def test_priority_absent_header_has_no_blank_segment(self):  # verifies: REQ-SHOW-917#CASE-5
         _, out = self._show({"REQ-X-001": self._req()}, {}, "REQ-X-001")
@@ -3861,7 +3864,7 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
 
     def test_search_keeps_the_ids(self):  # verifies: REQ-SIMILARIDS-1025#CASE-3
         body = "## Description\n- the scanner walks the tree [[REQ-X-001]]\n"
-        self.assertIn("REQ-X-001", R._sim_text(body))
+        self.assertIn("REQ-X-001", R.search._search_text(body))
         self.assertNotIn("REQ-X-001", R.similar._dupes_text(body))
 
     # tested-by: REQ-SIMILARDISTINCT-1026 @unit
@@ -4467,6 +4470,34 @@ class ShowSaysWhatIsTested(unittest.TestCase):  # tested-by: REQ-SHOW-1201 @inte
         self.assertIn("needs a live chart", out)
         self.assertEqual(rec["cases"], {"total": 3, "tested": 1, "missing": ["CASE-2", "CASE-3"]})
         self.assertTrue(rec["exempt_yet_tested"])
+
+    def test_a_requirement_that_owes_no_code_gets_no_count(self):
+        body = "## Description\n- `a` holds.\n\n## Cases\nCASE-1\n  Then  c\n"
+        for layer, counted in (("need", False), ("aggregate", False), ("feature", True)):
+            meta = {"status": "draft", "layer": layer}
+            ws = R.Workspace({"REQ-S-001": {"meta": meta, "body": body, "path": "x"}}, {})
+            self.assertEqual(counted, bool(R.show_record(ws, "REQ-S-001")["cases"]), layer)
+
+    def test_the_map_gives_the_same_advice(self):  # verifies: REQ-SHOW-1201#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            rd = os.path.join(d, "requirements")
+            for rid, extra in (("REQ-S-001", ""), ("REQ-S-002", "test_exempt: a chart\n"),
+                               ("REQ-S-003", "")):
+                _write(os.path.join(rd, rid + ".md"), REQ.format(
+                    id=rid, status="draft", layer="feature", extra=extra, title=rid))
+            _write(os.path.join(d, "test_a.py"),
+                   "# tested-by: REQ-S-001\ndef test_x():\n    assert a()\n")
+            ws = R.Workspace.load(rd, d)
+            for n in ws.map_data(d)["nodes"]:
+                shown = [r["advice"] for r in R.show_record(ws, n["id"])["risk"]]
+                self.assertEqual(shown, [r["advice"] for r in n["risks"]])
+                self.assertEqual(n["id"] == "REQ-S-003", "wire its" in " ".join(shown))
+            with redirect_stdout(io.StringIO()):
+                R.cmd_map(ws, d)
+            with open(os.path.join(rd, "_map.md"), encoding="utf-8") as f:
+                rows = [ln for ln in f if "not yet validated" in ln]
+            self.assertEqual(["REQ-S-003"], [i for i in ("REQ-S-001", "REQ-S-002", "REQ-S-003")
+                                             for ln in rows if i in ln and "wire its" in ln])
 
     def test_a_test_that_names_no_case(self):  # verifies: REQ-SHOW-1201#CASE-2
         out, rec = self.dossier(cases=2)
@@ -5114,6 +5145,37 @@ class CasesSimilar(unittest.TestCase):  # tested-by: ARCH-SIMILAR-016  # tested-
         self.assertNotIn("<->", out_default)
         _, out_low = self._sim(reqs, 0.1)              # --threshold 0.1 -> now shown
         self.assertIn("REQ-A-001  <->  REQ-B-002", out_low)
+
+    def test_title_intent_and_clause_are_each_in_the_text(self):
+        # verifies: REQ-SIMILAR-921#CASE-1
+        body = self._req_full("Token Issuer", "Sessions expire.", "issues a token")["body"]
+        self.assertEqual("Token Issuer Sessions expire. issues a token", R._sim_text(body))
+
+    def test_pairs_come_highest_first_with_five_terms_at_most(self):
+        # verifies: REQ-SIMILAR-923#CASE-3  # verifies: REQ-SIMILAR-923#CASE-4
+        words = "alpha bravo charlie delta echo foxtrot golf hotel".split()
+        reqs = {rid: {"body": "## Description\n- " + " ".join(words[:n] + [rid[4:5] * 4])}
+                for rid, n in (("REQ-A-001", 3), ("REQ-B-002", 6), ("REQ-C-003", 8))}
+        code, out = self._sim(reqs, 0.1)
+        lines = [ln.split() for ln in out.splitlines() if "<->" in ln]
+        self.assertEqual(0, code)
+        self.assertEqual([("REQ-B-002", "REQ-C-003"), ("REQ-A-001", "REQ-B-002"),
+                          ("REQ-A-001", "REQ-C-003")], [(ln[1], ln[3]) for ln in lines])
+        scores = [float(ln[0]) for ln in lines]
+        self.assertEqual(sorted(set(scores), reverse=True), scores)
+        terms = [ln.split("terms:")[1].split(",") for ln in out.splitlines() if "terms:" in ln]
+        self.assertEqual([5, 3, 3], [len(t) for t in terms])
+
+    def test_a_score_equal_to_the_threshold_is_reported(self):  # verifies: REQ-SIMILAR-923#CASE-1
+        reqs = {"REQ-A-001": self._req("Alpha", "walks the tree"),
+                "REQ-B-002": self._req("Bravo", "walks the graph")}
+        vecs = R._tfidf({k: R._sim_tokens(R._sim_text(r["body"])) for k, r in reqs.items()})
+        self.assertIn("<->", self._sim(reqs, R._cosine(*vecs.values()))[1])
+
+    def test_the_score_runs_from_zero_to_one(self):  # verifies: REQ-SIMILAR-922#CASE-3
+        vecs = R._tfidf({"a": ["foo", "bar"], "b": ["bar", "foo"], "c": ["baz"]})
+        self.assertAlmostEqual(1.0, R._cosine(vecs["a"], vecs["b"]))
+        self.assertEqual(0.0, R._cosine(vecs["a"], vecs["c"]))
 
     def test_near_identical_contracts_score_high(self):  # verifies: ARCH-SIMILAR-016#CASE-1
         reqs = {

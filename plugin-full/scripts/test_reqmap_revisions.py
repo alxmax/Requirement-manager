@@ -177,6 +177,20 @@ class TheHistorySaysWhereGitCannotAnswer(unittest.TestCase):  # tested-by: REQ-R
         self.assertIn("the file was created here; deleted in the same commit: "
                       "REQ-Y-002, REQ-Z-007", out)
 
+    def test_a_merge_is_one_revision_under_its_pull_request_title(self):
+        # verifies: REQ-REVISION-1157#CASE-3
+        d = _repo(self)
+        path = _commit(d, REL, _block(RID, "A."))
+        _git(d, "checkout", "-q", "-b", "side")
+        _commit(d, REL, _block(RID, "B."))
+        _commit(d, REL, _block(RID, "C."))
+        _git(d, "checkout", "-q", "main")
+        _git(d, "merge", "-q", "--no-ff", "side", "-m", "Merge pull request #3 from x/side",
+             "-m", "Say C instead")
+        revs = requirement_history(path, RID)["revisions"]
+        self.assertEqual(["edit", "Say C instead"], [r["subject"] for r in revs])
+        self.assertEqual((["A."], ["C."]), (revs[1]["removed"], revs[1]["added"]))
+
     def test_an_uncommitted_contract_edit_is_reported(self):
         # verifies: REQ-REVISION-1158#CASE-4
         d = _repo(self)
@@ -257,9 +271,9 @@ class TrailEndsFromTexts(unittest.TestCase):  # tested-by: REQ-REVISION-1158 @un
     def test_files_deleted_at_birth_are_named_same_number_first(self):
         # verifies: REQ-REVISION-1158#CASE-3
         hist = _history(RID, _block(RID, "A."), deleted=(
-            "D\trequirements/REQ-A-009.md\nA\t{}\nD\trequirements/OLD-Z-001.md\n".format(REL)))
+            "D\trequirements/OLD-A-009.md\nA\t{}\nD\trequirements/OLD-Z-001.md\n".format(REL)))
         self.assertTrue(hist["trail_end"]["file_created"])
-        self.assertEqual(hist["trail_end"]["gone_in_same_commit"], ["OLD-Z-001", "REQ-A-009"])
+        self.assertEqual(hist["trail_end"]["gone_in_same_commit"], ["OLD-Z-001", "OLD-A-009"])
 
     def test_only_requirement_files_beside_it_are_named(self):
         # verifies: REQ-REVISION-1158#CASE-3
@@ -276,6 +290,7 @@ class TrailEndsFromTexts(unittest.TestCase):  # tested-by: REQ-REVISION-1158 @un
         hist = _history(RID, _block(RID, "A."), _block(RID, "B."), current=edited)
         out = self._printed(hist, RID)
         self.assertIn("the contract differs from r2 (uncommitted)", out)
+        self.assertIn("  r2   2026-01-02  c2  edit 2  [draft]\n        - A.\n        + B.\n", out)
         self.assertLess(out.index("  r2 "), out.index("  r1 "))
 
 
