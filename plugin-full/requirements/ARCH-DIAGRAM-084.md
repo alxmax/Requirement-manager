@@ -1,6 +1,6 @@
 ---
 id: ARCH-DIAGRAM-084
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -29,7 +29,7 @@ CASE-1 - from the board to the page
 
 ---
 id: REQ-DIAGRAM-1209
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -67,7 +67,7 @@ CASE-3 - emptied
 
 ---
 id: REQ-DIAGRAM-1210
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -112,7 +112,7 @@ CASE-4 - no token
 
 ---
 id: REQ-DIAGRAM-1211
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -152,7 +152,7 @@ CASE-3 - made elsewhere
 
 ---
 id: REQ-DIAGRAM-1212
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -188,7 +188,7 @@ CASE-3 - data this page cannot hold
 
 ---
 id: REQ-DIAGRAM-1213
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
