@@ -411,6 +411,12 @@ const mergeChecks = [
 ];
 for (const [label, ok] of mergeChecks) test(label, ok);
 
+// verifies: REQ-VIEWER-1101#CASE-2
+test("questions: only the word None is the placeholder, as the engine reads it",
+  openQuestions({ verify: ["None of the callers check the result: is that meant?",
+    "**Nonexistent** paths return 0: wanted?", "None - known intent.", "*none*",
+    "None"] }).length === 2);
+
 // ---- choosing a question shows it beside the list (REQ-VIEWER-1114) --------
 // tested-by: REQ-VIEWER-1114
 // A row used to open its requirement and leave the page; it now opens a panel
