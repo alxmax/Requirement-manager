@@ -176,12 +176,13 @@ def _roadmap_signals(root):
                 text = f.read()
         except OSError:
             return None
+        from .todoparse import MILESTONE_HEAD  # only a repo with a TODO.md
         versions, bad = [], []
         for line in text.splitlines():
             s = line.strip()
             if not s.startswith("## "):
                 continue
-            m = re.match(r"^##\s+(v\d[\d.]*)\b", s)
+            m = MILESTONE_HEAD.match(s)
             if m:
                 versions.append(m.group(1))
             elif not NOT_MILESTONE_RE.search(s):
@@ -203,9 +204,10 @@ def _roadmap_signals(root):
 
 def _version_key(v):
     # implements: ARCH-ROADMAP-038  # implements: REQ-ROADMAP-907
-    """Sort key for a `vX.Y.Z` string: compare numerically per segment,
-    so v2.10 sorts above v2.9 where a string compare would not."""
-    return tuple(int(p) for p in v.lstrip("v").split(".") if p.isdigit())
+    """Sort key for a `vX.Y.Z` string: numeric per segment, so v2.10 sorts
+    above v2.9 where a string compare would not, and equals v2.10.0."""
+    parts = re.sub(r"(\.0)+$", "", v.lstrip("v")).split(".")
+    return tuple(int(p) for p in parts if p.isdigit())
 
 
 # The horizon headings ROADMAP.md reserves. Anything else at `## ` is a
@@ -213,9 +215,10 @@ def _version_key(v):
 # an unversioned TODO.md heading is — so it is reported, not guessed at.
 ROADMAP_HORIZONS = ("now", "next", "later", "not now")
 # Both keys are trailing metadata on an item line, so each must start at
-# a word boundary: without it `unpark:` would also match inside a word.
-RE_REQ = re.compile(r"(?:^|\s)req:\s*([A-Za-z0-9][A-Za-z0-9_-]*)")
-RE_UNPARK = re.compile(r"(?:^|\s)unpark:\s*(.+)$")
+# a word boundary: without it `unpark:` would also match inside a word. An
+# id may hold a dot, never end in one; a condition ends at the next `| key:`.
+RE_REQ = re.compile(r"(?:^|\s)req:\s*([A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9_-])?)")
+RE_UNPARK = re.compile(r"(?:^|\s)unpark:\s*((?:(?!\s*\|\s*\w+:).)+)")
 # A date an author wrote in the plan prose; plandrift uses it as the "as
 # of" for an item that carries none of its own.
 ROADMAP_ISO_RE = re.compile(r'\b(\d{4}-\d{2}-\d{2})\b(?!\.\d)')

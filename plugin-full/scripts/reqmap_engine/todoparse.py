@@ -5,6 +5,8 @@ import re
 import textwrap
 
 _META_RE = re.compile(r"^\s*\w+:")
+# `## v2.x ideas` holds no version: read as `v2.` it was one of its own.
+MILESTONE_HEAD = re.compile(r"^##\s+(v\d+(?:\.\d+)*)(?!\.?\w)")
 
 
 def split_meta(rest):
@@ -31,7 +33,7 @@ def parse_todos(text, not_milestone_re):
         stripped = line.strip()
         # the version token at the heading start; a trailing annotation like
         # `## v2.8 (deferred — demand-gated)` is harmless
-        ms_m = re.match(r"^##\s+(v\d[\d.]*)\b", stripped)
+        ms_m = MILESTONE_HEAD.match(stripped)
         if ms_m or (stripped.startswith("## ") and not_milestone_re.search(line)):
             current_ms, last = (ms_m.group(1) if ms_m else None), None
             continue

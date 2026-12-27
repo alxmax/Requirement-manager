@@ -311,6 +311,42 @@ class MapRegressions(_Dir):  # tested-by: REQ-ROADMAP-998, REQ-MAPDIAGRAMS-874 @
         self.assertIn("`## Someday`", line)
         self.assertIn("1 item", line)
 
+    def test_an_item_key_ends_where_the_next_one_starts(self):
+        # verifies: REQ-ROADMAP-998#CASE-4
+        items = R.mapdata._parse_roadmap_from_text(
+            "## Later\n- [ ] a | unpark: when `x|y` lands | req: AB-CD-001\n"
+            "- [ ] b | unpark: | req: AB-CD-001\n- [ ] c | req: AB-CD-001 | unpark: now\n")
+        self.assertEqual(["when `x|y` lands", None, "now"], [i["unpark"] for i in items])
+        self.assertEqual(["b"], [i["name"] for i in
+                                 R.mapdata._roadmap_plan_gaps(items, {"AB-CD-001": {}})[1]])
+
+    def test_an_item_may_name_an_id_with_a_dot(self):  # verifies: REQ-ROADMAP-998#CASE-3
+        items = R.mapdata._parse_roadmap_from_text(
+            "## Now\n- [ ] a | req: SR-1.2\n- [ ] b | req: AB-CD-001.\n")
+        self.assertEqual(["SR-1.2", "AB-CD-001"], [i["req"] for i in items])
+
+    def _roadmap(self, todo, milestone):
+        _write(self.at("TODO.md"), todo)
+        signals = R.mapdata._roadmap_signals(self.d)
+        reqs = {"A": {"meta": {"milestone": milestone}}}
+        return signals, R.mapdata._roadmap_behind(reqs, signals)
+
+    def test_a_missing_patch_is_zero_in_a_milestone(self):
+        # verifies: REQ-ROADMAP-907#CASE-4  # verifies: REQ-ROADMAP-983#CASE-3
+        # tested-by: REQ-ROADMAP-907, REQ-ROADMAP-983 @unit
+        for todo, milestone in (("v2.10", "v2.10.0"), ("v2.10.0", "v2.10"), ("v3", "v3.0.0")):
+            _s, (behind, _new, unmapped) = self._roadmap("## %s\n- [x] a\n" % todo, milestone)
+            self.assertEqual((False, False), (behind, unmapped), (todo, milestone))
+        _s, (behind, _new, _u) = self._roadmap("## v2.10\n- [x] a\n", "v2.10.1")
+        self.assertTrue(behind)
+
+    def test_a_placeholder_is_not_a_version_heading(self):  # verifies: REQ-ROADMAP-907#CASE-6
+        text = "## v2.16: now\n- [ ] a\n\n## v2.x ideas\n- [ ] b\n"
+        signals, _b = self._roadmap(text, "v2.16")
+        self.assertEqual(["v2.x ideas"], signals["unversioned_headings"])
+        self.assertEqual(["v2.16", "v2.16"],
+                         [t["milestone"] for t in R._parse_todos_from_text(text)])
+
     def test_the_markdown_map_carries_no_date(self):
         text = R.mapmd._build_md_text({"nodes": [], "edges": []})
         self.assertNotIn("generated:", text)
