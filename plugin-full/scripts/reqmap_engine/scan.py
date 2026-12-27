@@ -222,10 +222,11 @@ def read_source_text(path, exact=False):
         return text, None
     if data[:2] in _UTF16_BOMS:
         try:
-            return data.decode("utf-16"), None
+            text = data.decode("utf-16")   # a UTF-32 file reads as half NULs
         except (UnicodeDecodeError, ValueError):
             return "", "undecodable UTF-16"
-    text = data.decode("utf-8", "ignore")
+    else:
+        text = data.decode("utf-8", "ignore")
     if text and text.count("\x00") >= _NUL_DENSITY_REFUSE * len(text):
         return "", "not UTF-8 (UTF-16 without BOM?)"
     return text, None

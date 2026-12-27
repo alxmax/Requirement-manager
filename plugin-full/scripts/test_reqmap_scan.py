@@ -1928,6 +1928,15 @@ class UndecodableSources(unittest.TestCase):  # tested-by: ARCH-UNREADABLE-070 @
             self.assertEqual([rel for rel, _why in bad], ["nobom.py"])
             self.assertIn("UTF-8", bad[0][1])
 
+    def test_a_utf32_file_is_named_not_half_read(self):  # verifies: REQ-UNREADABLE-1004#CASE-3
+        # Its byte-order mark opens with the UTF-16 one, so it decoded to text
+        # with a NUL after every character: no tag, and no word about it.
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "wide.py"), "wb") as f:
+                f.write(codecs.BOM_UTF32_LE + self.SRC.encode("utf-32-le"))
+            self.assertEqual(["wide.py"], [r for r, _why in R.orphans.undecodable_source_files(d)])
+            self.assertEqual({}, R.scan_members(d, None))
+
     def test_unreadable_file_is_skipped_not_fatal(self):
         text, problem = R.scan.read_source_text(os.path.join(tempfile.gettempdir(), "no-such-f"))
         self.assertIsNone(text)
