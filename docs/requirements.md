@@ -144,6 +144,20 @@ or readability check. Every link check still applies: a tag to no requirement, a
 no code or no test, and a changed text (drift). A bad entry is an `INPUT:config` warning (an error
 under `--strict`), and a source that matches no file is an `INPUT:requirements` error.
 
+## A small diagram (ADR-0116)
+
+A requirement can carry one drawing: up to 11 boxes, with links, notes, pen strokes and arrows.
+Run `sync --open`, open the requirement and press **Add a diagram**. Later, double click the drawing
+or press **Edit the diagram**.
+
+- It is saved as `requirements/diagrams/<ID>.svg`. Commit it with the requirement. GitHub shows it
+  as its own file, not inside the requirement's `.md`.
+- It only illustrates. The text stays what was agreed, so a confirmed requirement stays confirmed.
+  When the text changes later, the page asks you to check the drawing.
+- A `level: code` requirement has none.
+- An SVG from another program under the same name is shown, and cannot be edited here.
+- A plain `sync` shows the drawings too. Only the page served by `sync --open` can change them.
+
 ## Known bugs, by module (ADR-0080)
 
 A repository can list its known bugs next to its requirements. Each module is one file,

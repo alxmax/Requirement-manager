@@ -2,9 +2,9 @@
 person's yes on it is written by the engine.
 
 A page opened as a file cannot start a program. Served from here it can ask for
-three things and no more: move one requirement between `draft` and `confirmed`,
+four things and no more: move one requirement between `draft` and `confirmed`,
 for the text the reader was shown, put an answer under an open question or take
-it back, and rebuild the map.
+it back, save a requirement's diagram, and rebuild the map.
 """
 import fnmatch
 import json
@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import ENGINE_DIR
 from .answers import print_waiting, write_answer
 from .author import _write_frontmatter_status
+from .diagrams import read_all, save
 from .evidence import text_hash
 from .git import _git, _git_root
 from .parse import load_requirements
@@ -101,7 +102,7 @@ def move_status(reqs_dir, rid, shown, was, to):  # implements: REQ-OPENPAGE-1192
 
 
 class _Page(BaseHTTPRequestHandler):  # implements: REQ-OPENPAGE-1191
-    """One page and three requests. A request has to name this address, which a
+    """One page and four requests. A request has to name this address, which a
     page of another site that points its name here cannot, and carry the token
     only this page was given."""
 
@@ -127,9 +128,12 @@ class _Page(BaseHTTPRequestHandler):  # implements: REQ-OPENPAGE-1191
         try:
             with self.server.lock, open(self.server.page, "rb") as f:
                 html = f.read()
+                # as the files are now: one saved since the last map shows too
+                now = json.dumps(self.server.diagrams()).replace("<", "\\u003c")
         except OSError as e:
             return self._send(404, {"why": str(e)})
-        mark = '<head><script>window.__REQMAP_SERVER__="{}"</script>'.format(self.server.token)
+        mark = ('<head><script>window.__REQMAP_SERVER__="{}";window.__REQMAP_DIAGRAMS__={}'
+                '</script>').format(self.server.token, now)
         return self._send(200, html.replace(b"<head>", mark.encode("ascii"), 1), "text/html")
 
     def do_POST(self):
@@ -140,6 +144,7 @@ class _Page(BaseHTTPRequestHandler):  # implements: REQ-OPENPAGE-1191
                     given.encode("utf-8"), self.server.token.encode("ascii")):
             return self._send(403, {"why": "Refused."})
         act = {"/status": self.server.status, "/answer": self.server.answer,
+               "/diagram": self.server.diagram,
                "/sync": lambda _asked: {"ok": self.server.rebuild()}}.get(self.path)
         if not act:
             return self._send(404, {"why": "Not here."})
@@ -198,6 +203,17 @@ class PageServer(ThreadingHTTPServer):  # implements: REQ-OPENPAGE-1191
               flush=True)
         now = load_requirements(self.reqs_dir)[rid]
         return {"line": line, "hash": text_hash(now["body"]) if known else asked.get("hash")}
+
+    def diagrams(self):  # implements: REQ-DIAGRAM-1211
+        return read_all(self.reqs_dir, load_requirements(self.reqs_dir))[0]
+
+    def diagram(self, asked):  # implements: REQ-DIAGRAM-1210
+        out = save(self.reqs_dir, asked)
+        if "why" not in out:
+            self.pending.add(asked["id"])
+            print("  {}  diagram {}".format(
+                asked["id"], "saved" if out["hash"] else "removed"), flush=True)
+        return out
 
     def rebuild(self):
         """A `sync --evidence` of its own, so no state of this run leaks into

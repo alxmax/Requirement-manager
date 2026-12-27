@@ -23,6 +23,7 @@ import "./smoke/keys.jsx";
 import "./smoke/review.jsx";
 import { bugFileChecks } from "./smoke/bugs.jsx";
 import { confirmChecks } from "./smoke/confirm.jsx";
+import { diagramChecks } from "./smoke/diagram.jsx";
 
 // The async parts: each awaits a folder handle.
-bugFileChecks().then(confirmChecks).then(finish);
+bugFileChecks().then(confirmChecks).then(diagramChecks).then(finish);

@@ -53,6 +53,11 @@ def cmd_map(ws, root=".", check=False, findings=None, history=False,
         scan_ac_verifies(root, reqs_dir))
     data["evidence"] = evidence_block(root, reqs, ws.members or {}, cover, evidence)
     data["engine_place"] = engine_place(reqs_dir, root)
+    if os.path.isdir(os.path.join(reqs_dir, "diagrams")):  # implements: REQ-DIAGRAM-1211
+        from .diagrams import read_all
+        data["diagrams"], problems = read_all(reqs_dir, reqs)
+        for said in problems:
+            print("note: " + said)
     md_out   = render_md(data, reqs_dir)
     json_out = render_json(data, reqs_dir)
     html_out = render_html(data, reqs_dir)

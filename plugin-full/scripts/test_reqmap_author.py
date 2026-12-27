@@ -364,6 +364,16 @@ class Promote(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-by: R
         self.assertEqual(n, 0)
         self.assertEqual(new_text, "no frontmatter here")
 
+    def test_a_frontmatter_that_never_closes_is_left_alone(self):
+        # verifies: REQ-PROMOTE-894#CASE-6
+        text = "---\nid: REQ-A-001\nstatus: draft\n\n# Title\n"
+        self.assertEqual(R._set_frontmatter_status(text, "confirmed"), (text, 0))
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "REQ-A-001.md")
+            _write(p, text)
+            self.assertFalse(R.author._write_frontmatter_status({"path": p}, "confirmed"))
+            self.assertEqual(_text(p), text)
+
     def test_promote_preserves_mixed_line_endings(self):  # bug: promote-mixed-eol-blanket-convert
         with tempfile.TemporaryDirectory() as d:
             raw = (b"---\r\nid: AREA-M-001\r\nstatus: baseline\nlayer: bus\r\n---\r\n\r\nbody line\n")
@@ -1619,6 +1629,18 @@ class LevelRetrofit(unittest.TestCase):  # tested-by: ARCH-LEVELRETROFIT-066  # 
         self.assertEqual(after.count(b"level_source: auto"), 1)
         self.assertNotIn(b"architecture", after)
         self.assertNotEqual(before, after)
+
+    def test_a_file_with_no_whole_frontmatter_is_skipped(self):
+        # verifies: REQ-LEVELRETROFIT-986#CASE-3
+        for text in ("# Title\n\nstatus: draft\n---\nmore\n",      # none, and a later rule
+                     "---\nid: REQ-A-001\nstatus: draft\n\n# Title\n"):    # never closed
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, "REQ-A-001.md")
+                _write(p, text)
+                ok, msg = R._apply_level({"path": p, "meta": {"id": "REQ-A-001"}}, "code")
+                self.assertFalse(ok)
+                self.assertIn("no editable frontmatter", msg)
+                self.assertEqual(_text(p), text)
 
     # ---- REQ-LEVELRETROFIT-987: read-only, and honest about its limits ----
     def test_the_default_run_changes_nothing_on_disk(self):  # verifies: REQ-LEVELRETROFIT-987#CASE-1

@@ -379,6 +379,92 @@ export const NEXT_RO = {
     "Versiunea asta",
   "Open it":
     "Deschide-o",
+  "Add a diagram":
+    "Adaugă o schemă",
+  "Edit the diagram":
+    "Editează schema",
+  "Diagram":
+    "Schemă",
+  "Diagram: {x}":
+    "Schemă: {x}",
+  "Only an illustration. What was agreed is the text below.":
+    "Doar o ilustrație. Ce s-a stabilit e textul de mai jos.",
+  "Made in another program, so it can only be viewed here.":
+    "Făcută în alt program, deci aici se poate doar vedea.",
+  "The requirement's text changed after this drawing. Check that it is still right.":
+    "Textul cerinței s-a schimbat după acest desen. Verifică dacă mai e corect.",
+  "Select and move":
+    "Selectează și mută",
+  "Move the board":
+    "Mută tabla",
+  "New box":
+    "Chenar nou",
+  "Link two boxes":
+    "Leagă două chenare",
+  "Note":
+    "Notiță",
+  "Pen":
+    "Creion",
+  "Line":
+    "Linie",
+  "Arrow":
+    "Săgeată",
+  "Frame":
+    "Ramă",
+  "Ellipse":
+    "Elipsă",
+  "Eraser":
+    "Radieră",
+  "Undo":
+    "Înapoi",
+  "Redo":
+    "Refă",
+  "Fit":
+    "Încadrează",
+  "Save":
+    "Salvează",
+  "Discard the changes":
+    "Renunță la modificări",
+  "Download the drawing":
+    "Descarcă desenul",
+  "Drawing board":
+    "Tablă de desen",
+  "Tools":
+    "Unelte",
+  "Colour and width":
+    "Culoare și grosime",
+  "Text":
+    "Text",
+  "red":
+    "roșu",
+  "blue":
+    "albastru",
+  "green":
+    "verde",
+  "yellow":
+    "galben",
+  "grey":
+    "gri",
+  "thin":
+    "subțire",
+  "medium":
+    "mediu",
+  "thick":
+    "gros",
+  "{a} of {b} boxes":
+    "{a} din {b} chenare",
+  "That is {n} boxes, the most a diagram can hold. Split it in two.":
+    "Sunt {n} chenare, maximul unei scheme. Împarte-o în două.",
+  "Drag from one box to another to link them.":
+    "Trage de la un chenar la altul ca să le legi.",
+  "They are already linked this way.":
+    "Sunt deja legate în direcția asta.",
+  "The first line is the title. Enter keeps it, Shift+Enter starts a new line.":
+    "Primul rând e titlul. Enter păstrează, Shift+Enter începe un rând nou.",
+  "The drawing is too large to save. Erase some of the pen strokes.":
+    "Desenul e prea mare ca să fie salvat. Șterge din liniile de creion.",
+  "The diagram's file changed after this page read it. Load the page again.":
+    "Fișierul schemei s-a schimbat după ce l-a citit pagina. Încarcă pagina din nou.",
 };
 
 export const NEXT_DE = {
@@ -758,6 +844,92 @@ export const NEXT_DE = {
     "Diese Version",
   "Open it":
     "Öffnen",
+  "Add a diagram":
+    "Schema hinzufügen",
+  "Edit the diagram":
+    "Schema bearbeiten",
+  "Diagram":
+    "Schema",
+  "Diagram: {x}":
+    "Schema: {x}",
+  "Only an illustration. What was agreed is the text below.":
+    "Nur eine Illustration. Vereinbart ist der Text darunter.",
+  "Made in another program, so it can only be viewed here.":
+    "In einem anderen Programm erstellt, hier also nur zum Ansehen.",
+  "The requirement's text changed after this drawing. Check that it is still right.":
+    "Der Text der Anforderung wurde nach dieser Zeichnung geändert. Prüfe, ob sie noch stimmt.",
+  "Select and move":
+    "Auswählen und verschieben",
+  "Move the board":
+    "Tafel verschieben",
+  "New box":
+    "Neuer Kasten",
+  "Link two boxes":
+    "Zwei Kästen verbinden",
+  "Note":
+    "Notiz",
+  "Pen":
+    "Stift",
+  "Line":
+    "Linie",
+  "Arrow":
+    "Pfeil",
+  "Frame":
+    "Rahmen",
+  "Ellipse":
+    "Ellipse",
+  "Eraser":
+    "Radierer",
+  "Undo":
+    "Rückgängig",
+  "Redo":
+    "Wiederholen",
+  "Fit":
+    "Einpassen",
+  "Save":
+    "Speichern",
+  "Discard the changes":
+    "Änderungen verwerfen",
+  "Download the drawing":
+    "Zeichnung herunterladen",
+  "Drawing board":
+    "Zeichentafel",
+  "Tools":
+    "Werkzeuge",
+  "Colour and width":
+    "Farbe und Stärke",
+  "Text":
+    "Text",
+  "red":
+    "Rot",
+  "blue":
+    "Blau",
+  "green":
+    "Grün",
+  "yellow":
+    "Gelb",
+  "grey":
+    "Grau",
+  "thin":
+    "dünn",
+  "medium":
+    "mittel",
+  "thick":
+    "dick",
+  "{a} of {b} boxes":
+    "{a} von {b} Kästen",
+  "That is {n} boxes, the most a diagram can hold. Split it in two.":
+    "Das sind {n} Kästen, mehr fasst eine Schema-Zeichnung nicht. Teile sie auf.",
+  "Drag from one box to another to link them.":
+    "Ziehe von einem Kasten zum anderen, um sie zu verbinden.",
+  "They are already linked this way.":
+    "Sie sind in dieser Richtung schon verbunden.",
+  "The first line is the title. Enter keeps it, Shift+Enter starts a new line.":
+    "Die erste Zeile ist der Titel. Enter übernimmt, Umschalt+Enter beginnt eine neue Zeile.",
+  "The drawing is too large to save. Erase some of the pen strokes.":
+    "Die Zeichnung ist zu groß zum Speichern. Radiere einige Striche weg.",
+  "The diagram's file changed after this page read it. Load the page again.":
+    "Die Datei der Schema-Zeichnung wurde geändert, nachdem die Seite sie gelesen hat. Lade die Seite neu.",
 };
 
 /* [one, many] per language. */

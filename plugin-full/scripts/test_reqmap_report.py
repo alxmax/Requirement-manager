@@ -1674,7 +1674,7 @@ class Search(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested-by: REQ
         reqs = {"REQ-A-001": self._req("Thing", "does one thing well")}
         code, out = self._search(reqs, "the and for with")
         self.assertEqual(code, 0)
-        self.assertIn("No searchable terms", out)
+        self.assertIn("No searchable terms in 'the and for with'", out)
         self.assertNotIn("No match for", out)
 
     def test_top_caps_result_count(self):  # AC-4  # verifies: ARCH-SEARCH-036#CASE-4
@@ -4529,6 +4529,19 @@ class ExemptYetTested(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1202 @unit
         bucket = buf.getvalue().split("Exempt, yet tested (1)")[1]
         self.assertIn("REQ-A-1   `test_exempt`, 1 test(s) linked", bucket)
         self.assertNotIn("REQ-B-1", bucket)
+        self.assertNotIn("more", bucket)
+
+    def test_a_long_bucket_is_cut_and_all_expands_it(self):
+        # verifies: REQ-TESTGAPS-1202#CASE-1
+        from reqmap_engine.testgaps import gap_lines
+        ids = ["REQ-A-{}".format(i) for i in range(5)]
+        ws = R.Workspace({k: {"meta": {"status": "confirmed", "test_exempt": "x"}, "body": ""}
+                          for k in ids}, {k: [("tested-by", "t.py", 1)] for k in ids})
+        for show_all, named, more in ((False, 3, 1), (True, 5, 0)):
+            text = "\n".join(gap_lines(ws, show_all))
+            self.assertEqual(sum(k in text for k in ids), named)
+            self.assertEqual(text.count("... 2 more"), more)
+            self.assertEqual(text.count(" more — run"), more)
 
 
 class CasesShow(unittest.TestCase):  # tested-by: ARCH-SHOW-015  # tested-by: REQ-SHOW-917  # tested-by: REQ-SHOW-919

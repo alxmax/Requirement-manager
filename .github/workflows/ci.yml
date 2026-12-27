@@ -266,6 +266,10 @@ jobs:
           node-version: "24"
       - name: Landing page in headless Chrome
         run: node --test scripts/smoke_landing.mjs
+      # The same browser on the vendored viewer, served by the engine: drawing is
+      # mouse gestures, which the SSR smoke cannot make.
+      - name: Drawing board in headless Chrome
+        run: node --test scripts/smoke_board.mjs
 
   # The repository's own gate run through the Action consumers pin, so a change
   # that breaks the Action fails here before `check@v9` is moved onto it. It uses
