@@ -1493,6 +1493,16 @@ class LevelRetrofit(unittest.TestCase):  # tested-by: ARCH-LEVELRETROFIT-066  # 
         self.assertIn("id: REQ-B-002\nstatus: confirmed\nlevel: architecture", text)
         self.assertEqual(text.count("level_source: auto"), 2)
 
+    def test_the_block_not_addressed_keeps_its_bytes(self):  # verifies: REQ-LEVELRETROFIT-986#CASE-2
+        first = self._req("REQ-A-001", eol="\r\n") + "\r\n--------------------\r\n\n"
+        _d, ws = self._repo({"REQ-A-001.md": first + self._req("REQ-B-002")})
+        R._apply_level(ws.reqs["REQ-B-002"], "code")
+        with open(ws.reqs["REQ-B-002"]["path"], "rb") as f:
+            raw = f.read().decode("utf-8")
+        self.assertTrue(raw.startswith(first))      # mixed line endings included
+        self.assertIn("id: REQ-B-002\nstatus: confirmed\nlevel: code\nlevel_source: auto\n",
+                      raw[len(first):])
+
     def test_a_block_that_already_carries_a_level_is_skipped_not_forced(self):  # verifies: REQ-LEVELRETROFIT-986#CASE-3
         _d, ws = self._repo({"REQ-A-001.md": self._req("REQ-A-001")})
         before = open(ws.reqs["REQ-A-001"]["path"], "rb").read()
@@ -1567,6 +1577,29 @@ class LevelRetrofit(unittest.TestCase):  # tested-by: ARCH-LEVELRETROFIT-066  # 
         reread = R.load_requirements(ws.reqs_dir)
         self.assertEqual(reread["JS-D-004"]["meta"]["satisfies"], ["ARCH-JS-001"])
         self.assertNotIn(R.ARCH_SHARED_ID, reread)
+
+    def test_one_requirement_still_joins_its_familys_capability(self):  # verifies: REQ-LEVELRETROFIT-987#CASE-5
+        # `clarify <ID> --levels` narrows what is written, not what the family is.
+        sat = "satisfies: [ARCH-JS-001]\n"
+        files = {"JS-%s-00%d.md" % (c, i): self._req("JS-%s-00%d" % (c, i), extra=sat)
+                 for i, c in enumerate("ABC", 1)}
+        files["JS-D-004.md"] = self._req("JS-D-004")
+        files["JS-E-005.md"] = self._req("JS-E-005")
+        files["ARCH-JS-001.md"] = self._req("ARCH-JS-001", extra="satisfies: [SYS-X-001]\n")
+        _d, ws = self._repo(files)
+        self._run(ws, apply_it=True, only="JS-D-004")
+        reread = R.load_requirements(ws.reqs_dir)
+        self.assertEqual(reread["JS-D-004"]["meta"]["satisfies"], ["ARCH-JS-001"])
+        self.assertNotIn("satisfies", reread["JS-E-005"]["meta"])     # not asked for
+        self.assertEqual(set(reread), set(ws.reqs))                   # no placeholder
+
+    def test_an_empty_satisfies_is_filled(self):  # verifies: REQ-LEVELRETROFIT-987#CASE-2
+        for empty in ("satisfies: []\n", "satisfies:\n"):
+            _d, ws = self._repo({"JS-A-001.md": self._req("JS-A-001", extra=empty)})
+            self._run(ws, apply_it=True)
+            text = _text(ws.reqs_dir, "JS-A-001.md")
+            self.assertEqual(1, text.count("satisfies:"), text)
+            self.assertIn("satisfies: [%s]\n" % R.ARCH_SHARED_ID, text)
 
     def test_a_second_apply_writes_nothing_new(self):  # verifies: REQ-LEVELRETROFIT-987#CASE-2
         _d, ws = self._repo({"JS-A-001.md": self._req("JS-A-001")})
