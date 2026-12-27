@@ -12,10 +12,7 @@ from .sections import (
 
 
 def _req_title(body, rid):
-    for line in body.splitlines():
-        if line.startswith("# "):
-            return line[2:].strip()
-    return rid
+    return _title(body) or rid
 
 
 def _req_file(reqs, rid):
@@ -33,7 +30,7 @@ def _req_file(reqs, rid):
 
 def _title(body):  # implements: ARCH-MAP-007
     """The human title from the requirement's first `# ` heading."""
-    for line in body.splitlines():
+    for _is_heading, line in _body_lines(body):
         if line.strip().startswith("# "):
             return line.strip()[2:].strip()
     return ""

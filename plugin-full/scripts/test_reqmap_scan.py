@@ -1382,11 +1382,11 @@ class DescriptionSection(unittest.TestCase):  # tested-by: REQ-DESCRIPTION-057
         self.assertEqual(R._labeled_acs(self.OLD), ["AC-1"])
 
     def test_a_verifies_tag_may_name_either_label(self):  # verifies: REQ-DESCRIPTION-057#CASE-2
-        for txt, want in (("# verifies: AREA-X-001#CASE-2", "CASE-2"),
-                          ("# verifies: AREA-X-001#AC-2", "AC-2")):
+        for txt, body in (("# verifies: AREA-X-001#CASE-1", self.CUR),
+                          ("# verifies: AREA-X-001#AC-1", self.OLD)):
             m = R.AC_VERIFY_RE.search(txt)
             self.assertIsNotNone(m, txt)
-            self.assertEqual(m.group(2), want)
+            self.assertEqual([m.group(2)], R._labeled_acs(body))
 
     def test_the_intent_quote_is_not_part_of_the_drift_hash(self):  # verifies: REQ-DESCRIPTION-057#CASE-3
         # the quote moved INSIDE the normative section; editing rationale must not drift a
@@ -1762,6 +1762,11 @@ class OneSectionReader(unittest.TestCase):  # tested-by: ARCH-SECTIONS-068  # te
         seen = [line.strip() for is_h, line in R._body_lines(self.FENCED) if is_h]
         self.assertEqual(seen, ["## Notes", "## Cases"])
 
+    def test_a_fenced_comment_is_no_title(self):  # verifies: ARCH-SECTIONS-068#CASE-1
+        body = "\n## Context\n```sh\n# install it\n```\n"
+        self.assertEqual((R._title(body), R._req_title(body, "A-1")), ("", "A-1"))
+        self.assertEqual(R._req_title(body + "# Real\n", "A-1"), "Real")
+
     def test_each_walk_of_a_body_is_whole(self):
         # The walk is memoised: a second reader still sees every line.
         once = list(R._body_lines(self.FENCED))
@@ -1844,9 +1849,8 @@ class OneSectionReader(unittest.TestCase):  # tested-by: ARCH-SECTIONS-068  # te
             for body in R.split_requirement_blocks(text):
                 blocks += 1
                 atomic = bool(R._atomic_spans(body))
-                headings = list(R._section_headings(body))
                 for name in names:
-                    opened = any(R._heading_label_is(h, name) for h in headings)
+                    opened = any(True for _line in R._section_lines(body, name, raw=True))
                     present = R._has_section(body, name)
                     if atomic and name in R.CONTRACT_LABELS + R.ACCEPTANCE_LABELS:
                         continue          # the atomic form stands in for both by design
