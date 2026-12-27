@@ -10,7 +10,7 @@ when a client sets it, else against the directory it starts in (ADR-0096).
 `.vscode/mcp.json` is VS Code's alone and keeps `${workspaceFolder}`.
 """
 # implements: ARCH-MCP-073
-import json, os
+import json, os, re
 
 from . import ENGINE_DIR
 
@@ -73,9 +73,13 @@ def _servers(path, key):
     """The server names an existing config declares; empty when it cannot
     be read."""
     try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
+        with open(path, encoding="utf-8-sig") as f:
+            text = f.read()
     except (OSError, ValueError):
         return {}
+    try:
+        data = json.loads(text)
+    except ValueError:      # VS Code allows comments in its file
+        data = {key: dict.fromkeys(re.findall(r'"([^"]+)"\s*:\s*\{', text))}
     servers = data.get(key) if isinstance(data, dict) else None
     return servers if isinstance(servers, dict) else {}

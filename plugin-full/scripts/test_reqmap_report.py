@@ -5186,7 +5186,8 @@ class McpServer(unittest.TestCase):  # tested-by: REQ-MCPPROTOCOL-1027 @unit  # 
         result = out[0]["result"]
         self.assertEqual("2025-06-18", result["protocolVersion"])
         self.assertIn("tools", result["capabilities"])
-        self.assertEqual("reqmap", result["serverInfo"]["name"])
+        self.assertEqual({"name": "reqmap", "version": R.MAP_ENGINE_VERSION},
+                         result["serverInfo"])
 
     def test_a_notification_is_not_answered_a_ping_is(self):  # verifies: REQ-MCPPROTOCOL-1027#CASE-2
         out, _ = self._serve([{"jsonrpc": "2.0", "method": "notifications/initialized"},
@@ -5200,11 +5201,13 @@ class McpServer(unittest.TestCase):  # tested-by: REQ-MCPPROTOCOL-1027 @unit  # 
 
     def test_relative_paths_resolve_against_the_project_directory(self):  # verifies: REQ-MCPPROTOCOL-1027#CASE-4
         project = os.path.abspath(os.path.join(os.sep, "work", "proj"))
-        flags = R.mcp._workspace_flags(self._args(reqs="plugin-full/requirements"),
+        flags = R.mcp._workspace_flags(self._args(reqs="plugin-full/requirements", code="src"),
                                        env={"CLAUDE_PROJECT_DIR": project})
         at = flags.index("--reqs") + 1
         self.assertEqual(os.path.join(project, "plugin-full", "requirements"), flags[at])
         self.assertEqual(project, flags[flags.index("--root") + 1])
+        self.assertEqual(os.path.join(project, "src"), flags[flags.index("--code") + 1])
+        self.assertEqual(["--root", os.getcwd()], R.mcp._workspace_flags(self._args(), env={}))
 
     def test_the_tools_name_only_what_the_cli_has(self):  # verifies: REQ-MCPTOOLS-1028#CASE-1
         for tool in R.mcp.MCP_TOOLS:
@@ -5235,7 +5238,10 @@ class McpServer(unittest.TestCase):  # tested-by: REQ-MCPPROTOCOL-1027 @unit  # 
         self.assertEqual(-32602, out[1]["error"]["code"])
         self.assertEqual([], calls)
         out, _ = self._serve([self._req(1, "tools/list")], allow_writes=True)
-        self.assertLessEqual(writes, {t["name"] for t in out[0]["result"]["tools"]})
+        tools = out[0]["result"]["tools"]
+        self.assertLessEqual(writes, {t["name"] for t in tools})
+        self.assertEqual(writes, {t["name"] for t in tools
+                                  if not t["annotations"]["readOnlyHint"]})
 
     def test_arguments_are_checked_and_passed_one_by_one(self):  # verifies: REQ-MCPTOOLS-1028#CASE-3
         out, calls = self._serve([self._call(1, "reqmap_search", {}),
@@ -5243,12 +5249,44 @@ class McpServer(unittest.TestCase):  # tested-by: REQ-MCPPROTOCOL-1027 @unit  # 
                                   self._call(3, "reqmap_search", {"query": "a b", "top": 3})])
         self.assertEqual([-32602, -32602], [m["error"]["code"] for m in out[:2]])
         self.assertEqual([["ask", "--json", "--search=a b", "--top=3"]], calls)
+        out, calls = self._serve([self._call(1, "reqmap_search", {"query": "x", "topp": 3}),
+                                  self._call(2, "reqmap_search", {"query": "x", "top": True})])
+        self.assertEqual([-32602, -32602], [m["error"]["code"] for m in out])
+        self.assertEqual([], calls)
+
+    def test_the_schema_names_the_arguments_a_call_accepts(self):
+        search = next(t for t in R.mcp.tool_list(False) if t["name"] == "reqmap_search")
+        schema = search["inputSchema"]
+        self.assertEqual({"query": "string", "top": "integer"},
+                         {k: v["type"] for k, v in schema["properties"].items()})
+        self.assertEqual(["query"], schema["required"])
+
+    def test_show_search_and_dupes_ask_for_json(self):
+        _, calls = self._serve([self._call(1, "reqmap_show", {"id": "A-B-001"}),
+                                self._call(2, "reqmap_search", {"query": "x"}),
+                                self._call(3, "reqmap_dupes", {})])
+        self.assertEqual([["gate", "--json", "--show=A-B-001"], ["ask", "--json", "--search=x"],
+                          ["ask", "--dupes", "--json"]], calls)
+
+    def test_the_output_carries_stderr_and_says_when_it_was_cut_or_timed_out(self):
+        done = mock.Mock(stdout="out", stderr="why\n", returncode=2)
+        with mock.patch.object(R.mcp.subprocess, "run", return_value=done):
+            self.assertEqual((2, "out\n[stderr]\nwhy\n"), R.mcp.run_tool([], []))
+            with mock.patch.object(R.mcp, "OUTPUT_CAP", 2):
+                self.assertEqual("ou\n[output cut at 2 characters]", R.mcp.run_tool([], [])[1])
+        late = subprocess.TimeoutExpired("x", 1)
+        with mock.patch.object(R.mcp.subprocess, "run", side_effect=late):
+            self.assertEqual(124, R.mcp.run_tool([], [])[0])
 
     def test_a_fail_verdict_is_an_answer_a_failed_command_is_an_error(self):  # verifies: REQ-MCPTOOLS-1028#CASE-4
         out, _ = self._serve([self._call(1, "reqmap_gate", {}),
                               self._call(2, "reqmap_show", {"id": "NOPE-X-001"})],
                              run=lambda argv: (1, "result"))
         gate, show = out[0]["result"], out[1]["result"]
+        self.assertEqual({"gate": False, "audit": False}, {
+            n: R.mcp.call_tool("reqmap_" + n, {}, {"allow_writes": False, "workspace": [],
+                                                   "run": lambda argv, ws: (1, "x")})["isError"]
+            for n in ("gate", "audit")})
         self.assertFalse(gate["isError"])
         self.assertTrue(show["isError"])
         for res in (gate, show):
@@ -5309,6 +5347,11 @@ class McpResources(unittest.TestCase):  # tested-by: REQ-MCPRESOURCES-1030 @unit
         return {"allow_writes": False, "run": run or (lambda argv, ws: (0, "{}")),
                 "workspace": ["--root", d, "--reqs", os.path.join(d, "requirements")]}
 
+    @staticmethod
+    def _ask(server, method, params=None):
+        return R.mcp.handle({"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                            server)
+
     def _map(self, d):
         _write(os.path.join(d, "requirements", "_map.json"), json.dumps({"nodes": [
             {"id": "REQ-A-001", "title": "Alpha"}, {"id": "REQ-B-002", "title": "Beta"}]}))
@@ -5316,9 +5359,14 @@ class McpResources(unittest.TestCase):  # tested-by: REQ-MCPRESOURCES-1030 @unit
     def test_the_list_comes_from_the_committed_map(self):  # verifies: REQ-MCPRESOURCES-1030#CASE-1
         # verifies: ARCH-MCP-073#CASE-4
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual([], R.mcp.resource_list(self._server(d)))
+            server = self._server(d)
+            self.assertEqual([], self._ask(server, "resources/list")["result"]["resources"])
+            missing = self._ask(server, "resources/read", {"uri": "reqmap://map"})
+            self.assertEqual(-32002, missing["error"]["code"])
             self._map(d)
-            uris = [r["uri"] for r in R.mcp.resource_list(self._server(d))]
+            uris = [r["uri"] for r in self._ask(server, "resources/list")["result"]["resources"]]
+            server["workspace"] = ["--root", d]   # no --reqs: the default directory
+            self.assertEqual(3, len(R.mcp.resource_list(server)))
         self.assertEqual(["reqmap://map", "reqmap://requirement/REQ-A-001",
                           "reqmap://requirement/REQ-B-002"], uris)
 
@@ -5349,8 +5397,8 @@ class McpResources(unittest.TestCase):  # tested-by: REQ-MCPRESOURCES-1030 @unit
             refused = R.mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "resources/read",
                                     "params": {"uri": "file:///x"}}, server)
         self.assertEqual(-32602, refused["error"]["code"])
-        self.assertEqual("reqmap://requirement/{id}",
-                         R.mcp.resource_templates()[0]["uriTemplate"])
+        listed = self._ask(server, "resources/templates/list")["result"]["resourceTemplates"]
+        self.assertEqual(["reqmap://requirement/{id}"], [t["uriTemplate"] for t in listed])
 
     @staticmethod
     def _file(d):
@@ -5381,10 +5429,9 @@ class McpConfigSeed(unittest.TestCase):  # tested-by: REQ-MCPSEED-1029 @unit
         self.assertEqual([], notes)
         for entry, base in ((claude["mcpServers"]["reqmap"], "."),
                             (code["servers"]["reqmap"], "${workspaceFolder}")):
-            self.assertEqual(base + "/scripts/reqmap.py", entry["args"][0])
-            self.assertEqual("mcp", entry["args"][1])
-            self.assertEqual(base + "/requirements",
-                             entry["args"][entry["args"].index("--reqs") + 1])
+            self.assertEqual("stdio", entry["type"])
+            self.assertEqual([base + "/scripts/reqmap.py", "mcp", "--root", base,
+                              "--reqs", base + "/requirements", "--code", base], entry["args"])
 
     def test_the_claude_entry_needs_no_variable(self):  # verifies: REQ-MCPSEED-1029#CASE-4
         engine = os.path.dirname(os.path.abspath(R.__file__))
@@ -5417,6 +5464,25 @@ class McpConfigSeed(unittest.TestCase):  # tested-by: REQ-MCPSEED-1029 @unit
             self.assertEqual(mine, self._read(d, ".vscode", "mcp.json"))
         self.assertEqual([".mcp.json"], created)
         self.assertTrue(any(".vscode/mcp.json" in n for n in notes), notes)
+        with tempfile.TemporaryDirectory() as d, self._repo(d):
+            reqs = os.path.join(d, "requirements")
+            R.seed_mcp_files(d, reqs)
+            self.assertEqual(([], []), R.seed_mcp_files(d, reqs))   # both name `reqmap`
+
+    def test_a_config_with_comments_that_names_the_server_gets_no_note(self):
+        with tempfile.TemporaryDirectory() as d, self._repo(d):
+            for text, notes in (('{\n  // mine\n  "servers": {"reqmap": {"command": "x"}}}\n', 0),
+                                ('\ufeff{"servers": {"reqmap": {"command": "x"}}}\n', 0),
+                                ('{\n  // no reqmap here\n  "servers": {}}\n', 1)):
+                _write(os.path.join(d, ".vscode", "mcp.json"), text)
+                _, got = R.seed_mcp_files(d, os.path.join(d, "requirements"))
+                self.assertEqual(notes, len(got), text)
+
+    def test_init_seeds_both_configs(self):
+        with tempfile.TemporaryDirectory() as d, self._repo(d), redirect_stdout(io.StringIO()):
+            R.cmd_init(os.path.join(d, "requirements"), d)
+            for rel in (".mcp.json", os.path.join(".vscode", "mcp.json")):
+                self.assertTrue(os.path.isfile(os.path.join(d, rel)), rel)
 
     def test_an_engine_outside_the_repository_writes_nothing(self):  # verifies: REQ-MCPSEED-1029#CASE-3
         with tempfile.TemporaryDirectory() as d:
