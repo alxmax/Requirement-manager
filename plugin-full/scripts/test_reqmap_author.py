@@ -1691,6 +1691,7 @@ class Review(unittest.TestCase):  # tested-by: ARCH-REVIEW-022  # tested-by: REQ
                 rc = R.cmd_review(R.load_requirements(d), "TYPO-X-999")
             self.assertEqual(rc, 1, "an unknown single id must exit 1, not emit an empty plan")
             self.assertIn("no requirement with id", buf.getvalue())
+            self.assertNotIn("{", buf.getvalue())       # no plan beside the error
 
     def test_plan_structure_and_coverage(self):  # verifies: REQ-REVIEW-906#CASE-2  # verifies: REQ-REVIEW-906#CASE-3  # verifies: ARCH-REVIEW-022#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -1700,7 +1701,15 @@ class Review(unittest.TestCase):  # tested-by: ARCH-REVIEW-022  # tested-by: REQ
             self.assertEqual([c["key"] for c in plan["categories"]],
                              ["untestable-contract", "why-restates-title", "acceptance-doesnt-cover-contract"])
             self.assertIn("suggested_rewrite", plan["finding_contract"])
-            anchors = plan["requirements"][0]["anchors"]
+            self.assertIn("a person reviews every rewrite, and no confidence value replaces "
+                          "that", plan["finding_contract"])
+            entry = plan["requirements"][0]
+            self.assertEqual(entry["title"], "Thing")
+            self.assertIn("for a reason that matters", entry["intent"])
+            self.assertEqual(entry["contract"], ["It shall do x.", "It shall do y."])
+            anchors = entry["anchors"]
+            self.assertEqual(anchors["intent_words"], len(entry["intent"].split()))
+            self.assertIs(anchors["intent_terse"], len(entry["intent"].split()) < 12)
             self.assertEqual(anchors["contract_clauses"], 2)
             self.assertTrue(anchors["more_contract_than_acceptance"])     # 2 contract > 1 AC
 
@@ -1748,19 +1757,21 @@ class Review(unittest.TestCase):  # tested-by: ARCH-REVIEW-022  # tested-by: REQ
 
     def test_gate_ignores_ai_sidecar(self):  # DETERMINISM WALL — verifies: ARCH-REVIEW-022  # verifies: REQ-REVIEW-906#CASE-4  # verifies: REQ-REVIEW-906#CASE-5  # verifies: ARCH-REVIEW-022#CASE-4
         with tempfile.TemporaryDirectory() as d:
-            self._seed(d)
-            reqs = R.load_requirements(d)
-            members = R.scan_members(d, d)
+            rd = os.path.join(d, "requirements")
+            _write(os.path.join(rd, "A-R-001.md"), self.BODY)
+            _write(os.path.join(d, "a.py"), tag("A-R-001") + "\n")
 
-            def gate():
+            def gate():      # from disk each time, as the command line reads it
                 buf = io.StringIO()
-                with redirect_stdout(buf):
-                    code = R.cmd_check(R.Workspace(reqs, members, d, d), False)
+                with redirect_stdout(buf), redirect_stderr(io.StringIO()):
+                    code = R.cmd_check(R.Workspace.load(rd, d), False)
                 return code, buf.getvalue()
 
             before = gate()
-            _write(os.path.join(d, "_ai_review.md"),
-                   "# AI — advisory (non-deterministic). NOT a gate.\n- something\n")
+            # text the loader or the scanner would trip on, were it to read the file
+            _write(os.path.join(rd, "_ai_review.md"),
+                   "---\nid: A-R-009\nstatus: confirmed\n---\n\n# AI - advisory\n\n"
+                   + tag("NO-SUCH-001") + "\n")
             self.assertEqual(before, gate())   # check never reads the AI sidecar
 
     def test_review_all_or_one_writes_nothing_and_opens_no_connection(self):  # verifies: ARCH-REVIEW-022#CASE-1
