@@ -84,7 +84,9 @@ export let ENGINE_PLACE = null;
 
 function derive() {
   REQ_EDGES = REQUIREMENTS.flatMap(r => (r.deps || []).map(d => [r.id, d]));
-  REQ_BY_ID = Object.fromEntries(REQUIREMENTS.map(r => [r.id, r]));
+  // no prototype: `constructor` is an id no map holds, not one it has
+  REQ_BY_ID = Object.assign(Object.create(null),
+    Object.fromEntries(REQUIREMENTS.map(r => [r.id, r])));
 }
 derive();
 

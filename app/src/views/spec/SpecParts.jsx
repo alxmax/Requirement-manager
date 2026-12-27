@@ -49,7 +49,8 @@ export function TranslatedProse({ text, onNav, skipQuote = false }) {
               {b.lines.map((l, j) => <li key={j} dangerouslySetInnerHTML={{ __html: mdInline(l) }} />)}
             </ul>
           );
-        return <p className="spec-para" key={i} dangerouslySetInnerHTML={{ __html: mdInline(b.lines[0]) }} />;
+        return <p className="spec-para" key={i} {...reqLinkProps(onNav)}
+                  dangerouslySetInnerHTML={{ __html: mdInline(b.lines[0]) }} />;
       })}
     </>
   );
