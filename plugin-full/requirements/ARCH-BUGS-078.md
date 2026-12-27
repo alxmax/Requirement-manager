@@ -1,6 +1,6 @@
 ---
 id: ARCH-BUGS-078
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -1100,7 +1100,7 @@ CASE-5 — refusals write nothing
 
 ---
 id: REQ-BUGS-1208
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

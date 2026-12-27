@@ -1566,7 +1566,7 @@
       "id": "ARCH-BUGS-078",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Known bugs are listed by module",
       "intent": "A repository's known bugs sat in documents nothing could read, so the map showed what was traced and said nothing about what was broken. Each repository now lists them by module, whether it already keeps them in files or adds them one at a time. See [ADR-0080](../../docs/adr/0080-known-bugs-are-listed-by-module.md).",
@@ -1671,12 +1671,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -3164,7 +3159,7 @@
       "id": "REQ-BUGS-1208",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "One run adds and closes many bugs",
       "intent": "Each bug cost a full scan of the repository, about 30 seconds on a large one, so a few dozen took tens of minutes and people wrote the rows by hand.",
@@ -3206,12 +3201,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": [
@@ -35881,13 +35871,13 @@
     "score": 99,
     "total": 438,
     "scored": 399,
-    "healthy": 394,
+    "healthy": 396,
     "exempt": 4,
     "deprecated": 39,
-    "confirmed": 395,
+    "confirmed": 397,
     "implemented": 390,
     "tested": 389,
-    "drafts": 4,
+    "drafts": 2,
     "orphans": 0,
     "untested": 2,
     "open_intent": 0,
@@ -35895,22 +35885,8 @@
     "gate_errors": 0,
     "gate_link_sync_clean": true,
     "reviewed_score": 100,
-    "reviewed_total": 395,
+    "reviewed_total": 397,
     "unhealthy": [
-      {
-        "id": "ARCH-BUGS-078",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-BUGS-1208",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
       {
         "id": "REQ-REVIEWUI-1198",
         "status": "confirmed",
