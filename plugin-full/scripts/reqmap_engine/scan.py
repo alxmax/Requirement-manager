@@ -37,7 +37,7 @@ def _prune_dirs(dirpath, dirs, reqs_dir, code_root=None, ignore=()):
     ending in `/**` or `/*` already covers is not descended at all. Every file
     under it matched the pattern anyway, so the result is identical — only the
     stat calls go."""
-    reqs_name = (os.path.normcase(os.path.basename(os.path.normpath(reqs_dir)))
+    reqs_name = (os.path.normcase(os.path.basename(os.path.abspath(reqs_dir)))
                  if reqs_dir else None)
     dir_pats = [p for p in ignore if p.endswith(("/**", "/*"))]
     keep = []

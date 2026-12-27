@@ -118,6 +118,13 @@ class ScanRegressions(_Dir):  # tested-by: REQ-SCAN-909, REQ-SCAN-1136 @unit
             members, _ac, _lv = R.scan_all(self.d)
         self.assertEqual(["AB-CD-002"], list(members))
 
+    def test_the_requirements_folder_named_by_a_dot_is_not_scanned(self):
+        # verifies: REQ-SCAN-909#CASE-3
+        _write(self.at("requirements", "x.py"), tag("AB-CD-001") + "\n")
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.at("requirements"))
+        self.assertEqual({}, R.scan_members("..", "."))
+
     def test_an_ignored_cli_covers_the_package_by_itself(self):  # verifies: REQ-SCAN-909#CASE-5
         # With the CLI on disk REQ-SCAN-1136 hides the package whatever this rule does.
         _write(self.at("scripts", "reqmap_engine", "a.py"), tag("AB-CD-001") + "\n")
