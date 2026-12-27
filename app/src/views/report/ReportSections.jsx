@@ -37,7 +37,7 @@ export function Ids({ rows, label, ctx }) {
       })}
     </div>
   );
-  if (full) return list;
+  if (full) return label ? <div><b>{t(label)}</b>{list}</div> : list;
   return (
     <details className="rep-chip">
       <summary>{label ? `${rows.length} ${t(label)}`

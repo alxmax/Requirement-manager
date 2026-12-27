@@ -44,12 +44,13 @@
   .print-doc .prob-row { cursor: default; box-shadow: none; }
 
   /* nothing that only works on screen */
-  .print-doc button.btn, .print-doc .print-hide, .print-doc .bug-toggle-all,
+  .print-doc button.btn, .print-doc .ex-chip, .print-doc .print-hide, .print-doc .bug-toggle-all,
   .print-doc .q-panel-actions { display: none !important; }
 
   /* keep a row, a card, a table line on one page */
   .print-doc .prob-row, .print-doc .rep-num, .print-doc tr, .print-doc .members-box,
-  .print-doc .gwt, .print-doc li, .print-doc .bug-print-row {
+  .print-doc .gwt, .print-doc li, .print-doc .bug-print-row,
+  .print-doc .bug-chart, .print-doc .rep-chart {
     break-inside: avoid;
   }
   .print-doc h2, .print-doc h3, .print-doc .eyebrow { break-after: avoid; }

@@ -13,7 +13,7 @@ import { PrintSheet, paperTheme } from "../../src/lib/exportDoc.jsx";
 import { bugRows, questionRows, answerOptions } from "../../src/lib/exportRows.js";
 import { crc32, colName, sheetXml, xlsxBytes } from "../../src/lib/xlsx.js";
 import { ExplorerView } from "../../src/views/ExplorerView.jsx";
-import { ProblemsView } from "../../src/views/ProblemsView.jsx";
+import { ProblemsView, PanelSheet } from "../../src/views/ProblemsView.jsx";
 import { QuestionsView, priorityOf } from "../../src/views/QuestionsView.jsx";
 import { BugReport, BugsPanel, bugSheet } from "../../src/views/problems/BugsPanel.jsx";
 import { json, noop, test } from "./harness.jsx";
@@ -137,7 +137,26 @@ for (const [label, ok] of checks) test(label, ok);
   test("exports: a printed row, card or table line is kept on one sheet",
     /@media print/.test(css)
       && [".print-doc .prob-row", ".print-doc .bug-print-row",
-        ".print-doc tr", ".print-doc li"]
+        ".print-doc tr", ".print-doc li", ".print-doc .bug-chart",
+        ".print-doc .rep-chart"]
         .every((s) => sel.includes(s))
       && printedBug.includes('class="bug-print-row"'));
+}
+{
+  const design = { filter: "DESIGN", advice: {}, byPillar: {
+    cohesion: [{ kind: "lcom", name: "Kept", file: "a.py", line: 1, detail: "d" }],
+    encapsulation: [{ kind: "god", name: "Left", file: "b.py", line: 1, detail: "d" }] } };
+  const health = { filter: "HEALTH", byPillar: {}, gateRows: [], health: { unhealthy: [
+    { id: "R-DRIFTED", status: "confirmed", why: ["drift"] },
+    { id: "R-UNTESTED", status: "confirmed", why: ["not tested"] }] } };
+  const paper = (props) => en(<PanelSheet {...props} />).replace(/<!-- -->/g, "");
+  const one = paper({ ...design, chip: "cohesion" });
+  const drift = paper({ ...health, chip: "drift" });
+  const css = readFileSync(resolve(process.cwd(), "src/styles/print.css"), "utf8");
+  // verifies: REQ-VIEWER-1151#CASE-1
+  test("exports: Health and Design print what the chosen chip shows",
+    one.includes("Kept") && !one.includes("Left") && one.includes("cohesion · 1 findings")
+      && drift.includes("R-DRIFTED") && !drift.includes("R-UNTESTED")
+      && paper({ ...design, chip: null }).includes("2 findings")
+      && /\.print-doc \.ex-chip,[^{}]*\{ display: none !important; \}/.test(css));
 }

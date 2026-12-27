@@ -50,6 +50,12 @@ function DesignRow({ f }) {
   );
 }
 
+/** The chosen chip, and a setter that also tells the page, which prints it. */
+function useChip(initial, onPick) {
+  const [chip, setChip] = useState(initial);
+  return [chip, (k) => { setChip(k); onPick(k); }];
+}
+
 /** One OOP pillar: its findings, then the advice for each kind of
  *  finding in it. */
 function PillarGroup({ pillar, rows, advice }) {
@@ -98,11 +104,11 @@ const CHIPS = {
 };
 
 export function DesignProblemsPanel({
-  byPillar, advice, initialPillar = null,
+  byPillar, advice, initialPillar = null, onPick = () => {},
 }) {
   // implements: REQ-VIEWER-1084
   const { t } = useI18n();
-  const [pillar, setPillar] = useState(initialPillar);
+  const [pillar, setPillar] = useChip(initialPillar, onPick);
   const counts = Object.fromEntries(
     Object.entries(byPillar).map(([k, v]) => [k, v.length]));
   const total = Object.values(counts).reduce((a, n) => a + n, 0);
@@ -165,10 +171,10 @@ export function gateRowsForHealth(rows, problems) {
  * errors and warnings that are not already one of those rows sit with
  * them. implements: REQ-VIEWER-1084 */
 export function HealthPanel({
-  health, openSpec, initialAxis = null, gateRows = [],
+  health, openSpec, initialAxis = null, gateRows = [], onPick = () => {},
 }) {
   const { t } = useI18n();
-  const [axis, setAxis] = useState(initialAxis);
+  const [axis, setAxis] = useChip(initialAxis, onPick);
   const all = health.unhealthy || [];
   const rows = all.filter((u) => !onlyUnconfirmed(u));
   const inReview = all.length - rows.length;

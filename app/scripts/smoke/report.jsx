@@ -258,6 +258,9 @@ test("report: the PDF prints every list out in full",
   page6.includes("Export PDF") && page6.includes("<details")
     && !printed6.includes("<details") && printed6.includes("R-NOCODE-001"));
 
+test("report: on paper a list with no chip is named by its label",
+  /<b>High<\/b><div class="rep-ids">/.test(printed6));
+
 {
   // A register with P0 and P2 only, and questions on a confirmed and a draft.
   const dated = (id, prio, date, extra = {}) => ({ id, ref: id, prio, module: "m",
