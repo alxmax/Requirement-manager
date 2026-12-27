@@ -59,22 +59,26 @@ def _kind(fn, helpers):  # implements: REQ-TESTGAPS-1146
 
 
 def _helpers(fns):
-    """Non-test functions of the file that assert, directly or through each other."""
+    """Functions of the file that assert, directly or through each other."""
     found = set()
     while True:
-        new = {f.name for f in fns if not f.name.startswith("test")
-               and f.name not in found and _assertions(f, found)}
+        new = {f.name for f in fns if f.name not in found and _assertions(f, found)}
         if not new:
             return found
         found |= new
 
 
+def _top(fn):
+    """The first line of `fn`, its decorators included."""
+    return min([fn.lineno] + [d.lineno for d in fn.decorator_list])
+
+
 def _owner(fns, line):
     """The innermost function holding `line`, or the one a tag just above names."""
-    inside = [f for f in fns if f.lineno <= line <= f.end_lineno]
+    inside = [f for f in fns if _top(f) <= line <= f.end_lineno]
     if inside:
         return min(inside, key=lambda f: f.end_lineno - f.lineno)
-    below = [f for f in fns if 0 < f.lineno - line <= 3]
+    below = [f for f in fns if 0 < _top(f) - line <= 3]
     return min(below, key=lambda f: f.lineno) if below else None
 
 

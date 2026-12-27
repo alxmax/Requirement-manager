@@ -380,6 +380,31 @@ class CppTestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1147
                "void helper_main(void) { run(); }  " + self.TAG + "REQ-A-001#CASE-4\n")
         self.assertEqual([], self._read(src))
 
+    def test_what_is_written_in_a_string_is_no_assertion(self):  # verifies: REQ-TESTGAPS-1147#CASE-3
+        src = ("TEST(S, Comma) {  " + self.TAG + "REQ-A-001#CASE-1\n"
+               "  EXPECT_STREQ(\",\", x());\n}\n"
+               "TEST(S, Named) {  " + self.TAG + "REQ-A-001#CASE-2\n"
+               "  log(\"EXPECT_EQ(f(), 2)\");\n}\n")
+        self.assertEqual([("TEST(S, Named)", "no assertion", 4)], self._read(src))
+
+    def test_two_values_that_may_differ_are_compared(self):
+        # NOT_EQUAL on two calls can fail, and so can two strings a blank apart
+        for body in ("TEST_ASSERT_NOT_EQUAL(next(), next());", "LONGS_EQUAL(1, f());",
+                     "TEST_ASSERT_EQUAL(f(\"a b\"), f(\"ab\"));"):
+            src = "void test_x(void) {  " + self.TAG + "REQ-A-001#CASE-1\n  " + body + "\n}\n"
+            self.assertEqual([], self._read(src), body)
+
+    def test_a_call_to_another_test_that_asserts_counts(self):
+        src = ("void test_base(int x) { TEST_ASSERT_EQUAL(1, f(x)); }\n"
+               "void test_two(void) { test_base(2); }  " + self.TAG + "REQ-A-001#CASE-1\n")
+        self.assertEqual([], self._read(src))
+
+    def test_every_constant_and_test_macro_is_read(self):  # verifies: REQ-TESTGAPS-1147#CASE-2
+        for head in ("TEST_P(S, A)", "TYPED_TEST(S, A)", "TEST_CASE(\"a\")", "SCENARIO(\"a\")"):
+            for call in ("REQUIRE(true)", "CHECK(1)", "ASSERT_TRUE(nullptr)", "CHECK_EQUAL(a, a)"):
+                src = head + " {  " + self.TAG + "REQ-A-001#CASE-1\n  " + call + ";\n}\n"
+                self.assertEqual([head], [t for t, _k, _l in self._read(src)], head + call)
+
     def test_a_unity_test_reaches_the_worklist(self):  # verifies: REQ-TESTGAPS-1147#CASE-4
         src = ("#include \"unity.h\"\n"
                "void test_x(void) {  " + self.TAG + "REQ-A-001#CASE-1\n"

@@ -6263,6 +6263,19 @@ class RemovedInV820(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  # te
         applied = R.config.apply_config({"DESIGN_RFC_MAX": 10, "LANGUAGE": "ro",
                                          "AUDIT_BANDS": {"stop_after": 9},
                                          "DESIGN_DOCSTRING_PUBLIC": 0,
+    def test_a_test_that_asserts_through_another_test_is_not_named(self):
+        src = ("def test_base(x=1):\n    assert f(x) == 1\n"
+               "def test_two():  " + self.TAG + "REQ-A-001#CASE-1\n    test_base(2)\n"
+               "def test_raises():  " + self.TAG + "REQ-A-001#CASE-2\n"
+               "    with pytest.raises(ValueError):\n        f(0)\n")
+        self.assertEqual([], self._read({"test_a.py": src})[0])
+
+    def test_a_tag_above_the_decorators_names_the_test(self):
+        src = (self.TAG + "REQ-A-001#CASE-1\n" + "@patch('x')\n" * 4
+               + "def test_runs():\n    run(1)\n")
+        self.assertEqual(["test_runs"],
+                         [v["test"] for v in self._read({"test_a.py": src})[0]])
+
                                          "DESIGN_FILE_MAX_FUNCS": 9,
                                          "NOT_A_KEY": 1}, out=err)
         self.assertEqual([], applied)
