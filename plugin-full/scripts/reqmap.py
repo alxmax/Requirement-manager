@@ -454,13 +454,14 @@ def _run_cli(entry=None):
     exit 0. Windows has no SIGPIPE: a reader that closes early surfaces as
     OSError EINVAL (22), on POSIX as BrokenPipeError/EPIPE — `dupes | head`
     on a 1,141-requirement corpus died with a traceback on the primary
-    supported OS. Every other OSError propagates."""
+    supported OS. Every other OSError propagates, one that names a file
+    included: Windows also answers EINVAL to a path it cannot open."""
     try:
         return (entry or main)() or 0
     except BrokenPipeError:
         return _pipe_closed()
     except OSError as e:
-        if e.errno in (errno.EPIPE, errno.EINVAL):
+        if e.errno in (errno.EPIPE, errno.EINVAL) and e.filename is None:
             return _pipe_closed()
         raise
 

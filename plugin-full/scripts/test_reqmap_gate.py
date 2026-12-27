@@ -2126,6 +2126,7 @@ class PythonFloor(unittest.TestCase):  # tested-by: ARCH-PYFLOOR-040  # tested-b
         self.assertIn("3.8", msg)          # running
         self.assertIn("stdlib-only", msg)  # the fix: any newer interpreter, no install
         self.assertTrue(msg.isascii(), "message must survive a legacy Windows codepage")
+        self.assertEqual(len(msg.splitlines()), 1)
 
     def test_at_and_above_floor_report_nothing(self):  # verifies: REQ-PYFLOOR-902#CASE-5
         for v in [R.MIN_PYTHON, (3, 12, 0), (3, 14, 1), (4, 0, 0)]:
@@ -2147,7 +2148,21 @@ class PythonFloor(unittest.TestCase):  # tested-by: ARCH-PYFLOOR-040  # tested-b
             R.sys.version_info = old_ver
             sys.argv = old_argv
         self.assertEqual(rc, 2)                        # refusal, not a command result
-        self.assertIn("needs Python 3.9", buf.getvalue())
+        self.assertEqual(buf.getvalue(), R._python_floor_error((3, 8)) + "\n")
+
+    def test_the_modules_loaded_before_the_refusal_parse_on_an_old_interpreter(self):
+        # `main` refuses only once `import reqmap` has worked: newer syntax in a module
+        # it loads would show an old interpreter a SyntaxError, not the refusal.
+        code = ("import sys, reqmap; print('\\n'.join(m.__file__ for n, m in "
+                "sorted(sys.modules.items()) if n.split('.')[0].startswith('reqmap')))")
+        out = subprocess.run([sys.executable, "-X", "utf8", "-c", code], text=True, check=True,
+                             cwd=os.path.dirname(os.path.abspath(R.__file__)),
+                             encoding="utf-8", capture_output=True).stdout.split("\n")
+        files = [p.strip() for p in out if p.strip()]
+        self.assertGreater(len(files), 20)
+        for path in files:
+            with open(path, encoding="utf-8") as f:
+                ast.parse(f.read(), path, feature_version=(3, 6))
 
     def test_floor_matches_the_oldest_python_in_the_ci_matrix(self):  # verifies: REQ-PYFLOOR-902#CASE-2
         """AC-3: the declared floor and the proven floor are one number. Skipped when
@@ -2680,11 +2695,28 @@ class ClosedPipe(unittest.TestCase):  # tested-by: ARCH-PIPE-046  # tested-by: R
             self.assertEqual(R._run_cli(boom_pipe), 0)
             self.assertEqual(R._run_cli(boom_einval), 0)
 
+    def test_a_reader_that_leaves_ends_a_real_process_with_zero(self):  # verifies: REQ-PIPE-893#CASE-1
+        code = ("import sys, reqmap as R\n"
+                "def endless():\n"
+                "    while True: print('x' * 200)\n"
+                "sys.exit(R._run_cli(endless))\n")
+        with subprocess.Popen([sys.executable, "-X", "utf8", "-c", code],
+                              cwd=os.path.dirname(os.path.abspath(R.__file__)),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE) as p:
+            p.stdout.readline()
+            p.stdout.close()
+            err = p.stderr.read()
+            self.assertEqual(p.wait(timeout=60), 0)
+        self.assertEqual(err, b"")
+
     def test_other_oserror_propagates(self):  # verifies: REQ-PIPE-893#CASE-2  # verifies: ARCH-PIPE-046#CASE-2
-        def boom():
-            raise OSError(errno.ENOENT, "missing")
-        with self.assertRaises(OSError):
-            R._run_cli(boom)
+        # an EINVAL that names a file is a bad path, not a reader that left
+        for error in (OSError(errno.ENOENT, "missing"),
+                      OSError(errno.EINVAL, "Invalid argument", "a?b.md")):
+            with mock.patch.object(R, "_pipe_closed", return_value=0), \
+                 self.assertRaises(OSError) as caught:
+                R._run_cli(mock.Mock(side_effect=error))
+            self.assertIs(caught.exception, error)
 
     def test_normal_exit_code_passes_through(self):  # verifies: REQ-PIPE-893#CASE-3  # verifies: ARCH-PIPE-046#CASE-3
         self.assertEqual(R._run_cli(lambda: 3), 3)
