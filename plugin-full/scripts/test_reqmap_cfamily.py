@@ -556,6 +556,18 @@ class SpecValueComments(unittest.TestCase):  # tested-by: REQ-RULES-1143 @unit
                     "const u = 'http://x'; const LIM = 60; // LIM = 50\n")
             self.assertEqual(self._values(name, text), [60.0], name)
 
+    def test_a_utf16_source_is_read_like_any_other(self):  # verifies: REQ-RULES-1143#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "c.mqh"), "w", encoding="utf-16", newline="\r\n") as f:
+                f.write("// limits\n#define LIM 60\n")
+            self.assertEqual([(60, "c.mqh", 2, "60")],
+                             R.specvalues.code_values(d, {"c.mqh"}, "LIM"))
+
+    def test_a_claim_may_carry_a_c_suffix(self):  # verifies: REQ-RULES-1143#CASE-2
+        body = "## Description\n- `LIM` is 60UL, `MASK` = 0x10u; `SCALE` (2.5f), `T_MS` is 5ms.\n"
+        self.assertEqual([("LIM", 60), ("MASK", 16), ("SCALE", 2.5)],
+                         [(n, v) for n, v, _lit in R.specvalues.spec_claims(body)])
+
     def test_a_python_floor_division_is_not_the_value(self):  # verifies: REQ-RULES-1143#CASE-3
         self.assertEqual(self._values("c.py", "LIM = 60 // 2\n"), [])
         self.assertEqual(self._values("c.py", "LIM = 60  # // 2\n"), [60.0])
