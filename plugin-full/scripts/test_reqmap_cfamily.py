@@ -486,6 +486,14 @@ class DefinitionNamesAndSpans(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-
                 (3, 3, "// a tag\n\nvoid f() { }\n")):
             self.assertEqual([(lead, first, first, "f")], c_def_spans_text(text), text)
 
+    def test_extern_c_is_read_through_and_a_union_is_a_definition(self):
+        text = "extern \"C\" {\nint f() { return 1; }\nunion U { int a; };\n}\nenum E { A };\n"
+        self.assertEqual(["f", "U", "E"], self._names(text))
+
+    def test_one_brace_too_many_or_too_few_gives_no_span(self):
+        for text in ("int f() { }\n}\n", "namespace a {\nint f() { }\n"):
+            self.assertIsNone(c_def_spans_text(text), text)
+
     def test_a_bom_hides_no_definition_and_moves_no_span(self):
         self.assertEqual([(1, 2, 2, "S")],
                          c_def_spans_text("\ufeff// text\nstruct S { int a; };\n"))

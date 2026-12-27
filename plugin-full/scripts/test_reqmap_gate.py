@@ -357,6 +357,13 @@ class MemberDrift(unittest.TestCase):  # tested-by: ARCH-MEMBERDRIFT-027  # test
             self.assertNotIn("REQ-BB-001", mh)   # shared.py belongs to two requirements
             self.assertNotIn("REQ-CC-001", mh)
 
+    def test_only_code_and_generated_docs_are_members_to_hash(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "doc.md"), gtag_html("REQ-AA-001") + "\n")
+            _write(os.path.join(d, "test_a.py"), "# {}: REQ-AA-001\n".format(_TB_ROLE))
+            mh = R.compute_member_hashes(d, R.scan_members(d, d))
+            self.assertEqual({"REQ-AA-001": ["doc.md"]}, {k: list(v) for k, v in mh.items()})
+
     def test_file_sha_normalizes_line_endings(self):  # CRLF (Windows) == LF (CI)  # verifies: REQ-MEMBERDRIFT-879#CASE-4
         with tempfile.TemporaryDirectory() as d:
             lf = os.path.join(d, "lf.py")
@@ -365,6 +372,9 @@ class MemberDrift(unittest.TestCase):  # tested-by: ARCH-MEMBERDRIFT-027  # test
                 f.write(b"def run():\n    return 0\n")
             with open(crlf, "wb") as f:
                 f.write(b"def run():\r\n    return 0\r\n")
+            self.assertEqual(R._file_sha(lf), R._file_sha(crlf))
+            with open(crlf, "wb") as f:
+                f.write(b"def run():\r    return 0\r")
             self.assertEqual(R._file_sha(lf), R._file_sha(crlf))
 
     def test_memberlock_roundtrip_and_failopen(self):  # verifies: ARCH-MEMBERDRIFT-027#CASE-2  # verifies: REQ-MEMBERDRIFT-879#CASE-1  # verifies: REQ-MEMBERDRIFT-879#CASE-2
@@ -4235,6 +4245,14 @@ class MemberKeyEdges(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-982
             h = self._hashes(d, src)
         self.assertEqual(sorted(h), ["REQ-A-001", "REQ-B-001"])
         self.assertEqual(list(h["REQ-A-001"]), ["src/mod.py#alpha"])
+
+    def test_a_class_an_async_def_and_a_tag_on_the_last_line_key_the_definition(self):
+        src = ("class A:\n    x = 1  " + tag("REQ-A-001") + "\n\n\n"
+               "async def b():\n    " + tag("REQ-B-001") + "\n    return 1\n")
+        with tempfile.TemporaryDirectory() as d:
+            h = self._hashes(d, src)
+        self.assertEqual({"REQ-A-001": ["src/mod.py#A"], "REQ-B-001": ["src/mod.py#b"]},
+                         {rid: list(keys) for rid, keys in h.items()})
 
     def test_every_definition_of_one_key_is_hashed(self):  # verifies: REQ-MEMBERDRIFT-982#CASE-2
         one = tag("REQ-A-001") + "\ndef _(x):\n    return {}\n"
