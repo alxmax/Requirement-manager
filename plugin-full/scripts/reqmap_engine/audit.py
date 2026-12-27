@@ -109,7 +109,7 @@ def _json_audit_report(ws, signals, strict):
     exemptions (and their unexplained subset) `cmd_audit` gathers once for
     both report forms — an object in place of the parameter list those
     separate values would be."""
-    reqs, members = ws.reqs, ws.members
+    reqs = ws.reqs
     health, shape = signals["health"], signals["shape"]
     design, untagged = signals["design"], signals["untagged"]
     out = {"health": health, "shape": shape,
