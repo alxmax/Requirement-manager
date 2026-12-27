@@ -438,6 +438,61 @@ class DigitSeparators(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-1140
         self.assertEqual([s[3] for s in c_def_spans_text(text) or []], ["a", "b"])
 
 
+class DefinitionNamesAndSpans(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-1140
+    def _names(self, text):
+        return [s[3] for s in c_def_spans_text(text) or []]
+
+    def test_a_name_keeps_its_qualification(self):
+        for want, text in (
+                (["A::operator==", "B::operator=="],
+                 "bool A::operator==(const X& o) const { return 1; }\n"
+                 "bool B::operator==(const X& o) const { return 1; }\n"),
+                (["Outer::A", "Outer::B"],
+                 "struct Outer::A { int x; };\nstruct Outer::B : Base { int x; };\n"),
+                (["A<P<int,int>>::bar", "B::bar", "X<int>"],
+                 "int A<P<int, int>>::bar() { return 1; }\nint B::bar() { return 1; }\n"
+                 "template <> struct X<int> { int a; };\n")):
+            self.assertEqual(want, self._names(text))
+
+    def test_every_operator_is_a_definition_of_its_own(self):
+        text = ("int F::operator()(int a) const { return 1; }\n"
+                "int F::operator()(double a) const { return 1; }\n"
+                "bool operator<(const A& a, const A& b) { return 1; }\n"
+                "std::ostream& operator<<(std::ostream& o, const A& a) { return o; }\n"
+                "A& A::operator=(const A& a) { return a; }\n")
+        self.assertEqual(["F::operator()(int a)", "F::operator()(double a)", "operator<",
+                          "operator<<", "A::operator="], self._names(text))
+
+    def test_a_specifier_with_parentheses_is_not_the_name(self):
+        text = ("struct alignas(16) A { int x; };\nstruct alignas(16) B { int x; };\n"
+                "__declspec(dllexport) int f(int a) { return a; }\n"
+                "__attribute__((constructor)) static void init(void) { }\n"
+                "struct [[nodiscard]] Q { int a; };\n"
+                "decltype(auto) g(int a) { return a; }\n")
+        self.assertEqual(["A", "B", "f", "init", "Q", "g"], self._names(text))
+
+    def test_a_comment_after_a_macro_or_with_a_hash_line_moves_no_span(self):
+        for text in ("#define MAX 10 /* the limit\n  for (x) don't { cases */\n"
+                     "int f() { return 1; }\n",
+                     "/* title\n# one */\nint x;\nint f() { return 1; }\n",
+                     "#define M(a) { /* one \\\n two */ \\\n a }\nint f() { return 1; }\n"):
+            self.assertEqual(["f"], self._names(text), text)
+
+    def test_the_lead_block_is_the_comments_and_only_the_comments(self):
+        for lead, first, text in (
+                (1, 4, "/* a tag\n   more text\n*/\nvoid f() { }\n"),
+                (2, 2, "#define LIMIT 5 /* a tag */\nvoid f() { }\n"),
+                (2, 2, "int q; /* a tag */\nvoid f() { }\n"),
+                (3, 3, "// a tag\n\nvoid f() { }\n")):
+            self.assertEqual([(lead, first, first, "f")], c_def_spans_text(text), text)
+
+    def test_a_bom_hides_no_definition_and_moves_no_span(self):
+        self.assertEqual([(1, 2, 2, "S")],
+                         c_def_spans_text("\ufeff// text\nstruct S { int a; };\n"))
+        self.assertEqual([(1, 2, 2, "f")],
+                         c_def_spans_text("\ufeff// text\nint f() { return 1; }\n"))
+
+
 class SpecValueComments(unittest.TestCase):  # tested-by: REQ-RULES-1143 @unit
     def _values(self, name, text):
         with tempfile.TemporaryDirectory() as d:
