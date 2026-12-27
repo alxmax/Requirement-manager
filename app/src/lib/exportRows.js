@@ -27,7 +27,9 @@ export function plain(s) {
 
 const PRIO_RANK = { P0: 0, P1: 1, P2: 2, P3: 3, P4: 4,
   high: 0, medium: 1, low: 2 };
-const byPrio = (a, b) => (PRIO_RANK[a[0]] ?? 9) - (PRIO_RANK[b[0]] ?? 9)
+/** A priority's rank; an estimated one (`P1*`) ranks as its code does. */
+const rank = (row) => PRIO_RANK[row[0].replace(/\*$/, "")] ?? 9;
+const byPrio = (a, b) => rank(a) - rank(b)
   || String(a[1]).localeCompare(String(b[1]), undefined, { numeric: true });
 
 /** One row per bug: `[prio, requirement, description]`. The description is

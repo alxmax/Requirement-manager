@@ -11,7 +11,7 @@ import { adoptMapExport, REQUIREMENTS } from "../../src/lib/data.js";
 import { I18nProvider } from "../../src/lib/i18n.jsx";
 import { PrintSheet, paperTheme } from "../../src/lib/exportDoc.jsx";
 import { bugRows, questionRows, answerOptions } from "../../src/lib/exportRows.js";
-import { crc32, colName, xlsxBytes } from "../../src/lib/xlsx.js";
+import { crc32, colName, sheetXml, xlsxBytes } from "../../src/lib/xlsx.js";
 import { ExplorerView } from "../../src/views/ExplorerView.jsx";
 import { ProblemsView } from "../../src/views/ProblemsView.jsx";
 import { QuestionsView, priorityOf } from "../../src/views/QuestionsView.jsx";
@@ -91,6 +91,10 @@ const checks = [
     rows[0][0] === "P1" && rows[0][1] === "PAY-001" && rows[0][2] === "Title B1"
       && rows[1][2] === "Title B2\nMoney is lost" && rows.every((r) => r.length === 3)
       && named.join(",") === "P1 - High,P2 - Medium,P3* - Low"],
+  // verifies: REQ-VIEWER-1152#CASE-1
+  ["exports: an estimated priority sorts with its code, not after every other",
+    bugRows([bug("B3", "P3"), bug("B0", "P0", { estimated: true }), bug("B1", "P1")])
+      .map((r) => r[0]).join() === "P0*,P1,P3"],
   // verifies: REQ-VIEWER-1152#CASE-2
   ["exports: question rows keep their page's priority; clarify's suggestion is the answer",
     qrows.map((r) => r[0]).join(",") === "high,medium,low"
@@ -111,6 +115,9 @@ const checks = [
       && text.includes('state="frozen"') && text.includes('<autoFilter ref="A1:B3"/>')
       && text.includes("A &amp; B") && text.includes("x &lt; y")
       && text.includes("[Content_Types].xml") && text.includes("xl/worksheets/sheet1.xml")],
+  // verifies: REQ-VIEWER-1152#CASE-4
+  ["exports: a character XML forbids never reaches the sheet",
+    sheetXml(["H"], [["a\u0000b\u001Fc\uFFFEd\uFFFFe\tf\ng"]]).includes(">abcde\tf\ng<")],
   // verifies: REQ-VIEWER-1152#CASE-5
   ["exports: Bugs and Questions have Export XLSX, idle when the Bugs tab is empty",
     /<button[^>]*>Export XLSX/.test(fullBugs)
