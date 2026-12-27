@@ -13,7 +13,7 @@ from .scan import _walk_code
 from .sections import binding_hash
 from .versions import stale_plan_milestones, version_alignment_lines
 from .tags import _is_test_path
-from .text import _verify_bullets
+from .text import _open_questions
 
 # The frontmatter keys that waive a check for one requirement.
 
@@ -173,9 +173,7 @@ def _requirement_health_flags(rid, r, members, lock, satisfied):
     has_test_member = "tested-by" in roles
     has_test = has_test_member or bool(m.get("test_exempt"))
     is_confirmed = status == "confirmed"
-    open_now = status != "draft" and any(
-        b and not b.lstrip("*_ ").lower().startswith("none")
-        for b in _verify_bullets(body))
+    open_now = status != "draft" and bool(_open_questions(body))
     old = lock.get(rid)
     is_drifted = bool(old) and old != binding_hash(body) and is_confirmed
     return {"status": status, "has_impl": has_impl,

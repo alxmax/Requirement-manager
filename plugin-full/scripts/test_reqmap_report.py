@@ -203,6 +203,18 @@ class Findings(unittest.TestCase):  # tested-by: ARCH-FINDINGS-010  # tested-by:
             self.assertIn("0 open finding(s)", out)
             self.assertIn("_No open findings._", md)
 
+    def test_a_question_that_opens_with_none_of_is_kept(self):  # verifies: REQ-FINDINGS-853#CASE-1
+        asked = ["None of the callers check the result: is that meant?",
+                 "Nonexistent paths return 0: wanted?"]
+        for placeholder in ("None — clear.", "*None* - clear.", "none", "None."):
+            with tempfile.TemporaryDirectory() as d:
+                _write(os.path.join(d, "requirements", "AREA-Z-001.md"),
+                       _req_with_verify("AREA-Z-001", asked + [placeholder]))
+                md, out = self._run(d)
+            self.assertIn("2 open finding(s)", out, placeholder)
+            for q in asked:
+                self.assertIn(q, md)
+
     def test_skips_the_scaffolds_own_authoring_hint(self):  # verifies: REQ-FINDINGS-853#CASE-4
         """`draft` used to list a prose file's headings under Verify intent as an
         authoring hint. They are bullets, so each heading was collected as an open
@@ -310,6 +322,20 @@ class Findings(unittest.TestCase):  # tested-by: ARCH-FINDINGS-010  # tested-by:
                        json.dumps(doc))
                 md, _out = self._run(d)
             self.assertIn("# Open findings", md, doc)
+
+            self.assertIn("# Open findings", md, doc)
+
+    def test_a_sidecar_in_another_encoding_never_crashes(self):  # verifies: REQ-FINDINGS-855#CASE-6
+        doc = b'{"items": [{"finding": "caf%s", "classification": "REAL_BUG"}]}'
+        for raw, title in ((doc % b"\xe9", "# Open findings\n"),
+                           (b"\xef\xbb\xbf" + doc % b"e", "# Open findings - triaged\n")):
+            with tempfile.TemporaryDirectory() as d:
+                _write(os.path.join(d, "requirements", "AREA-X-001.md"),
+                       _req_with_verify("AREA-X-001", ["magic 1.05, bug?"]))
+                with open(os.path.join(d, "requirements", R.FINDINGS_SIDECAR), "wb") as f:
+                    f.write(raw)
+                md, _out = self._run(d)
+            self.assertTrue(md.startswith(title), md[:60])
 
     def test_raw_flag_ignores_sidecar(self):  # verifies: REQ-FINDINGS-854#CASE-4  # verifies: ARCH-FINDINGS-010#CASE-3
         with tempfile.TemporaryDirectory() as d:

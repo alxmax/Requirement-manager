@@ -216,6 +216,16 @@ def _answer_is_real(q):
     return bool(m) and 1 <= mo <= 12 and 1 <= d <= calendar.monthrange(y, mo)[1]
 
 
+_NONE_RE = re.compile(r"[*_ ]*none\b(?!\s+of\b)", re.I)
+
+
+def _open_questions(body):
+    # implements: ARCH-FINDINGS-010  # implements: REQ-FINDINGS-853
+    """`_verify_bullets` less the "None — ..." placeholder. "None of the
+    callers check it?" and "Nonexistent paths ..." are questions."""
+    return [q for q in _verify_bullets(body) if q and not _NONE_RE.match(q)]
+
+
 def _verify_bullets(body):
     # implements: ARCH-FINDINGS-010  # implements: REQ-FINDINGS-853
     """The open questions in `## Verify intent` — the section's

@@ -6,7 +6,7 @@ import re
 
 from . import config as cfg
 from .parse import split_requirement_blocks
-from .text import _ellipsis, _req_file, _section_raw, _verify_bullets
+from .text import _NONE_RE, _ellipsis, _req_file, _section_raw, _verify_bullets
 
 APPLY = "<!-- reqmap:apply -->"
 MAX_ANSWER = 2000
@@ -113,7 +113,7 @@ def unsorted_questions(reqs):  # implements: REQ-ANSWERS-1199
         if r["meta"].get("status") == "deprecated":
             continue
         for q in _verify_bullets(r["body"]):
-            if q.lstrip("*_ ").lower().startswith(("none", "observed")):
+            if _NONE_RE.match(q) or q.lstrip("*_ ").lower().startswith("observed"):
                 continue
             if not any(s.lower().startswith(marks) for s in q.split("\n")):
                 out.append((rid, r["path"], q))

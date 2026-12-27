@@ -7,7 +7,7 @@ from .model import ENFORCED, RISK_ADVICE, _as_list, _impl_exempt
 from .orphans import _scan_untagged
 from .similar import _redundant_groups
 from .targets import load_targets
-from .text import _req_file, _verify_bullets
+from .text import _NONE_RE, _req_file, _verify_bullets
 
 
 def _risk_score(meta):  # implements: ARCH-NEXT-013  # implements: REQ-NEXT-885
@@ -387,7 +387,7 @@ def _risk_signals(node):
     # promoted past draft. This rule lives in the shared signal source
     # so `next` and the Risk tab agree.
     if node["status"] != "draft" and any(
-            b and not b.lstrip("*_ ").lower().startswith("none")
+            b and not _NONE_RE.match(b)
             for b in (node.get("verify") or [])):
         signals.append("unverified-intent")
     return signals
