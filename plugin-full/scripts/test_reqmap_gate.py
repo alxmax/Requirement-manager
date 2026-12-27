@@ -2695,7 +2695,7 @@ class ClosedPipe(unittest.TestCase):  # tested-by: ARCH-PIPE-046  # tested-by: R
             self.assertEqual(R._run_cli(boom_pipe), 0)
             self.assertEqual(R._run_cli(boom_einval), 0)
 
-    def test_a_reader_that_leaves_ends_a_real_process_with_zero(self):  # verifies: REQ-PIPE-893#CASE-1
+    def test_a_real_process_whose_reader_leaves_exits_zero(self):  # verifies: REQ-PIPE-893#CASE-1
         code = ("import sys, reqmap as R\n"
                 "def endless():\n"
                 "    while True: print('x' * 200)\n"

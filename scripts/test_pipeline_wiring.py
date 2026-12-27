@@ -343,6 +343,15 @@ class ArtifactsJob(unittest.TestCase):
         self.assertEqual(re.findall(r"\b(?:cmp|diff|sha\w*sum)\b", run),
                          ["diff"])
 
+    def test_no_failure_is_swallowed(self):
+        # A build that failed quietly leaves the committed viewer in place, so
+        # the diff after it is clean; a path filter would skip the job.
+        text = _read(CI)
+        block = _jobs(text)["artifacts"]
+        self.assertNotIn("continue-on-error", block)
+        self.assertNotIn("|| true", block)
+        self.assertNotRegex(text.split("\njobs:\n", 1)[0], r"(?m)^ +paths(-ignore)?:")
+
     def test_release_needs(self):
         # verifies: ARCH-REPRO-041#CASE-3  # verifies: REQ-REPRO-905#CASE-4
         release = _jobs(_read(CI))["release"]
