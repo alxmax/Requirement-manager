@@ -4533,6 +4533,21 @@ class VersionFiles(unittest.TestCase):  # tested-by: REQ-VERSIONFILES-1014 @unit
                     self.assertEqual(text.replace("1.4.0", "1.5.0"), f.read(), name)
                 self.assertFalse(R.write_version_file(path, "1.5.0"), name)
 
+    def test_toml_spellings_and_a_bom_are_read_and_bumped(self):  # verifies: REQ-VERSIONFILES-1014#CASE-1  # verifies: REQ-VERSIONFILES-1014#CASE-3
+        for name, text, want in (
+                ("a.toml", '[project]  # meta\nversion = "1.4.0"\n', "1.4.0"),
+                ("b.toml", "[project]\nversion = '1.4.0'\n", "1.4.0"),
+                ("c.toml", '[project]\nname = "x"\n[tool.y]  # z\nversion = "9.9.9"\n', None),
+                ("d.toml", '[package]\nname = "x"\n[[bin]]\nversion = "9.9.9"\n', None),
+                ("package.json", '\ufeff{"version": "1.4.0"}\n', "1.4.0"),
+                ("VERSION", "\ufeff1.4.0\n", "1.4.0")):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, name)
+                _write(path, text)
+                self.assertEqual(want, R.versions.read_version_file(path), name)
+                self.assertEqual(bool(want), R.write_version_file(path, "1.5.0"), name)
+                self.assertEqual(text.replace("1.4.0", "1.5.0"), _text(path), name)
+
 
 class ChangelogForms(unittest.TestCase):  # tested-by: REQ-CHANGELOGFORMS-1015 @unit
     """A CHANGELOG is read in the convention its ecosystem writes it in."""
