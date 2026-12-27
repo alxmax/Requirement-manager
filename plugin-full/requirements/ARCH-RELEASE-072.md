@@ -21,7 +21,7 @@ satisfies: [SYS-SHIP-108]
 Every bullet below is binding.
 - The engine reads the version a repository declares from the usual version files, or from the files `_config.json` names. [[REQ-VERSIONFILES-1014]]
 - A CHANGELOG is read in the dated heading forms its ecosystem uses, and `init` seeds one when the repository has none. [[REQ-CHANGELOGFORMS-1015]]
-- `sync`, `gate --audit` and `health` report where the version files, the CHANGELOG and the tags disagree. [[REQ-VERSIONALIGN-1016]]
+- `sync`, `gate --audit` and `gate --risk --json` report where the version files, the CHANGELOG and the tags disagree. [[REQ-VERSIONALIGN-1016]]
 - A disagreement between the version sources never fails a command. [[REQ-VERSIONALIGN-1016]]
 - The next release's number is the lowest planned milestone above the highest version already declared. [[REQ-NEXTVERSION-1017]]
 - `sync --release` prints the release it would cut and writes the version files and the CHANGELOG entry only with `--apply`. [[REQ-RELEASECMD-1018]]
