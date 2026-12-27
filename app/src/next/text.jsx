@@ -4,23 +4,22 @@
 import { Fragment } from "react";
 import { REQ_BY_ID, GENERATED_AT } from "../lib/data.js";
 import { useI18n, dateLocale } from "../lib/i18n.jsx";
+import { Command } from "./Command.jsx";
 import { needsFolder, ownFolder } from "./confirmFile.js";
 import { tokens } from "./diff.js";
 import { WORDS } from "./strings.js";
 import { Icon } from "../lib/icons.jsx";
-
-export const COMMAND = "reqmap.py sync --open";
 
 /** Why the browser is about to ask for a folder, and how to never be asked. */
 export function FolderNote() {
   const { t } = useI18n();
   if (!needsFolder()) return null;
   return (
-    <p className="nx-note">
+    <div className="nx-note">
       {ownFolder()
         ? <>{t("The browser will ask once for this folder:")} <code>{ownFolder()}</code></>
         : t("This is a copy, so it does not know where its repository is. The browser will ask for the requirements folder.")}
-      {" "}{t("Not asked when you open the page from the repository with")} <code>{COMMAND}</code></p>
+      {" "}{t("Not asked when you open the page with:")} <Command /></div>
   );
 }
 

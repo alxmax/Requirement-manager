@@ -765,3 +765,29 @@ CASE-5 — no requirements directory, and a scan that fails
   When   `reqmap.py` runs with no verb
   Then   the first names `init --minimal`; the second prints the overview without a Next
          block and without a traceback; both exit 2
+
+---
+id: REQ-TESTGAPS-1202
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-NEXT-013]
+---
+
+# The worklist names an exemption that a test contradicts
+
+## Description
+> An exempt requirement leaves every count of missing tests. When a test is linked all the
+> same, the reason has grown too wide, and the cases still without a test are hidden behind it.
+
+Every bullet below is binding.
+- `gate --risk` prints an `Exempt, yet tested` bucket: each requirement that is not deprecated,
+  has a `test_exempt` value and at least one `tested-by` member, with how many.
+- It is cut and expanded like every other bucket, and is never a gate finding.
+
+## Cases
+CASE-1 - exempt with a test, and exempt without
+  Given  one exempt requirement with a linked test and one without
+  When   the worklist is printed
+  Then   the bucket names the first, with one test, and not the second

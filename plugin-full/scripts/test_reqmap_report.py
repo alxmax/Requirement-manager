@@ -4160,6 +4160,62 @@ class CasesNext(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: RE
         self.assertEqual(code, 0)
 
 
+class ShowSaysWhatIsTested(unittest.TestCase):  # tested-by: REQ-SHOW-1201 @integration
+    def dossier(self, extra="", tags=("",), cases=3):
+        """The dossier of a draft with `cases` cases; one test per entry of `tags`."""
+        body = ("---\nid: REQ-S-001\nstatus: draft\nlayer: feature\nowner: t\n{}---\n\n# S\n\n"
+                "## Description\n> W.\n\n- `a` holds.\n- `b` holds.\n\n## Cases\n".format(extra)
+                + "".join("CASE-{} - c\n  Given  a\n  When   b\n  Then   c\n\n".format(n + 1)
+                          for n in range(cases)))
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "REQ-S-001.md"), body)
+            _write(os.path.join(d, "a.py"), "# implements: REQ-S-001\ndef a():\n    return 1\n")
+            for n, tag in enumerate(tags):
+                _write(os.path.join(d, "test_{}.py".format(n)),
+                       "# tested-by: REQ-S-001\ndef test_x():\n    {}\n    assert a()\n".format(tag))
+            ws = R.Workspace.load(os.path.join(d, "requirements"), d)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                R.cmd_show(ws, "REQ-S-001")
+            return buf.getvalue(), R.show_record(ws, "REQ-S-001")
+
+    def test_a_draft_counts_its_cases_and_its_exemption(self):
+        # verifies: REQ-SHOW-1201#CASE-1
+        out, rec = self.dossier("test_exempt: needs a live chart\n",
+                                ["# verifies: REQ-S-001#CASE-1"])
+        self.assertIn("Cases with a test: 1 of 3, for 2 rule(s)", out)
+        self.assertIn("without: CASE-2, CASE-3", out)
+        self.assertIn("Exempt, yet tested: 1 test(s)", out)
+        self.assertIn("needs a live chart", out)
+        self.assertEqual(rec["cases"], {"total": 3, "tested": 1, "missing": ["CASE-2", "CASE-3"]})
+        self.assertTrue(rec["exempt_yet_tested"])
+
+    def test_a_test_that_names_no_case(self):  # verifies: REQ-SHOW-1201#CASE-2
+        out, rec = self.dossier(cases=2)
+        self.assertIn("Cases with a test: 0 of 2", out)
+        self.assertIn("`# verifies: REQ-S-001#CASE-1`", out)
+        self.assertFalse(rec["exempt_yet_tested"])
+
+    def test_only_a_draft_without_a_test_is_told_to_link_one(self):
+        # verifies: REQ-SHOW-1201#CASE-3
+        for extra, tags, wire in (("", [""], False), ("test_exempt: x\n", [], False),
+                                  ("", [], True)):
+            out, rec = self.dossier(extra, tags)
+            self.assertEqual("wire its" in out, wire, (extra, tags))
+            self.assertIn("promote to `confirmed`", rec["risk"][0]["advice"])
+
+
+class ExemptYetTested(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1202 @unit
+    def test_only_the_one_with_a_test(self):  # verifies: REQ-TESTGAPS-1202#CASE-1
+        from reqmap_engine.testgaps import tested_exemptions
+        meta = {"status": "confirmed", "test_exempt": "x"}
+        reqs = {k: {"meta": dict(meta), "body": ""} for k in ("REQ-A-1", "REQ-B-1", "REQ-C-1")}
+        reqs["REQ-C-1"]["meta"]["status"] = "deprecated"
+        test = [("implements", "a.py", 1), ("tested-by", "t.py", 1)]
+        self.assertEqual(tested_exemptions(
+            reqs, {"REQ-A-1": test, "REQ-B-1": test[:1], "REQ-C-1": test}), [("REQ-A-1", 1)])
+
+
 class CasesShow(unittest.TestCase):  # tested-by: ARCH-SHOW-015  # tested-by: REQ-SHOW-917  # tested-by: REQ-SHOW-919
     def test_single_call_surfaces_everything(self):  # verifies: REQ-SHOW-917#CASE-1
         reqs = {

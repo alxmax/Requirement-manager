@@ -6,14 +6,15 @@ import { useRef, useState } from "react";
 import { EVIDENCE } from "../lib/data.js";
 import { clarifyQuestions } from "../lib/tree.js";
 import { Icon } from "../lib/icons.jsx";
-import { Back, COMMAND, Prose, Title, useWords } from "./text.jsx";
+import { Command } from "./Command.jsx";
+import { Back, Prose, Title, useWords } from "./text.jsx";
 import { Changes, ChangeLines, Dates, testLabel } from "./Changes.jsx";
 import {
   casesOf, evidenceOf, familyOf, historyState, membersOf, perCase, repeats, versionsOf,
 } from "./model.js";
 
 export const STATUS = { confirmed: "Confirmed", draft: "Draft", deprecated: "Retired" };
-const hasEvidence = () => Object.keys(EVIDENCE).length > 0;
+const hasEvidence = () => Object.values(EVIDENCE).some((e) => e.code);
 const base = (loc) => loc.split("/").pop();
 
 export function Status({ r, mine }) {
@@ -84,8 +85,8 @@ function Code({ r, made }) {
               {t("{x} more", { x: count(x.more, "line") })}</p>}
           </section>))}
       </div>}
-      {!code.length && hits.length > 0 && !hasEvidence() && <p className="nx-note">
-        {t("The page has no code in it. Run this to add it:")} <code>{COMMAND}</code></p>}
+      {!code.length && hits.length > 0 && !hasEvidence() && <div className="nx-note">
+        {t("The page has no code in it. Run this to add it:")} <Command /></div>}
       {hits.length === 0
         ? <p className="nx-note">{made
           ? t("No code of its own. The code is in the requirements under it.")

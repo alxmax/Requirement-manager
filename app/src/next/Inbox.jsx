@@ -3,7 +3,8 @@
 /* The list of what waits for a person, and one item at a time beside it. */
 import { useState } from "react";
 import { HEALTH, REQUIREMENTS, GENERATED_AT } from "../lib/data.js";
-import { Back, COMMAND, FolderNote, Prose, Title, useWords } from "./text.jsx";
+import { Command } from "./Command.jsx";
+import { Back, FolderNote, Prose, Title, useWords } from "./text.jsx";
 import { AskCard } from "./AskCard.jsx";
 import { Changes, Dates } from "./Changes.jsx";
 import { canConfirm } from "./confirmFile.js";
@@ -151,10 +152,10 @@ export function Inbox({ title: name, g: only, items, done, written, sel, detail,
         </div>}
       </header>
       {known !== "ok" && REQUIREMENTS.length > 0 && (
-        <p className="nx-hint">
+        <div className="nx-hint">
           {known ? t("Git gives no history here ({why}), so the page cannot say what changed. For a shallow clone, run this first:", { why: known })
             : t("The page has no history in it. Run this to see what changed:")}{" "}
-          <code>{known ? "git fetch --unshallow" : COMMAND}</code></p>)}
+          {known ? <code>git fetch --unshallow</code> : <Command />}</div>)}
       <div className="nx-split">
         <div className="nx-side">
           {GROUPS.map(([g, title, sub]) => {

@@ -1,10 +1,25 @@
 """`gate --show`: one requirement's consolidated dossier."""
 import json
 
-from .model import RISK_ADVICE, _as_list
+from .acceptance import _automatable_acs
+from .model import _as_list, _impl_exempt, risk_advice
 from .risk import _risk_signals
+from .scan import scan_ac_verifies
 from .sections import CONTRACT_LABELS, _from_any
 from .text import _bullets, _distinct_intent, _req_title, _verify_bullets
+
+
+def _case_count(ws, cap_id, r):  # implements: REQ-SHOW-1201
+    """How many of the cases a test can check are named by one, at any
+    status: `{"total", "tested", "missing"}`. None where no code is owed."""
+    if _impl_exempt(r["meta"]):
+        return None
+    cover = ws.ac_cover if ws.ac_cover is not None else (scan_ac_verifies(
+        ws.code_root, ws.reqs_dir) if ws.code_root else {})
+    labels = _automatable_acs(r["body"])
+    missing = [ac for ac in labels if ac not in cover.get(cap_id, {})]
+    return {"total": len(labels), "tested": len(labels) - len(missing),
+            "missing": missing}
 
 
 def show_record(ws, cap_id, levels=None):
@@ -28,6 +43,7 @@ def show_record(ws, cap_id, levels=None):
         for hit in hits:
             at[hit] = lvl
     mem = members.get(cap_id, [])
+    tested = any(role == "tested-by" for role, *_ in mem)
     node = {"status": m.get("status", "draft"),
             "layer": m.get("layer", "feature"),
             "members": mem, "verify": _verify_bullets(body),
@@ -55,12 +71,34 @@ def show_record(ws, cap_id, levels=None):
         "open_verify": [
             b for b in _verify_bullets(body)
             if b and not b.lstrip("*_ ").lower().startswith("none")],
-        "risk": [{"signal": s, "advice": RISK_ADVICE[s]}
+        "cases": _case_count(ws, cap_id, r),
+        # implements: REQ-SHOW-1201
+        "exempt_yet_tested": bool(tested and m.get("test_exempt")),
+        "risk": [{"signal": s, "advice": risk_advice(
+            s, tested, bool(m.get("test_exempt")))}
                  for s in _risk_signals(node)],
         "path": r.get("path"), "frontmatter": m, "body": body,
     }
     from .bugreqs import attach  # implements: REQ-BUGS-1131
     return attach(rec, ws)
+
+
+def _print_cases(rec):  # implements: REQ-SHOW-1201
+    """The case count, then the exemption a linked test contradicts."""
+    cases, linked = rec["cases"], [
+        mb for mb in rec["members"] if mb["role"] == "tested-by"]
+    if cases:
+        print("\nCases with a test: {} of {}, for {} rule(s)".format(
+            cases["tested"], cases["total"], len(rec["contract"])))
+        if cases["missing"]:
+            print("  without: " + ", ".join(cases["missing"]))
+        if linked and cases["missing"] and not cases["tested"]:
+            print("  The linked test names no case: tag each test `# verifies: "
+                  "{}#{}`.".format(rec["id"], cases["missing"][0]))
+    if rec["exempt_yet_tested"]:
+        print("\nExempt, yet tested: {} test(s) linked, while `test_exempt` says: {}\n"
+              "  Narrow the reason to the part no test reaches, or delete the key.".format(
+                  len(linked), rec["frontmatter"]["test_exempt"]))
 
 
 def _print_show(rec):  # implements: REQ-SHOW-917  # implements: REQ-SHOW-918
@@ -92,6 +130,7 @@ def _print_show(rec):  # implements: REQ-SHOW-917  # implements: REQ-SHOW-918
             " @" + mb["level"] if mb["level"] else ""))
     if not rec["members"]:
         print("  (none tagged)")
+    _print_cases(rec)
     if rec["open_verify"]:
         print("\nOpen verify-intent:")
         for b in rec["open_verify"]:

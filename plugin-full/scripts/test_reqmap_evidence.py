@@ -135,7 +135,21 @@ class ThePage(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1178 @integration
 
     def test_a_plain_sync_carries_no_source(self):
         # verifies: REQ-EVIDENCE-1178#CASE-2
-        self.assertNotIn("evidence", self._synced()[0])
+        page, committed = self._synced()
+        self.assertEqual(set(page["evidence"][RID]), {"file", "hash"})
+        self.assertNotIn("return y", json.dumps(page["evidence"]))
+        self.assertNotIn("revisions", page)
+        self.assertFalse({"evidence", "engine_place"} & set(committed))
+
+    def test_the_engine_is_placed_only_inside_the_repository(self):
+        # tested-by: REQ-REVIEWUI-1203
+        from reqmap_engine import ENGINE_DIR, evidence
+        top = os.path.dirname(ENGINE_DIR)
+        reqs = os.path.join(top, "requirements")
+        name = os.path.basename(ENGINE_DIR)
+        self.assertEqual(evidence.engine_place(reqs, top), {
+            "reqs": "../{}/reqmap.py".format(name), "root": "{}/reqmap.py".format(name)})
+        self.assertIsNone(evidence.engine_place(reqs, reqs))
 
 
 if __name__ == "__main__":

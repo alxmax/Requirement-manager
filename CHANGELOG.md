@@ -13,6 +13,18 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.4.0` — 2026-12-27
+
+**The dossier says how much of a requirement is tested, and the page writes answers without a special build.**
+
+- **`gate --show ID` counts the cases that have a test**, at any status and with `test_exempt` too: `Cases with a test: 1 of 5, for 12 rule(s)`, then the cases without one. A linked test that names no case gets the tag to add. In `--json` it is `cases`.
+- **`test_exempt` beside a linked test is named**, in the dossier and in a new `gate --risk` bucket, `Exempt, yet tested`. It is advice, never an error.
+- **The advice for a draft no longer asks for tests that are linked already.**
+- **A page from a plain `sync` writes confirmations and answers** in Chrome and Edge. Until now it needed `--evidence` and pointed to the server. `_map.html` now holds each requirement's file and a hash of its text; code and tests still only with `--evidence`. Where nothing can write, the page says why.
+- **The command on the page is whole**: interpreter, real path, and a Copy button. `sync --open --reqs FOLDER` works from any folder.
+- A long `sync` in the background prints line by line. Before, its output file stayed empty for as long as the map was being built.
+- Engine `2026-12-27.1`.
+
 ## plugin `v9.3.1` — 2026-12-27
 
 **`sync --open` and the session note find the requirements of a repository that also holds an example.**

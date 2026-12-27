@@ -13,14 +13,15 @@ import { RoadmapView } from "../views/RoadmapView.jsx";
 import { CommandsView } from "../views/CommandsView.jsx";
 import { QuestionsView } from "../views/QuestionsView.jsx";
 import { ReportView } from "../views/ReportView.jsx";
-import { Back, COMMAND, Title, useWords } from "./text.jsx";
+import { Command } from "./Command.jsx";
+import { Back, Title, useWords } from "./text.jsx";
 import { Inbox } from "./Inbox.jsx";
 import { AllView } from "./AllView.jsx";
 import { ReqPage, Status } from "./ReqPage.jsx";
 import {
   LISTS, nameOf, REUSED, SearchField, Sidebar, TabBar,
 } from "./Menu.jsx";
-import { canAnswer, canConfirm, confirmAll, rebuild, sendAnswer, served } from "./confirmFile.js";
+import { canAnswer, canConfirm, confirmAll, rebuild, sendAnswer, served, whyNot } from "./confirmFile.js";
 import { evidenceOf, inboxItems, readAnswers, readKeys, storeKeys } from "./model.js";
 import "./next.css";
 
@@ -112,8 +113,8 @@ function Tray({ items, done, written, undo, note, setNote, takeBack, unsend }) {
   return (
     <footer className="nx-tray" role="status">
       {note.why
-        ? <p className="nx-refused">{note.id && <b>{note.id} </b>}{t(note.why)}
-            {note.cmd && <> <code>{note.cmd}</code></>}</p>
+        ? <div className="nx-refused">{note.id && <b>{note.id} </b>}{t(note.why)}
+            {note.cmd && <> <Command /></>}</div>
         : <p><Icon name="check" size={16} stroke={2.5} /> <b>{note.id}</b>{" "}
           {t(note.sent ? "has your answer, in its file." : note.unsent ? "has an open question again."
             : note.back ? "is a draft again, in its file." : "is confirmed, in its file.")}{" "}
@@ -192,8 +193,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
     if (isDraft(item) && canConfirm(item.id)) {
       if (await write(item)) handled(key);
     } else if (isDraft(item)) {
-      setNote({ why: "This page cannot write to your files. Run this, and your yes goes straight into them:",
-        cmd: COMMAND });
+      setNote(whyNot(item.id));
     } else { setNote(null); handled(key); }
   };
   const takeBack = async (id) => {
@@ -209,8 +209,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const keepAnswers = (next) => { setAnswers(next); storeKeys("answers", next); };
   const answer = async (item, text) => {
     if (!canAnswer(item)) {
-      setNote({ why: "This page cannot write to your files. Run this, and your answer goes straight into them:",
-        cmd: COMMAND });
+      setNote(whyNot(item.id));
       return false;
     }
     try {

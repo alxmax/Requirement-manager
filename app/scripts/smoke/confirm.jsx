@@ -1,5 +1,6 @@
 // tested-by: REQ-REVIEWUI-1190
 /* Render smoke test, part: the confirmation the page writes into the files. */
+import { openCommand } from "../../src/next/Command.jsx";
 import { adoptMapExport } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
 import { confirmAll, forgetFolder, moveStatus, textHash, answerIn, sendAnswer, ownFolder } from "../../src/next/confirmFile.js";
@@ -82,6 +83,18 @@ export async function confirmChecks() {
     at("/C:/Work/My%20repo/requirements/_map.html") === "C:\\Work\\My repo\\requirements"
     && at("/home/me/repo/requirements/_map.html") === "/home/me/repo/requirements"
     && at("/C:/Users/me/Downloads/map_copy.html") === "");
+  // verifies: REQ-REVIEWUI-1203#CASE-1
+  const place = { reqs: "../scripts/reqmap.py", root: "scripts/reqmap.py" };
+  test("command: whole paths where the page lies in its repository",
+    openCommand(place, "C:\\Work\\My repo\\requirements").text
+      === 'python -X utf8 "C:\\Work\\My repo\\scripts\\reqmap.py" sync --open --reqs "C:\\Work\\My repo\\requirements"'
+    && openCommand({ reqs: "reqmap.py", root: "requirements/reqmap.py" }, "/r/requirements", false).text
+      === 'python3 -X utf8 "/r/requirements/reqmap.py" sync --open --reqs "/r/requirements"');
+  // verifies: REQ-REVIEWUI-1203#CASE-2
+  const loose = openCommand(place, "", true), none = openCommand(null, "", false);
+  test("command: relative in a copy, and honest without the engine",
+    loose.text === "python -X utf8 scripts/reqmap.py sync --open" && loose.note.includes("folder")
+    && none.note.includes("not in this repository"));
   globalThis.window.showDirectoryPicker = kept;
   forgetFolder();
   adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });

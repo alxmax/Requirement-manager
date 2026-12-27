@@ -276,6 +276,11 @@
 .nx-tray button:disabled { opacity: .6; cursor: default; }
 .nx-tray .ico { vertical-align: -3px; }
 .nx-refused { color: var(--amber-400); }
+.nx-cmd { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; }
+.nx-cmd code { min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.nx .nx-cmd button { min-height: 30px; padding: 0 10px; border: 1px solid currentColor; border-radius: 7px; background: none; color: inherit; font-size: 13px; }
+.nx-cmd small { flex: 1 1 100%; }
+.nx-tray > .nx-refused { flex: 1 1 260px; }
 .nx-tray .nx-btn { min-height: 44px; border-color: var(--ink-3); }
 .nx-tray .nx-btn:hover { background: color-mix(in oklch, var(--nx-on-ink) 14%, transparent); }
 .nx .nx-tray .nx-light, .nx .nx-tray .nx-light:hover { background: var(--nx-on-ink); color: var(--nx-ink); font-weight: 600; }

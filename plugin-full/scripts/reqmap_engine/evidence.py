@@ -7,6 +7,7 @@ import hashlib
 import os
 import re
 
+from . import ENGINE_DIR
 from .answers import ask_rows
 from .scan import read_source_lines
 
@@ -164,11 +165,12 @@ def text_hash(body):  # implements: REQ-EVIDENCE-1189
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
-def evidence_block(code_root, reqs, members, ac_cover):
+def evidence_block(code_root, reqs, members, ac_cover, source=True):
     # implements: ARCH-EVIDENCE-081
     """{id: {"file", "hash", "code": [{loc, name, text, more, whole}],
     "tests": {case: [{name, loc}]}, "asks": [{q, lines}]}}, `asks` only where
-    a question is open."""
+    a question is open. Without `source`, only what the page needs to write an
+    answer into its file: no code and no test."""
     cache = {}
 
     def read(path):
@@ -179,6 +181,16 @@ def evidence_block(code_root, reqs, members, ac_cover):
 
     out = {}
     for rid, r in reqs.items():
+        try:
+            file = os.path.relpath(r["path"], code_root)
+        except ValueError:      # Windows: another drive has no relative form
+            file = os.path.abspath(r["path"])
+        out[rid] = {"file": file.replace(os.sep, "/"), "hash": text_hash(r["body"])}
+        asks = ask_rows(r["body"])
+        if asks:
+            out[rid]["asks"] = asks
+        if not source:
+            continue
         hits = [(p, ln) for role, p, ln in members.get(rid, []) if role == "implements"]
         tests = {}
         for case, found in ac_cover.get(rid, {}).items():
@@ -188,15 +200,20 @@ def evidence_block(code_root, reqs, members, ac_cover):
                        "loc": "{}:{}".format(path, ln)}
                 if row not in tests.setdefault(case, []):
                     tests[case].append(row)
-        try:
-            file = os.path.relpath(r["path"], code_root)
-        except ValueError:      # Windows: another drive has no relative form
-            file = os.path.abspath(r["path"])
-        file = file.replace(os.sep, "/")
-        out[rid] = {"file": file, "hash": text_hash(r["body"]),
-                    "code": _code(hits, [r["body"]], read),
-                    "tests": tests}
-        asks = ask_rows(r["body"])
-        if asks:
-            out[rid]["asks"] = asks
+        out[rid].update(code=_code(hits, [r["body"]], read), tests=tests)
     return out
+
+
+def engine_place(reqs_dir, code_root):  # implements: REQ-REVIEWUI-1203
+    """Where the engine lies as `{"reqs", "root"}`, relative to the requirements
+    and to the code root, for the command the page shows. None for an engine
+    outside the repository, whose path is nobody else's business."""
+    engine = os.path.join(ENGINE_DIR, "reqmap.py")
+    try:
+        root = os.path.relpath(engine, os.path.abspath(code_root))
+        reqs = os.path.relpath(engine, os.path.abspath(reqs_dir))
+    except ValueError:          # Windows: another drive has no relative form
+        return None
+    if root.startswith(".."):
+        return None
+    return {"reqs": reqs.replace(os.sep, "/"), "root": root.replace(os.sep, "/")}

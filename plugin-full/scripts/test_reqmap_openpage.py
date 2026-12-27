@@ -208,6 +208,7 @@ class FindsTheRepository(unittest.TestCase):  # tested-by: REQ-OPENPAGE-1193 @un
     def test_from_a_folder_deep_inside(self):
         # verifies: REQ-OPENPAGE-1193#CASE-1
         reqs = self.corpus("requirements", "src/deep/a.py")
+        # the last is `--reqs` with a full path, given from any folder
         for start in ("src/deep", ".", "requirements"):
             self.assertEqual(openpage.find_repo(os.path.join(self.top, start)),
                              (reqs, self.top), start)

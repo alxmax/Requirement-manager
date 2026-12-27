@@ -3,7 +3,7 @@ import os, re
 
 from . import MAP_ENGINE_VERSION, config as cfg
 from .mapjson import _utf8_safe
-from .model import RISK_ADVICE, _area_of
+from .model import _area_of, risk_advice
 from .risk import _risk_signals
 
 
@@ -323,7 +323,9 @@ def _build_md_text(data):
     for n in data["nodes"]:
         sigs = _risk_signals(n)
         if sigs:
-            rec = " ".join(RISK_ADVICE[s] for s in sigs).replace(
+            tested = any(x["role"] == "tested-by" for x in n["members"])
+            rec = " ".join(risk_advice(s, tested, bool(n.get("test_exempt")))
+                           for s in sigs).replace(
                 "|", "/").replace("\n", " ")
             risk_rows.append((n["id"], n["status"],
                               len(n["members"]), dep_count.get(n["id"], 0),

@@ -229,8 +229,6 @@ export const NEXT_RO = {
     "Recitește fișierele. E destul o dată, când termini.",
   "Put the last one back":
     "Pune-l pe ultimul înapoi",
-  "This page cannot write to your files. Run this, and your yes goes straight into them:":
-    "Pagina asta nu poate scrie în fișierele tale. Rulează comanda, iar răspunsul tău ajunge direct în ele:",
   "The engine no longer answers. Run sync --open again.":
     "Engine-ul nu mai răspunde. Rulează din nou sync --open.",
   "Its status line could not be changed.":
@@ -239,8 +237,6 @@ export const NEXT_RO = {
     "Browserul îți va cere o dată folderul:",
   "This is a copy, so it does not know where its repository is. The browser will ask for the requirements folder.":
     "Asta e o copie, deci nu știe unde îi e repo-ul. Browserul îți va cere folderul requirements.",
-  "Not asked when you open the page from the repository with":
-    "Nu ți-l cere dacă deschizi pagina din repo cu",
   "Only a person can answer these. Choose, or write your own answer.":
     "Doar un om poate răspunde. Alege o variantă sau scrie răspunsul tău.",
   "Tests":
@@ -279,8 +275,6 @@ export const NEXT_RO = {
     "are din nou întrebarea deschisă.",
   "Undo the answer":
     "Anulează răspunsul",
-  "This page cannot write to your files. Run this, and your answer goes straight into them:":
-    "Pagina asta nu poate scrie în fișierele tale. Rulează comanda, iar răspunsul tău ajunge direct în ele:",
   "No folder was chosen, so nothing was sent.":
     "N-ai ales folderul, așa că nu s-a trimis nimic.",
   "The question is no longer in the file as this page shows it.":
@@ -291,6 +285,22 @@ export const NEXT_RO = {
     "Întrebarea are deja un răspuns în fișier.",
   "The answer is empty.":
     "Răspunsul e gol.",
+  "Not asked when you open the page with:":
+    "Nu ți-l cere dacă deschizi pagina cu:",
+  "Copy":
+    "Copiază",
+  "Copied":
+    "Copiat",
+  "Run it in the repository's folder.":
+    "Rulează-o în folderul repo-ului.",
+  "The engine is not in this repository: put the folder it is in before reqmap.py, or ask your assistant to open the review page.":
+    "Engine-ul nu e în acest repo: pune înainte de reqmap.py folderul în care e, sau cere-i asistentului să deschidă pagina de revizuire.",
+  "This page does not know where the text stands in your files. Open it again with:":
+    "Pagina asta nu știe unde stă textul în fișierele tale. Deschide-o din nou cu:",
+  "The page cannot tell where this question stands in its file. Answer it there, under the question.":
+    "Pagina nu poate găsi locul întrebării în fișier. Răspunde acolo, sub întrebare.",
+  "This browser does not let a page write files; Chrome and Edge do. Opened with this command, the page writes in any browser, because the engine does it:":
+    "Browserul ăsta nu lasă o pagină să scrie fișiere; Chrome și Edge lasă. Deschisă cu această comandă, pagina scrie din orice browser, pentru că o face engine-ul:",
   "Last change":
     "Ultima schimbare",
   "Changes":
@@ -584,8 +594,6 @@ export const NEXT_DE = {
     "Liest die Dateien neu. Einmal am Ende genügt.",
   "Put the last one back":
     "Letzten Punkt zurücklegen",
-  "This page cannot write to your files. Run this, and your yes goes straight into them:":
-    "Diese Seite kann nicht in deine Dateien schreiben. Führe das aus, dann landet deine Antwort direkt darin:",
   "The engine no longer answers. Run sync --open again.":
     "Die Engine antwortet nicht mehr. Führe sync --open erneut aus.",
   "Its status line could not be changed.":
@@ -594,8 +602,6 @@ export const NEXT_DE = {
     "Der Browser fragt einmal nach diesem Ordner:",
   "This is a copy, so it does not know where its repository is. The browser will ask for the requirements folder.":
     "Das ist eine Kopie, sie weiß nicht, wo ihr Repository liegt. Der Browser fragt nach dem Ordner requirements.",
-  "Not asked when you open the page from the repository with":
-    "Keine Frage, wenn du die Seite im Repository öffnest mit",
   "Only a person can answer these. Choose, or write your own answer.":
     "Das kann nur ein Mensch beantworten. Wähle aus oder schreib deine eigene Antwort.",
   "Tests":
@@ -634,8 +640,6 @@ export const NEXT_DE = {
     "hat die Frage wieder offen.",
   "Undo the answer":
     "Antwort zurücknehmen",
-  "This page cannot write to your files. Run this, and your answer goes straight into them:":
-    "Diese Seite kann nicht in deine Dateien schreiben. Führe das aus, dann landet deine Antwort direkt darin:",
   "No folder was chosen, so nothing was sent.":
     "Kein Ordner gewählt, also wurde nichts gesendet.",
   "The question is no longer in the file as this page shows it.":
@@ -646,6 +650,22 @@ export const NEXT_DE = {
     "Die Frage hat in der Datei schon eine Antwort.",
   "The answer is empty.":
     "Die Antwort ist leer.",
+  "Not asked when you open the page with:":
+    "Keine Frage, wenn du die Seite so öffnest:",
+  "Copy":
+    "Kopieren",
+  "Copied":
+    "Kopiert",
+  "Run it in the repository's folder.":
+    "Im Ordner des Repositorys ausführen.",
+  "The engine is not in this repository: put the folder it is in before reqmap.py, or ask your assistant to open the review page.":
+    "Die Engine liegt nicht in diesem Repository: Setze ihren Ordner vor reqmap.py oder bitte deinen Assistenten, die Prüfseite zu öffnen.",
+  "This page does not know where the text stands in your files. Open it again with:":
+    "Diese Seite weiß nicht, wo der Text in deinen Dateien steht. Öffne sie neu mit:",
+  "The page cannot tell where this question stands in its file. Answer it there, under the question.":
+    "Die Seite findet die Stelle dieser Frage in der Datei nicht. Beantworte sie dort, unter der Frage.",
+  "This browser does not let a page write files; Chrome and Edge do. Opened with this command, the page writes in any browser, because the engine does it:":
+    "Dieser Browser lässt eine Seite keine Dateien schreiben; Chrome und Edge schon. Mit diesem Befehl geöffnet, schreibt die Seite in jedem Browser, weil die Engine es tut:",
   "Last change":
     "Letzte Änderung",
   "Changes":
