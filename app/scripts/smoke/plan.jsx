@@ -139,7 +139,13 @@ test("gantt: bars that really are apart still share one row",
       left: x.startIdx * 11 + 3,
       width: Math.max((x.endIdx - x.startIdx + 1) * 11 - 6, 30),
     });
-    return stackBars([a, b], extent) === 1;
+    // and the chart lays the same pair out on one row, at its own scale
+    const lay = layoutPlan({ lanes: ["A"], bars: [
+      { lane: "A", title: "one", start: "2026-09-07", end: "2026-09-13" },
+      { lane: "A", title: "two", start: "2026-09-14", end: "2026-09-20" },
+    ] }, [], "en");
+    return stackBars([a, b], extent) === 1
+      && lay.bars.map((x) => x.subRow).join() === "0,0";
   })());
 
 // verifies: REQ-PLANSTACK-1012#CASE-1

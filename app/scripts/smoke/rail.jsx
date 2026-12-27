@@ -84,6 +84,16 @@ const gaugeChecks = [
     && translate("ro", "{a}/{b} green", { a: 39, b: 50 }) === "39/50 verzi"],
 ];
 for (const [label, ok] of gaugeChecks) test(label, ok);
+{
+  const tone = (score) => {
+    adoptMapExport({ health: { ...SCORES[0], score }, design: null });
+    return (/stroke="var\(--cov-(\w+)\)"/.exec(renderToString(<App />)) || [])[1];
+  };
+  // verifies: REQ-VIEWER-969#CASE-2
+  test("rail: the health ring is green from 90, amber from 60, red below",
+    [90, 89, 60, 59].map(tone).join() === "tested,partial,partial,untested");
+  adoptMapExport({ health: SCORES[0], design: SCORES[1] });
+}
 
 // ---- the advisory design tab (REQ-VIEWER-977) -----------------------------
 // The engine ships its code-review candidates in `_map.json`; the tab lists
@@ -173,6 +183,11 @@ globalThis.window = { localStorage: { getItem() { throw new Error("blocked"); } 
 let roadBlocked = "";
 try { roadBlocked = renderToString(<RoadmapView openSpec={noop} />); }
 finally { delete globalThis.window; }
+// the chart inside the wrapper has a zoom of its own, always 1: read them all
+const allZooms = (html) => {
+  const found = [...html.matchAll(/[";]zoom:([\d.]+)/g)].map((m) => m[1]);
+  return found.length > 0 && found.every((z) => z === "1");
+};
 const roadmapChecks = [
   // verifies: REQ-VIEWER-984#CASE-1
   ["roadmap: scaling uses CSS zoom, not a transform",
@@ -182,10 +197,10 @@ const roadmapChecks = [
       && !roadZoomed.includes("transform:scale")],
   // verifies: REQ-VIEWER-984#CASE-2
   ["roadmap: the default scale is 100%",
-    roadDefault.includes("zoom:1") && roadDefault.includes(">100%<")],
+    allZooms(roadDefault) && roadDefault.includes(">100%<")],
   // verifies: REQ-VIEWER-984#CASE-3
   ["roadmap: a storage that throws leaves the scale at 100%",
-    roadBlocked.includes("zoom:1") && roadBlocked.includes(">100%<")],
+    allZooms(roadBlocked) && roadBlocked.includes(">100%<")],
 ];
 for (const [label, ok] of roadmapChecks) test(label, ok);
 
@@ -323,6 +338,25 @@ for (const [label, ok] of barNoteChecks) test(label, ok);
   test("roadmap: a bar's requirement opens when the registry has it, else is text",
     knownEl.type === "button" && asked.join() === known
       && unknownEl.type === "span");
+
+  const opened = (picked, roadmap) => renderToString(<PickedNote
+    picked={picked} lay={{ bars: [picked] }} roadmap={roadmap} todos={[]}
+    openSpec={noop} onPick={noop} />).replace(/<!-- -->/g, "");
+  const why = "<!-- two sentences of why -->";
+  const noted = opened({ ...bar("AREA-A-001"), milestone: "v1.2" },
+    [{ name: "an item", req: "AREA-A-001", horizon: "next", context: why }]);
+  // verifies: REQ-VIEWER-999#CASE-1
+  // verifies: REQ-VIEWER-999#CASE-3
+  test("roadmap: a bar's panel shows its title, its horizon and the note's text",
+    noted.includes("<strong style=\"font-size:14px\">a bar</strong>")
+      && noted.includes("2026-01-01 → 2026-01-02 · v1.2 · next")
+      && noted.includes(">two sentences of why</div>"));
+  const lone = opened({ ...bar(null), milestone: "v1.2" },
+    [{ name: "an item", req: "AREA-A-001", horizon: "next", context: why }]);
+  // verifies: REQ-VIEWER-999#CASE-2
+  test("roadmap: a bar no item claims opens with its dates and no note",
+    lone.includes(">a bar</strong>") && !lone.includes("two sentences")
+      && lone.includes("2026-01-01 → 2026-01-02 · v1.2<"));
 }
 
 // ---- a registry tally row requests its slice (REQ-VIEWER-1082) ------------

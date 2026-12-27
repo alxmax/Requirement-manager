@@ -171,19 +171,37 @@ const rowsOf = (html) => {
   const m = /(\d+) of (\d+) shown/.exec(html.replace(/<[^>]+>/g, ""));
   return m ? Number(m[1]) : -1;
 };
+const onChips = (html) => [...html.matchAll(
+  /class="ex-chip on"[^>]*>([^<]*)</g)].map((m) => m[1]).join();
 const focusChecks = [
   // verifies: REQ-VIEWER-945#CASE-1
   ["focus: a status slice narrows the outline on the first render",
     rowsOf(scopedDraft) >= 0 && rowsOf(scopedDraft) < rowsOf(unscoped)],
   // verifies: REQ-VIEWER-945#CASE-3
   ["focus: the active slice is shown as a chip that can clear it",
-    scopedDraft.includes("ex-chip on")],
+    onChips(scopedDraft) === "draft" && onChips(scopedOrphan) === "orphan"
+      && onChips(unscoped) === ""],
   // verifies: REQ-VIEWER-945#CASE-2
   ["focus: orphan scopes to the gate's condition, not to a status",
     rowsOf(scopedOrphan) === 0
       && scopedOrphan.includes("No requirement matches these filters.")],
 ];
 for (const [label, ok] of focusChecks) test(label, ok);
+{
+  // the slice finds a real orphan, so "no row" above is not an empty filter
+  const orphan = (id, extra) => adaptNode({ id, title: id, layer: "feature",
+    status: "confirmed", members: [], ...extra });
+  adoptMapExport({ nodes: [orphan("ORPHAN-A-1"),
+    orphan("DRAFT-B-2", { status: "draft" }), orphan("NEED-C-3", { layer: "need" }),
+    orphan("BUILT-D-4", { members: [{ role: "implements", loc: "a.py:1" }] })] });
+  const html = renderToString(<ExplorerView selId="ORPHAN-A-1" setSelId={noop}
+    focus="orphan" clearFocus={noop} />);
+  // verifies: REQ-VIEWER-945#CASE-2
+  test("focus: orphan keeps an enforced requirement with no code, and only that",
+    [...html.matchAll(/data-req-row="([^"]+)"/g)].map((m) => m[1]).join()
+      === "ORPHAN-A-1");
+  adoptMapExport({ nodes: json.nodes.map(adaptNode) });
+}
 {
   // SSR cannot click: each component is called inside a render, where its
   // hooks are valid, and the handlers on what it returns are called directly.
@@ -251,7 +269,11 @@ const cmdChecks = [
   // verifies: REQ-VIEWER-964#CASE-1
   ["commands: each verb is listed with its invocation and flags",
     cmdsEn.includes("reqmap.py gate") && cmdsEn.includes("--strict")
-    && cmdsEn.includes("reqmap.py wibble AREA-NAME-NNN")],
+    && cmdsEn.includes("reqmap.py wibble AREA-NAME-NNN")
+    && cmdsEn.includes("Run the commit/CI gate.")
+    && cmdsEn.includes("A command no dictionary knows.")
+    && (cmdsEn.match(/class="cmd-flag"/g) || []).length === 1
+    && cmdsEn.includes("<dd>promote warnings to errors</dd>")],
   // verifies: REQ-VIEWER-964#CASE-2
   ["commands: the summary follows the chosen language",
     cmdsRo.includes("Verdictul complet")
