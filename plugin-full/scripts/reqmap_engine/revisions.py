@@ -138,6 +138,8 @@ def _file_trail(path):  # implements: REQ-REVISION-1157
     # git keeps, and `git log -- <short>` finds no commit.
     path = os.path.realpath(path)
     folder = os.path.dirname(path)
+    if not path.endswith(".md"):
+        return None, "kept in a source file, not in requirements/"
     top = (_git(["rev-parse", "--show-toplevel"], cwd=folder) or "").strip()
     if not top:
         return None, "not a git work tree"
@@ -271,7 +273,6 @@ def print_history(hist, rid):  # implements: REQ-REVISION-1158
             if len(end["gone_in_same_commit"]) > 6:
                 line += ", +{} more".format(len(end["gone_in_same_commit"]) - 6)
         print(line)
-
 
 
 def cmd_history(ws, cap_id, levels=None, as_json=False):

@@ -191,6 +191,18 @@ class TheHistorySaysWhereGitCannotAnswer(unittest.TestCase):  # tested-by: REQ-R
         self.assertEqual(["edit", "Say C instead"], [r["subject"] for r in revs])
         self.assertEqual((["A."], ["C."]), (revs[1]["removed"], revs[1]["added"]))
 
+    def test_a_requirement_read_from_a_source_file_has_no_history_here(self):
+        # tested-by: REQ-REVISION-1158 @integration
+        d = _repo(self)
+        _commit(d, "requirements/_config.json", json.dumps({"REQUIREMENT_SOURCES": [
+            {"glob": "reqs/*.txt", "format": "text", "start": "^([A-Z]+_[0-9]+):"}]}))
+        for text in ("SR_1: does it.\n", "SR_1: does it twice.\n"):
+            _commit(d, "reqs/x.txt", text)
+        out = _run(d, "gate", "--show", "SR_1", "--history")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("History: unavailable (kept in a source file, not in requirements/)",
+                      out.stdout)
+
     def test_an_uncommitted_contract_edit_is_reported(self):
         # verifies: REQ-REVISION-1158#CASE-4
         d = _repo(self)
