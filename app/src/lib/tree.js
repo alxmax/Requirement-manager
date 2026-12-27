@@ -199,6 +199,7 @@ export function flattenTree(h, { expanded, keep }) {
       codeChildren: shown.filter((c) => levelOf(h.byId[c]) === "code").length,
       hasChildren: shown.length > 0,
       expanded: open,
+      fixed: filtering,   // a filter shows every match: no row closes under it
       context: filtering && keep[id] === "context",
     });
     if (open) shown.forEach((c) => walk(c, depth + 1));
