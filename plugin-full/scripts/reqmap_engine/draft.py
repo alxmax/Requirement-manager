@@ -6,6 +6,7 @@ from .candidates import (
 )
 from .parse import parse_frontmatter
 from .scan import _walk_files, read_source_text
+from .sections import _fence_transition
 from .tags import (
     PROSE_EXTS, TAG_RE, _is_code_file, _is_test_path, classify_prose,
     tag_comment_for, tag_insert_index, tagged_files
@@ -28,8 +29,11 @@ def _prose_facts(src):
     hint — never the contract."""
     meta, body = parse_frontmatter(src)
     title = meta.get("title") or None
-    headings, h1_sections = [], []
+    headings, h1_sections, fence = [], [], None
     for line in body.splitlines():
+        fence, marker = _fence_transition(line, fence)
+        if fence or marker:
+            continue                     # `# comment` in a shell example
         s = line.strip()
         if title is None:
             m = re.match(r"#\s+(.+)", s)                      # markdown H1
@@ -256,6 +260,9 @@ def _tag_the_source(fp, rel, cap):
     # bytes outside the inserted line are untouched.
     lines = text.splitlines(keepends=True)
     at = tag_insert_index(lines)
+    if rel.endswith(PROSE_EXTS) and lines and lines[0].rstrip() == "---":
+        # frontmatter below line 1 is no frontmatter: the tag goes under it
+        at = next((n for n, s in enumerate(lines[1:], 2) if s.rstrip() == "---"), 0)
     if rel.lower().endswith(".php") and (
             not at or not lines[at - 1].lower().startswith("<?php")
             or "?>" in lines[at - 1]):

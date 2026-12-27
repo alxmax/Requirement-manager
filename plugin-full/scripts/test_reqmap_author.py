@@ -4111,6 +4111,17 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
             self.assertEqual(body, self._read(d, rel))
         self.assertTrue(self._read(d, "core/c.php").startswith("<?php\n// implements: "))
 
+    def test_prose_frontmatter_stays_first(self):  # verifies: REQ-INITTAG-1008#CASE-3
+        # A prompt file whose `---` block is not on line 1 has no frontmatter at all.
+        head = "---\ntitle: Editor\n---\n"
+        crlf = head.replace("\n", "\r\n")
+        d, reqs = self._repo({"prompts/a.md": head + "## Role\n", "prompts/b.md": crlf + "x\r\n",
+                              "prompts/c.md": "---\nnever closed\n"})
+        self.assertTrue(self._read(d, "prompts/a.md").startswith(head + "<!-- implements: "))
+        self.assertTrue(self._read(d, "prompts/b.md").startswith(crlf + "<!-- implements: "))
+        self.assertTrue(self._read(d, "prompts/c.md").startswith("<!-- implements: "))
+        self.assertEqual(R.orphans._scan_untagged(d, reqs), [])
+
     def test_a_test_file_is_left_alone(self):  # verifies: REQ-INITTAG-1008#CASE-4
         body = "def test_a(): pass\n"
         d, reqs = self._repo({"tests/test_a.py": body, "core/a.py": "x = 1\n"})

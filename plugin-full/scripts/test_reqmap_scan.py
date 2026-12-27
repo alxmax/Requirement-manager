@@ -456,6 +456,18 @@ class ProseExtract(unittest.TestCase):  # tested-by: ARCH-PROSE-024  # tested-by
             rdir = self._extract(d)
             drafts = [f for f in os.listdir(rdir) if f.endswith(".md")]
             self.assertTrue(any("PROMPTS-EDITOR" in f for f in drafts), drafts)
+            draft = R.load_requirements(rdir)["DRAFT-PROMPTS-EDITOR"]
+            self.assertEqual(draft["meta"]["status"], "draft")
+            self.assertIn("# Editor\n", draft["body"])
+            self.assertIn("  - Role\n", draft["body"])
+
+    def test_specs_prose_is_drafted_and_test_code_there_is_not(self):  # verifies: REQ-PROSE-900#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "specs", "refunds.md"), "# Refunds\n\n## Limits\n")
+            _write(os.path.join(d, "specs", "refunds.py"), "x = 1\n")
+            _write(os.path.join(d, "tests", "notes.md"), "# Notes\n")
+            drafts = [f for f in os.listdir(self._extract(d)) if f.startswith("DRAFT-")]
+            self.assertEqual(drafts, ["DRAFT-SPECS-REFUNDS.md"])
 
     def test_sync_only_and_meta_prose_not_drafted(self):  # verifies: ARCH-PROSE-024#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -463,9 +475,10 @@ class ProseExtract(unittest.TestCase):  # tested-by: ARCH-PROSE-024  # tested-by
             _write(os.path.join(d, "docs", "guide.md"), "# Guide\n## How\n")
             _write(os.path.join(d, "report.html"), "<title>R</title><h2>S</h2>")
             _write(os.path.join(d, "CLAUDE.md"), "# Claude\n## Rules\n")
+            _write(os.path.join(d, "CHANGELOG.md"), "# Changelog\n## 1.0\n")
             rdir = self._extract(d)
             drafts = [f for f in os.listdir(rdir) if f.endswith(".md")]
-            for bad in ("README", "GUIDE", "REPORT", "CLAUDE"):
+            for bad in ("README", "GUIDE", "REPORT", "CLAUDE", "CHANGELOG"):
                 self.assertFalse(any(bad in f for f in drafts), (bad, drafts))
 
     def test_explicitly_tagged_prose_not_redrafted(self):  # verifies: REQ-PROSE-901#CASE-1
@@ -1122,6 +1135,12 @@ class ProseBuckets(unittest.TestCase):  # tested-by: ARCH-PROSE-024
     def test_h2_present_wins_over_later_h1(self):
         title, heads = R._prose_facts("# Title\n\n## Real section\n\n# Stray H1\n")
         self.assertEqual(heads, ["Real section"])
+
+    def test_fenced_lines_are_no_headings(self):
+        title, heads = R._prose_facts(
+            "```bash\n# install it\n## not a section\n```\n# Real title\n\n## One\n")
+        self.assertEqual(title, "Real title")
+        self.assertEqual(heads, ["One"])
 
 
 class AtomicForm(unittest.TestCase):  # tested-by: REQ-ATOMICFORM-053
