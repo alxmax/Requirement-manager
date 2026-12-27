@@ -951,6 +951,15 @@ class UntrackedMembers(unittest.TestCase):  # tested-by: ARCH-TRACKED-042  # tes
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "a.py"), "x=1" + chr(10))
             self.assertIsNone(R.untracked_members(d, self._members("a.py")))
+            _write(os.path.join(d, "requirements", "REQ-A-001.md"),
+                   REQ.format(id="REQ-A-001", status="draft", layer="bus", extra="", title="A"))
+            _write(os.path.join(d, "b.py"), tag("REQ-A-001") + "\n")
+            rd, buf = os.path.join(d, "requirements"), io.StringIO()
+            with redirect_stdout(buf):
+                rc = R.cmd_check(R.Workspace(R.load_requirements(rd), R.scan_members(d, rd),
+                                             rd, d), False)
+        self.assertEqual(0, rc)
+        self.assertNotIn("RM022", buf.getvalue())
 
     def _gate_out(self, d, loose):
         rd = os.path.join(d, "requirements")
@@ -1114,13 +1123,25 @@ class UnscannedTags(unittest.TestCase):  # tested-by: ARCH-UNSCANNEDTAG-045  # t
             _write(os.path.join(rd, "map.custom"), "implements: REQ-A-001" + chr(10))        # under the SSOT dir
             _write(os.path.join(d, "vendor", "x.custom"), "implements: REQ-A-001" + chr(10))  # ignored path
             _write(os.path.join(d, ".reqmapignore"), "vendor/**" + chr(10))
+            _write(os.path.join(d, "_scratch.txt"), "implements: REQ-A-001" + chr(10))
+            _write(os.path.join(d, ".reqmap-notes"), "implements: REQ-A-001" + chr(10))
+            line = "implements: REQ-A-001" + chr(10)
+            _write(os.path.join(d, "big.custom"), line + "x" * 2_000_000)
+            _write(os.path.join(d, "fits.custom"), line + "x" * 900_000)
             self._commit_all(d)
-            self.assertEqual(R.tagged_unscanned_files(d, rd), [])
+            self.assertEqual(R.tagged_unscanned_files(d, rd), ["fits.custom"])
 
     def test_outside_git_returns_none(self):  # verifies: ARCH-UNSCANNEDTAG-045#CASE-3  # verifies: REQ-UNSCANNEDTAG-939#CASE-6
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "config.custom"), "implements: REQ-A-001" + chr(10))
             self.assertIsNone(R.tagged_unscanned_files(d))
+            rd, buf = os.path.join(d, "requirements"), io.StringIO()
+            _write(os.path.join(rd, "REQ-A-001.md"),
+                   REQ.format(id="REQ-A-001", status="draft", layer="bus", extra="", title="A"))
+            with redirect_stdout(buf):
+                rc = R.cmd_check(R.Workspace(R.load_requirements(rd), {}, rd, d), False)
+        self.assertEqual(0, rc)
+        self.assertNotIn("RM023", buf.getvalue())
 
 
 class MatrixScanReach(unittest.TestCase):  # tested-by: ARCH-SCAN-002
@@ -1476,8 +1497,9 @@ class CasesUnscannedtag045(unittest.TestCase):  # tested-by: REQ-UNSCANNEDTAG-93
             members = R.scan_members(d, rd)
             buf = io.StringIO()
             with redirect_stdout(buf):
-                R.cmd_check(R.Workspace(reqs, members, rd, d), False)
+                rc = R.cmd_check(R.Workspace(reqs, members, rd, d), False)
             out = buf.getvalue()
+        self.assertEqual(0, rc)
         self.assertIn("7 tag(s) in file type(s) the scan never reads", out)
         for i in range(5):
             self.assertIn("f{}.custom".format(i), out)
@@ -1534,8 +1556,9 @@ class CasesTracked042(unittest.TestCase):  # tested-by: REQ-TRACKED-936
             members = R.scan_members(d, rd)
             buf = io.StringIO()
             with redirect_stdout(buf):
-                R.cmd_check(R.Workspace(reqs, members, rd, d), False)
+                rc = R.cmd_check(R.Workspace(reqs, members, rd, d), False)
             out = buf.getvalue()
+        self.assertEqual(0, rc)
         self.assertIn("7 member(s) are not tracked by git", out)
         for i in range(5):
             self.assertIn("f{}.py".format(i), out)
@@ -1936,6 +1959,13 @@ class UndecodableSources(unittest.TestCase):  # tested-by: ARCH-UNREADABLE-070 @
                 f.write(codecs.BOM_UTF32_LE + self.SRC.encode("utf-32-le"))
             self.assertEqual(["wide.py"], [r for r, _why in R.orphans.undecodable_source_files(d)])
             self.assertEqual({}, R.scan_members(d, None))
+
+    def test_a_utf16_file_cut_in_half_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "cut.py"), "wb") as f:
+                f.write(codecs.BOM_UTF16_LE + self.SRC.encode("utf-16-le") + b"x")
+            self.assertEqual([("cut.py", "undecodable UTF-16")],
+                             R.orphans.undecodable_source_files(d))
 
     def test_unreadable_file_is_skipped_not_fatal(self):
         text, problem = R.scan.read_source_text(os.path.join(tempfile.gettempdir(), "no-such-f"))

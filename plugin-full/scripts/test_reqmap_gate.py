@@ -1443,7 +1443,11 @@ class Traceability(unittest.TestCase):  # tested-by: ARCH-TRACE-020  # tested-by
                  "## HOW — Acceptance (= tests)\n- a.\n")
         return body
 
-    def test_need_layer_is_valid(self):  # verifies: REQ-TRACE-934#CASE-1
+    def test_satisfies_parses_into_a_list(self):  # verifies: REQ-TRACE-934#CASE-1
+        meta, _body = R.parse_frontmatter("---\nid: A-X-001\nsatisfies: [SYS-SSOT-001]\n---\n# T\n")
+        self.assertEqual(["SYS-SSOT-001"], meta["satisfies"])
+
+    def test_need_layer_is_valid(self):
         self.assertIn("need", R.VALID_LAYER)
 
     def test_dangling_satisfies_warns_not_errors(self):  # verifies: ARCH-TRACE-020#CASE-1  # verifies: REQ-TRACE-934#CASE-2
@@ -1530,6 +1534,22 @@ class Traceability(unittest.TestCase):  # tested-by: ARCH-TRACE-020  # tested-by
         self.assertIn("REQ-X-004: level: code satisfies SYS-A-001 at another rung", out)
         self.assertIn("SYS-A-001: level: system groups no `level: architecture`", out)
         self.assertEqual(0, code)
+
+    def test_the_ladder_is_asked_of_enforced_requirements_once(self):
+        # A draft may still lack its group and its members; a need nothing
+        # satisfies is RM015's finding, and an unknown parent is RM005's.
+        def draft(rid, level, extra=""):
+            return REQ.format(id=rid, status="draft", layer="feature", title="T",
+                              extra="level: {}\n{}".format(level, extra))
+        files = {"SYS-A-001.md": self._need("SYS-A-001"),
+                 "ARCH-X-003.md": draft("ARCH-X-003", "architecture"),
+                 "REQ-X-004.md": draft("REQ-X-004", "code"),
+                 "REQ-X-005.md": self._levelled("REQ-X-005", "code", "satisfies: [GHOST-X-999]\n"),
+                 "mod.py": self._tagged("REQ-X-005")}
+        _, out = self._check(files)
+        self.assertNotIn("RM032", out)
+        self.assertIn("RM015 SYS-A-001", out)
+        self.assertIn("RM005 REQ-X-005", out)
 
     def test_an_apex_with_sub_needs_holds_needs_not_architecture(self):  # verifies: REQ-TRACE-934#CASE-7
         tree = {"SYS-X-001.md": self._need("SYS-X-001"),
@@ -2923,6 +2943,15 @@ class VRungs(unittest.TestCase):  # tested-by: REQ-VRUNGS-054
             id="A-FOO-001", status="confirmed", layer="feature", extra="", title="T")},
             {"A-FOO-001": {"unit": [("t.py", 1)]}})
         self.assertNotIn("not @", out)
+
+    def test_a_draft_is_never_judged_by_its_test_levels(self):
+        # Both level rules read confirmed requirements only.
+        draft = REQ.format(id="A-SYS-001", status="draft", layer="bus",
+                           extra="level: code\n", title="T")
+        for text, judged in ((draft, False), (draft.replace("draft", "confirmed"), True)):
+            out = self._check({"A-SYS-001.md": text}, {"A-SYS-001": {"system": [("t.py", 1)]}})
+            self.assertEqual(judged, "not @unit" in out, out)
+            self.assertEqual(judged, "verified only at @system" in out, out)
 
     def test_the_pairing_is_the_v(self):
         self.assertEqual(R.LEVEL_TEST_PAIR,

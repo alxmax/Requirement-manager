@@ -1456,8 +1456,9 @@ class Translate(unittest.TestCase):  # tested-by: ARCH-TRANSLATE-044  # tested-b
         _write(path, "\ufeff" + json.dumps({"REQ-A-001": entry}))
         self.assertEqual("English title",
                          R._load_translations(reqs, reqs_dir)["REQ-A-001"]["en"]["title"])
-        _write(path, "[" * 100000)
-        self.assertEqual({}, R._load_translations(reqs, reqs_dir))
+        for bad in ("[" * 100000, json.dumps({"REQ-A-001": ["not", "an", "entry"]})):
+            _write(path, bad)
+            self.assertEqual({}, R._load_translations(reqs, reqs_dir))
 
     def test_translator_version_bump_invalidates_every_entry(self):  # verifies: REQ-TRANSLATE-937#CASE-3
         # The version is folded into the key, so ONE bump retires the whole cache;
