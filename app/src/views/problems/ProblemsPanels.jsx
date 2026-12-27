@@ -179,7 +179,8 @@ export function HealthPanel({
   const rows = all.filter((u) => !onlyUnconfirmed(u));
   const inReview = all.length - rows.length;
   // a waived requirement fails no axis, so a chosen axis leaves it out
-  const exempt = axis ? [] : health.exempt_ids || [];
+  const waived = health.exempt_ids || [];
+  const exempt = axis ? [] : waived;
   const counts = {};
   rows.forEach((u) => u.why.forEach((w) => {
     counts[w] = (counts[w] || 0) + 1;
@@ -196,7 +197,8 @@ export function HealthPanel({
         {inReview > 0 && <>{" "}{t("{n} only await confirmation — see "
           + "Review.", { n: inReview })}</>}
       </div>
-      <ChipRow counts={counts} total={rows.length} value={axis}
+      <ChipRow counts={counts} value={axis}
+        total={rows.length + gateRows.length + waived.length}
         setValue={setAxis} label={(k) => t(k)} />
       {extra.map((p, i) => (
         <ProblemRow key={`${p.id}-${p.signal}-${i}`} p={p} openSpec={openSpec}

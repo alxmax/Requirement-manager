@@ -85,6 +85,15 @@ const panel = (axis) => renderToString(
 test("filters: an axis chip leaves out the exempt rows, and All brings them back",
   panel("drift").includes("A-1") && !panel("drift").includes("WAIVED-1")
     && panel(null).includes("WAIVED-1"));
+{
+  const html = renderToString(<HealthPanel health={waived} openSpec={noop}
+    gateRows={[{ id: "ERR-1", sev: "ERROR", signal: "unimplemented", msg: "m",
+      fix: "f" }]} />);
+  // verifies: REQ-VIEWER-1084#CASE-5
+  test("filters: the All chip counts every row the Health tab lists",
+    (html.match(/class="prob-row"/g) || []).length === 3
+      && />All<span[^>]*>3</.test(html) && />drift<span[^>]*>1</.test(html));
+}
 
 // ---- the label of a same-day block -----------------------------------------
 const plan = { lanes: ["Feature"] };
