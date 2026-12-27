@@ -91,23 +91,20 @@ function FlagRow({ lay, t }) {
       ))}
       {/* implements: REQ-VIEWER-1087 — milestones due within a pill's
           width of each other share one pill that names every one */}
-      {!lay.releaseLane && lay.rulerFlags.map((c) => {
-        const w = Math.max(56, c.ms.length * 6 + 12);
-        return (
-          <div key={c.ms} data-flag={c.ms}
-            title={c.members.map((f) => `${f.ms}${f.label
-              ? ` · ${f.label}` : ""} · ${f.at.toLocaleDateString(lay.loc)}`)
-              .join("\n")}
-            style={{
-              ...PILL, left: c.idx * PX + PX / 2 - 28, width: w,
-              color: "var(--indigo-500)",
-              background: "var(--indigo-tint)",
-              border: "1px solid var(--indigo-400)", zIndex: 3,
-            }}>
-            {c.ms}
-          </div>
-        );
-      })}
+      {!lay.releaseLane && lay.rulerFlags.map((c) => (
+        <div key={c.ms} data-flag={c.ms}
+          title={c.members.map((f) => `${f.ms}${f.label
+            ? ` · ${f.label}` : ""} · ${f.at.toLocaleDateString(lay.loc)}`)
+            .join("\n")}
+          style={{
+            ...PILL, left: c.idx * PX + PX / 2 - 28, width: c.width,
+            color: "var(--indigo-500)",
+            background: "var(--indigo-tint)",
+            border: "1px solid var(--indigo-400)", zIndex: 3,
+          }}>
+          {c.ms}
+        </div>
+      ))}
     </div>
   );
 }

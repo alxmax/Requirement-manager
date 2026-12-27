@@ -318,6 +318,23 @@ test("gantt: ruler pills due close together become one pill naming each",
       && html.includes('data-flag="v1.15.0"');
   })());
 
+// verifies: REQ-VIEWER-1087#CASE-2
+test("gantt: a joined ruler pill never covers the next milestone's pill",
+  (() => {
+    const html = renderToString(<PlanGantt planning={{
+      lanes: ["Feature"], bars: [], milestones: {
+        ...closeMilestones, "v1.13.0": { due: "2026-09-28" },
+        "v1.15.0": { due: "2026-10-09" } } }}
+      history={[]} locale="en" t={(x) => x} zoom={100} />);
+    const boxes = [...html.matchAll(
+      /data-flag="([^"]+)"[^>]*left:([\d.]+)px;width:([\d.]+)px/g)]
+      .map(([, ms, left, width]) => ({ ms, left: +left, right: +left + +width }));
+    return boxes.length > 1
+      && boxes.map((b) => b.ms).join(" · ")
+        === "v1.10.0 · v1.11.0 · v1.12.0 · v1.13.0 · v1.15.0"
+      && boxes.every((b, i) => i === 0 || b.left >= boxes[i - 1].right);
+  })());
+
 // verifies: REQ-VIEWER-1087#CASE-3
 test("gantt: one milestone keeps its pill where it always was", (() => {
   const html = renderToString(<PlanGantt planning={{

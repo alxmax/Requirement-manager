@@ -148,17 +148,21 @@ export function stackFlags(flags) {
   });
 }
 
-/** Ruler pills: flags closer than a pill's width become one, naming each. */
+/** Ruler pills: a flag that the pill before it would cover joins that pill,
+ *  which names each. A joined pill is wider, so it is measured as drawn. */
 export function clusterFlags(flags) {
   const out = [];
   for (const f of [...flags].sort((a, b) => a.idx - b.idx)) {
-    const last = out[out.length - 1];
-    if (last && f.idx - last.idx < PILL_DAYS) last.members.push(f);
-    else out.push({ idx: f.idx, members: [f] });
+    let pill = out[out.length - 1];
+    if (!pill || (f.idx - pill.idx) * PX >= Math.max(PILL_W, pill.width)) {
+      pill = { idx: f.idx, members: [] };
+      out.push(pill);
+    }
+    pill.members.push(f);
+    pill.ms = pill.members.map((m) => m.ms).join(" · ");
+    pill.width = Math.max(56, pill.ms.length * 6 + 12);
   }
-  return out.map((c) => ({
-    ...c, ms: c.members.map((m) => m.ms).join(" · "),
-  }));
+  return out;
 }
 
 /** The top of a plan bar inside its lane. `below` is the room the version
