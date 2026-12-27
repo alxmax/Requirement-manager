@@ -2310,6 +2310,14 @@ class FanOut(unittest.TestCase):  # tested-by: ARCH-FANOUT-052  # tested-by: REQ
         # depends_on out-degree in this corpus maxes out at 3; a 5-20 band read against it
         # would flag every requirement. Guard the axis, not just the numbers.
         self.assertEqual((R.LINT_FANOUT_MIN, R.LINT_FANOUT_MAX), (5, 20))
+        reqs = {"REQ-H-001": {"meta": {"status": "confirmed"}, "body": self._body()}}
+        for key, seen in (("depends_on", 0), ("satisfies", 1)):
+            kids = {"REQ-K-%03d" % i: {"meta": {"status": "confirmed", key: ["REQ-H-001"]},
+                                       "body": self._body()} for i in range(25)}
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                R.cmd_lint(R.Workspace(dict(reqs, **kids), None, None))
+            self.assertEqual(seen, buf.getvalue().count("25 requirement(s) satisfy"), key)
 
 
 class NoShrinkVerb(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050
@@ -3513,6 +3521,11 @@ class NewQuestionsAfterAnEdit(unittest.TestCase):  # tested-by: ARCH-CLARIFY-062
             _write(os.path.join(rq, "_clarifylock.json"), "{not json")
             out = self._sync(d)
             self.assertNotIn("New open question(s)", out)
+            for rules in (None, 5, [["x"]], "vague"):
+                _write(os.path.join(rq, "_clarifylock.json"),
+                       json.dumps({"_schema": 1, "questions": {"AREA-Q-001": rules}}))
+                self.assertEqual({}, R.locks.load_clarifylock(rq), rules)
+                self._sync(d)
 
     def test_a_new_question_never_changes_the_exit_code(self):  # verifies: REQ-CLARIFY-975#CASE-6
         def run(d):
@@ -3911,6 +3924,20 @@ class PlanMatchesWritePath(unittest.TestCase):  # tested-by: REQ-PLANTAGGED-1005
             R.cmd_candidates(ws)
         return json.loads(buf.getvalue()), ws
 
+    def test_a_drafted_id_never_repeats_one_held_in_another_file(self):
+        # verifies: REQ-EXTRACT-981#CASE-4
+        d, reqs = self._repo()
+        _write(os.path.join(reqs, "core.md"), _spec("ARCH-CORE-001", ["is confirmed"]))
+        _write(os.path.join(d, "core", "new.py"), "x = 1\n")
+        plan, ws = self._plan(d, reqs)
+        self.assertEqual({"ARCH-CORE-002"}, {c["arch_id"] for c in plan["candidates"]
+                                             if c.get("arch_id")})
+        with redirect_stdout(io.StringIO()):
+            R.cmd_extract(ws)
+        self.assertFalse(os.path.exists(os.path.join(reqs, "ARCH-CORE-001.md")))
+        self.assertTrue(os.path.exists(os.path.join(reqs, "ARCH-CORE-002.md")))
+        self.assertEqual("confirmed", R.load_requirements(reqs)["ARCH-CORE-001"]["meta"]["status"])
+
     def test_a_tested_by_file_is_not_reported_as_new(self):  # verifies: REQ-PLANTAGGED-1005#CASE-1
         d, reqs = self._repo()
         plan, _ws = self._plan(d, reqs)
@@ -3930,20 +3957,6 @@ class PlanMatchesWritePath(unittest.TestCase):  # tested-by: REQ-PLANTAGGED-1005
     def test_an_untagged_file_is_still_reported(self):  # verifies: REQ-PLANTAGGED-1005#CASE-3
         d, reqs = self._repo()
         _write(os.path.join(d, "core", "loose.py"), "def g(): pass\n")
-    def test_a_drafted_id_never_repeats_one_held_in_another_file(self):
-        # verifies: REQ-EXTRACT-981#CASE-4
-        d, reqs = self._repo()
-        _write(os.path.join(reqs, "core.md"), _spec("ARCH-CORE-001", ["is confirmed"]))
-        _write(os.path.join(d, "core", "new.py"), "x = 1\n")
-        plan, ws = self._plan(d, reqs)
-        self.assertEqual({"ARCH-CORE-002"}, {c["arch_id"] for c in plan["candidates"]
-                                             if c.get("arch_id")})
-        with redirect_stdout(io.StringIO()):
-            R.cmd_extract(ws)
-        self.assertFalse(os.path.exists(os.path.join(reqs, "ARCH-CORE-001.md")))
-        self.assertTrue(os.path.exists(os.path.join(reqs, "ARCH-CORE-002.md")))
-        self.assertEqual("confirmed", R.load_requirements(reqs)["ARCH-CORE-001"]["meta"]["status"])
-
         plan, ws = self._plan(d, reqs)
         new = [c for c in plan["candidates"] if not c["existing_req"]]
         self.assertEqual([c["files"] for c in new], [["core/loose.py"]])
@@ -4075,6 +4088,16 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         self.assertTrue(self._read(d, "core/hook.py").startswith("#!/usr/bin/env python\n"))
         self.assertTrue(self._read(d, "core/s.css").startswith(charset))
 
+    def test_a_directive_read_only_at_the_top_stays_there(self):  # verifies: REQ-INITTAG-1008#CASE-3
+        head = "#!/usr/bin/env python\n# -*- coding: latin-1 -*-\n"
+        docker = "# syntax=docker/dockerfile:1\n"
+        d, _reqs = self._repo({"core/old.py": head + "x = 1\n",
+                               "core/Dockerfile": docker + "FROM scratch\n",
+                               "core/plain.py": "# a comment\nx = 1\n"})
+        self.assertTrue(self._read(d, "core/old.py").startswith(head + "# implements: "))
+        self.assertTrue(self._read(d, "core/Dockerfile").startswith(docker + "# implements: "))
+        self.assertTrue(self._read(d, "core/plain.py").startswith("# implements: "))
+
     def test_a_test_file_is_left_alone(self):  # verifies: REQ-INITTAG-1008#CASE-4
         body = "def test_a(): pass\n"
         d, reqs = self._repo({"tests/test_a.py": body, "core/a.py": "x = 1\n"})
@@ -4093,16 +4116,6 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         plan = json.loads(out.getvalue())
         self.assertEqual([c["draft_id"] for c in plan["candidates"]], [None])
         self.assertEqual(plan["pyramid"], {"architecture": [], "system": None})
-
-    def test_a_directive_read_only_at_the_top_stays_there(self):  # verifies: REQ-INITTAG-1008#CASE-3
-        head = "#!/usr/bin/env python\n# -*- coding: latin-1 -*-\n"
-        docker = "# syntax=docker/dockerfile:1\n"
-        d, _reqs = self._repo({"core/old.py": head + "x = 1\n",
-                               "core/Dockerfile": docker + "FROM scratch\n",
-                               "core/plain.py": "# a comment\nx = 1\n"})
-        self.assertTrue(self._read(d, "core/old.py").startswith(head + "# implements: "))
-        self.assertTrue(self._read(d, "core/Dockerfile").startswith(docker + "# implements: "))
-        self.assertTrue(self._read(d, "core/plain.py").startswith("# implements: "))
 
     def test_crlf_survives_the_insertion(self):  # verifies: REQ-INITTAG-1008#CASE-5
         d, _reqs = self._repo({"core/w.jsx": "export const A = 1;\r\nexport const B = 2;\r\n"})

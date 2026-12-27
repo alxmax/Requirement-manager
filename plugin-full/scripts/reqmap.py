@@ -110,7 +110,8 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         return _dispatch_ask(a, ws)
     if a.mode_audit:
         from reqmap_engine.audit import cmd_audit
-        return cmd_audit(ws, strict=a.strict, as_json=a.as_json)
+        return cmd_audit(ws, strict=a.strict, as_json=a.as_json,
+                         inputs=getattr(a, "config_problems", ()))
     if a.mode_risk:
         if a.as_json:
             return cmd_health(ws, True)
@@ -176,11 +177,12 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     # readability sub-report's count. An auditor read that as the gate
     # under-reporting itself by 32. The sub-reports now say which check they
     # belong to, and this line is the verdict: nothing may print below it.
-    print("\n" + _verdict_line(a, rc, ws.reqs, reqs_dir, quiet))
+    print("\n" + _verdict_line(a, rc, ws.reqs, reqs_dir, quiet, any(
+        f["rule"] == "RM001" for f in result)))
     return rc
 
 
-def _verdict_line(a, rc, reqs, reqs_dir, quiet):
+def _verdict_line(a, rc, reqs, reqs_dir, quiet, dangling=True):
     # implements: REQ-CMDREGISTRY-1169  # implements: REQ-CMDREGISTRY-1174
     """The gate's last line. A run that found no requirement and no error has
     nothing to pass, so it names the path it read instead. One that found tags
@@ -189,13 +191,17 @@ def _verdict_line(a, rc, reqs, reqs_dir, quiet):
     if not rc and not reqs:
         return ("gate: nothing checked — no requirements at {}. Check the "
                 "path, or run `reqmap.py init --minimal`.".format(reqs_dir))
+    if not reqs and not dangling:
+        return ("gate: FAIL — no requirement could be read at {}; the errors "
+                "above say why.".format(reqs_dir))
     if not reqs:
-        from reqmap_engine.nextsteps import nearby_corpora
+        from reqmap_engine.nextsteps import nearby_corpora, workspace_flags
         found = nearby_corpora(a.root)
         return ("gate: FAIL — no requirements at {}, so every tag dangles. "
                 "{}.".format(reqs_dir, (
                     "Requirements found: " + "; ".join(
-                        "`gate --root {} --code {}`".format(d, a.code or a.root)
+                        "`gate{}`".format(workspace_flags(
+                            ["--root", d, "--code", a.code or a.root]))
                         for d in found)) if found else
                     "Check the path, or pass --root or --reqs"))
     held = [r["meta"].get("status") for r in reqs.values()]

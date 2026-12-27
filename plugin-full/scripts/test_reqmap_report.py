@@ -782,6 +782,8 @@ class MapInternals(unittest.TestCase):  # tested-by: ARCH-MAP-007, ARCH-CONTEXT-
         # a legacy-schema file (no Context section at all) must not spuriously match
         body = "## WHAT — Notes & known limitations (informative)\n- old-style note\n"
         self.assertEqual(R._context_group(body, "notes"), [])
+        elsewhere = "## Description\n**Notes**\n- a clause\n"
+        self.assertEqual(R._context_group(elsewhere, "notes"), [])
 
     def test_context_group_ignores_unrelated_subgroup(self):  # verifies: REQ-CONTEXT-835#CASE-3  # verifies: ARCH-CONTEXT-048#CASE-3
         body = "## Context (non-binding)\n**Example**\n- a story\n"
@@ -3526,8 +3528,6 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
         self.assertIn("LINT_AC_MAX", applied)
         self.assertEqual(1, len(problems))
 
-    def test_config_file_is_read_fail_open(self):  # verifies: REQ-CONFIG-949#CASE-4
-        with tempfile.TemporaryDirectory() as d:
     def test_a_column_map_of_the_wrong_type_is_skipped(self):
         # tested-by: REQ-CONFIG-949 @unit
         for bad in (5, None, [1]):
@@ -3537,6 +3537,8 @@ class Stage2Engine(unittest.TestCase):  # tested-by: ARCH-CONFIG-060  # tested-b
             self.assertEqual({"title": ("Titel",)}, got)
             self.assertIn("ignoring BUG_COLUMNS['id']", said[0])
 
+    def test_config_file_is_read_fail_open(self):  # verifies: REQ-CONFIG-949#CASE-4
+        with tempfile.TemporaryDirectory() as d:
             self.assertEqual(R.load_config(d), {})
             _write(os.path.join(d, "_config.json"), "{ not json")
             self.assertEqual(R.load_config(d), {})
@@ -5773,6 +5775,33 @@ class Audit20260906(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by
 
 
 
+class AuditEchoesTheGate(unittest.TestCase):  # tested-by: REQ-AUDIT-970 @integration
+    """The audit ran the link rules alone: a missing section, a refused config
+    and an unreadable requirement failed `gate` and left the audit clean."""
+
+    def _codes(self, *extra, **files):
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
+        rdir = os.path.join(d, "requirements")
+        _write(os.path.join(rdir, "AREA-A-001.md"), files.get("spec") or _spec("AREA-A-001", ["x"]))
+        _write(os.path.join(d, "a.py"), tag("AREA-A-001") + "\n")
+        if files.get("config"):
+            _write(os.path.join(rdir, "_config.json"), files["config"])
+        if files.get("raw"):
+            with open(os.path.join(rdir, "B.md"), "wb") as f:
+                f.write(files["raw"])
+        engine = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
+        return [subprocess.run([sys.executable, "-X", "utf8", engine, "gate", *mode, *extra],
+                               cwd=d, capture_output=True, timeout=120).returncode
+                for mode in (("--no-map-check",), ("--audit",), ("--audit", "--json"))]
+
+    def test_the_exit_code_is_the_gates(self):  # verifies: REQ-AUDIT-970#CASE-6
+        bare = _spec("AREA-A-001", ["x"]).split("## Cases")[0]
+        self.assertEqual([1, 1, 1], self._codes(spec=bare))
+        self.assertEqual([1, 1, 1], self._codes("--strict", config='{"NOPE": 1}'))
+        self.assertEqual([1, 1, 1], self._codes(raw=b"---\nid: B-B-001\n---\ncaf\xe9\n"))
+        self.assertEqual([0, 0, 0], self._codes())
+
+
 class AuditCrashIsNotClean(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-AUDIT-970
     """Advice that crashes is missing advice; a gate that crashes reached no verdict."""
 
@@ -5852,6 +5881,18 @@ class OneUntaggedList(unittest.TestCase):  # tested-by: REQ-UNTAGGEDSET-1007 @un
         d, reqs = self._repo()
         self.assertEqual(R.orphans._scan_untagged(d, reqs), ["loose.py"])
 
+    def test_an_ignored_file_hides_only_itself(self):  # verifies: REQ-UNTAGGEDSET-1007#CASE-2
+        ignored = ("app.c", "out/")
+        for rel, want in (("app.c", True), ("app.cpp", False), ("out/x.c", True),
+                          ("outer.c", False)):
+            self.assertEqual(want, R.orphans.is_git_ignored(rel, ignored), rel)
+        d, reqs = self._repo()
+        _write(os.path.join(d, "loose.pyx.py"), "x = 1\n")
+        _write(os.path.join(d, ".gitignore"), "/loose.py\n")
+        subprocess.run(["git", "init", "-q", d], check=True, timeout=60)
+        self.assertEqual(["loose.pyx.py"], [r for r in R.orphans._scan_untagged(d, reqs)
+                                            if r.endswith(".py")])
+
     def test_by_design_untaggable_files_are_named_as_excluded(self):  # verifies: REQ-UNTAGGEDSET-1007#CASE-3
         d, reqs = self._repo()
         for rel in ("CHANGELOG.md", "SECURITY.md", "docs/adr/0001-x.md"):
@@ -5890,18 +5931,6 @@ class OneUntaggedList(unittest.TestCase):  # tested-by: REQ-UNTAGGEDSET-1007 @un
         self.assertEqual(R.orphans._scan_untagged(d, reqs), [])
         ws = R.Workspace(R.load_requirements(reqs), R.scan_members(d, reqs), reqs, d)
         buf = io.StringIO()
-    def test_an_ignored_file_hides_only_itself(self):  # verifies: REQ-UNTAGGEDSET-1007#CASE-2
-        ignored = ("app.c", "out/")
-        for rel, want in (("app.c", True), ("app.cpp", False), ("out/x.c", True),
-                          ("outer.c", False)):
-            self.assertEqual(want, R.orphans.is_git_ignored(rel, ignored), rel)
-        d, reqs = self._repo()
-        _write(os.path.join(d, "loose.pyx.py"), "x = 1\n")
-        _write(os.path.join(d, ".gitignore"), "/loose.py\n")
-        subprocess.run(["git", "init", "-q", d], check=True, timeout=60)
-        self.assertEqual(["loose.pyx.py"], [r for r in R.orphans._scan_untagged(d, reqs)
-                                            if r.endswith(".py")])
-
         with redirect_stdout(buf):
             R.cmd_coverage(ws, as_json=True)
         rows = json.loads(buf.getvalue())["rows"]

@@ -75,12 +75,14 @@ def _end(lines, start):
     """Index after the last line of the definition at `start`, read from its
     indentation: the first later line that is no deeper and closes nothing."""
     depth = _indent(lines[start])
+    if lines[start].rstrip().endswith(";"):
+        return start + 1
     i, opened = start + 1, lines[start].rstrip().endswith((":", "{"))
     while i < len(lines):
         s = lines[i]
         if s.strip() and _indent(s) <= depth:
             if s.lstrip()[:1] not in ")}]{":
-                if opened:
+                if opened or _def_name(s):      # a one-line body opens nothing
                     return i
             elif s.lstrip()[0] == "}":
                 return i + 1
@@ -138,7 +140,7 @@ def _code(hits, contract, read):  # implements: REQ-EVIDENCE-1179
             continue
         seen.add((path, at))
         text, more = _excerpt(read(path)[0], at)
-        if text.count("\n"):
+        if text.count("\n") or (text and rank != 999):
             out.append({"loc": "{}:{}".format(path, at + 1), "text": text, "more": more,
                         "name": _def_name(read(path)[0][at]) or "",
                         "whole": rank == 999})

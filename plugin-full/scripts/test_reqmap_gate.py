@@ -836,18 +836,18 @@ class AcVerify(unittest.TestCase):  # tested-by: ARCH-ACVERIFY-019  # tested-by:
         files = self._req("AC-1\n  Given a\n  Then b\nAC-2\n  Given c\n  Then d")
         files["mod.py"] += v_tag("A-FOO-001", "AC-1") + "\n" + v_tag("A-FOO-001", "AC-2") + "\n"
         _, out = self._check(files)
-        self.assertNotIn("criterion unverified", out)
+        self.assertNotIn("automatable criteria", out)
 
     def test_no_verify_tags_is_optin_silent(self):  # verifies: ARCH-ACVERIFY-019#CASE-3  # verifies: REQ-ACVERIFY-822#CASE-1
         files = self._req("AC-1\n  Given a\n  Then b\nAC-2\n  Given c\n  Then d")  # zero verifies tags
         _, out = self._check(files)
-        self.assertNotIn("criterion unverified", out)
+        self.assertNotIn("automatable criteria", out)
 
     def test_bullet_acs_exempt(self):  # verifies: ARCH-ACVERIFY-019#CASE-4  # verifies: REQ-ACVERIFY-822#CASE-2
         files = self._req("- a bullet criterion.\n- another one.")
         files["mod.py"] += v_tag("A-FOO-001", "AC-1") + "\n"   # tag present but ACs unlabelled
         _, out = self._check(files)
-        self.assertNotIn("criterion unverified", out)
+        self.assertNotIn("automatable criteria", out)
 
 
 class AcCoverageEmission(unittest.TestCase):  # tested-by: ARCH-ACVERIFY-019  # tested-by: REQ-ACVERIFY-823
@@ -3394,6 +3394,7 @@ class DocClaims(unittest.TestCase):  # tested-by: ARCH-DOCCLAIMS-071  # tested-b
         self.assertEqual(1, len(found), found)
         self.assertIn("5", found[0])
         self.assertIn("3", found[0])
+        self.assertIn("DOC.md:1", found[0])
 
     def test_a_current_marked_count_is_silent(self):  # verifies: REQ-DOCCLAIMS-1012#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -3407,6 +3408,10 @@ class DocClaims(unittest.TestCase):  # tested-by: ARCH-DOCCLAIMS-071  # tested-b
         self.assertEqual(1, len(found), found)
         self.assertIn("unknown claim kind", found[0])
         self.assertIn("total", found[0])
+        for kind in ("Total", "level", "level:sub_system", "l2"):
+            with tempfile.TemporaryDirectory() as d:
+                found = self._rm035(d, "It has <!--reqmap:{}-->3 of them.\n".format(kind))
+            self.assertEqual(1, len(found), kind)
 
     def test_a_document_with_no_marker_produces_nothing(self):  # verifies: REQ-DOCCLAIMS-1012#CASE-4  # verifies: ARCH-DOCCLAIMS-071#CASE-2
         with tempfile.TemporaryDirectory() as d:

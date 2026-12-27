@@ -71,6 +71,20 @@ class Refusals(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1169 @unit
             found = json.loads(r.stdout)["findings"]
             self.assertEqual(sum(f["rule"] == "RM001" for f in found), 10)
 
+    def test_an_unreadable_corpus_is_not_called_dangling(self):
+        # tested-by: REQ-CMDREGISTRY-1169 @integration
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "requirements"))
+            with open(os.path.join(d, "requirements", "a.md"), "wb") as f:
+                f.write(b"---\nid: A-X-001\n---\ncaf\xe9\n")
+            r = _run(d, "gate")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertNotIn("every tag dangles", r.stdout)
+            self.assertIn("could be read", r.stdout.splitlines()[-1])
+            before = sorted(os.listdir(os.path.join(d, "requirements")))
+            _run(d, "--cache")          # the overview writes no file
+            self.assertEqual(before, sorted(os.listdir(os.path.join(d, "requirements"))))
+
     def test_the_bug_register_stands_apart(self):  # verifies: REQ-CMDREGISTRY-1169#CASE-3
         rows = {line.split("`")[1]: line for line in
                 R._generate_command_table().splitlines()[2:]}

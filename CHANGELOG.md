@@ -27,7 +27,10 @@
 - **A closed bug's number is not given again**: `sync --bug` stops when the register cannot be read, and the page reads an indented table. `--duplicate-of` works in a module whose name has a space.
 - A `BUG_SKIP_SECTIONS` that does not compile, or a `BUG_COLUMNS` of the wrong type, no longer ends in a traceback.
 - `clarify --decompose` writes clause 1 when only clause 12 was split before.
-- Engine `2026-12-27.6`.
+- **`gate --audit` fails when `gate` does** for a missing section, a refused config under `--strict` and an unreadable requirement, in `--json` too.
+- A `_clarifylock.json` with a wrong inner type no longer stops `sync`. A gate that could not read any requirement says so instead of blaming tags. A bare `reqmap.py --cache` writes no file.
+- A mistyped `<!--reqmap:Total-->` claim is named. `sync --evidence` shows a one-line function, and only that one.
+- Engine `2026-12-27.7`.
 
 ## plugin `v9.4.0` — 2026-12-27
 

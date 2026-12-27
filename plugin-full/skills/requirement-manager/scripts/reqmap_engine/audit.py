@@ -3,7 +3,9 @@ import contextlib, io, json
 
 from . import MAP_ENGINE_VERSION, config as cfg
 from .audittail import _roadmap_lag_lines, _version_lines
-from .gate import cmd_check, run_gate_rules
+from .gate import cmd_check
+from .lint import cmd_lint
+from .model import Finding, GateResult
 from .health import _exempt_note, _health_record, cmd_coverage
 from .mapdata import _read_roadmap
 from .plandrift import plan_drift, plan_drift_lines, version_bar_lines
@@ -13,7 +15,6 @@ from .similar import (
     _corpus_shape, _exemptions_in_force, _redundant_groups, cmd_similar
 )
 from .targets import load_targets
-from .workspace import GateContext
 
 
 # ---------- health (corpus coherence snapshot) ----------
@@ -34,6 +35,17 @@ def _audit_section(title, remedy, fn, fail_rc=0):
     except Exception as e:            # a section is advice, never a crash
         return (title, remedy, "  (section failed: {})".format(e), fail_rc)
     return (title, remedy, buf.getvalue().rstrip(), rc or 0)
+
+
+def _gate_verdict(ws, strict, inputs=()):
+    # implements: ARCH-AUDIT-065  # implements: REQ-AUDIT-970
+    """What the `gate` verb checks in the requirements, printed and collected.
+    A stale map stays out: the audit reads the files, not the committed map."""
+    result = GateResult(Finding("INPUT:config", "error" if strict else "warn",
+                                None, m) for m in inputs)
+    cmd_check(ws, False, strict=strict, findings=result)
+    cmd_lint(ws, strict=True, findings=result)
+    return result
 
 
 def _version_bars(reqs_dir):
@@ -121,9 +133,10 @@ def _json_audit_report(ws, signals, strict):
     roadmap += _version_bars(ws.reqs_dir)
     if roadmap:
         out["roadmap"] = roadmap
-    errs, warns = run_gate_rules(
-        GateContext(ws, full_members=members, update_lock=False),
-        strict=strict)
+    with contextlib.redirect_stdout(io.StringIO()):
+        found = _gate_verdict(ws, strict, signals.get("inputs", ()))
+    errs = [f for f in found if f["severity"] == "error"]
+    warns = [f for f in found if f["severity"] == "warn"]
     out["gate"] = {"errors": len(errs), "warnings": len(warns),
                    "findings": [dict(f) for f in list(errs) + list(warns)]}
     print(json.dumps(out, indent=2, ensure_ascii=False))
@@ -206,8 +219,9 @@ def _print_audit_exemptions(exemptions):
               "down; it is not a")
         print("  way to make a run green. For an over-scoped requirement "
               "the fix is")
-        print("  `reqmap.py clarify <ID> --decompose`, which scaffolds "
-              "the extra clause out.")
+        print("  to split it; `reqmap.py clarify <ID> --decompose` does "
+              "that only along")
+        print("  the bold group labels its Description already has.")
     print("")
 
 
@@ -254,7 +268,7 @@ def _print_audit_corpus_shape(shape):
     print("")
 
 
-def cmd_audit(ws, strict=False, as_json=False):
+def cmd_audit(ws, strict=False, as_json=False, inputs=()):
     # implements: ARCH-AUDIT-065  # implements: REQ-AUDIT-970
     """Run every pass that discovers a problem, and print one report.
 
@@ -284,14 +298,16 @@ def cmd_audit(ws, strict=False, as_json=False):
     # (`--json` and the console table) would otherwise both need repeated.
     signals = {"shape": shape, "health": health, "design": design,
                "untagged": untagged,
-               "exemptions": exemptions, "unexplained": unexplained}
+               "exemptions": exemptions, "unexplained": unexplained,
+               "inputs": inputs}
 
     if as_json:
         return _json_audit_report(ws, signals, strict)
 
     sections = [
         _audit_section("Gate", "reqmap.py gate",
-                       lambda: cmd_check(ws, False, strict=strict), fail_rc=1),
+                       lambda: _gate_verdict(ws, strict, inputs).exit_code,
+                       fail_rc=1),
         _audit_section("Risk", "reqmap.py gate --risk",
                        lambda: cmd_next(ws, False)),
         _audit_section("Duplicates", "reqmap.py ask --dupes",

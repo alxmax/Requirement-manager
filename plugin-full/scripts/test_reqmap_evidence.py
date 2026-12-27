@@ -44,6 +44,14 @@ class Excerpts(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1179 @unit
         self.assertEqual([c["name"] for c in got], ["refund"])
         self.assertEqual([c["name"] for c in blank], ["pay"])
 
+    def test_a_one_line_function_is_the_whole_excerpt(self):
+        # verifies: REQ-EVIDENCE-1179#CASE-1
+        for text, name in (("def one(): return 1\n\ndef two():\n    return 2\n", "one"),
+                           ("const one = (x) => x;\nrun(one);\nlast();\n", "one")):
+            got = _build({"a.py": "# implements: X\n" + text}, [("a.py", 1)])["code"]
+            self.assertEqual([(name, text.split("\n")[0])],
+                             [(c["name"], c["text"]) for c in got])
+
     def test_a_long_function_is_cut_and_says_so(self):
         # verifies: REQ-EVIDENCE-1179#CASE-3
         text = "def pay():\n" + "".join("    a{0} = {0}\n".format(i) for i in range(79))

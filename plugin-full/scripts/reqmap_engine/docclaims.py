@@ -25,7 +25,7 @@ from .model import gate_rule
 # rather than trails so the sentence still reads as prose and the number stays
 # where an author would write it.
 CLAIM_RE = re.compile(
-    r"<!--\s*reqmap:([a-z]+(?::[a-z-]+)?)\s*-->"
+    r"<!--\s*reqmap:([^\s>]+?)\s*-->"
     r"[^\d<]{0,24}?(\d+)"
 )
 
@@ -71,7 +71,7 @@ def _measured(counts, kind):
     """
     if kind in counts:
         return counts[kind]
-    return 0 if kind.split(":")[0] in _AXES else None
+    return 0 if ":" in kind and kind.split(":")[0] in _AXES else None
 
 
 @gate_rule("RM035", "warn")
