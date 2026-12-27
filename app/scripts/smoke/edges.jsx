@@ -113,5 +113,11 @@ test("history: a range of versions written without a v shows no count",
     shipped("1.5.0", "2026-10-05")]))
     && bare([shipped("1.4.0", "2026-10-05"), shipped("1.4.1", "2026-10-06")])
       .includes("2 releases<"));
+// verifies: REQ-HISTORY-1081#CASE-6
+test("history: a pre-release is lower than the release it leads to",
+  layoutPlan(plan, months(["v2.0.0", "v2.0.0-rc.10", "v2.0.0-rc.2",
+    "v2.0.0-beta.1"].map((v) => shipped(v, "2026-10-05"))), "en")
+    .pastBars[0].members.map((m) => m.version).join()
+      === "v2.0.0-beta.1,v2.0.0-rc.2,v2.0.0-rc.10,v2.0.0");
 
 adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });

@@ -223,8 +223,11 @@ function buildGuides(lay) {
   return [...barGuides, ...versionGuides];
 }
 
+const preRelease = (version) =>
+  (/^v?[\d.]+-(?!v?\d+\.)(.+)$/i.exec(String(version)) || [])[1] || "";
+
 function verParts(version) {
-  return String(version).replace(/^v/i, "").split(".")
+  return String(version).replace(/^v/i, "").split("-")[0].split(".")
     .map((p) => parseInt(p, 10) || 0);
 }
 
@@ -244,7 +247,10 @@ function cmpVer(a, b) {
     const d = (pa[i] || 0) - (pb[i] || 0);
     if (d) return d;
   }
-  return 0;
+  // `2.0.0-rc.2` leads to `2.0.0`, so it is the lower of the two
+  const qa = preRelease(a), qb = preRelease(b);
+  if (!qa || !qb) return (qa ? 0 : 1) - (qb ? 0 : 1);
+  return qa.localeCompare(qb, "en", { numeric: true });
 }
 
 /** The day a release is drawn on: its changelog date, else its start. */
