@@ -364,6 +364,15 @@ class TraceBlock(unittest.TestCase):  # tested-by: REQ-MAP-1144 @unit
         self.assertEqual(60, rules[0]["count"])
         self.assertEqual(50, len(rules[0]["hits"]))
 
+    def test_a_design_rule_reads_a_large_file_to_its_end(self):
+        d = _repo(self)
+        _write(os.path.join(d, "src", "big.py"), "x = 1\n" * 50000 + "eval(x)\n")
+        old = R.config.DESIGN_RULES
+        self.addCleanup(setattr, R.config, "DESIGN_RULES", old)
+        R.config.DESIGN_RULES = [{"id": "no-eval", "pattern": r"\beval\b"}]
+        rules, _problems = R.tracecover._rules(R.tracecover._code_files(d, None))
+        self.assertEqual([{"file": "src/big.py", "line": 50001}], rules[0]["hits"])
+
     def test_design_rule_extensions_of_a_wrong_type_never_stop_sync(self):
         d = _repo(self)
         for name in ("a.cpp", "b.hpp"):

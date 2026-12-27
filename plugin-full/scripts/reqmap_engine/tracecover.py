@@ -68,10 +68,10 @@ def _definition_names(memberlock_keys):
             for k in memberlock_keys if "#" in k}
 
 
-def _read(path):
+def _read(path, size=256 * 1024):
     try:
         with open(path, encoding="utf-8", errors="ignore") as f:
-            return f.read(256 * 1024)
+            return f.read(size)
     except OSError:
         return ""
 
@@ -152,7 +152,7 @@ def _rules(files):  # implements: REQ-MAP-1144
         for fp, rel, test in files:
             if test or (exts and not rel.lower().endswith(exts)):
                 continue
-            text = _read(fp)
+            text = _read(fp, -1)   # a hit may be on the last line
             if rel.lower().endswith((".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh")):
                 from .bracedefs import mask_c
                 text = mask_c(text)
