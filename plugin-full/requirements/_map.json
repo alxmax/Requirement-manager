@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-27.17",
+  "engine_version": "2026-12-27.18",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -8297,7 +8297,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:210"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:218"
         }
       ],
       "test_exempt": null,
@@ -8372,7 +8372,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:207"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:215"
         }
       ],
       "test_exempt": null,
@@ -17008,7 +17008,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:231"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:239"
         }
       ],
       "test_exempt": null,
@@ -17071,15 +17071,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_openpage.py:375"
+          "loc": "plugin-full/scripts/test_reqmap_openpage.py:387"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:104"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:105"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:160"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:168"
         }
       ],
       "test_exempt": null,
@@ -17147,7 +17147,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:86"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:87"
         }
       ],
       "test_exempt": null,
@@ -17202,15 +17202,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:34"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:35"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:48"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:49"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:54"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:55"
         }
       ],
       "test_exempt": null,
@@ -17281,7 +17281,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:190"
+          "loc": "plugin-full/scripts/reqmap_engine/openpage.py:198"
         }
       ],
       "test_exempt": null,
@@ -35500,7 +35500,7 @@
     },
     {
       "month": "2026-12",
-      "count": 46,
+      "count": 47,
       "first": "2026-12-03",
       "last": "2026-12-27",
       "versions": [
@@ -35549,11 +35549,20 @@
         "v9.5.0",
         "v9.5.1",
         "v9.6.0",
-        "v9.6.1"
+        "v9.6.1",
+        "v9.6.2"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.6.2",
+          "date": "2026-12-27",
+          "headline": "The page is told why the engine refused a request, instead of losing the connection",
+          "body": "**The page is told why the engine refused a request, instead of losing the connection.**\n\n- The server `sync --open` starts closed a refused request while its body was still arriving. On Windows the connection was then reset and the answer lost, now and then on a busy machine. It now reads the rest first, up to 4 MB.\n- Engine `2026-12-27.18`.",
+          "first_commit": "2026-12-27",
+          "last_commit": "2026-12-27"
+        },
         {
           "version": "v9.6.1",
           "date": "2026-12-27",

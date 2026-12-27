@@ -13,6 +13,13 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.6.2` — 2026-12-27
+
+**The page is told why the engine refused a request, instead of losing the connection.**
+
+- The server `sync --open` starts closed a refused request while its body was still arriving. On Windows the connection was then reset and the answer lost, now and then on a busy machine. It now reads the rest first, up to 4 MB.
+- Engine `2026-12-27.18`.
+
 ## plugin `v9.6.1` — 2026-12-27
 
 **The skill says how to check that a linked test can fail.**
