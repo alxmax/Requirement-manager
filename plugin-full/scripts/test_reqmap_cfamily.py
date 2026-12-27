@@ -341,6 +341,19 @@ class TraceBlock(unittest.TestCase):  # tested-by: REQ-MAP-1144 @unit
         self.assertEqual(60, rules[0]["count"])
         self.assertEqual(50, len(rules[0]["hits"]))
 
+    def test_design_rule_extensions_of_a_wrong_type_never_stop_sync(self):
+        d = _repo(self)
+        for name in ("a.cpp", "b.hpp"):
+            _write(os.path.join(d, "src", name), "void f() { throw 1; }\n")
+        rule = {"id": "no-exceptions", "pattern": r"\bthrow\b"}
+        old = R.config.DESIGN_RULES
+        self.addCleanup(setattr, R.config, "DESIGN_RULES", old)
+        # one string is one extension, not its letters (`p` would match b.hpp too)
+        R.config.DESIGN_RULES = [dict(rule, exts=".cpp"), dict(rule, exts=5), dict(rule, exts=[5])]
+        rules, problems = R.tracecover._rules(R.tracecover._code_files(d, None))
+        self.assertEqual([["src/a.cpp"]], [[h["file"] for h in r["hits"]] for r in rules])
+        self.assertEqual(2, len(problems))
+
 
 
 class CppTestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1147
