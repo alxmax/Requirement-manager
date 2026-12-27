@@ -35500,7 +35500,7 @@
     },
     {
       "month": "2026-12",
-      "count": 45,
+      "count": 46,
       "first": "2026-12-03",
       "last": "2026-12-27",
       "versions": [
@@ -35548,11 +35548,20 @@
         "v9.4.3",
         "v9.5.0",
         "v9.5.1",
-        "v9.6.0"
+        "v9.6.0",
+        "v9.6.1"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.6.1",
+          "date": "2026-12-27",
+          "headline": "The skill says how to check that a linked test can fail",
+          "body": "**The skill says how to check that a linked test can fail.**\n\n- For a rule where a mistake would cost a lot: break the code once in a scratch copy, see the linked test fail on its assertion, put the code back, and leave one line in the pull request or commit. Tried by hand on 20 requirements of this repository, it found five places where code could be broken without any test failing.\n- Text only: no new command, tag or gate rule, and the engine is unchanged.",
+          "first_commit": "2026-12-27",
+          "last_commit": "2026-12-27"
+        },
         {
           "version": "v9.6.0",
           "date": "2026-12-27",

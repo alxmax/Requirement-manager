@@ -78,6 +78,13 @@ vocabulary below still hold, and only the commands change.
   - `tested-by: <ID>`        — evidence it was built CORRECTLY (verification)
   The member list is **discovered by scanning code**, never hand-maintained.
 
+**See the linked test fail.** A `verifies:` link shows which test covers a case, not that the test
+can fail. Where a mistake would cost a lot, check it once: in a scratch copy, break the code behind
+the case, see the linked test fail on its assertion (not on an import or in its setup), put the
+code back and see the test pass. If it still passes on the broken code, fix the test. Record it as
+one line in the pull request or commit: `ID#CASE-N: <the change to the code> -> <the test that
+failed>`. That line is evidence, not proof, and expires when the code or the test changes.
+
 **Verification levels.** A `tested-by:` tag may end with the level the test sits at:
 `# tested-by: AUTH-LOGIN-001 @integration`. The levels are `@unit`, `@integration` and
 `@system`, and the level applies to the whole tag, so a comma-separated id list shares it.

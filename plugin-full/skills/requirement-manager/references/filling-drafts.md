@@ -13,7 +13,8 @@ person confirms or corrects it. Work through at most 5 drafts, then show them be
 2. Write one clause per behaviour a caller can observe, in the form of the
    [shared workflow](workflow.md). Leave out how the code does it.
 3. Write one `CASE-N` per clause. Where a test already proves it, use the test's own values, and
-   tag that test: `tested-by: <ID>` and `verifies: <ID>#CASE-N`.
+   tag that test: `tested-by: <ID>` and `verifies: <ID>#CASE-N`. For a costly rule, see the linked
+   test fail once ([shared workflow](workflow.md)).
 4. Put the source of every clause under `## Context (non-binding)`, one line each:
 
    ```text

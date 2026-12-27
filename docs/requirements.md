@@ -32,6 +32,9 @@ The header carries the machine-readable bits (`id`, `status`, what it
 `depends_on`); the prose explains intent and lists the acceptance criteria that
 become your tests.
 
+A linked test is evidence only if it can fail. For a rule where a mistake would cost a lot, break
+the code once in a scratch copy, see the linked test fail on its assertion, then put the code back.
+
 ### Optional: the three specification levels
 
 A requirement may also declare where it sits on the V-model's left arm, with
