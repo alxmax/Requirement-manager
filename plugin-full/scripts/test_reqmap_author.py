@@ -798,6 +798,21 @@ class StripLineTag(unittest.TestCase):  # tested-by: ARCH-INIT-012
             for name, (_, expected) in cases.items():
                 self.assertEqual(expected, _text(d, name), name)
 
+    def test_wipe_strips_a_utf16_file_and_keeps_its_encoding(self):
+        # verifies: REQ-INIT-1161#CASE-6
+        for name, bom, codec in (("le.mq4", b"\xff\xfe", "utf-16-le"),
+                                 ("be.mq4", b"\xfe\xff", "utf-16-be")):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, name)
+                with open(path, "wb") as f:
+                    f.write(bom + ("int x; // " + tag("X-1").lstrip("# ")
+                                   + "\r\nint y;\r\n").encode(codec))
+                with mock.patch.object(R.cfg, "CODE_EXTS", (".mq4",)), \
+                        redirect_stdout(io.StringIO()):
+                    self.assertEqual(R._wipe(os.path.join(d, "requirements"), d), 0)
+                with open(path, "rb") as f:
+                    self.assertEqual(bom + "int x;\r\nint y;\r\n".encode(codec), f.read())
+
     def test_strips_trailing_code_comment(self):
         self.assertEqual(R._strip_line_tag(self._line("def f():  # ") + "\n"),
                          "def f():\n")
@@ -2902,6 +2917,16 @@ class CasesInit012(unittest.TestCase):  # tested-by: REQ-INIT-860  # tested-by: 
             globs = [ln.strip() for ln in ignore.splitlines()
                      if ln.strip() and not ln.strip().startswith("#")]
         self.assertIn("scripts/reqmap.py", globs)
+
+    def test_an_engine_file_that_is_not_utf8_never_stops_init(self):  # verifies: REQ-INIT-860#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "CORE-X-001.md"),
+                   "---\nid: CORE-X-001\nstatus: draft\nlayer: bus\n---\n\n# Cap\n")
+            os.makedirs(os.path.join(d, "scripts"))
+            with open(os.path.join(d, "scripts", "reqmap.py"), "wb") as f:
+                f.write(b"# caf\xe9\n" + tag("CORE-X-001").encode() + b"\n")
+            self.assertEqual(0, self._init(d)[0])
+            self.assertNotIn("scripts/reqmap.py", _text(d, ".reqmapignore").splitlines())
 
     def test_a_gitignore_that_is_not_utf8_is_not_damaged(self):  # verifies: REQ-INIT-860#CASE-7
         for before, appended in ((b"caf\xe9/\r\n", True),
