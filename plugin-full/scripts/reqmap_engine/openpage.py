@@ -12,8 +12,9 @@ import os
 import secrets
 import subprocess
 import sys
+import threading
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import ENGINE_DIR
 from .answers import print_waiting, write_answer
@@ -37,7 +38,7 @@ def _code_root(reqs_dir, repo):  # implements: REQ-OPENPAGE-1193
         with open(os.path.join(reqs_dir, "_memberlock.json"), encoding="utf-8") as f:
             held = json.load(f)["members"].values()
         paths = {name.split("#")[0] for one in held for name in one}
-    except (OSError, ValueError, KeyError, AttributeError):
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
         return parent
     return max((parent, repo), key=lambda root: sum(
         os.path.exists(os.path.join(root, p)) for p in paths))
@@ -123,32 +124,38 @@ class _Page(BaseHTTPRequestHandler):  # implements: REQ-OPENPAGE-1191
     def do_GET(self):
         if not self._here() or self.path != "/":
             return self._send(404, {"why": "Not here."})
-        with open(self.server.page, "rb") as f:
-            html = f.read()
+        try:
+            with self.server.lock, open(self.server.page, "rb") as f:
+                html = f.read()
+        except OSError as e:
+            return self._send(404, {"why": str(e)})
         mark = '<head><script>window.__REQMAP_SERVER__="{}"</script>'.format(self.server.token)
         return self._send(200, html.replace(b"<head>", mark.encode("ascii"), 1), "text/html")
 
     def do_POST(self):
         given = self.headers.get("X-Reqmap-Token") or ""
-        size = int(self.headers.get("Content-Length") or 0)
-        if not self._here() or size > MAX_BODY or not secrets.compare_digest(
-                given.encode("utf-8"), self.server.token.encode("ascii")):
+        size = self.headers.get("Content-Length") or "0"
+        if not self._here() or not size.isdecimal() or int(size[:9]) > MAX_BODY \
+                or not secrets.compare_digest(
+                    given.encode("utf-8"), self.server.token.encode("ascii")):
             return self._send(403, {"why": "Refused."})
+        act = {"/status": self.server.status, "/answer": self.server.answer,
+               "/sync": lambda _asked: {"ok": self.server.rebuild()}}.get(self.path)
+        if not act:
+            return self._send(404, {"why": "Not here."})
         try:
-            asked = json.loads(self.rfile.read(size) or b"{}")
-            if self.path == "/status":
-                return self._send(200, self.server.status(asked))
-            if self.path == "/answer":
-                return self._send(200, self.server.answer(asked))
-            if self.path == "/sync":
-                return self._send(200, {"ok": self.server.rebuild()})
+            asked = json.loads(self.rfile.read(int(size)) or b"{}")
+            with self.server.lock:
+                out = act(asked)
         except (KeyError, TypeError, ValueError, OSError) as e:
             return self._send(400, {"why": str(e)})
-        return self._send(404, {"why": "Not here."})
+        return self._send(200, out)
 
 
-class PageServer(HTTPServer):  # implements: REQ-OPENPAGE-1191
-    """Bound to 127.0.0.1. `pending` holds what was moved since the last map."""
+class PageServer(ThreadingHTTPServer):  # implements: REQ-OPENPAGE-1191
+    """Bound to 127.0.0.1. `pending` holds what was moved since the last map.
+    A thread for each connection, since a browser opens some it never uses and
+    one of those would hold up every answer; `lock` keeps the work one at a time."""
     # on Windows this option lets another program take the port over
     allow_reuse_address = os.name != "nt"
 
@@ -157,6 +164,7 @@ class PageServer(HTTPServer):  # implements: REQ-OPENPAGE-1191
         self.reqs_dir, self.code_root = reqs_dir, code_root
         self.page = os.path.join(reqs_dir, "_map.html")
         self.token, self.pending = secrets.token_urlsafe(24), set()
+        self.lock = threading.Lock()
         at = self.server_address[1]
         self.names = ("127.0.0.1:%d" % at, "localhost:%d" % at)
         self.url = "http://127.0.0.1:%d/" % at
@@ -229,7 +237,8 @@ def open_page(reqs_dir, code_root, show=webbrowser.open):  # implements: ARCH-OP
     except KeyboardInterrupt:
         pass
     server.server_close()
-    if server.pending:
-        server.rebuild()
+    with server.lock:       # an answer on its way is written first
+        if server.pending:
+            server.rebuild()
     print_waiting(load_requirements(reqs_dir))
     return 0

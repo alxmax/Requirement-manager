@@ -182,8 +182,9 @@ def _write_frontmatter_status(r, new_status):  # implements: ARCH-PROMOTE-011
     blocks = split_requirement_blocks(text)
     if len(blocks) > 1:
         idx = r.get("block", 0)
+        lead = text[:len(text) - sum(map(len, blocks))]     # blank lines, in no block
         blocks[idx], n = _set_frontmatter_status(blocks[idx], new_status)
-        new_text = "".join(blocks)
+        new_text = lead + "".join(blocks)
     else:
         new_text, n = _set_frontmatter_status(text, new_status)
     if n == 0:
