@@ -887,6 +887,17 @@ class ParseTodos(unittest.TestCase):  # tested-by: REQ-TODODETAIL-1096
                          "The header row is written twice.\n  src/export.py:88")
         self.assertNotIn("detail", todos[1])
 
+    def test_a_bom_or_non_utf8_plan_is_still_read(self):
+        # A cp1252 byte ended `sync` with a traceback; a BOM hid the first heading.
+        with tempfile.TemporaryDirectory() as d:
+            for prefix, item in ((b"\xef\xbb\xbf", b"plain"), (b"", b"caf\xe9")):
+                for name, head in (("TODO.md", b"## v1.0\n"), ("ROADMAP.md", b"## Now\n")):
+                    with open(os.path.join(d, name), "wb") as f:
+                        f.write(prefix + head + b"- [ ] " + item + b"\n")
+                self.assertEqual(1, len(R._parse_todos(d)), item)
+                self.assertEqual(1, len(R._read_roadmap(d)), item)
+                self.assertEqual("v1.0", R._roadmap_signals(d)["newest_milestone"], item)
+
     def test_pipe_inside_title_stays_in_the_name(self):  # verifies: REQ-TODODETAIL-1096#CASE-2
         todos = R._parse_todos_from_text(
             "## v3.2.0\n- [ ] Split on `a|b` in the parser\n"
