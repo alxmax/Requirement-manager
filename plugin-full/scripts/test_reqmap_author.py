@@ -340,7 +340,7 @@ class Promote(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-by: R
         ok = R._write_frontmatter_status(r, "confirmed")
         return (0 if ok else 1), ""
 
-    def test_promotes_baseline_with_implements(self):  # AC-1  # verifies: REQ-PROMOTE-894#CASE-1  # verifies: REQ-PROMOTE-894#CASE-4
+    def test_promotes_baseline_with_implements(self):  # AC-1  # verifies: REQ-PROMOTE-894#CASE-3
         with tempfile.TemporaryDirectory() as d:
             body = REQ.format(id="AREA-A-001", status="baseline", layer="bus", extra="", title="A") + "\nbody line\n"
             _write(os.path.join(d, "AREA-A-001.md"), body)
@@ -352,7 +352,7 @@ class Promote(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-by: R
             self.assertNotIn("status: baseline", after)
             self.assertIn("body line", after)            # body preserved
 
-    def test_preserves_trailing_comment(self):  # AC-4  # verifies: REQ-PROMOTE-894#CASE-3
+    def test_preserves_trailing_comment(self):  # AC-4  # verifies: REQ-PROMOTE-894#CASE-2
         new_text, n = R._set_frontmatter_status(
             "---\nid: X-1\nstatus: baseline   # was draft\nlayer: bus\n---\n\nbody\n", "confirmed")
         self.assertEqual(n, 1)
@@ -2845,7 +2845,7 @@ class CasesExtract(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # tested-
 
 
 class CasesPromote(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-by: REQ-PROMOTE-894
-    def test_only_first_status_line_rewritten(self):  # verifies: REQ-PROMOTE-894#CASE-2
+    def test_only_first_status_line_rewritten(self):  # verifies: REQ-PROMOTE-894#CASE-1
         text = ("---\nid: X-1\nstatus: draft\nlayer: bus\n---\n\n"
                 "# T\n\nThe deployment status: pending is tracked elsewhere.\n")
         new_text, n = R._set_frontmatter_status(text, "confirmed")
@@ -4597,6 +4597,25 @@ class StatusWriteKeepsTheText(unittest.TestCase):  # tested-by: REQ-PROMOTE-894 
                 with open(path, "rb") as f:
                     got = f.read().decode("utf-8")
             self.assertEqual(text.replace("status: confirmed", "status: draft"), got)
+
+    def test_a_byte_order_mark_and_the_spacing_before_the_value_stay(self):  # verifies: REQ-PROMOTE-894#CASE-2  # verifies: REQ-PROMOTE-894#CASE-3
+        text = "\ufeff" + _spec("AREA-R-001", ["`gate` writes."]).replace(
+            "status: confirmed", "status:   confirmed  # by A")
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "AREA-R-001.md")
+            _write(path, text)
+            R.author._write_frontmatter_status(R.load_requirements(d)["AREA-R-001"], "draft")
+            self.assertEqual(text.replace("confirmed", "draft"), _text(path))
+
+    def test_only_the_given_block_of_a_module_file_changes(self):  # verifies: REQ-PROMOTE-894#CASE-4
+        text = "\n".join(_spec("AREA-R-00%d" % n, ["`gate` writes."]) for n in (1, 2, 3))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "module.md")
+            _write(path, text)
+            R.author._write_frontmatter_status(R.load_requirements(d)["AREA-R-002"], "draft")
+            self.assertEqual(["confirmed", "draft", "confirmed"],
+                             [r["meta"]["status"] for r in R.load_requirements(d).values()])
+            self.assertEqual(text, _text(path).replace("status: draft", "status: confirmed"))
 
 
 class InitPrintsAssistantInstructions(unittest.TestCase):  # tested-by: REQ-INIT-1132 @unit

@@ -142,13 +142,13 @@ def _set_frontmatter_status(text, value):
     # (which glued the leftover comment text onto the status, corrupting
     # the YAML).
     def _repl(m):
-        comment = m.group(3)
+        comment, key = m.group(4), m.group(1) + (m.group(2) or " ")
         if comment:
-            return m.group(1) + " " + value + (m.group(2) or "  ") + comment
-        return m.group(1) + " " + value
+            return key + value + (m.group(3) or "  ") + comment
+        return key + value
     new_head, n = re.subn(
-        r"(?m)^([ \t]*status[ \t]*:)[ \t]*[^#\r\n]*?([ \t]*)(#[^\r\n]*)?$",
-        _repl, head, count=1)
+        r"(?m)^([ \t]*status[ \t]*:)(?:([ \t]+)(?=[^\s#]))?[ \t]*[^#\r\n]*?"
+        r"([ \t]*)(#[^\r\n]*)?$", _repl, head, count=1)
     return new_head + rest, n
 
 
@@ -172,8 +172,9 @@ def _write_frontmatter_status(r, new_status):  # implements: ARCH-PROMOTE-011
     os.linesep on write would do exactly that). Per-line EOL, so a file
     with MIXED line endings keeps every untouched bare-LF line bare-LF —
     only the substituted VALUE changes."""
-    with open(r["path"], encoding="utf-8-sig", newline="") as f:
+    with open(r["path"], encoding="utf-8", newline="") as f:
         raw = f.read()
+    bom, raw = raw[:raw.startswith("\ufeff")], raw.lstrip("\ufeff")
     text = raw.replace("\r\n", "\n")
     # A module file holds several requirements; flip the status of THIS
     # one, not of the first block in the file.
@@ -188,7 +189,7 @@ def _write_frontmatter_status(r, new_status):  # implements: ARCH-PROMOTE-011
     if n == 0:
         return False
     with open(r["path"], "w", encoding="utf-8", newline="") as f:
-        f.write(_keep_eols(raw, new_text))
+        f.write(bom + _keep_eols(raw, new_text))
     return True
 
 
