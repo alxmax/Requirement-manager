@@ -1,8 +1,8 @@
 ---
-engine: 2026-12-27.13
-nodes: 437
+engine: 2026-12-27.14
+nodes: 438
 edges: 139
-design pass-rate: 91% (162/179 source files without a design candidate)
+design pass-rate: 89% (160/179 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -130,6 +130,7 @@ graph LR
     REQ_BUGS_1131["A requirement shows the open bugs that name it<br><small>REQ-BUGS-1131</small>"]
     REQ_BUGS_1154["Fixed draws the trend<br><small>REQ-BUGS-1154</small>"]
     REQ_BUGS_1156["A fix never listed, and a duplicate<br><small>REQ-BUGS-1156</small>"]
+    REQ_BUGS_1208["One run adds and closes many bugs<br><small>REQ-BUGS-1208</small>"]
     REQ_CANDIDATES_826["The plan's JSON shape and read-only scanning<br><small>REQ-CANDIDATES-826</small>"]
     REQ_CANDIDATES_827["Fields a candidate carries<br><small>REQ-CANDIDATES-827</small>"]
     REQ_PLANTAGGED_1005["One definition of 'this file is already accounted for'<br><small>REQ-PLANTAGGED-1005</small>"]
@@ -577,12 +578,12 @@ graph LR
   ARCH_BUGS_078 -->|implements| f_app_src_views_problems_BugsPanel_jsx_1
   f_plugin_full_scripts_test_reqmap_bugreqs_py_25["plugin-full/scripts/test_reqmap_bugreqs.py:25"]
   ARCH_BUGS_078 -->|tested-by| f_plugin_full_scripts_test_reqmap_bugreqs_py_25
-  f_plugin_full_scripts_reqmap_engine_bugclose_py_282_352["plugin-full/scripts/reqmap_engine/bugclose.py:282-352"]
-  ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugclose_py_282_352
+  f_plugin_full_scripts_reqmap_engine_bugclose_py_278_345["plugin-full/scripts/reqmap_engine/bugclose.py:278-345"]
+  ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugclose_py_278_345
   f_plugin_full_scripts_reqmap_engine_bugreqs_py_15["plugin-full/scripts/reqmap_engine/bugreqs.py:15"]
   ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugreqs_py_15
-  f_plugin_full_scripts_reqmap_engine_bugs_py_242_512["plugin-full/scripts/reqmap_engine/bugs.py:242-512"]
-  ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugs_py_242_512
+  f_plugin_full_scripts_reqmap_engine_bugs_py_244_546["plugin-full/scripts/reqmap_engine/bugs.py:244-546"]
+  ARCH_BUGS_078 -->|implements| f_plugin_full_scripts_reqmap_engine_bugs_py_244_546
   ARCH_CANDIDATES_009["Capability candidates (extraction plan)<br><small>ARCH-CANDIDATES-009</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_128_2918["plugin-full/scripts/test_reqmap_author.py:128-2918"]
   ARCH_CANDIDATES_009 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_128_2918
@@ -603,8 +604,8 @@ graph LR
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine___init___py_12
   f_plugin_full_scripts_reqmap_engine_gate_py_28_416["plugin-full/scripts/reqmap_engine/gate.py:28-416"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_28_416
-  f_plugin_full_scripts_reqmap_engine_locks_py_302_455["plugin-full/scripts/reqmap_engine/locks.py:302-455"]
-  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_302_455
+  f_plugin_full_scripts_reqmap_engine_locks_py_302_449["plugin-full/scripts/reqmap_engine/locks.py:302-449"]
+  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_302_449
   f_plugin_full_scripts_reqmap_engine_mapjson_py_10["plugin-full/scripts/reqmap_engine/mapjson.py:10"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_mapjson_py_10
   f_plugin_full_scripts_reqmap_engine_model_py_247["plugin-full/scripts/reqmap_engine/model.py:247"]
@@ -625,8 +626,8 @@ graph LR
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_py_92
   f_plugin_full_scripts_test_reqmap_report_py_2189_7416["plugin-full/scripts/test_reqmap_report.py:2189-7416"]
   ARCH_CMDREGISTRY_033 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_2189_7416
-  f_plugin_full_scripts_reqmap_engine_cliflags_py_18_47["plugin-full/scripts/reqmap_engine/cliflags.py:18-47"]
-  ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_cliflags_py_18_47
+  f_plugin_full_scripts_reqmap_engine_cliflags_py_18_41["plugin-full/scripts/reqmap_engine/cliflags.py:18-41"]
+  ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_cliflags_py_18_41
   f_plugin_full_scripts_reqmap_engine_commands_py_12["plugin-full/scripts/reqmap_engine/commands.py:12"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_commands_py_12
   f_plugin_full_scripts_reqmap_engine_registry_py_15_50["plugin-full/scripts/reqmap_engine/registry.py:15-50"]
@@ -865,10 +866,10 @@ graph LR
   ARCH_MEMBERDRIFT_027 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_333
   f_plugin_full_scripts_reqmap_engine_bracedefs_py_16["plugin-full/scripts/reqmap_engine/bracedefs.py:16"]
   ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_bracedefs_py_16
-  f_plugin_full_scripts_reqmap_engine_locks_py_132_391["plugin-full/scripts/reqmap_engine/locks.py:132-391"]
-  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_132_391
-  f_plugin_full_scripts_reqmap_engine_memberspans_py_5_71["plugin-full/scripts/reqmap_engine/memberspans.py:5-71"]
-  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_memberspans_py_5_71
+  f_plugin_full_scripts_reqmap_engine_locks_py_132_385["plugin-full/scripts/reqmap_engine/locks.py:132-385"]
+  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_132_385
+  f_plugin_full_scripts_reqmap_engine_memberspans_py_5_70["plugin-full/scripts/reqmap_engine/memberspans.py:5-70"]
+  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_memberspans_py_5_70
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_89["plugin-full/scripts/reqmap_engine/rulesrepo.py:89"]
   ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_89
   ARCH_MUTATION_080["Requirement-linked mutation testing<br><small>ARCH-MUTATION-080</small>"]
@@ -914,8 +915,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_parse_py_9_138["plugin-full/scripts/reqmap_engine/parse.py:9-138"]
   ARCH_PARSE_001 -->|implements| f_plugin_full_scripts_reqmap_engine_parse_py_9_138
   ARCH_PIPE_046["A closed output pipe ends a command quietly<br><small>ARCH-PIPE-046</small>"]
-  f_plugin_full_scripts_reqmap_py_431_452["plugin-full/scripts/reqmap.py:431-452"]
-  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_431_452
+  f_plugin_full_scripts_reqmap_py_435_456["plugin-full/scripts/reqmap.py:435-456"]
+  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_435_456
   f_plugin_full_scripts_test_reqmap_gate_py_2808["plugin-full/scripts/test_reqmap_gate.py:2808"]
   ARCH_PIPE_046 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2808
   ARCH_PLANDRIFT_069["Plan items whose code has moved on without them<br><small>ARCH-PLANDRIFT-069</small>"]
@@ -960,8 +961,8 @@ graph LR
   ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_plandrift_py_384_450
   f_plugin_full_scripts_reqmap_engine_release_py_1_428["plugin-full/scripts/reqmap_engine/release.py:1-428"]
   ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_release_py_1_428
-  f_plugin_full_scripts_reqmap_engine_versions_py_1_260["plugin-full/scripts/reqmap_engine/versions.py:1-260"]
-  ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_versions_py_1_260
+  f_plugin_full_scripts_reqmap_engine_versions_py_1_263["plugin-full/scripts/reqmap_engine/versions.py:1-263"]
+  ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_versions_py_1_263
   ARCH_REPRO_041["Committed build artifacts stay re-derivable<br><small>ARCH-REPRO-041</small>"]
   f__github_workflows_ci_yml_4[".github/workflows/ci.yml:4"]
   ARCH_REPRO_041 -->|implements| f__github_workflows_ci_yml_4
@@ -1026,8 +1027,8 @@ graph LR
   ARCH_ROADMAP_038 -->|implements| f_plugin_full_scripts_reqmap_engine_plandrift_py_470
   f_plugin_full_scripts_reqmap_engine_targets_py_180["plugin-full/scripts/reqmap_engine/targets.py:180"]
   ARCH_ROADMAP_038 -->|implements| f_plugin_full_scripts_reqmap_engine_targets_py_180
-  f_plugin_full_scripts_reqmap_engine_versions_py_181_231["plugin-full/scripts/reqmap_engine/versions.py:181-231"]
-  ARCH_ROADMAP_038 -->|implements| f_plugin_full_scripts_reqmap_engine_versions_py_181_231
+  f_plugin_full_scripts_reqmap_engine_versions_py_184_234["plugin-full/scripts/reqmap_engine/versions.py:184-234"]
+  ARCH_ROADMAP_038 -->|implements| f_plugin_full_scripts_reqmap_engine_versions_py_184_234
   ARCH_RULES_059["The gate rule registry<br><small>ARCH-RULES-059</small>"]
   f_plugin_full_scripts_test_reqmap_gate_py_2967_4072["plugin-full/scripts/test_reqmap_gate.py:2967-4072"]
   ARCH_RULES_059 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2967_4072
@@ -1082,8 +1083,8 @@ graph LR
   ARCH_SELFGATE_039 -->|implements| f_scripts_check_engine_bump_py_2
   f_scripts_check_engine_perf_py_2["scripts/check_engine_perf.py:2"]
   ARCH_SELFGATE_039 -->|implements| f_scripts_check_engine_perf_py_2
-  f_scripts_check_retired_verbs_py_2_226["scripts/check_retired_verbs.py:2-226"]
-  ARCH_SELFGATE_039 -->|implements| f_scripts_check_retired_verbs_py_2_226
+  f_scripts_check_retired_verbs_py_2_229["scripts/check_retired_verbs.py:2-229"]
+  ARCH_SELFGATE_039 -->|implements| f_scripts_check_retired_verbs_py_2_229
   f_scripts_check_versions_py_2["scripts/check_versions.py:2"]
   ARCH_SELFGATE_039 -->|implements| f_scripts_check_versions_py_2
   f_scripts_gen_tokens_py_2["scripts/gen_tokens.py:2"]
@@ -1364,7 +1365,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>76 caps</small>"]
-  a_REQ["REQ<br><small>351 caps</small>"]
+  a_REQ["REQ<br><small>352 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1379,11 +1380,17 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 ```mermaid
 graph LR
   subgraph sg_REQ["REQ"]
+    REQ_BUGS_1208["One run adds and closes many bugs<br><small>REQ-BUGS-1208</small><br>unreviewed"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
     REQ_REVIEWUI_1198["The page sends an answer into the file<br><small>REQ-REVIEWUI-1198</small><br>untested"]
     REQ_REVIEWUI_1206["An empty draft cannot be confirmed<br><small>REQ-REVIEWUI-1206</small><br>unreviewed"]
     REQ_REVIEWUI_1207["An open question is shown before the yes<br><small>REQ-REVIEWUI-1207</small><br>unreviewed"]
   end
+  subgraph sg_misc["misc"]
+    ARCH_BUGS_078["Known bugs are listed by module<br><small>ARCH-BUGS-078</small><br>unreviewed"]
+  end
+  style ARCH_BUGS_078 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_BUGS_1208 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RETIRE_1130 fill:#fff9c4,stroke:#aa0,color:#550
   style REQ_REVIEWUI_1198 fill:#fff9c4,stroke:#aa0,color:#550
   style REQ_REVIEWUI_1206 fill:#fff3cd,stroke:#a66,color:#630
@@ -1394,6 +1401,8 @@ graph LR
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
+| ARCH-BUGS-078 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-BUGS-1208 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
 | REQ-REVIEWUI-1198 | confirmed | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
 | REQ-REVIEWUI-1206 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

@@ -331,13 +331,7 @@ def _file_sha(path):  # implements: ARCH-MEMBERDRIFT-027
     — under `gate --strict` that turns every member into a false error.
     Mirrors the contract hash, which is already LF-normalized via the
     text-mode body parse."""
-    try:
-        with open(path, "rb") as f:
-            data = f.read()
-    except OSError:
-        return None
-    data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-    return hashlib.sha256(data).hexdigest()
+    return _span_sha(path, 1, None)
 
 
 def compute_member_hashes(code_root, members):

@@ -175,6 +175,21 @@ such as `## Bugs P3-P4`. A new module is numbered when the files are. A title th
 one the module holds needs `--force`. One that reads like a row in another module's file, or
 names the same `--where`, prints that row as a warning and is still added.
 
+Many bugs go in one run with `sync --bugs-from rows.json`. The file is a JSON list; each object
+is one `--bug` or `--fix` call, and its keys are the flags without the dashes:
+
+```json
+[
+  {"bug": "Tax is missing", "module": "Payments", "prio": "P2*", "where": "pay.py:12"},
+  {"fix": "Payments B12", "commit": "abc1234"},
+  {"fix": "Payments B14", "duplicate-of": "Payments B3"}
+]
+```
+
+A malformed list writes nothing. An object refused on its own is named, and the rest still run.
+A person or a script may also write the rows straight into the module's file, in the table's own
+format; run `sync` and `gate` after it.
+
 **A fixed bug leaves the list for a register**, `requirements/bugs/_fixed.md`, with the day it
 was found, the day it was closed, its version and its commit. A commit does it: put a trailer
 in the commit message and the next `sync` moves the row, with that commit's SHA and date and

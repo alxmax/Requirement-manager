@@ -260,14 +260,13 @@ def _dispatch_ask(a, ws):  # implements: REQ-CMDREGISTRY-1031
     print("usage: reqmap ask --search QUERY | --dupes | --design | "
           "--review [ID] | --bugs")
     return 2
-def _sync_write_mode(a, ws):
-    """The exit code of a `sync` write mode (`--release`, `--bug`, `--fix`),
-    or None when none was asked for."""
-    code_root, reqs_dir = ws.code_root, ws.reqs_dir
-    if a.mode_release is not None:
-        from reqmap_engine.release import cmd_release
-        return cmd_release(ws, code_root, reqs_dir, version=a.mode_release,
-                           apply_it=a.do_apply, as_json=a.as_json)
+def _sync_bug_mode(a, code_root, reqs_dir):  # implements: REQ-BUGS-1208
+    """The exit code of `--bug`, `--fix` or `--bugs-from`, or None. They read
+    the bug files only, so `main` answers them before it scans the repository."""
+    if a.bugs_from is not None:
+        from reqmap_engine.bugs import cmd_bugs_from
+        return cmd_bugs_from(a, lambda row: _sync_bug_mode(
+            row, code_root, reqs_dir))
     if a.mode_bug is not None:  # implements: REQ-BUGS-1119
         from reqmap_engine.bugs import cmd_bug_add
         return cmd_bug_add(reqs_dir, a.mode_bug, a)
@@ -278,10 +277,11 @@ def _sync_write_mode(a, ws):
 
 
 def _dispatch_sync(a, ws, code_root, reqs_dir):
-    """`sync` and its write modes. Returns the exit code."""
-    rc = _sync_write_mode(a, ws)
-    if rc is not None:
-        return rc
+    """`sync` and `sync --release`. Returns the exit code."""
+    if a.mode_release is not None:
+        from reqmap_engine.release import cmd_release
+        return cmd_release(ws, code_root, reqs_dir, version=a.mode_release,
+                           apply_it=a.do_apply, as_json=a.as_json)
     if cfg.bugs_declared(reqs_dir):  # implements: REQ-BUGS-1128
         from reqmap_engine.bugclose import close_from_commits
         close_from_commits(code_root, reqs_dir)
@@ -413,6 +413,10 @@ def main():
                         no_site=a.no_site, minimal=a.minimal,
                         dry_run=a.dry_run, apply_it=a.do_apply)
 
+    if a.cmd == "sync" and a.mode_release is None:
+        rc = _sync_bug_mode(a, code_root, reqs_dir)
+        if rc is not None:
+            return rc
     # One walk for the commands that need coverage too (gate/sync); the rest
     # only ever asked for members. --cache stays on scan_members, the only
     # scanner that implements it - see scan_all's docstring for why it is not

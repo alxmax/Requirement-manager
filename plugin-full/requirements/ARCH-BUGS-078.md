@@ -1,6 +1,6 @@
 ---
 id: ARCH-BUGS-078
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -35,6 +35,7 @@ Every bullet below is binding.
 - The map carries the register, and the tab shows it over time. [[REQ-BUGS-1129]]
 - Fixed draws what was fixed against what is still open, week by week. [[REQ-BUGS-1154]]
 - A fix that never had a row reaches the register, and a duplicate closes as one. [[REQ-BUGS-1156]]
+- One run adds and closes many bugs, and no bug command reads the code. [[REQ-BUGS-1208]]
 - A requirement's dossier and its page list the open bugs that name it, and the verdict does not move. [[REQ-BUGS-1131]]
 
 ## Cases
@@ -1093,3 +1094,57 @@ CASE-5 — refusals write nothing
   When   `--duplicate-of` names an unknown bug or the bug itself, `--new` comes with
          `--duplicate-of`, with no `--module`, or with `--prio high`
   Then   each exits 2, the module file is unchanged and no register is written
+
+--------------------
+
+
+---
+id: REQ-BUGS-1208
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-BUGS-078]
+---
+
+# One run adds and closes many bugs
+
+## Description
+> Each bug cost a full scan of the repository, about 30 seconds on a large one, so a few dozen
+> took tens of minutes and people wrote the rows by hand.
+
+Every bullet below is binding.
+- `sync --bug`, `--fix` and `--bugs-from` read the bug files and git, and scan neither the code nor the requirements.
+- `sync --bugs-from FILE` reads a JSON list of objects and runs each as one `--bug` or `--fix` call, in order, instead of syncing.
+- An object's keys are the bug register's flags without the dashes. A flag on the command line fills what an object leaves out.
+- A file that cannot be read, that is no list of objects, or that holds an object with an unknown key, a value of another type, or not exactly one of `bug` and `fix`, exits 2 and writes nothing.
+- An object refused on its own prints its number and the reason, and the ones after it still run.
+- The last line counts the rows written. The exit code is 0 when all were, else 2.
+
+## Cases
+CASE-1 — add and close in one run
+  Given  open bugs Billing:B1 and Billing:B2, and a list with two new bugs, a fix, a duplicate
+         and a fix that was never listed
+  When   `sync --bugs-from` runs
+  Then   the open bugs and the register are what the five calls one by one would leave, and it
+         prints `5 of 5 rows written`
+
+CASE-2 — one refused row
+  Given  a list whose first object names no open bug and whose third has `prio` `high`
+  When   it runs, then runs again
+  Then   both refusals name their row, the second object is added once, and each run exits 2
+
+CASE-3 — a list of another shape
+  Given  files that are no JSON, no list, or a good object followed by a malformed one
+  When   each is given
+  Then   it exits 2, says that nothing was written, and no bug is added or closed
+
+CASE-4 — the command line fills the gaps
+  Given  an object with no module and one with its own
+  When   `sync --bugs-from FILE --module Accounts` runs
+  Then   the first lands in Accounts and the second in its own module
+
+CASE-5 — no scan
+  Given  a repository with code and requirements
+  When   `--bug`, `--fix` and `--bugs-from` run
+  Then   the workspace is never loaded

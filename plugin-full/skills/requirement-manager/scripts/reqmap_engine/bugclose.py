@@ -4,14 +4,12 @@ module's file for the register, by hand with `sync --fix` or from a commit's
 import datetime
 import os
 import re
-import shutil
-import tempfile
 
 from . import config as cfg
 from .bugs import (_PRIO_RE, _cells, _escape, _is_row, _is_separator,
                    iso_date, load_bugs, named_columns, register_name, write_text)
 from .git import _git, _git_remote_web_url
-from .versions import read_version_file, version_files
+from .versions import version_files, version_in
 
 COLUMNS = ("ID", "Bug", "Module", "Priority", "Found", "Fixed", "Version",
            "Commit", "Note")
@@ -151,16 +149,8 @@ def version_at(root, reqs_dir, sha=None):
         return found[0][1] if found else ""
     path = found[0][0]
     blob = _git(["-C", root, "show", "{}:./{}".format(sha, path)])
-    if blob is None:
-        return ""
-    folder = tempfile.mkdtemp()
-    try:
-        copy = os.path.join(folder, os.path.basename(path))
-        with open(copy, "w", encoding="utf-8") as f:
-            f.write(blob)
-        return read_version_file(copy) or ""
-    finally:
-        shutil.rmtree(folder, ignore_errors=True)
+    return version_in(os.path.basename(path),
+                      (blob or "").lstrip("\ufeff")) or ""
 
 
 def _writable(root, reqs_dir, bug):  # implements: REQ-BUGS-1150
@@ -220,6 +210,15 @@ def _next_ref(root, reqs_dir, files, name):
         listed + [highest_closed(reqs_dir, name[:-len(".md")])]))
 
 
+def _closing(root, reqs_dir, a):
+    # implements: REQ-BUGS-1127  # implements: REQ-BUGS-1156
+    """What a close records about itself: today, the version, the commit."""
+    head = _git(["-C", root, "rev-parse", "--short", "HEAD"])
+    return {"fixed": datetime.date.today().isoformat(),
+            "version": a.bug_version or version_at(root, reqs_dir) or _NOTHING,
+            "commit": a.commit or (head or "").strip() or _NOTHING}
+
+
 def _fix_new(root, reqs_dir, title, a):
     # implements: REQ-BUGS-1156
     """`sync --fix TITLE --new --module M`: a fix that never had a row goes
@@ -244,14 +243,11 @@ def _fix_new(root, reqs_dir, title, a):
             folder, exc))
         return 2
     name = bug_file(files, a.module)
-    head = _git(["-C", root, "rev-parse", "--short", "HEAD"])
     values = {"id": "{}:{}".format(name[:-len(".md")],
                                    _next_ref(root, reqs_dir, files, name)),
               "title": title, "module": a.module, "prio": prio, "date": found,
-              "fixed": datetime.date.today().isoformat(),
-              "version": a.bug_version or version_at(root, reqs_dir) or _NOTHING,
-              "commit": a.commit or (head or "").strip() or _NOTHING,
-              "note": a.note or "fixed before it was listed"}
+              "note": a.note or "fixed before it was listed",
+              **_closing(root, reqs_dir, a)}
     try:
         register = register_row(_read(_register_path(reqs_dir)), values)
         os.makedirs(folder, exist_ok=True)
@@ -305,10 +301,7 @@ def cmd_bug_fix(root, reqs_dir, target, a):  # implements: REQ-BUGS-1150
         print("sync --fix: {} is in {}, which `BUG_SOURCES` names and nothing "
               "here writes; remove the row there".format(wanted, bug["file"]))
         return 2
-    head = _git(["-C", root, "rev-parse", "--short", "HEAD"])
-    meta = {"id": wanted, "fixed": datetime.date.today().isoformat(),
-            "version": a.bug_version or version_at(root, reqs_dir) or _NOTHING,
-            "commit": a.commit or (head or "").strip() or _NOTHING}
+    meta = dict(_closing(root, reqs_dir, a), id=wanted)
     if getattr(a, "duplicate_of", None):  # implements: REQ-BUGS-1156
         dup, why = _duplicate_meta({b["id"] for b in listed} | closed, wanted, a)
         if why:

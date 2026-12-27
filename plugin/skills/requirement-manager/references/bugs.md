@@ -22,6 +22,12 @@ bug is worth, so a priority an assistant chose stays marked as an estimate.
 4. **Show it.** Run `sync`, or `sync --code ..` where the repository requires it, so the bug
    reaches the map.
 
+For more than two or three bugs, write a JSON list and run `sync --bugs-from rows.json` once.
+Each object is one `--bug` or `--fix` call, its keys the flags without the dashes:
+`[{"bug": "What is broken", "module": "Payments", "prio": "P2*"}, {"fix": "Payments B12", "note": "why"}]`.
+A script may also add rows straight to a file in `requirements/bugs/`, in that table's own
+format, followed by `sync` and `gate`.
+
 When you fix a listed bug, put `Fixes-bug: FILE REF` in the commit message, one per line. The
 next `sync` moves the row to the register. To close one with no commit, run
 `sync --fix "FILE REF"`, with `--note "why"` when it was not a bug, or

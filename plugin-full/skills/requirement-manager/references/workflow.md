@@ -180,6 +180,9 @@ attempt and rejected it).
    "None" is read as an empty section. Once the human answers, fold the answer
    into the Contract (or Notes) and delete the bullet — the section should shrink toward
    empty as the requirement matures.
+   Editing this section is not drift: a confirmed requirement stays confirmed, because only
+   the Description, without its intent quote, and the Cases are compared. A design question
+   raised in a planning file belongs here, in the requirement it is about.
    A bullet that starts `Observed` records something seen in the code; `init` writes one
    per signal its scan finds, as ``Observed at `file:line`: `code` …``. The viewer's
    Questions page lists those apart from the questions a person asked.
