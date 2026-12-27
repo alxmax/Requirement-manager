@@ -256,7 +256,7 @@ def _fix_new(root, reqs_dir, title, a):
         print("sync --fix --new: nothing written: {}".format(exc))
         return 2
     print("bug {} recorded as fixed in {}. Run `sync` to update the map."
-          .format(values["id"], os.path.relpath(
+          .format(values["id"], os.path.normpath(
               _register_path(reqs_dir)).replace(os.sep, "/")))
     return 0
 
@@ -316,7 +316,7 @@ def cmd_bug_fix(root, reqs_dir, target, a):  # implements: REQ-BUGS-1150
         print("sync --fix: nothing written: {}".format(exc))
         return 2
     print("bug {} closed in {}. Run `sync` to update the map.".format(
-        wanted, os.path.relpath(_register_path(reqs_dir)).replace(os.sep, "/")))
+        wanted, os.path.normpath(_register_path(reqs_dir)).replace(os.sep, "/")))
     return 0
 
 

@@ -492,7 +492,7 @@ def cmd_bug_add(reqs_dir, title, a):  # implements: REQ-BUGS-1149
     os.makedirs(folder, exist_ok=True)
     write_text(path, text)
     print("bug {} added to {}. Run `sync` to show it on the map.".format(
-        ref, os.path.relpath(path).replace(os.sep, "/")))
+        ref, os.path.normpath(path).replace(os.sep, "/")))
     return 0
 
 

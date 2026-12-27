@@ -19,8 +19,9 @@
 
 - **`sync --bug` and `sync --fix` read the bug files only.** They loaded every code file and every requirement first and used none of it. On a generated repository of 4,300 files one call went from about 1.7 s to 0.27 s, with the files already in the disk cache.
 - **`sync --bugs-from FILE` adds and closes many bugs in one run.** FILE is a JSON list; each object is one `--bug` or `--fix` call, its keys the flags without the dashes. A malformed list writes nothing. An object refused on its own is named and the rest still run, so the same list can be given again (REQ-BUGS-1208).
+- `sync --bug` and `sync --fix` no longer crash after writing when the repository is on another Windows drive than the current folder.
 - The docs say that rows may be written straight into `requirements/bugs/`, and that editing `## Verify intent` leaves a confirmed requirement confirmed.
-- Engine `2026-12-27.14`.
+- Engine `2026-12-27.15`.
 
 ## plugin `v9.4.3` — 2026-12-27
 

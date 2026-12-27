@@ -1,13 +1,13 @@
 {
   "_schema": 2,
-  "engine_version": "2026-12-27.14",
+  "engine_version": "2026-12-27.15",
   "members": {
     "ARCH-ACVERIFY-019": {
       "plugin-full/scripts/reqmap_engine/rules.py#_case_coverage_rule": "f988d93b3a15cb74600528272a0668ad332c49b71daad1096fb714bb4ed0f8ff"
     },
     "ARCH-CHECK-006": {
       "plugin-full/hooks/pre-commit": "a1c0bb742f11d3a377f3e4f261509f60f4517cd2617b23fa02364cb61cab4020",
-      "plugin-full/scripts/reqmap_engine/__init__.py": "0e7ce84203bb81030c30efd5cc992ecd440787db7a38fe69a7d141a1c23d51e4",
+      "plugin-full/scripts/reqmap_engine/__init__.py": "cb277e69cec70de28a3186a96c7c651b35693b07267be3b5366142a728de3376",
       "plugin-full/scripts/reqmap_engine/gate.py#GateMode": "869959219fa60aaf121e26917cbd7ca59dd300d1c3b487337ea333755da00aae",
       "plugin-full/scripts/reqmap_engine/locks.py#_ver_key": "1745e23093550073e8bdbd40a822ad8b9214051794bb0a5ad8b4204644fba3a3",
       "plugin-full/scripts/reqmap_engine/locks.py#warn_if_stale": "fb64eb42f3ebc46457a9eccdcf398e996ef5c288f7188b06a994632304bb9d3f",
@@ -139,6 +139,7 @@
       "plugin-full/scripts/reqmap_engine/rulesrepo.py#_unscanned_tags_rule": "fe7a8e0d8ef46fea9236998f2e4f59a869465315b9377396d2dbcf87c3ee4e4c"
     },
     "ARCH-VIEWER-007": {
+      "Claude outputs/demo-scheme-in-cerinte.html": "93cdd0e40600e5fb82c3d3ce91f8ead16d9100d9c992bc8d03d3e93c297e2d01",
       "app/scripts/run-ssr-smoke.mjs": "189b80bff7f50c386c85eeab72ffdeed6c952757d16ff219e0b721e38542a975",
       "app/scripts/smoke/edges.jsx": "352412022703c92ef976fb90b40782e4643f9d4fe0455e79b821a65ac173e876",
       "app/scripts/smoke/fixes.jsx": "1a912478bfc4879be92362c11d99000c96d31174aff29e51d22267994731b563",
@@ -234,7 +235,7 @@
     },
     "REQ-BUGS-1156": {
       "plugin-full/scripts/reqmap_engine/bugclose.py#_duplicate_meta": "f96dd61e78ad7b91bc8ba13776289ee75c994c24bf3d94883f8eeaceb0cba24c",
-      "plugin-full/scripts/reqmap_engine/bugclose.py#_fix_new": "303a778e69ae5344fe4236246f5e067cad1ffa3460285312e81080657ffa6e24",
+      "plugin-full/scripts/reqmap_engine/bugclose.py#_fix_new": "ec899b18e52d010e2d943b97f473fcc9a5e7d409d6d23650481f91df8558c06e",
       "plugin-full/scripts/reqmap_engine/bugclose.py#_found_on": "ecac4aa2efe92d2cb84f679f187fd69b652d13cb49529b918937b0004189872c",
       "plugin-full/scripts/reqmap_engine/bugclose.py#_next_ref": "174237cf6931ef4f5d84872e1cafb6957cf3eb49d95d6a14e26db9d1b0f67101",
       "plugin-full/scripts/reqmap_engine/bugclose.py#duplicates_of": "aea0b1b6509c21297f8b5b5240bb67eacef1c99fd56eb4c7dd56a2c822d2beda"
