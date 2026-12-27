@@ -913,6 +913,10 @@ class ParseTodos(unittest.TestCase):  # tested-by: REQ-TODODETAIL-1096
         todos = R._parse_todos_from_text("## v3.2.0\n- [ ] Split on a|b: c\n")
         self.assertEqual(todos[0]["name"], "Split on a")
 
+    def test_only_the_lane_key_sets_the_lane(self):
+        todos = R._parse_todos_from_text("## v3.2.0\n- [ ] Fly | airplane: jet\n")
+        self.assertEqual("feature", todos[0]["lane"])
+
     def test_basic_items(self):
         text = (
             "# TODO\n\n"

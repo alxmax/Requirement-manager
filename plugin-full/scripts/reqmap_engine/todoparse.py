@@ -40,7 +40,7 @@ def parse_todos(text, not_milestone_re):
             name, meta = split_meta(item_m.group(2))
             # one word: bug|feature (bus|ops still parse; the roadmap files
             # them as features)
-            lane_m = re.search(r"lane:\s*(\w+)", meta)
+            lane_m = re.search(r"\blane:\s*(\w+)", meta)
             last = {"name": name, "lane": lane_m.group(1) if lane_m else "feature",
                     "milestone": current_ms,
                     "done": item_m.group(1).lower() == "x"}
