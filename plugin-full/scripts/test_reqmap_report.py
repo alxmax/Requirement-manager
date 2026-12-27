@@ -3331,6 +3331,30 @@ class PlanDrift(unittest.TestCase):  # tested-by: ARCH-PLANDRIFT-069  # tested-b
                  {"name": "second", "context": "", "done": False}]
         self.assertEqual(["2026-09-05", "2026-09-05"], R.plandrift.item_dates(items))
 
+    def test_a_section_lends_its_latest_date_and_only_to_its_own_items(self):  # verifies: REQ-PLANDRIFT-1002#CASE-6
+        items = R.mapdata._parse_roadmap_from_text(
+            "## Now\n\nAudited 2026-08-01, re-read 2026-09-05 with engine 2026-12-19.1.\n\n- [ ] one\n\n"
+            "### Batch 2\nAudited 2026-09-20.\n- [ ] two\n\n## Next\n\nNo date.\n\n- [ ] three\n")
+        self.assertEqual(["2026-09-05", "2026-09-20", None], R.plandrift.item_dates(items))
+
+    def test_the_audit_reports_drift_and_nothing_else_does(self):  # verifies: ARCH-PLANDRIFT-069#CASE-1  # verifies: ARCH-PLANDRIFT-069#CASE-3
+        engine = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
+
+        def run(d, *verb):
+            got = subprocess.run([sys.executable, "-X", "utf8", engine, *verb, "--reqs",
+                                  "requirements", "--code", "."], cwd=d, capture_output=True,
+                                 text=True, encoding="utf-8", timeout=300)
+            return got.returncode, "cite code that is not there" in got.stdout
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d, {"pkg/mod.py": tag("AREA-D-001") + "\ndef f():\n    return 1\n",
+                           "ROADMAP.md": "## Now\n\n- [ ] fix pkg/mod.py\n"})
+            self.assertEqual((0, False), run(d, "sync"))
+            clean, _ = run(d, "gate", "--audit")
+            self.assertEqual((clean, False), run(d, "gate", "--audit"))
+            _write(os.path.join(d, "ROADMAP.md"), "## Now\n\n- [ ] fix pkg/gone.py\n")
+            self.assertEqual((0, False), run(d, "sync"))
+            self.assertEqual((clean, True), run(d, "gate", "--audit"))
+
     def test_a_done_item_is_not_examined(self):
         with tempfile.TemporaryDirectory() as d:
             rd = self._repo(d, {"pkg/mod.py": tag("AREA-D-001") + "\ndef f():\n    return 1\n"})
@@ -3378,6 +3402,17 @@ class PlanDrift(unittest.TestCase):  # tested-by: ARCH-PLANDRIFT-069  # tested-b
 
 class RoadmapPlan(unittest.TestCase):  # tested-by: ARCH-ROADMAP-038  # tested-by: REQ-ROADMAP-998
     """ROADMAP.md: the horizon plan, and the two claims in it a machine can check."""
+
+    def test_a_plan_file_that_is_not_plain_utf8_is_still_read(self):
+        item = b"- [ ] caf\xe9 on time | lane: Fix\n"
+        for raw in (item, b"- [ ] tea on time | lane: Fix\n"):
+            with tempfile.TemporaryDirectory() as d:
+                for name, head in (("ROADMAP.md", b"## Now\n"), ("TODO.md", b"## v1.2\n")):
+                    with open(os.path.join(d, name), "wb") as f:
+                        f.write((b"" if raw is item else b"\xef\xbb\xbf") + head + raw)
+                self.assertEqual(1, len(R.mapdata._read_roadmap(d)))
+                self.assertEqual(1, len(R.author._parse_todos(d)))
+                self.assertEqual("v1.2", R.mapdata._roadmap_signals(d)["newest_milestone"])
 
     PLAN = "\n".join([
         "# Roadmap",

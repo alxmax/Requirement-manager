@@ -229,7 +229,7 @@ def item_dates(items):
     own."""
     out, inherited = [], None
     for item in items:
-        if item.get("section_date"):
+        if "section_date" in item:      # None too: another section's is not its
             inherited = item["section_date"]
         here = (_ISO_RE.search(item.get("name") or "")
                 or _ISO_RE.search(item.get("context") or ""))
