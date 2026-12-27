@@ -2755,7 +2755,7 @@ class SpecLevel(unittest.TestCase):  # tested-by: ARCH-LEVEL-051  # tested-by: R
             self.assertNotIn("invalid level", out)
             self.assertEqual(code, 0, out)
 
-    def test_an_unknown_level_is_an_error(self):  # verifies: ARCH-LEVEL-051#CASE-2  # verifies: REQ-LEVEL-862#CASE-2  # verifies: REQ-LEVEL-862#CASE-6
+    def test_an_unknown_level_is_an_error(self):  # verifies: ARCH-LEVEL-051#CASE-2  # verifies: REQ-LEVEL-862#CASE-6
         code, out = self._check({"A-FOO-001.md": REQ.format(
             id="A-FOO-001", status="baseline", layer="feature",
             extra="level: detailed\n", title="T")})
@@ -2773,10 +2773,18 @@ class SpecLevel(unittest.TestCase):  # tested-by: ARCH-LEVEL-051  # tested-by: R
             self.assertIn("invalid {} '[code, bus]'".format(key), out)
             self.assertEqual(code, 1)
 
-    def test_absent_level_says_nothing(self):  # verifies: ARCH-LEVEL-051#CASE-3  # verifies: REQ-LEVEL-862#CASE-3
+    def test_absent_level_says_nothing(self):  # verifies: ARCH-LEVEL-051#CASE-3  # verifies: REQ-LEVEL-862#CASE-2
         _, out = self._check({"A-FOO-001.md": REQ.format(
             id="A-FOO-001", status="baseline", layer="feature", extra="", title="T")})
         self.assertNotIn("level", out.replace("levels", ""))
+
+    def test_no_level_is_tied_to_a_layer(self):  # verifies: REQ-LEVEL-862#CASE-3
+        for layer in sorted(R.VALID_LAYER):
+            for level in sorted(R.VALID_LEVEL):
+                code, out = self._check({"A-FOO-001.md": REQ.format(
+                    id="A-FOO-001", status="baseline", layer=layer,
+                    extra="level: {}\n".format(level), title="T")})
+                self.assertEqual((0, 0), (code, out.count("ERROR")), out)
 
     def test_a_level_grants_no_implementation_exemption(self):  # verifies: ARCH-LEVEL-051#CASE-4  # verifies: REQ-LEVEL-862#CASE-4
         # architecture owns code, unlike `aggregate` — the whole reason the two axes stay
