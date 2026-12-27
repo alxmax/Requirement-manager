@@ -1686,6 +1686,23 @@ class OneGitRunner(unittest.TestCase):  # tested-by: ARCH-GITRUN-067  # tested-b
         with mock.patch.object(R.git, "_git", return_value="  /repo/root \n"):
             self.assertEqual(R._git_root(d), "/repo/root")
 
+    def test_a_sub_directory_and_a_hook_name_the_same_root(self):  # verifies: ARCH-GITRUN-067#CASE-2
+        # `git commit` in a linked worktree gives its hook GIT_DIR alone, and git then
+        # takes the directory it runs in for the root: RM020 named committed locks.
+        d = os.path.realpath(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, True)
+        main, linked = os.path.join(d, "main"), os.path.join(d, "linked")
+        _write(os.path.join(main, "sub", "requirements", "_reqlock.json"), "{}\n")
+        for args in (("init", "-q"), ("add", "."),
+                     ("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"),
+                     ("worktree", "add", "-q", linked)):
+            subprocess.run(["git", *args], cwd=main, check=True, capture_output=True)
+        sub = os.path.join(linked, "sub")
+        gitdir = os.path.join(main, ".git", "worktrees", "linked")
+        for env in ({}, {"GIT_DIR": gitdir}):
+            with mock.patch.dict(os.environ, env):
+                self.assertEqual(os.path.realpath(R._git_root(sub)), linked, env)
+                self.assertEqual(R.untracked_locks(os.path.join(sub, "requirements")), [])
+
     def test_the_remote_url_is_empty_when_git_cannot_say(self):
         with mock.patch.object(R.git, "_git", return_value=None):
             self.assertEqual(R._git_remote_url("."), "")

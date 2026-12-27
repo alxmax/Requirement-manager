@@ -2743,6 +2743,16 @@ class PlanCadence(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: R
         # `rev-parse --abbrev-ref HEAD` answers the literal "HEAD" when detached, which
         # is not a branch: absent beats a name that names nothing.
         with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(R.git._git_branch(d))             # not a repository
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                               cwd=d, check=True, capture_output=True)
+            git("init", "-q")
+            git("checkout", "-q", "-b", "side")
+            self.assertEqual("side", R.git._git_branch(d))      # before the first commit
+            git("commit", "-q", "--allow-empty", "-m", "x")
+            self.assertEqual("side", R.git._git_branch(d))
+            git("checkout", "-q", "--detach")
             self.assertIsNone(R.git._git_branch(d))
 
     def test_a_plan_covering_no_dates_still_gets_a_calendar(self):  # verifies: REQ-PLANHORIZON-1010#CASE-2  # verifies: REQ-PLANCADENCE-1000#CASE-5

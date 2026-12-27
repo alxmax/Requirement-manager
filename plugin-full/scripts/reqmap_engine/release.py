@@ -14,7 +14,7 @@ import json
 import os
 
 from .gate import run_gate_rules
-from .git import _git
+from .git import _git, _git_remote_url
 from .history import (
     changelog_style, entry_body, parse_changelog, release_heading
 )
@@ -415,9 +415,7 @@ def release_workflow(code_root, reqs_dir):
 
 def _uses_github(code_root):
     return (os.path.isdir(os.path.join(code_root, ".github"))
-            or "github.com" in (_git(
-                ["-C", code_root, "config", "--get",
-                 "remote.origin.url"], timeout=3) or ""))
+            or "github.com" in _git_remote_url(code_root))
 
 
 def seed_release_files(code_root, reqs_dir):
