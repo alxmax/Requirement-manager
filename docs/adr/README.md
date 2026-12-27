@@ -123,8 +123,8 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0110](0110-the-engine-is-published-to-pypi.md) | The engine is published to PyPI as `requirement-manager` | Accepted |
 | [0111](0111-the-map-may-stay-out-of-git.md) | The map may stay out of git, and the member lock names its engine | Accepted |
 | [0112](0112-a-milestone-that-is-not-ready-is-not-released.md) | A milestone that is not ready is not the next release | Accepted |
-| [0113](0113-the-page-writes-what-a-person-answers.md) | The page writes what a person answers | Proposed |
-| [0114](0114-a-question-has-to-earn-its-place.md) | A question has to earn its place | Proposed |
+| [0113](0113-the-page-writes-what-a-person-answers.md) | The page writes what a person answers | Accepted |
+| [0114](0114-a-question-has-to-earn-its-place.md) | A question has to earn its place | Accepted |
 | [0115](0115-the-line-ceiling-moves-to-22500.md) | The line ceiling moves to 22,500 | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,

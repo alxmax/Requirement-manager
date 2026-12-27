@@ -75,8 +75,20 @@ export const NEXT_RO = {
     "De făcut",
   "I agree, confirm it":
     "Sunt de acord, o confirm",
-  "It cannot be confirmed yet. The gate would refuse it:":
-    "Încă nu se poate confirma. Gate-ul ar respinge-o:",
+  "It cannot be confirmed yet:":
+    "Încă nu se poate confirma:",
+  "It has no rule yet.":
+    "Nu are încă nicio regulă.",
+  "It has no case yet.":
+    "Nu are încă niciun caz.",
+  "One question about it is still open.":
+    "O întrebare despre ea e încă fără răspuns.",
+  "{n} questions about it are still open.":
+    "{n} întrebări despre ea sunt încă fără răspuns.",
+  "The answer can change its rules, so answer first if you can.":
+    "Răspunsul îi poate schimba regulile, așa că răspunde întâi, dacă poți.",
+  "Answer":
+    "Răspunde",
   "I will do it":
     "Mă ocup eu",
   "See the code and tests":
@@ -442,8 +454,20 @@ export const NEXT_DE = {
     "Tun",
   "I agree, confirm it":
     "Einverstanden, bestätigen",
-  "It cannot be confirmed yet. The gate would refuse it:":
-    "Noch nicht bestätigbar. Das Gate würde es ablehnen:",
+  "It cannot be confirmed yet:":
+    "Noch nicht bestätigbar:",
+  "It has no rule yet.":
+    "Sie hat noch keine Regel.",
+  "It has no case yet.":
+    "Sie hat noch keinen Fall.",
+  "One question about it is still open.":
+    "Eine Frage dazu ist noch offen.",
+  "{n} questions about it are still open.":
+    "{n} Fragen dazu sind noch offen.",
+  "The answer can change its rules, so answer first if you can.":
+    "Die Antwort kann ihre Regeln ändern, also am besten zuerst antworten.",
+  "Answer":
+    "Antworten",
   "I will do it":
     "Ich kümmere mich",
   "See the code and tests":

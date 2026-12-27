@@ -1,13 +1,13 @@
 {
   "_schema": 2,
-  "engine_version": "2026-12-27.12",
+  "engine_version": "2026-12-27.13",
   "members": {
     "ARCH-ACVERIFY-019": {
       "plugin-full/scripts/reqmap_engine/rules.py#_case_coverage_rule": "f988d93b3a15cb74600528272a0668ad332c49b71daad1096fb714bb4ed0f8ff"
     },
     "ARCH-CHECK-006": {
       "plugin-full/hooks/pre-commit": "a1c0bb742f11d3a377f3e4f261509f60f4517cd2617b23fa02364cb61cab4020",
-      "plugin-full/scripts/reqmap_engine/__init__.py": "3235fb41e333b742bf1aac05828705d9107d3a93b9f682855214bc3635210ec0",
+      "plugin-full/scripts/reqmap_engine/__init__.py": "825d9217def8c17d60f239ab84b97a3865a828bbff6bfb02e5dc10e1b4a2df11",
       "plugin-full/scripts/reqmap_engine/gate.py#GateMode": "869959219fa60aaf121e26917cbd7ca59dd300d1c3b487337ea333755da00aae",
       "plugin-full/scripts/reqmap_engine/locks.py#_ver_key": "1745e23093550073e8bdbd40a822ad8b9214051794bb0a5ad8b4204644fba3a3",
       "plugin-full/scripts/reqmap_engine/locks.py#warn_if_stale": "fb64eb42f3ebc46457a9eccdcf398e996ef5c288f7188b06a994632304bb9d3f",
@@ -87,7 +87,7 @@
       "plugin-full/skills/requirement-quality-review/SKILL.universal.md": "cccb42ac13eaf897cf1761febf8384e71cb4b72cdacc8654b0609bd439db70d1"
     },
     "ARCH-REVIEWUI-082": {
-      "app/src/next/next.css": "ff11dcba4bc41f9e2be7114ead7bc223d1f40639e7c66ec79028abad3d4bfc50"
+      "app/src/next/next.css": "40da6e2d2023021c0cb696625603f4ee51f4e949c4973d21c950032a275923a0"
     },
     "ARCH-RULES-059": {
       "plugin-full/scripts/reqmap_engine/model.py#Rule": "3c911b1e97ad572738a99a386a135deb1174d1a5a2b945170745d83f0d2fd07f"
@@ -609,9 +609,6 @@
     "REQ-REVIEWUI-1203": {
       "plugin-full/scripts/reqmap_engine/evidence.py#engine_place": "1eac576d9270b03374f5efee5339709f9652e87a5fa476967b2c925d3fea2b24"
     },
-    "REQ-REVIEWUI-1204": {
-      "plugin-full/scripts/reqmap_engine/evidence.py#gate_stops": "6cadcdfb7462e2148dcb4f3a79ea91c9550d26144ea9f270923756e935d3a07f"
-    },
     "REQ-REVISION-1157": {
       "plugin-full/scripts/reqmap_engine/revisions.py#_commits": "dd7e1eb682b4137b5dd46cc38730f2b6699808f613b1615e16ec34832461f2b8",
       "plugin-full/scripts/reqmap_engine/revisions.py#_file_trail": "b93f3008871e7b4e2933909115c38dbe8997ac61a409ecd98151f78060edde33",
@@ -670,7 +667,7 @@
       "plugin-full/scripts/reqmap_engine/similar.py#_test_suite_pairs": "d126a0b2084b3d99d483cd4110d3c08bc3803485662749d304f0cdab69828cbd"
     },
     "REQ-SURFACE-1095": {
-      "pyproject.toml": "3e898d0c6b6a759c0d73085105cdff773c98543be38596278c4f16559be81dc4",
+      "pyproject.toml": "ce57f2389267fd5218990e6b55069401ea23ad8d67e8c68e5d2d0f0885d35f82",
       "setup.py": "24df080e226ef903e995d08c942a40f03f5e6c3e37dd8f9a71eb99060aca039e"
     },
     "REQ-TESTGAPS-1088": {

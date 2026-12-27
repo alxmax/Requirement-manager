@@ -82,6 +82,14 @@ export async function confirmChecks() {
     && files["A.md"] === before["A.md"]
     && renderToString(<Stops id="X-1" />).includes("cannot be confirmed yet")
     && renderToString(<Stops id="X-2" />) === "");
+  // tested-by: REQ-REVIEWUI-1206
+  // verifies: REQ-REVIEWUI-1206#CASE-2
+  adoptMapExport({ evidence: { "X-1": { ...stopped["X-1"],
+    stops: ["'## Cases' section present but has no criteria"] } } });
+  const empty = await confirmAll(["X-1"]), card = renderToString(<Stops id="X-1" />);
+  test("confirm: an empty draft is not written, and the page says so without markdown",
+    !empty.written.length && empty.refused[0].why === "It has no case yet."
+    && files["A.md"] === before["A.md"] && card.includes("It has no case yet.") && !card.includes("##"));
   // verifies: REQ-REVIEWUI-1198#CASE-1
   const asked = "- Who pays?\n  a) the buyer\n  b) the shop";
   const lines = asked.split("\n");

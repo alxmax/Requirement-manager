@@ -1,6 +1,6 @@
 {
-  "engine_version": "2026-12-27.12",
-  "repo": "alxmax/Requirement-manager",
+  "engine_version": "2026-12-27.13",
+  "repo": "alxmax/requirement-manager",
   "nodes": [
     {
       "id": "ARCH-ACVERIFY-019",
@@ -8859,7 +8859,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:186"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:187"
         },
         {
           "role": "implements",
@@ -8913,7 +8913,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:168"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:183"
         },
         {
           "role": "implements",
@@ -20086,7 +20086,9 @@
         "REQ-REVIEWUI-1197",
         "REQ-REVIEWUI-1198",
         "REQ-REVIEWUI-1203",
-        "REQ-REVIEWUI-1204"
+        "REQ-REVIEWUI-1204",
+        "REQ-REVIEWUI-1206",
+        "REQ-REVIEWUI-1207"
       ],
       "members": [
         {
@@ -20740,7 +20742,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "app/src/next/confirmFile.js:258"
+          "loc": "app/src/next/confirmFile.js:265"
         }
       ],
       "test_exempt": null,
@@ -20813,11 +20815,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:197"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:212"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:227"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:228"
         },
         {
           "role": "implements",
@@ -20875,11 +20877,11 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/next/confirmFile.js:37"
+          "loc": "app/src/next/confirmFile.js:43"
         },
         {
           "role": "implements",
-          "loc": "app/src/next/text.jsx:27"
+          "loc": "app/src/next/text.jsx:28"
         },
         {
           "role": "tested-by",
@@ -20887,7 +20889,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:157"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:172"
         },
         {
           "role": "implements",
@@ -20901,6 +20903,133 @@
       "clauses": 3,
       "covered": 3,
       "clarify": []
+    },
+    {
+      "id": "REQ-REVIEWUI-1206",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "An empty draft cannot be confirmed",
+      "intent": "A yes to nothing is worth nothing. `init` leaves drafts with empty sections, and the gate only warns about one, so the page is where the empty yes is stopped.",
+      "contract": [
+        "A draft whose Description has no clause, or whose Cases hold no case, has a reason not to be confirmed. So has one that still holds the scaffold's unwritten lines.",
+        "The page treats that reason as it treats the gate's: it lists it, turns the confirm button off and writes nothing.",
+        "The page says it in plain words: that there is no rule yet, or no case yet.",
+        "`lint_exempt: [empty-section]` takes the reason away. The gate itself still only warns."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - nothing written\n  Given  a draft with code and with both sections empty\n  When   the reasons are worked out\n  Then   there is one for the rules and one for the cases, and with `lint_exempt` there is none\n\nCASE-2 - in plain words\n  Given  a page that holds the engine's reason for an empty Cases section\n  When   the draft is shown\n  Then   it says that it has no case yet, and names no section",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/confirm.jsx:85"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/confirmFile.js:44"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:157"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:183"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 4 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-REVIEWUI-1207",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "An open question is shown before the yes",
+      "intent": "The questions have a list of their own, so a reader could confirm a rule without learning that somebody asked about that very rule.",
+      "contract": [
+        "A draft that waits for a yes shows its open questions next to the confirm button, both in the inbox and on the requirement's own page. Choosing one opens it to be answered.",
+        "An open question does not turn the button off.",
+        "A question answered during the visit is no longer shown there."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 - a draft with an open question\n  Given  a draft with one open question\n  When   its inbox card and its own page are shown\n  Then   both show the question, and the confirm button works\n\nCASE-2 - a draft with none\n  Given  a draft with no open question, or with one answered in this visit\n  When   it is shown\n  Then   nothing is said about questions",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/review.jsx:176"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/text.jsx:45"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 2,
+      "covered": 2,
+      "clarify": [
+        {
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 3 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
     },
     {
       "id": "ARCH-ROADMAP-038",
@@ -32214,6 +32343,14 @@
       "ARCH-REVIEWUI-082"
     ],
     [
+      "REQ-REVIEWUI-1206",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
+      "REQ-REVIEWUI-1207",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
       "ARCH-ROADMAP-038",
       "SYS-REPORT-105"
     ],
@@ -34777,7 +34914,7 @@
     },
     {
       "month": "2026-12",
-      "count": 41,
+      "count": 42,
       "first": "2026-12-03",
       "last": "2026-12-27",
       "versions": [
@@ -34821,11 +34958,20 @@
         "v9.3.1",
         "v9.4.0",
         "v9.4.1",
-        "v9.4.2"
+        "v9.4.2",
+        "v9.4.3"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.4.3",
+          "date": "2026-12-27",
+          "headline": "A yes on the review page says something: an empty draft cannot get one, and an open question is shown before it",
+          "body": "**A yes on the review page says something: an empty draft cannot get one, and an open question is shown before it.**\n\n- **An empty draft cannot be confirmed on the page.** `init` leaves drafts with empty sections, and the page took a yes to them; `gate` only warned. The page now says that there is no rule yet, or no case yet, and the confirm button is off. `gate` is unchanged (REQ-REVIEWUI-1206).\n- **A draft's open questions stand beside the confirm button.** They were only in the Questions list, so a rule could be confirmed without learning that somebody had asked about it. One click opens the question. The button still works (REQ-REVIEWUI-1207).\n- The page says \"It cannot be confirmed yet\" without naming the gate, since not every reason is the gate's.\n- ADR-0113 and ADR-0114 are accepted.\n- Engine `2026-12-27.13`.",
+          "first_commit": "2026-12-27",
+          "last_commit": "2026-12-27"
+        },
         {
           "version": "v9.4.2",
           "date": "2026-12-27",
@@ -35455,9 +35601,9 @@
         "pillar": "encapsulation",
         "kind": "long-parameter-list",
         "file": "app/src/next/Inbox.jsx",
-        "line": 132,
+        "line": 133,
         "name": "Inbox",
-        "detail": "`Inbox` takes 13 parameters (over 7)"
+        "detail": "`Inbox` takes 15 parameters (over 7)"
       },
       {
         "pillar": "encapsulation",
@@ -35481,7 +35627,7 @@
         "file": "app/src/next/NextApp.jsx",
         "line": 139,
         "name": "NextApp",
-        "detail": "`NextApp` is 163 lines (over 80)"
+        "detail": "`NextApp` is 169 lines (over 80)"
       },
       {
         "pillar": "encapsulation",
@@ -35489,21 +35635,21 @@
         "file": "app/src/next/ReqPage.jsx",
         "line": 201,
         "name": "ReqPage",
-        "detail": "`ReqPage` takes 8 parameters (over 7)"
+        "detail": "`ReqPage` takes 10 parameters (over 7)"
       },
       {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/confirmFile.js",
-        "line": 48,
+        "line": 55,
         "name": "confirmFile.js",
-        "detail": "1 line(s) wider than 120 columns, first at line 48"
+        "detail": "1 line(s) wider than 120 columns, first at line 55"
       },
       {
         "pillar": "abstraction",
         "kind": "long-function",
         "file": "app/src/next/confirmFile.js",
-        "line": 53,
+        "line": 60,
         "name": "unfenced",
         "detail": "`unfenced` is 232 lines (over 80)"
       },
@@ -35521,23 +35667,23 @@
         "file": "app/src/next/strings.js",
         "line": 1,
         "name": "strings.js",
-        "detail": "752 lines (over 750)"
+        "detail": "776 lines (over 750)"
       },
       {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/strings.js",
-        "line": 298,
+        "line": 310,
         "name": "strings.js",
-        "detail": "11 line(s) wider than 120 columns, first at line 298"
+        "detail": "11 line(s) wider than 120 columns, first at line 310"
       },
       {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/text.jsx",
-        "line": 21,
+        "line": 22,
         "name": "text.jsx",
-        "detail": "1 line(s) wider than 120 columns, first at line 21"
+        "detail": "1 line(s) wider than 120 columns, first at line 22"
       },
       {
         "pillar": "abstraction",
@@ -35614,28 +35760,44 @@
     }
   },
   "health": {
-    "score": 100,
-    "total": 435,
-    "scored": 396,
+    "score": 99,
+    "total": 437,
+    "scored": 398,
     "healthy": 395,
     "exempt": 4,
     "deprecated": 39,
     "confirmed": 396,
-    "implemented": 387,
-    "tested": 386,
-    "drafts": 0,
+    "implemented": 389,
+    "tested": 388,
+    "drafts": 2,
     "orphans": 0,
     "untested": 2,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
+    "reviewed_score": 100,
+    "reviewed_total": 396,
     "unhealthy": [
       {
         "id": "REQ-REVIEWUI-1198",
         "status": "confirmed",
         "why": [
           "not tested"
+        ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1206",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-REVIEWUI-1207",
+        "status": "draft",
+        "why": [
+          "not confirmed"
         ]
       }
     ],

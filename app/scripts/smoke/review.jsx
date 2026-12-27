@@ -172,6 +172,24 @@ adopt([edited], { revisions: { "PAY-1": history({ rev: 1, date: "2026-12-01", co
     && (page.match(/type="radio"/g) || []).length === 2 && page.includes("<textarea")
     && page.includes(">Send<") && !show({ view: "open" }).includes("Who pays"));
 }
+{
+  // tested-by: REQ-REVIEWUI-1207
+  // verifies: REQ-REVIEWUI-1207#CASE-1
+  const said = "One question about it is still open.", ev = { evidence: { "PAY-2": { file: "a.md", hash: "h" } } };
+  const agree = (html) => /<button[^>]*>I agree, confirm it</.exec(html)[0];
+  adopt([node("PAY-2", { status: "draft", verify: ["Why 30?"] })], ev);
+  const pages = () => [show({ view: "unconfirmed" }), show({ view: "req", id: "PAY-2" })];
+  test("questions: a draft's open question stands beside its yes, which still works",
+    pages().every((html) => html.includes(said) && html.includes("Why 30?") && !agree(html).includes("disabled")));
+  // verifies: REQ-REVIEWUI-1207#CASE-2
+  const kept = globalThis.window, key = inboxItems().find((i) => i.q).key;
+  globalThis.window = { localStorage: { getItem: () => JSON.stringify([key]), setItem() {} } };
+  const answered = pages();
+  globalThis.window = kept;
+  adopt([node("PAY-2", { status: "draft" })], ev);
+  test("questions: an answered question, or none, leaves nothing to say",
+    [...answered, ...pages()].every((html) => agree(html) && !html.includes(said)));
+}
 adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });
 {
   // verifies: REQ-REVIEWUI-1186#CASE-1

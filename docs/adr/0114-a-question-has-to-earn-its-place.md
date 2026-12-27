@@ -1,7 +1,7 @@
 # ADR-0114 — A question has to earn its place
 
-- **Status:** Proposed
-- **Decided:** 2026-12-26 (prototype branch, awaiting the maintainer)
+- **Status:** Accepted.
+- **Decided:** 2026-12-27, by the maintainer's decision.
 - **Evidence:** the 26 open questions of one consumer repository, sorted by one reader: 7 state a
   fact and ask nothing, 5 ask how to split a requirement over a size limit, 5 ask which behaviour
   proves a clause that has no test, 5 are answered by a test, the code or the text, and 4 need the
