@@ -13,7 +13,7 @@ import re
 
 from . import config as cfg
 from .candidates import _tested_stem
-from .orphans import git_ignored
+from .orphans import git_ignored, is_git_ignored
 from .scan import _walk_code
 from .sections import binding_hash, CONTRACT_LABELS, _from_any
 from .tags import PROSE_EXTS, _is_test_path
@@ -34,7 +34,8 @@ def _code_files(code_root, reqs_dir):  # implements: REQ-MAP-1144
     ignored = git_ignored(code_root)
     return [(fp, rel, _is_test_path(rel, fp))
             for fp, rel in _walk_code(code_root, reqs_dir)
-            if not rel.lower().endswith(PROSE_EXTS) and not rel.startswith(ignored)]
+            if not rel.lower().endswith(PROSE_EXTS)
+            and not is_git_ignored(rel, ignored)]
 
 
 def _memberlock(reqs_dir):

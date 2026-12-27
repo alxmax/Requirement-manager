@@ -5829,7 +5829,7 @@ class OneUntaggedList(unittest.TestCase):  # tested-by: REQ-UNTAGGEDSET-1007 @un
         for fp, rel in R.scan._walk_code(d, reqs):
             n = os.path.normcase(os.path.abspath(fp))
             if (n.startswith(reqs_abs + os.sep) or R.orphans.untaggable_by_design(rel)
-                    or rel.startswith(R.orphans.git_ignored(d))):
+                    or R.orphans.is_git_ignored(rel, R.orphans.git_ignored(d))):
                 continue
             if n not in tagged:
                 out.append(rel)
@@ -5881,6 +5881,18 @@ class OneUntaggedList(unittest.TestCase):  # tested-by: REQ-UNTAGGEDSET-1007 @un
         self.assertEqual(R.orphans._scan_untagged(d, reqs), [])
         ws = R.Workspace(R.load_requirements(reqs), R.scan_members(d, reqs), reqs, d)
         buf = io.StringIO()
+    def test_an_ignored_file_hides_only_itself(self):  # verifies: REQ-UNTAGGEDSET-1007#CASE-2
+        ignored = ("app.c", "out/")
+        for rel, want in (("app.c", True), ("app.cpp", False), ("out/x.c", True),
+                          ("outer.c", False)):
+            self.assertEqual(want, R.orphans.is_git_ignored(rel, ignored), rel)
+        d, reqs = self._repo()
+        _write(os.path.join(d, "loose.pyx.py"), "x = 1\n")
+        _write(os.path.join(d, ".gitignore"), "/loose.py\n")
+        subprocess.run(["git", "init", "-q", d], check=True, timeout=60)
+        self.assertEqual(["loose.pyx.py"], [r for r in R.orphans._scan_untagged(d, reqs)
+                                            if r.endswith(".py")])
+
         with redirect_stdout(buf):
             R.cmd_coverage(ws, as_json=True)
         rows = json.loads(buf.getvalue())["rows"]

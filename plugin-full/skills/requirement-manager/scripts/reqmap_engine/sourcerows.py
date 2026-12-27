@@ -28,6 +28,13 @@ def validate(entry):
     if st is not None and not (isinstance(st, dict) and isinstance(st.get("field"), str)
                                and isinstance(st.get("values"), list)):
         return None, "fields.structural must be {field, values}"
+    if not all(isinstance(v, str) for k, v in fields.items() if k != "structural"):
+        return None, "fields must map each key to one column or key"
+    sep = entry.get("list_separator", ",")
+    if not (isinstance(sep, str) and sep):
+        return None, "list_separator must be a non-empty string"
+    if not isinstance(entry.get("items", ""), str):
+        return None, "items must be a string"
     delim = entry.get("delimiter", ",")
     if not (isinstance(delim, str) and len(delim) == 1):
         return None, "delimiter must be one character"
@@ -93,7 +100,7 @@ def blocks(text, src, path, problem):
             problem("{!r} row {} has no id in {!r}".format(path, n, fields["id"]))
             continue
         status = str(_cell(row, "status", fields)).strip().lower()
-        is_struct = bool(st) and str(row.get(st["field"], "")).strip() in st["values"]
+        is_struct = bool(st) and str(row.get(st["field"], "")).strip() in map(str, st["values"])
         structural += is_struct
         meta = {"id": rid, "status": status if status in _STATUSES else src["status"],
                 "layer": "aggregate" if is_struct else "feature",

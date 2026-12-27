@@ -22,7 +22,9 @@
 - `_capmap.json` may start with a byte order mark, and one that is not UTF-8 reads as absent. `*_test`, `*_tests` and `*_unittest` mark a test with every C/C++ extension.
 - A generated Python file too deep to parse no longer ends `gate`, `sync` and `init` in a traceback. One with a byte order mark is read by `init` and `ask --design`.
 - **An open question that starts with "None of" or "Nonexistent" is listed and counted.** It was taken for the `None — ...` placeholder. A `_findings_triage.json` in another encoding no longer stops `sync`.
-- Engine `2026-12-27.4`.
+- An ignored `parser.c` no longer hides `parser.cpp` from the untagged list and the coverage ratio.
+- Requirement sources: an HTML table row over several lines is one requirement, a commented-out one is not read, `**/*Test.cpp` also finds a file at the top, a source is never listed as untagged, and a wrong field map is reported instead of raising.
+- Engine `2026-12-27.5`.
 
 ## plugin `v9.4.0` — 2026-12-27
 

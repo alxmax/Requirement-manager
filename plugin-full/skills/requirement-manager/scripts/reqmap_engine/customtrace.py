@@ -113,6 +113,8 @@ def custom_tags(fp, text, rel=None):
     out = []
     for rx, role in _forms():
         for m in rx.finditer(text):
+            if not m.group(1):
+                continue
             if role == "auto":
                 from .tags import _is_test_path
                 role_here = ("tested-by" if _is_test_path(rel or fp, fp)
@@ -134,21 +136,25 @@ def matches_test_glob(path):
     any directory, so an absolute and a relative path answer the same."""
     posix = path.replace(os.sep, "/")
     return any(fnmatch.fnmatch(posix, pat) or fnmatch.fnmatch(posix, "*/" + pat)
-               for pat in cfg.TEST_FILE_PATTERNS)
+               for given in cfg.TEST_FILE_PATTERNS
+               for pat in (given, given.replace("**/", "")))
 
 
 # ---------- requirements kept as text ---------------------------------------
 
+_SOURCE_FILES = set()   # every file `load_sources` read
+
+
 def is_source_path(rel):
     # implements: REQ-CUSTOMTRACE-1113
     """True when `rel` is a file one of the requirement sources reads."""
-    posix = rel.replace(os.sep, "/")
-    return any(fnmatch.fnmatch(posix, src["glob"]) for src in cfg.REQUIREMENT_SOURCES)
+    return os.path.realpath(rel) in _SOURCE_FILES
 
 
 _BLOCK_TAGS = re.compile(r"(?i)<\s*(br|/p|/div|/li|/tr|/h[1-6]|/table|/ul|/ol)\b[^>]*>")
 _CELL_TAGS = re.compile(r"(?i)<\s*/(td|th)\s*>")
-_DROP = re.compile(r"(?is)<(script|style)\b.*?</\1\s*>")
+_DROP = re.compile(r"(?is)<!--.*?-->|<(script|style)\b.*?</\1\s*>")
+_ROW = re.compile(r"(?is)\s*<tr\b.*?</tr\s*>")
 _ANY_TAG = re.compile(r"(?s)<[^>]+>")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
@@ -158,6 +164,7 @@ def html_to_text(text):
     """HTML as lines of text: a block ends a line, a table cell is a space, so
     a table row reads as one line."""
     text = _DROP.sub("", text)
+    text = _ROW.sub(lambda m: "\n" + " ".join(_ANY_TAG.sub(" ", m.group()).split()) + "\n", text)
     text = _BLOCK_TAGS.sub("\n", text)
     text = _CELL_TAGS.sub(" ", text)
     return html.unescape(_ANY_TAG.sub("", text))
@@ -181,7 +188,7 @@ def split_text(text, start):
     out = []
     for line in text.splitlines():
         m = rx.match(line)
-        if m:
+        if m and m.group(1):
             out.append([m.group(1), line[m.end():]])
         elif out:
             out[-1][1] += "\n" + line
@@ -251,6 +258,7 @@ def load_sources(reqs, code_root):
             reqs.problem("REQUIREMENT_SOURCES[{}] matches no file: {}{}".format(
                 i, src["glob"], hint))
             continue
+        _SOURCE_FILES.update(map(os.path.realpath, paths))
         for path in paths:
             try:
                 blocks = _source_blocks(path, src, reqs.problem)

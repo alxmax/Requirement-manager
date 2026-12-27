@@ -115,9 +115,9 @@ def _custom_tag(text):  # implements: REQ-CUSTOMTRACE-1110
     return has_custom_tag(text)
 
 
-def _requirement_source(rel):  # implements: REQ-CUSTOMTRACE-1113
+def _requirement_source(fp):  # implements: REQ-CUSTOMTRACE-1113
     from .customtrace import is_source_path
-    return is_source_path(rel)
+    return is_source_path(fp)
 
 
 def untagged_doc_bundles(code_root, members, reqs_dir=None):
@@ -187,6 +187,12 @@ def git_ignored(code_root):  # implements: REQ-UNTAGGEDSET-1007
         cwd=code_root, timeout=30) or "").split("\0") if p)
 
 
+def is_git_ignored(rel, ignored):  # implements: REQ-UNTAGGEDSET-1007
+    """A listed directory hides what is under it; a listed file only itself."""
+    return any(rel == p or (p.endswith("/") and rel.startswith(p))
+               for p in ignored)
+
+
 def _scan_untagged(code_root, reqs_dir=None):
     # implements: ARCH-NEXT-013  # implements: ARCH-COVERAGE-029
     # implements: REQ-NEXT-886  # implements: REQ-COVERAGE-836
@@ -198,9 +204,9 @@ def _scan_untagged(code_root, reqs_dir=None):
     ignored = git_ignored(code_root)
     untagged = []
     for fp, rel in _walk_code(code_root, reqs_dir):
-        if untaggable_by_design(rel) or rel.startswith(ignored):
+        if untaggable_by_design(rel) or is_git_ignored(rel, ignored):
             continue
-        if cfg.REQUIREMENT_SOURCES and _requirement_source(rel):
+        if cfg.REQUIREMENT_SOURCES and _requirement_source(fp):
             continue   # a requirement is not untagged code (REQ-CUSTOMTRACE-1113)
         lines, _problem = read_source_lines(fp)   # decodes UTF-16 like scan_all
         tags = None if lines is None else _scan_file_tags(fp, lines, rel=rel)
