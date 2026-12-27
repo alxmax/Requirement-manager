@@ -162,6 +162,12 @@ class Rendering(unittest.TestCase):  # tested-by: ARCH-MAPDIAGRAMS-055  # tested
         src, dst = edge_line.strip().split(" --> ")
         self.assertNotEqual(src, dst, "collapsed distinct areas into a self-loop:\n" + out)
 
+    def test_ids_that_differ_by_one_mark_stay_two_nodes(self):
+        data = {"nodes": [self._node("SR-1.2"), self._node("SR-1-2")],
+                "edges": [["SR-1.2", "SR-1-2"]]}
+        src, dst = R._mermaid_system(data).splitlines()[-1].strip().split(" --> ")
+        self.assertNotEqual(src, dst)
+
     def test_risk_grouped_no_edges_flags_baseline(self):  # verifies: REQ-MAPDIAGRAMS-878#CASE-1
         data = {"nodes": [self._node("AI-X-001", status="baseline"),
                           self._node("AI-Y-002", status="baseline")],
