@@ -125,6 +125,23 @@ class ScanRegressions(_Dir):  # tested-by: REQ-SCAN-909, REQ-SCAN-1136 @unit
         os.chdir(self.at("requirements"))
         self.assertEqual({}, R.scan_members("..", "."))
 
+    def _tags(self, name, text):
+        _write(self.at(name), text)
+        return [[cap, line] for _role, cap, line in R._scan_file_tags(self.at(name))]
+
+    def test_only_a_bare_fence_closes_and_a_tab_opens_none(self):
+        # verifies: REQ-SCAN-992#CASE-4  # tested-by: REQ-SCAN-992 @unit
+        html = "<!-- %s -->\n"
+        one, two = html % tag("AB-CD-001")[2:], html % tag("AB-CD-002")[2:]
+        self.assertEqual([["AB-CD-002", 5]],
+                         self._tags("a.md", "```\n```python\n" + one + "```\n" + two))
+        self.assertEqual([["AB-CD-002", 3]], self._tags("b.md", "\t```\n\t" + one + two))
+
+    def test_a_tag_on_a_later_line_of_a_js_comment_counts(self):  # verifies: REQ-SCAN-992#CASE-6
+        text = "/* first\n   it's here, " + tag("AB-CD-001")[2:] + "\n */ const s = '"
+        self.assertEqual([["AB-CD-001", 2]],
+                         self._tags("a.js", text + tag("AB-CD-002")[2:] + "';\n"))
+
     def test_an_ignored_cli_covers_the_package_by_itself(self):  # verifies: REQ-SCAN-909#CASE-5
         # With the CLI on disk REQ-SCAN-1136 hides the package whatever this rule does.
         _write(self.at("scripts", "reqmap_engine", "a.py"), tag("AB-CD-001") + "\n")
@@ -452,6 +469,41 @@ class MapRegressions(_Dir):  # tested-by: REQ-ROADMAP-998, REQ-MAPDIAGRAMS-874 @
         self.assertEqual(["v2.x ideas"], signals["unversioned_headings"])
         self.assertEqual(["v2.16", "v2.16"],
                          [t["milestone"] for t in R._parse_todos_from_text(text)])
+
+    def test_a_tag_alone_makes_a_planned_version_stale(self):
+        # verifies: REQ-PLANSTALE-1013#CASE-5  # tested-by: REQ-PLANSTALE-1013 @integration
+        reqs = self.at("requirements")
+        _write(os.path.join(reqs, "_planning.json"),
+               '{"milestones": {"v1.2": {"due": "2026-01-01"}}}')
+        self.git("init", "-q")
+        self.git("commit", "-q", "--allow-empty", "-m", "x")
+        self.git("tag", "v1.2.0")
+        self.git("tag", "v9.0.0-rc1")                           # not a version, so no baseline
+        want = {"baseline": "v1.2.0", "source": "git tag", "milestones": ["v1.2"]}
+        out = io.StringIO()
+        with redirect_stdout(out):
+            R.cmd_health(R.Workspace.load(reqs, self.d), True)
+        self.assertEqual(want, json.loads(out.getvalue()).get("plan_shipped"))
+
+    def test_the_plan_s_advice_reaches_the_summary_sync_prints(self):
+        # verifies: REQ-UNPLANNED-1024#CASE-1  # verifies: REQ-PLANINPUT-1086#CASE-5
+        # tested-by: REQ-UNPLANNED-1024 @unit
+        reqs = self.at("requirements")
+        _write(os.path.join(reqs, "_planning.json"), '{"bars": [], "owner": "me"}')
+        _write(self.at("ROADMAP.md"), "## Now\n- [ ] ship it\n\n## Later\n- [x] done one\n")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            R.audittail._audit_summary({}, {}, reqs, self.d)
+        self.assertIn("1 Now/Next ROADMAP item(s) have no bar", out.getvalue())
+        self.assertIn("key 'owner' is read by nothing", out.getvalue())
+        self.assertNotIn("carry no `unpark:`", out.getvalue())      # a done item is not parked
+
+    def test_a_lane_is_free_when_the_plan_lists_none(self):
+        # verifies: REQ-PLANINPUT-1086#CASE-4  # tested-by: REQ-PLANINPUT-1086 @unit
+        from reqmap_engine import planschema
+        _write(self.at("_planning.json"),
+               '{"bars": [{"title": "a", "start": "2026-01-01", "lane": "Engine"}]}')
+        self.assertEqual([], planschema.plan_input_problems(self.d))
 
     def test_the_page_names_its_branch_and_another_branch_keeps_the_map_fresh(self):
         # verifies: REQ-PLANBRANCH-1011#CASE-2  # verifies: REQ-PLANBRANCH-1011#CASE-3

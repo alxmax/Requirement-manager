@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -328,7 +329,6 @@ class TraceBlock(unittest.TestCase):  # tested-by: REQ-MAP-1144 @unit
 
     def test_sync_writes_the_block_and_the_gate_never_builds_it(self):  # verifies: REQ-MAP-1144#CASE-6
         import json
-        from unittest import mock
         d = _repo(self)
         rd = os.path.join(d, "requirements")
         _write(os.path.join(rd, "R-1.md"), _spec("R-1", ["`gate` writes the lock."]))
@@ -555,6 +555,27 @@ class SpecValueComments(unittest.TestCase):  # tested-by: REQ-RULES-1143 @unit
             text = ("// was: const LIM = 90;\n/* LIM = 80;\n   LIM = 70; */\n"
                     "const u = 'http://x'; const LIM = 60; // LIM = 50\n")
             self.assertEqual(self._values(name, text), [60.0], name)
+
+    def test_every_kind_of_definition_is_read(self):  # verifies: REQ-RULES-1143#CASE-2
+        for text in ("#define LIM 0x3C\n", "const int LIM = 60;\n", "constexpr long LIM{60L};\n",
+                     "enum { A, LIM = 60 };\n"):
+            self.assertEqual(self._values("c.h", text), [60.0], text)
+
+    def test_only_a_live_requirement_s_own_code_is_compared(self):
+        # verifies: REQ-RULES-1143#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "own.h"), "#define LIM 60\n")
+            _write(os.path.join(d, "test_own.h"), "#define LIM 5\n")
+            members = {"CFG-001": [("implements", "own.h", 1), ("tested-by", "test_own.h", 1)]}
+
+            def found(clause, status="confirmed"):
+                req = R.Requirement(meta={"id": "CFG-001", "status": status}, path="x", block=0,
+                                    body="## Description\n- {}\n".format(clause))
+                ctx = mock.Mock(reqs={"CFG-001": req}, full_members=members, code_root=d)
+                return [msg for _rid, msg in R.specvalues._spec_value_rule(ctx)]
+            self.assertEqual([], found("`LIM` is 60."))         # not the test's own 5
+            self.assertIn("own.h:1 defines 60", found("`LIM` is 61.")[0])
+            self.assertEqual([], found("`LIM` is 61.", "deprecated"))
 
     def test_a_utf16_source_is_read_like_any_other(self):  # verifies: REQ-RULES-1143#CASE-1
         with tempfile.TemporaryDirectory() as d:
