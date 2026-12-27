@@ -84,6 +84,46 @@ class ScanRegressions(_Dir):  # tested-by: REQ-SCAN-909, REQ-SCAN-1136 @unit
             self.assertEqual({"AB-CD-001": [("implements", "a.py", 1)]},
                              R.scan_members(self.d, reqs, cache=True), entry)
 
+    def test_a_cached_file_is_reused_only_when_time_and_size_both_match(self):
+        # verifies: REQ-SCANCACHE-911#CASE-2  # tested-by: REQ-SCANCACHE-911 @unit
+        path, reqs = self.at("a.py"), self.at("requirements")
+        os.makedirs(reqs)
+
+        def scan(cap, when):
+            _write(path, tag(cap) + "\n")
+            os.utime(path, ns=(when, when))
+            return list(R.scan_members(self.d, reqs, cache=True))
+        self.assertEqual(["AB-CD-001"], scan("AB-CD-001", 10**18))
+        self.assertEqual(["AB-CD-002"], scan("AB-CD-002", 2 * 10**18))    # same size
+        self.assertEqual(["AB-CD-0003"], scan("AB-CD-0003", 2 * 10**18))  # same time
+
+    def test_a_cache_that_cannot_be_written_changes_nothing(self):
+        # tested-by: REQ-SCANCACHE-911 @unit
+        _write(self.at("a.py"), tag("AB-CD-001") + "\n")
+        reqs = self.at("requirements")
+        os.makedirs(os.path.join(reqs, "_scancache.json"))      # a directory of that name
+        self.assertEqual(R.scan_members(self.d, reqs), R.scan_members(self.d, reqs, cache=True))
+
+    def test_a_file_that_cannot_be_opened_is_skipped_by_the_whole_scan(self):
+        # verifies: REQ-SCAN-909#CASE-6  # verifies: ARCH-SCAN-002#CASE-5
+        _write(self.at("a.py"), tag("AB-CD-001") + "\n")
+        _write(self.at("b.py"), tag("AB-CD-002") + "\n")
+        real = open
+
+        def deny(path, *args, **kwargs):
+            if str(path).endswith("a.py"):
+                raise PermissionError(13, "denied")
+            return real(path, *args, **kwargs)
+        with mock.patch("builtins.open", deny):
+            members, _ac, _lv = R.scan_all(self.d)
+        self.assertEqual(["AB-CD-002"], list(members))
+
+    def test_an_ignored_cli_covers_the_package_by_itself(self):  # verifies: REQ-SCAN-909#CASE-5
+        # With the CLI on disk REQ-SCAN-1136 hides the package whatever this rule does.
+        _write(self.at("scripts", "reqmap_engine", "a.py"), tag("AB-CD-001") + "\n")
+        _write(self.at(".reqmapignore"), "scripts/reqmap.py\n")
+        self.assertEqual({}, R.scan_members(self.d))
+
     def test_a_bom_hides_neither_a_definition_nor_an_empty_test(self):
         # tested-by: REQ-MEMBERDRIFT-982 @unit
         from reqmap_engine import memberspans, vacuoustests
@@ -303,6 +343,65 @@ class ClarifyRegressions(unittest.TestCase):  # tested-by: REQ-CLARIFY-956, REQ-
         self.assertIn("check", ask("gracefully"))
 
 
+class RuleRegressions(_Dir):  # tested-by: REQ-RULES-947, REQ-ROADMAP-907, REQ-ROADMAP-998 @unit
+    def _corpus(self):
+        """One requirement per link-sync error, and one exempt from its own."""
+        reqs = self.at("requirements")
+        extra = {"AB-CD-001": "", "AB-CD-002": "depends_on: [AB-CD-404]\n",
+                 "AB-CD-003": "gate_exempt: [RM006]\n"}
+        for rid, line in extra.items():
+            _write(os.path.join(reqs, rid + ".md"), _spec(rid, ["`gate` runs."], extra=line))
+        bad = _spec("AB-CD-004", ["`gate` runs."])
+        _write(os.path.join(reqs, "AB-CD-004.md"), re.sub(r"layer: \w+", "layer: nope", bad))
+        _write(self.at("a.py"), tag("AB-CD-002") + "\n" + tag("AB-CD-004") + "\n"
+               + tag("AB-CD-405") + "\n")
+        return R.Workspace.load(reqs, self.d)
+
+    def test_health_counts_every_link_sync_error_the_gate_prints(self):
+        # verifies: REQ-RULES-947#CASE-4  # verifies: ARCH-RULES-059#CASE-2
+        ws = self._corpus()
+        errors, _warns = R.run_gate_rules(R.GateContext(ws))
+        self.assertEqual(["RM001", "RM002", "RM003", "RM006"],
+                         sorted(e["rule"] for e in errors))
+        self.assertEqual(sorted(map(str, errors)),
+                         sorted(R._link_sync_errors(ws.reqs, ws.members)))
+
+    def test_strict_spares_a_broken_test_link_of_a_draft(self):
+        # verifies: REQ-RULES-947#CASE-3
+        reqs = self.at("requirements")
+        for rid, status in (("AB-CD-001", "confirmed"), ("AB-CD-002", "draft")):
+            _write(os.path.join(reqs, rid + ".md"), re.sub(
+                r"status: \w+", "status: " + status, _spec(rid, ["`gate` runs."])))
+        _write(self.at("test_a.py"), "x = 1  # %s: AB-CD-001, AB-CD-002\n" % "tested-by")
+        ctx = R.GateContext(R.Workspace.load(reqs, self.d))
+        errors, warns = R.run_gate_rules(ctx, strict=True)
+        self.assertEqual((["AB-CD-001"], ["AB-CD-002"]), tuple(
+            [f["rid"] for f in found if f["rule"] == "RM012"] for found in (errors, warns)))
+
+    def test_no_roadmap_signal_moves_the_score_or_the_exit_code(self):
+        # verifies: REQ-ROADMAP-907#CASE-3  # verifies: REQ-ROADMAP-998#CASE-3
+        reqs = self.at("requirements")
+        _write(os.path.join(reqs, "AB-CD-001.md"),
+               _spec("AB-CD-001", ["`gate` runs."], extra="milestone: v2.13\n"))
+        _write(self.at("a.py"), tag("AB-CD-001") + "\n")
+
+        def run(command, **kwargs):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = command(R.Workspace.load(reqs, self.d), **kwargs)
+            return code, out.getvalue()
+        before, audit = run(R.cmd_health, as_json=True), run(R.cmd_audit)
+        _write(self.at("TODO.md"), "## v2.8\n- [ ] a\n\n## Deferred\n- [ ] b\n")
+        _write(self.at("ROADMAP.md"), "## Now\n- [ ] a | req: AB-CD-404\n\n## Later\n- [ ] b\n")
+        after, audited = run(R.cmd_health, as_json=True), run(R.cmd_audit)
+        old, new = json.loads(before[1]), json.loads(after[1])
+        self.assertEqual({"todo": "v2.8", "requirements": "v2.13"}, new["roadmap_behind"])
+        self.assertIn("score", old)
+        self.assertEqual((before[0], old["score"]), (after[0], new["score"]))
+        self.assertIn("points at nothing", audited[1])
+        self.assertEqual(audit[0], audited[0])
+
+
 class MapRegressions(_Dir):  # tested-by: REQ-ROADMAP-998, REQ-MAPDIAGRAMS-874 @unit
     def test_a_heading_that_hides_items_is_named(self):  # verifies: REQ-ROADMAP-998#CASE-2
         _write(self.at("ROADMAP.md"), "## Someday\n- [ ] one\n\n## Notes\ntext\n")
@@ -346,6 +445,32 @@ class MapRegressions(_Dir):  # tested-by: REQ-ROADMAP-998, REQ-MAPDIAGRAMS-874 @
         self.assertEqual(["v2.x ideas"], signals["unversioned_headings"])
         self.assertEqual(["v2.16", "v2.16"],
                          [t["milestone"] for t in R._parse_todos_from_text(text)])
+
+    def test_the_page_names_its_branch_and_another_branch_keeps_the_map_fresh(self):
+        # verifies: REQ-PLANBRANCH-1011#CASE-2  # verifies: REQ-PLANBRANCH-1011#CASE-3
+        # tested-by: REQ-PLANBRANCH-1011 @integration
+        reqs = self.at("requirements")
+        _write(os.path.join(reqs, "AB-CD-001.md"), _spec("AB-CD-001", ["`gate` runs."]))
+        _write(self.at("a.py"), tag("AB-CD-001") + "\n")
+
+        def page_branch():      # what `_map.html` embeds
+            data = R.Workspace.load(reqs, self.d).map_data(self.d)
+            return json.loads(R.mapjson._build_json_text(data, stamped=True)).get("branch")
+
+        def run_map(**kwargs):
+            with redirect_stdout(io.StringIO()):
+                return R.cmd_map(R.Workspace.load(reqs, self.d), self.d, **kwargs)
+        self.assertIsNone(page_branch())                        # no git at all
+        self.git("init", "-q")
+        self.git("checkout", "-q", "-b", "one")
+        self.git("commit", "-q", "--allow-empty", "-m", "x")
+        self.assertEqual("one", page_branch())
+        run_map()
+        self.git("checkout", "-q", "-b", "two")
+        self.assertEqual("two", page_branch())
+        self.assertEqual(0, run_map(check=True))
+        self.git("checkout", "-q", "--detach")
+        self.assertIsNone(page_branch())
 
     def test_the_markdown_map_carries_no_date(self):
         text = R.mapmd._build_md_text({"nodes": [], "edges": []})
