@@ -32,7 +32,9 @@ export function foldAccept(accept) {
   }
   const items = [];
   for (const b of blocks) {
-    const text = b.raw.join(" ").trim().replace(/<!--[\s\S]*?-->/g, "").trim();
+    let text = b.raw.join(" ").trim().replace(/<!--[\s\S]*?-->/g, "").trim();
+    // `CASE-1 — title` keeps one dash, not two
+    if (b.label && text.startsWith("—")) text = text.slice(1).trim();
     const item = b.label && text ? `${b.label} — ${text}` : (b.label || text);
     if (item) items.push(item);
   }

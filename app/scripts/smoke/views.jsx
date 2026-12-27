@@ -470,7 +470,7 @@ const foldChecks = [
   // verifies: REQ-VIEWER-942#CASE-4
   ["fold: a node with no acc gets one folded entry per criterion",
     JSON.stringify(folded.acc) === JSON.stringify(
-      ["CASE-1 — — first Given  a When   b Then   c",
+      ["CASE-1 — first Given  a When   b Then   c",
         "CASE-2 — Given  d  Then   e"])],
   ["fold: an acc the engine still emits (atomic form, older map) is kept as is",
     JSON.stringify(legacy.acc) === JSON.stringify(["AC-1 — kept"])],
