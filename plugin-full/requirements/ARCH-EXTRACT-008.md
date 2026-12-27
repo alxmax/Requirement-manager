@@ -27,6 +27,7 @@ Every bullet below is binding.
 - Extraction links each source file to the draft it produced by writing that file’s membership tag into it, reversibly, so a stub never ships with zero members. [[REQ-INITTAG-1008]]
 - `draft` asks at most one question per file, about the first line where the scan finds a marker, a suppression, a swallowed error, an unnamed number or unreachable code, and lists the other lines as notes. [[REQ-EXTRACT-1099]]
 - A C or C++ file gets the same parsed signals as Python, read inside each definition, and a file the reader cannot follow says so. [[REQ-EXTRACT-1142]]
+- A Python draft asks which value is meant when one dictionary repeats a key. [[REQ-EXTRACT-1165]]
 
 ## Cases
 CASE-1

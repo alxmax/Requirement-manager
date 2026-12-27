@@ -24,6 +24,7 @@ Every bullet below is binding.
 - `health` reports the count of scannable code files carrying no membership tag as a read-only `untagged` signal — present only when a code root is scanned, and never affecting the score or exit code. [[REQ-COVERAGE-836]] details the behaviour.
 - The untagged bucket and the per-directory coverage ratio exclude the same by-design-untaggable files, named in one list. [[REQ-UNTAGGEDSET-1007]]
 - The coverage ratio states which files it excluded. [[REQ-UNTAGGEDSET-1007]]
+- `gate --risk --untagged` counts the public Python functions and classes that a tagged file holds and no requirement names. [[REQ-COVERAGE-1173]]
 
 ## Cases
 CASE-1

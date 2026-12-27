@@ -27,6 +27,7 @@ Every bullet below is binding.
 - The map carries every question `clarify` asks of each requirement, so the viewer shows them without running the engine. [[REQ-CLARIFY-1100]]
 - `clarify` raises no question from a word found only inside another word, from a clause that hands its cases to another requirement, or from a clause quantified over "all", "every", "any"; it asks for a split only where `lint` warns over-scoped. [[REQ-CLARIFY-1102]]
 - The words `clarify`'s word rules read are a repository's to replace, so a corpus written in another language is not judged by English words. [[REQ-CLARIFY-1115]]
+- `clarify` asks what happens at the exact threshold when the cases only show a value on either side of it. [[REQ-CLARIFY-1164]]
 
 ## Cases
 CASE-1 — a requirement with nothing detectable says so

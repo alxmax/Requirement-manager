@@ -28,6 +28,8 @@ Every bullet below is binding.
 - Open questions have a list of their own, each with answers to choose from. [[REQ-REVIEWUI-1197]]
 - The page writes the reader's answer under the question it answers. [[REQ-REVIEWUI-1198]]
 - A command the page shows can be copied and run as it stands. [[REQ-REVIEWUI-1203]]
+- A draft with no rule, no case or an unwritten line cannot be confirmed on the page. [[REQ-REVIEWUI-1206]]
+- A draft shows its open questions next to the confirm button. [[REQ-REVIEWUI-1207]]
 
 ## Cases
 CASE-1 - it opens on the inbox

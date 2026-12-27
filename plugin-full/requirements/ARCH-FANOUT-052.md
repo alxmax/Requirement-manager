@@ -20,6 +20,7 @@ satisfies: [SYS-VMODEL-107]
 
 Every bullet below is binding.
 - The `fan-out` check counts, per requirement, how many requirements declare `satisfies:` it, and warns when a parent's child count leaves the useful band for its level (`system`: ceiling 10, `architecture`: ceiling 30, undeclared level: 5–20). [[REQ-FANOUT-852]]
+- A passing `sync` names the draft parents that are over the ceiling, which the `fan-out` check does not read. [[REQ-FANOUT-1214]]
 
 ## Cases
 CASE-1
@@ -154,7 +155,7 @@ CASE-7 — lint_exempt: [fan-out] suppresses the finding
 
 ---
 id: REQ-FANOUT-1214
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

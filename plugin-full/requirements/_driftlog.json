@@ -10,8 +10,8 @@
       "reason": "Lint rewording of confirmed clauses (no behaviour change); cases merged or renumbered on newly confirmed requirements"
     },
     "ARCH-AUDIT-065": {
-      "hash": "23fd3d396c67",
-      "reason": "ARCH-AUDIT-065 gains the obligation sentence for its new member REQ-RELEVEL-997 (relevel.py had shipped in v7.2.0 with no requirement, RM024); ARCH-SELFGATE-039's CASE-1/CASE-2 corrected from the three pre-v4.0.0 commands to the single gate CI actually runs"
+      "hash": "024306219f8c",
+      "reason": null
     },
     "ARCH-AUDITRUN-076": {
       "hash": "9b895310a4a7",
@@ -30,20 +30,20 @@
       "reason": "hook, release, cache-sync and docs fixes add clauses and cases"
     },
     "ARCH-CLARIFY-062": {
-      "hash": "21b462b80dad",
+      "hash": "2586393e9531",
       "reason": null
     },
     "ARCH-CMDREGISTRY-033": {
-      "hash": "9ba0da7b3484",
-      "reason": "REQ-CMDREGISTRY-1085 and ARCH-NEXT-013: two-tier help and the Next block (bare call still exits 2)"
+      "hash": "946935f4b008",
+      "reason": null
     },
     "ARCH-CONFIG-060": {
       "hash": "2815463426d3",
       "reason": "Findings from running the engine on its own repository"
     },
     "ARCH-COVERAGE-029": {
-      "hash": "25d7127a672c",
-      "reason": "readability: split stacked clauses, third cases, file-spread by directory"
+      "hash": "a4e686c96b59",
+      "reason": null
     },
     "ARCH-CUSTOMTRACE-077": {
       "hash": "f2c8a6faeb63",
@@ -66,8 +66,12 @@
       "reason": null
     },
     "ARCH-EXTRACT-008": {
-      "hash": "6ed9488e6ad3",
-      "reason": "ARCH-CANDIDATES-009, ARCH-EXTRACT-008 and ARCH-RULES-059 gain their C/C++ obligations (ADR-0090)"
+      "hash": "13c4c8f514a8",
+      "reason": null
+    },
+    "ARCH-FANOUT-052": {
+      "hash": "9d3cd14e878d",
+      "reason": null
     },
     "ARCH-GITRUN-067": {
       "hash": "d1ff7d6940c6",
@@ -82,8 +86,8 @@
       "reason": "ARCH-INIT-012 gains the obligation that links REQ-INIT-1161 (init --wipe --dry-run)"
     },
     "ARCH-LINT-014": {
-      "hash": "231ccfc2d76e",
-      "reason": "decision-question lint amends ARCH-LINTCHECKS-025, ARCH-LINT-014, REQ-LINT-864 (v8.13.0)"
+      "hash": "997589ceb1b2",
+      "reason": null
     },
     "ARCH-LINTCHECKS-025": {
       "hash": "325019483c55",
@@ -102,16 +106,16 @@
       "reason": null
     },
     "ARCH-MEMBERDRIFT-027": {
-      "hash": "81a6a2fddef1",
-      "reason": "ARCH-MEMBERDRIFT-027 gains its C/C++ obligation (ADR-0089)"
+      "hash": "85e9e4768beb",
+      "reason": null
     },
     "ARCH-NEW-004": {
       "hash": "f55421f03e9a",
       "reason": "ADR-0045: new deprecated; REQ-NEW-1032 added, init case names the file to write"
     },
     "ARCH-NEXT-013": {
-      "hash": "46119154a3ab",
-      "reason": "REQ-CMDREGISTRY-1085 and ARCH-NEXT-013: two-tier help and the Next block (bare call still exits 2)"
+      "hash": "881bbbb38337",
+      "reason": null
     },
     "ARCH-PARSE-001": {
       "hash": "3eca960dd4f3",
@@ -128,6 +132,10 @@
     "ARCH-RETIRE-064": {
       "hash": "8874ece4487c",
       "reason": "merge of main: ARCH-RETIRE-064 gains REQ-RETIRE-1130"
+    },
+    "ARCH-REVIEWUI-082": {
+      "hash": "81d213abd91c",
+      "reason": null
     },
     "ARCH-ROADMAP-038": {
       "hash": "5f685af4d233",
@@ -150,8 +158,8 @@
       "reason": "hook, release, cache-sync and docs fixes add clauses and cases"
     },
     "ARCH-SHOW-015": {
-      "hash": "d43624de40a5",
-      "reason": "ARCH-SHOW-015 gains the two --history obligations (REQ-REVISION-1157/1158, ADR-0098)"
+      "hash": "ba996b7e1039",
+      "reason": null
     },
     "ARCH-SIMILAR-016": {
       "hash": "906bc44a1966",
@@ -170,8 +178,8 @@
       "reason": "exemptions removed: cases moved to the children that own them, engine/viewer halves split, no code behaviour changed"
     },
     "ARCH-VIEWER-007": {
-      "hash": "d88b22a34595",
-      "reason": "On a phone every page fits the screen: one new obligation, REQ-VIEWER-1168"
+      "hash": "0e0c27e18056",
+      "reason": null
     },
     "ARCH-VLEVEL-037": {
       "hash": "808bb64c07a9",

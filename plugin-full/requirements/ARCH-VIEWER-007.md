@@ -46,6 +46,7 @@ Every bullet below is binding.
 - Selecting a version on the plan lists the open `TODO.md` items filed under it, each with its description folded beneath. [[REQ-VERSIONTODOS-1097]]
 - Every page that lists findings, and each requirement, prints as a PDF that looks like the page, on the paper theme whatever the screen's theme. [[REQ-VIEWER-1151]]
 - The Bugs tab and the Questions page export what they list as a spreadsheet, one row per bug or question, highest priority first. [[REQ-VIEWER-1152]]
+- Every page of the viewer is reachable from the keyboard and on a phone. [[REQ-VIEWER-1170]]
 
 ## Cases
 CASE-1

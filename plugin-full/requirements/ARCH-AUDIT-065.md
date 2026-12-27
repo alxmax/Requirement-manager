@@ -25,6 +25,7 @@ Every bullet below is binding.
 - The report says how the corpus sits on the V-model's left arm, and says so without failing. [[REQ-AUDIT-972]]
 - `sync` ends by naming what the audit would report, so the moment the corpus changes is the moment its problems surface. [[REQ-AUDIT-973]]
 - The same tail names the residue a half-done promotion or demotion along the level axis left behind. [[REQ-RELEVEL-997]]
+- The same tail names, on a line of its own, each parent that links to none of its children, and says what to write there. [[REQ-RELEVEL-1215]]
 
 ## Cases
 CASE-1
@@ -380,7 +381,7 @@ CASE-6 — a corpus with no level axis is silent
 
 ---
 id: REQ-RELEVEL-1215
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
