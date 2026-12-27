@@ -1720,6 +1720,12 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
         self.assertIn("1 with an exemption", out.splitlines()[0])
         _, clean = self._health({"REQ-B-002": self._green()}, members)
         self.assertNotIn("exemption", clean.splitlines()[0])
+        for corpus, named in ((reqs, 1), ({"REQ-B-002": self._green()}, 0)):
+            buf = io.StringIO()
+            with tempfile.TemporaryDirectory() as d, redirect_stdout(buf):
+                R.cmd_audit(R.Workspace(corpus, members, d, d))
+            row = next(ln for ln in buf.getvalue().splitlines() if "green on every axis" in ln)
+            self.assertEqual(named, row.count("1 with an exemption"))
 
     def test_all_draft_is_zero(self):  # verifies: ARCH-HEALTH-017#CASE-2
         reqs = {"REQ-A-001": {"meta": {"status": "draft"}, "body": "# T\n"}}

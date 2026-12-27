@@ -4,6 +4,7 @@ readability linter, `clarify`/`--decompose`, `retire` and the level retrofit.
 Part of the `test_reqmap` suite — run it through the aggregator (`python
 scripts/test_reqmap.py`), or on its own with `python -m unittest test_reqmap_author`."""
 import ast
+import contextlib
 import errno
 import io
 import json
@@ -751,6 +752,9 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
             for name in ("_map.html", "_map.md"):
                 self.assertTrue(os.path.isfile(os.path.join(reqs_dir, name)), name)
             self.assertTrue(os.path.isfile(R.lock_path(reqs_dir)))
+            rc, out, err = self._cli("gate", "--full", "--root", d, "--code", d)
+            self.assertEqual(0, rc, out + err)
+            self.assertIn("map is fresh", out)
 
     def test_drafts_and_summary_names_tracked_count_and_next_step(self):  # verifies: ARCH-INIT-012#CASE-5
         with tempfile.TemporaryDirectory() as d:
@@ -2974,6 +2978,20 @@ class CasesInit012(unittest.TestCase):  # tested-by: REQ-INIT-860  # tested-by: 
                 self.assertEqual(appended, b"requirements/_map.html" in after[len(before):])
                 self.assertEqual(not appended, after == before)
                 self.assertEqual(0 if appended else 1, out.count("UTF-16"))
+
+    def test_draft_then_lock_then_map(self):
+        ran = []
+        with tempfile.TemporaryDirectory() as d, contextlib.ExitStack() as stack:
+            _write(os.path.join(d, "app.py"), "x = 1\n")
+            for name in ("cmd_map", "cmd_check", "cmd_extract"):
+                real = getattr(R.init, name)
+
+                def spy(*a, _name=name, _real=real, **kw):
+                    ran.append(_name)
+                    return _real(*a, **kw)
+                stack.enter_context(mock.patch.object(R.init, name, spy))
+            self._init(d)
+        self.assertEqual(["cmd_extract", "cmd_check", "cmd_map"], ran)
 
     def test_lock_carries_hash_for_the_newly_drafted_requirement(self):  # verifies: REQ-INIT-861#CASE-1
         with tempfile.TemporaryDirectory() as d:
