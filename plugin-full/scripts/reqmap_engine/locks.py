@@ -174,6 +174,21 @@ def save_memberlock(reqs_dir, member_hashes):
         json.dump(payload, f, indent=2, sort_keys=True)
 
 
+def _read_sidecar(path, schema, field):  # implements: REQ-DRIFT-988
+    """The `field` object of a sidecar file, or {} when the file is absent,
+    corrupt, of another shape or written by a newer schema: fail open."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    found = data.get("_schema", 0) if isinstance(data, dict) else None
+    if not isinstance(found, int) or found > schema:
+        return {}
+    got = data.get(field)
+    return got if isinstance(got, dict) else {}
+
+
 DRIFTLOG_SCHEMA = 1
 
 
@@ -183,19 +198,8 @@ def _driftlog_path(reqs_dir):  # implements: REQ-DRIFT-988
 
 def load_driftlog(reqs_dir):  # implements: REQ-DRIFT-988
     """Return {rid: {"hash": ..., "reason": ...}} for every contract whose
-    drift was accepted, or {} when absent/corrupt or written by a NEWER
-    schema — fail open like the other sidecars, so a forward-incompatible
-    file degrades to 'no reasons on record' rather than crashing a gate."""
-    try:
-        with open(_driftlog_path(reqs_dir), encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, ValueError):
-        return {}
-    schema = data.get("_schema", 0) if isinstance(data, dict) else None
-    if not isinstance(schema, int) or schema > DRIFTLOG_SCHEMA:
-        return {}
-    got = data.get("accepted")
-    return got if isinstance(got, dict) else {}
+    drift was accepted; an unreadable file means 'no reasons on record'."""
+    return _read_sidecar(_driftlog_path(reqs_dir), DRIFTLOG_SCHEMA, "accepted")
 
 
 class DriftlogUnusable(Exception):
@@ -272,21 +276,10 @@ def _clarifylock_path(reqs_dir):  # implements: REQ-CLARIFY-975
 
 def load_clarifylock(reqs_dir):  # implements: REQ-CLARIFY-975
     """Return {rid: [rule, ...]} of the blocking questions each
-    requirement had at the last sync, or {} when absent/corrupt or
-    written by a NEWER schema — fail open, the same way the other
-    sidecars do, so a forward-incompatible file degrades to 'everything
-    looks new' rather than crashing."""
-    try:
-        with open(_clarifylock_path(reqs_dir), encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, ValueError):
-        return {}
-    schema = data.get("_schema", 0) if isinstance(data, dict) else None
-    if not isinstance(schema, int) or schema > CLARIFYLOCK_SCHEMA:
-        return {}  # fail-open like the other sidecars — a hand-edited
-                    # `"1"` was a TypeError
-    got = data.get("questions")
-    return {rid: rules for rid, rules in (got if isinstance(got, dict) else {}).items()
+    requirement had at the last sync; an unreadable file means
+    'everything looks new'."""
+    got = _read_sidecar(_clarifylock_path(reqs_dir), CLARIFYLOCK_SCHEMA, "questions")
+    return {rid: rules for rid, rules in got.items()
             if isinstance(rules, list) and all(isinstance(x, str) for x in rules)}
 
 

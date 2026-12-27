@@ -13,6 +13,14 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.5.1` — 2026-12-27
+
+**The engine is 122 lines shorter and does the same.**
+
+- The command registry names the places a flag is used from once, instead of spelling each path out. Its data, `tool_definition.json` and the command table are unchanged.
+- The drift log and the open-question lock are read by one function, and the vague-word and modal-word checks share one loop.
+- Engine `2026-12-27.16`.
+
 ## plugin `v9.5.0` — 2026-12-27
 
 **Adding or closing a bug no longer scans the repository, and one run takes a whole list.**

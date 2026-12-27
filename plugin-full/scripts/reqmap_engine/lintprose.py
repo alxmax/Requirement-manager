@@ -236,6 +236,18 @@ def _readability_lint(body):
     return findings
 
 
+def _listed_words(body, names, listed):
+    # implements: ARCH-LINTCHECKS-025  # implements: REQ-LINT-863
+    """(word, line) for the first use of each listed word in those sections."""
+    seen = set()
+    for name in names:
+        for ln in _prose_lint(body, name):
+            for w in _WORD_RE.findall(_bare(ln)):
+                if w.lower() in listed and w.lower() not in seen:
+                    seen.add(w.lower())
+                    yield w, ln
+
+
 def _terms_lint(body):
     # implements: ARCH-LINTCHECKS-025  # implements: REQ-LINT-863
     """Words that make a clause untestable: vague quality terms, and a
@@ -248,36 +260,20 @@ def _terms_lint(body):
     # Contract` still honoured) rather than the literal string "contract" — a
     # hardcoded legacy label here left this check dead on every requirement
     # using the current heading.
-    seen_vague = set()
-    for name in CONTRACT_LABELS:
-        for ln in _prose_lint(body, name):
-            bare = _bare(ln)
-            for w in _WORD_RE.findall(bare):
-                lw = w.lower()
-                if lw in LINT_VAGUE_TERMS and lw not in seen_vague:
-                    seen_vague.add(lw)
-                    findings.append({
-                        "severity": "warn", "check": "vague-term",
-                        "detail": "vague word '{}' (no testable "
-                                  "meaning): {}".format(w, _clip(ln))})
+    for w, ln in _listed_words(body, CONTRACT_LABELS, LINT_VAGUE_TERMS):
+        findings.append({
+            "severity": "warn", "check": "vague-term",
+            "detail": "vague word '{}' (no testable meaning): {}".format(w, _clip(ln))})
     # redundant modal (warn): "shall"/"must" on a Contract clause is either dead
     # weight (the section header already binds every line) or a stray English
     # modal dropped into a non-English clause. Same
     # one-finding-per-distinct-term shape as vague-term, above. Same
     # CONTRACT_LABELS iteration as vague-term, above, for the same reason.
     # A story states a need in its reader's words, so its "must" binds nothing.
-    seen_modal = set()
-    for name in () if _atomic_spans(body) else CONTRACT_LABELS:
-        for ln in _prose_lint(body, name):
-            bare = _bare(ln)
-            for w in _WORD_RE.findall(bare):
-                lw = w.lower()
-                if lw in LINT_MODAL_WORDS and lw not in seen_modal:
-                    seen_modal.add(lw)
-                    findings.append({
-                        "severity": "warn", "check": "redundant-modal",
-                        "detail": "redundant modal '{}' (the Contract "
-                                  "header already binds "
-                                  "every line — use plain present "
-                                  "tense): {}".format(w, _clip(ln))})
+    names = () if _atomic_spans(body) else CONTRACT_LABELS
+    for w, ln in _listed_words(body, names, LINT_MODAL_WORDS):
+        findings.append({
+            "severity": "warn", "check": "redundant-modal",
+            "detail": "redundant modal '{}' (the Contract header already binds "
+                      "every line — use plain present tense): {}".format(w, _clip(ln))})
     return findings
