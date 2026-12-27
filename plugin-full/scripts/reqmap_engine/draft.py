@@ -256,6 +256,10 @@ def _tag_the_source(fp, rel, cap):
     # bytes outside the inserted line are untouched.
     lines = text.splitlines(keepends=True)
     at = tag_insert_index(lines)
+    if rel.lower().endswith(".php") and (
+            not at or not lines[at - 1].lower().startswith("<?php")
+            or "?>" in lines[at - 1]):
+        return False                     # outside `<?php` a `//` line is page text
     eol = "\r\n" if "\r\n" in text else "\n"
     lines.insert(at, line + eol)
     if at and not lines[at - 1].endswith(("\n", "\r")):

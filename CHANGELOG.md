@@ -30,7 +30,8 @@
 - **`gate --audit` fails when `gate` does** for a missing section, a refused config under `--strict` and an unreadable requirement, in `--json` too.
 - A `_clarifylock.json` with a wrong inner type no longer stops `sync`. A gate that could not read any requirement says so instead of blaming tags. A bare `reqmap.py --cache` writes no file.
 - A mistyped `<!--reqmap:Total-->` claim is named. `sync --evidence` shows a one-line function, and only that one.
-- Engine `2026-12-27.7`.
+- **`init` never tags a PHP file outside `<?php`**, where the tag was printed on the page. The file gets its draft and is reported as not tagged.
+- Engine `2026-12-27.8`.
 
 ## plugin `v9.4.0` — 2026-12-27
 

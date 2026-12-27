@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-27.7",
+  "engine_version": "2026-12-27.8",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -9362,15 +9362,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draft.py:275"
+          "loc": "plugin-full/scripts/reqmap_engine/draft.py:279"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draft.py:363"
+          "loc": "plugin-full/scripts/reqmap_engine/draft.py:367"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draft.py:384"
+          "loc": "plugin-full/scripts/reqmap_engine/draft.py:388"
         },
         {
           "role": "implements",
@@ -9472,7 +9472,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draft.py:276"
+          "loc": "plugin-full/scripts/reqmap_engine/draft.py:280"
         }
       ],
       "test_exempt": null,
@@ -9554,7 +9554,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draft.py:276"
+          "loc": "plugin-full/scripts/reqmap_engine/draft.py:280"
         }
       ],
       "test_exempt": null,
@@ -9614,7 +9614,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draft.py:384"
+          "loc": "plugin-full/scripts/reqmap_engine/draft.py:388"
         }
       ],
       "test_exempt": null,
@@ -9757,7 +9757,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draft.py:277"
+          "loc": "plugin-full/scripts/reqmap_engine/draft.py:281"
         },
         {
           "role": "implements",
@@ -11462,7 +11462,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5146"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5154"
         },
         {
           "role": "implements",
@@ -11508,7 +11508,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4322"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4330"
         },
         {
           "role": "implements",
@@ -18015,7 +18015,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4306"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4314"
         },
         {
           "role": "implements",
@@ -18380,7 +18380,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/draft.py:275"
+          "loc": "plugin-full/scripts/reqmap_engine/draft.py:279"
         },
         {
           "role": "implements",
@@ -18894,7 +18894,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4702"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4710"
         },
         {
           "role": "implements",
@@ -18990,7 +18990,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4204"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4212"
         },
         {
           "role": "implements",
@@ -19043,7 +19043,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4272"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4280"
         },
         {
           "role": "implements",
@@ -19098,7 +19098,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4367"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4375"
         },
         {
           "role": "implements",
@@ -19157,7 +19157,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4404"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4412"
         },
         {
           "role": "implements",
@@ -19219,7 +19219,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4426"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4434"
         },
         {
           "role": "tested-by",
@@ -19306,7 +19306,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4611"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4619"
         },
         {
           "role": "implements",
@@ -19365,7 +19365,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4426"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4434"
         },
         {
           "role": "tested-by",
@@ -19423,7 +19423,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4743"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4751"
         },
         {
           "role": "implements",
@@ -19494,7 +19494,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4858"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4866"
         },
         {
           "role": "implements",
@@ -19538,7 +19538,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4426"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4434"
         },
         {
           "role": "implements",
@@ -21639,7 +21639,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4858"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4866"
         },
         {
           "role": "implements",
@@ -25136,7 +25136,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4914"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4922"
         },
         {
           "role": "implements",
@@ -25251,11 +25251,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:4917"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:4925"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_author.py:5166"
+          "loc": "plugin-full/scripts/test_reqmap_author.py:5174"
         },
         {
           "role": "implements",
@@ -34768,7 +34768,7 @@
           "version": "v9.4.1",
           "date": "2026-12-27",
           "headline": "Fixes from a check of the requirements against the code: `init` keeps a source file valid, no open question disappears, and `gate --audit` fails when `gate` does",
-          "body": "**Fixes from a check of the requirements against the code: `init` keeps a source file valid, no open question disappears, and `gate --audit` fails when `gate` does.**\n\n- **`init` keeps a source file valid.** It put its tag between a shebang and `# -*- coding: ... -*-`, and a Latin-1 Python file stopped compiling. A Dockerfile's `# syntax=` and `# escape=` lines stay first too.\n- **`init` never drafts an id that a requirement in another file holds.** The draft used to win, and a confirmed requirement left the gate.\n- `_capmap.json` may start with a byte order mark, and one that is not UTF-8 reads as absent. `*_test`, `*_tests` and `*_unittest` mark a test with every C/C++ extension.\n- A generated Python file too deep to parse no longer ends `gate`, `sync` and `init` in a traceback. One with a byte order mark is read by `init` and `ask --design`.\n- **An open question that starts with \"None of\" or \"Nonexistent\" is listed and counted.** It was taken for the `None — ...` placeholder. A `_findings_triage.json` in another encoding no longer stops `sync`.\n- An ignored `parser.c` no longer hides `parser.cpp` from the untagged list and the coverage ratio.\n- Requirement sources: an HTML table row over several lines is one requirement, a commented-out one is not read, `**/*Test.cpp` also finds a file at the top, a source is never listed as untagged, and a wrong field map is reported instead of raising.\n- **A closed bug's number is not given again**: `sync --bug` stops when the register cannot be read, and the page reads an indented table. `--duplicate-of` works in a module whose name has a space.\n- A `BUG_SKIP_SECTIONS` that does not compile, or a `BUG_COLUMNS` of the wrong type, no longer ends in a traceback.\n- `clarify --decompose` writes clause 1 when only clause 12 was split before.\n- **`gate --audit` fails when `gate` does** for a missing section, a refused config under `--strict` and an unreadable requirement, in `--json` too.\n- A `_clarifylock.json` with a wrong inner type no longer stops `sync`. A gate that could not read any requirement says so instead of blaming tags. A bare `reqmap.py --cache` writes no file.\n- A mistyped `<!--reqmap:Total-->` claim is named. `sync --evidence` shows a one-line function, and only that one.\n- Engine `2026-12-27.7`.",
+          "body": "**Fixes from a check of the requirements against the code: `init` keeps a source file valid, no open question disappears, and `gate --audit` fails when `gate` does.**\n\n- **`init` keeps a source file valid.** It put its tag between a shebang and `# -*- coding: ... -*-`, and a Latin-1 Python file stopped compiling. A Dockerfile's `# syntax=` and `# escape=` lines stay first too.\n- **`init` never drafts an id that a requirement in another file holds.** The draft used to win, and a confirmed requirement left the gate.\n- `_capmap.json` may start with a byte order mark, and one that is not UTF-8 reads as absent. `*_test`, `*_tests` and `*_unittest` mark a test with every C/C++ extension.\n- A generated Python file too deep to parse no longer ends `gate`, `sync` and `init` in a traceback. One with a byte order mark is read by `init` and `ask --design`.\n- **An open question that starts with \"None of\" or \"Nonexistent\" is listed and counted.** It was taken for the `None — ...` placeholder. A `_findings_triage.json` in another encoding no longer stops `sync`.\n- An ignored `parser.c` no longer hides `parser.cpp` from the untagged list and the coverage ratio.\n- Requirement sources: an HTML table row over several lines is one requirement, a commented-out one is not read, `**/*Test.cpp` also finds a file at the top, a source is never listed as untagged, and a wrong field map is reported instead of raising.\n- **A closed bug's number is not given again**: `sync --bug` stops when the register cannot be read, and the page reads an indented table. `--duplicate-of` works in a module whose name has a space.\n- A `BUG_SKIP_SECTIONS` that does not compile, or a `BUG_COLUMNS` of the wrong type, no longer ends in a traceback.\n- `clarify --decompose` writes clause 1 when only clause 12 was split before.\n- **`gate --audit` fails when `gate` does** for a missing section, a refused config under `--strict` and an unreadable requirement, in `--json` too.\n- A `_clarifylock.json` with a wrong inner type no longer stops `sync`. A gate that could not read any requirement says so instead of blaming tags. A bare `reqmap.py --cache` writes no file.\n- A mistyped `<!--reqmap:Total-->` claim is named. `sync --evidence` shows a one-line function, and only that one.\n- **`init` never tags a PHP file outside `<?php`**, where the tag was printed on the page. The file gets its draft and is reported as not tagged.\n- Engine `2026-12-27.8`.",
           "first_commit": "2026-12-27",
           "last_commit": "2026-12-27"
         },
@@ -35505,7 +35505,7 @@
         "pillar": "abstraction",
         "kind": "long-function",
         "file": "plugin-full/scripts/reqmap_engine/draft.py",
-        "line": 274,
+        "line": 278,
         "name": "cmd_extract",
         "detail": "`cmd_extract` is 86 lines (over 80)"
       },

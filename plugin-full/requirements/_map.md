@@ -1,5 +1,5 @@
 ---
-engine: 2026-12-27.7
+engine: 2026-12-27.8
 nodes: 433
 edges: 139
 design pass-rate: 90% (161/179 source files without a design candidate)
@@ -725,8 +725,8 @@ graph LR
   ARCH_EXTRACT_008 -->|implements| f_plugin_full_scripts_reqmap_engine_candidates_py_402_451
   f_plugin_full_scripts_reqmap_engine_csignals_py_8["plugin-full/scripts/reqmap_engine/csignals.py:8"]
   ARCH_EXTRACT_008 -->|implements| f_plugin_full_scripts_reqmap_engine_csignals_py_8
-  f_plugin_full_scripts_reqmap_engine_draft_py_62_384["plugin-full/scripts/reqmap_engine/draft.py:62-384"]
-  ARCH_EXTRACT_008 -->|implements| f_plugin_full_scripts_reqmap_engine_draft_py_62_384
+  f_plugin_full_scripts_reqmap_engine_draft_py_62_388["plugin-full/scripts/reqmap_engine/draft.py:62-388"]
+  ARCH_EXTRACT_008 -->|implements| f_plugin_full_scripts_reqmap_engine_draft_py_62_388
   f_plugin_full_scripts_reqmap_engine_draftquestions_py_46_193["plugin-full/scripts/reqmap_engine/draftquestions.py:46-193"]
   ARCH_EXTRACT_008 -->|implements| f_plugin_full_scripts_reqmap_engine_draftquestions_py_46_193
   f_plugin_full_scripts_reqmap_engine_levelshape_py_41["plugin-full/scripts/reqmap_engine/levelshape.py:41"]
@@ -933,8 +933,8 @@ graph LR
   ARCH_PROSE_024["Prose capability classification & drafting<br><small>ARCH-PROSE-024</small>"]
   f_plugin_full_scripts_test_reqmap_scan_py_399_1395["plugin-full/scripts/test_reqmap_scan.py:399-1395"]
   ARCH_PROSE_024 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_399_1395
-  f_plugin_full_scripts_reqmap_engine_draft_py_23_275["plugin-full/scripts/reqmap_engine/draft.py:23-275"]
-  ARCH_PROSE_024 -->|implements| f_plugin_full_scripts_reqmap_engine_draft_py_23_275
+  f_plugin_full_scripts_reqmap_engine_draft_py_23_279["plugin-full/scripts/reqmap_engine/draft.py:23-279"]
+  ARCH_PROSE_024 -->|implements| f_plugin_full_scripts_reqmap_engine_draft_py_23_279
   f_plugin_full_scripts_reqmap_engine_tags_py_330["plugin-full/scripts/reqmap_engine/tags.py:330"]
   ARCH_PROSE_024 -->|implements| f_plugin_full_scripts_reqmap_engine_tags_py_330
   ARCH_PYFLOOR_040["Declared Python support floor<br><small>ARCH-PYFLOOR-040</small>"]
@@ -950,8 +950,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_health_py_130_326["plugin-full/scripts/reqmap_engine/health.py:130-326"]
   ARCH_REGISTRYLAG_035 -->|implements| f_plugin_full_scripts_reqmap_engine_health_py_130_326
   ARCH_RELEASE_072["Releasing from the plan<br><small>ARCH-RELEASE-072</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_4702["plugin-full/scripts/test_reqmap_author.py:4702"]
-  ARCH_RELEASE_072 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4702
+  f_plugin_full_scripts_test_reqmap_author_py_4710["plugin-full/scripts/test_reqmap_author.py:4710"]
+  ARCH_RELEASE_072 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4710
   f_plugin_full_scripts_reqmap_engine_plandrift_py_384_450["plugin-full/scripts/reqmap_engine/plandrift.py:384-450"]
   ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_plandrift_py_384_450
   f_plugin_full_scripts_reqmap_engine_release_py_1_424["plugin-full/scripts/reqmap_engine/release.py:1-424"]
@@ -1125,8 +1125,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_text_py_96["plugin-full/scripts/reqmap_engine/text.py:96"]
   ARCH_SIMILAR_016 -->|implements| f_plugin_full_scripts_reqmap_engine_text_py_96
   ARCH_SITE_026["Generate & maintain a project presentation page<br><small>ARCH-SITE-026</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_4914["plugin-full/scripts/test_reqmap_author.py:4914"]
-  ARCH_SITE_026 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4914
+  f_plugin_full_scripts_test_reqmap_author_py_4922["plugin-full/scripts/test_reqmap_author.py:4922"]
+  ARCH_SITE_026 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4922
   f_plugin_full_scripts_reqmap_engine_git_py_96_115["plugin-full/scripts/reqmap_engine/git.py:96-115"]
   ARCH_SITE_026 -->|implements| f_plugin_full_scripts_reqmap_engine_git_py_96_115
   f_plugin_full_scripts_reqmap_engine_init_py_355["plugin-full/scripts/reqmap_engine/init.py:355"]

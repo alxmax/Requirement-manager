@@ -4103,6 +4103,14 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         d, reqs = self._repo({"tests/test_a.py": body, "core/a.py": "x = 1\n"})
         self.assertEqual(self._read(d, "tests/test_a.py"), body)
         self.assertEqual(R.orphans._scan_untagged(d, reqs), [])
+    def test_a_php_page_never_shows_the_tag(self):  # verifies: REQ-INITTAG-1008#CASE-3
+        pages = {"core/a.php": "<html>\n<?php f(); ?>\n</html>\n",
+                 "core/b.php": "<?php f(); ?>\n<p>Hi</p>\n"}
+        d, _reqs = self._repo(dict(pages, **{"core/c.php": "<?php\nf();\n"}))
+        for rel, body in pages.items():
+            self.assertEqual(body, self._read(d, rel))
+        self.assertTrue(self._read(d, "core/c.php").startswith("<?php\n// implements: "))
+
         out = io.StringIO()
         with redirect_stdout(out):
             R.cmd_extract(R.Workspace({}, R.scan_members(d, reqs), reqs, d))
