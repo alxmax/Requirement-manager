@@ -308,6 +308,19 @@ class McpRegressions(unittest.TestCase):  # tested-by: REQ-MCPRESOURCES-1030, RE
         self.assertEqual(-32700, first["error"]["code"])
         self.assertEqual({}, second["result"])
 
+    def test_an_unreadable_number_or_a_lone_surrogate_does_not_end_the_server(self):
+        args = mock.Mock(root=".", reqs=None, code=None, cache=False, allow_writes=False)
+        out = io.BytesIO()
+        limit = getattr(sys, "get_int_max_str_digits", int)()   # 0: this Python reads any
+        lines = [b'{"jsonrpc": "2.0", "id": 1, "method": "\\ud800"}\n',
+                 b'{"jsonrpc": "2.0", "id": ' + b"1" * (limit + 1) + b', "method": "x"}\n',
+                 b'{"jsonrpc": "2.0", "id": 2, "method": "ping"}\n']
+        R.mcp.serve(args, stdin=lines, stdout=out)
+        replies = [json.loads(x) for x in out.getvalue().splitlines()]
+        self.assertEqual([-32601, -32700 if limit else -32601],
+                         [r["error"]["code"] for r in replies[:2]])
+        self.assertEqual({}, replies[2]["result"])
+
     def test_dupes_offers_no_argument_that_does_nothing(self):
         tool = next(t for t in R.mcp.MCP_TOOLS if t["name"] == "reqmap_dupes")
         self.assertEqual(["threshold"], [p["name"] for p in tool["params"]])
