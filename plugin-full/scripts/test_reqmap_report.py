@@ -3259,6 +3259,15 @@ class PlanDrift(unittest.TestCase):  # tested-by: ARCH-PLANDRIFT-069  # tested-b
         self.assertIsNone(R.plandrift._resolves("my_clarify.py", {"pkg/clarify.py"}))
         self.assertEqual("pkg/clarify.py", R.plandrift._resolves("clarify.py", {"pkg/clarify.py"}))
 
+    def test_a_path_written_with_backslashes_keeps_its_directory(self):
+        self.assertEqual(["pkg\\gone.py"], R.plandrift.cited_refs("fix pkg\\gone.py")["paths"])
+        self.assertEqual([], R.plandrift.cited_refs("see C:\\x\\gone.py")["paths"])
+        with tempfile.TemporaryDirectory() as d:
+            rd = self._repo(d, {"pkg/mod.py": tag("AREA-D-001") + "\ndef f():\n    return 1\n"})
+            items = [{"name": "fix pkg\\gone.py and pkg\\mod.py", "context": "", "done": False}]
+            got = R.plandrift.plan_drift(items, d, rd)
+        self.assertEqual([["pkg\\gone.py"]], [rec["paths"] for rec in got["sure"]])
+
     def test_a_symbol_is_looked_for_across_the_whole_tree(self):
         with tempfile.TemporaryDirectory() as d:
             rd = self._repo(d, {"mod.py": tag("AREA-D-001") + "\ndef to_response():\n    return 1\n",

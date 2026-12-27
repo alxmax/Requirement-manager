@@ -41,7 +41,7 @@ CITED_EXTS = tuple(sorted(
      "json", "yaml", "yml", "toml", "tf"),
     key=len, reverse=True))
 _PATH_RE = re.compile(
-    r"(?<![\w/.-])([\w.-]+(?:/[\w.-]+)*\.(?:" + "|".join(CITED_EXTS)
+    r"(?<![\w/\\.-])([\w.-]+(?:[/\\][\w.-]+)*\.(?:" + "|".join(CITED_EXTS)
     + r"))(?::(\d+))?\b")
 # A symbol worth checking is one a reader would recognise as code:
 # snake_case with an underscore, or CamelCase with an inner capital. A
