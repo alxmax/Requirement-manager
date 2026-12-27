@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import { REQ_BY_ID, GENERATED_AT } from "../lib/data.js";
 import { useI18n, dateLocale } from "../lib/i18n.jsx";
 import { Command } from "./Command.jsx";
-import { needsFolder, ownFolder } from "./confirmFile.js";
+import { needsFolder, ownFolder, stopsOf } from "./confirmFile.js";
 import { tokens } from "./diff.js";
 import { WORDS } from "./strings.js";
 import { Icon } from "../lib/icons.jsx";
@@ -20,6 +20,22 @@ export function FolderNote() {
         ? <>{t("The browser will ask once for this folder:")} <code>{ownFolder()}</code></>
         : t("This is a copy, so it does not know where its repository is. The browser will ask for the requirements folder.")}
       {" "}{t("Not asked when you open the page with:")} <Command /></div>
+  );
+}
+
+/** Why a draft cannot be confirmed yet, one line for each reason.
+ * implements: REQ-REVIEWUI-1204 */
+export function Stops({ id }) {
+  const { t } = useI18n();
+  const why = stopsOf(id);
+  if (!why.length) return null;
+  return (
+    <div className="nx-box nx-todo">
+      <div className="nx-line"><b className="nx-text">
+        {t("It cannot be confirmed yet. The gate would refuse it:")}</b></div>
+      {why.map((x) => <div className="nx-line" key={x}>
+        <span className="nx-text"><Prose text={t(x)} /></span></div>)}
+    </div>
   );
 }
 

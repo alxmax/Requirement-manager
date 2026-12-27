@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from reqmap_engine.evidence import evidence_block, text_hash
+from reqmap_engine.evidence import evidence_block, gate_stops, text_hash
 from reqmap_engine.revisions import requirement_history
 from test_reqmap_revisions import (
     ENGINE, REL, RID, _block, _commit, _page_data, _repo, _run,
@@ -130,9 +130,42 @@ class LastConfirmed(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1181 @integra
         self.assertIsNone(self._history(("A.", "draft"))["confirmed"])
 
 
+class WhatTheGateWouldRefuse(unittest.TestCase):  # tested-by: REQ-REVIEWUI-1204 @unit
+    def _req(self, cases, **meta):
+        body = ("# T\n\n## Description\n> Why.\n\nEvery bullet below is binding.\n- `pay` charges"
+                " once.\n\n## Cases\n" + "".join(
+                    "CASE-{} - c\n  Given  a\n  When   b\n  Then   c\n\n".format(n + 1)
+                    for n in range(cases)))
+        return {"meta": dict({"id": RID, "status": "draft"}, **meta), "body": body}
+
+    def test_a_draft_with_no_code(self):
+        # verifies: REQ-REVIEWUI-1204#CASE-1
+        self.assertEqual(gate_stops(RID, self._req(3), []), ["No code points to it."])
+        self.assertEqual(gate_stops(RID, self._req(3), [("a.py", 1)]), [])
+        for free in ({"layer": "need"}, {"gate_exempt": ["RM006"]}, {"status": "confirmed"}):
+            self.assertEqual(gate_stops(RID, self._req(3, **free), []), [], free)
+
+    def test_a_draft_with_too_many_cases(self):
+        # verifies: REQ-REVIEWUI-1204#CASE-2
+        why = gate_stops(RID, self._req(8), [("a.py", 1)])
+        self.assertEqual(len(why), 1)
+        self.assertIn("8 AC (> 7)", why[0])
+        self.assertEqual(gate_stops(RID, self._req(7), [("a.py", 1)]), [])
+        self.assertEqual(gate_stops(
+            RID, self._req(8, lint_exempt=["ac-count-high"]), [("a.py", 1)]), [])
+
+    def test_the_page_is_told(self):  # tested-by: REQ-REVIEWUI-1204
+        with tempfile.TemporaryDirectory() as d:
+            r = dict(self._req(3), path=os.path.join(d, "X.md"))
+            got = evidence_block(d, {RID: r}, {}, {}, source=False)[RID]
+            self.assertEqual(got["stops"], ["No code points to it."])
+            tagged = {RID: [("implements", "a.py", 1)]}
+            self.assertNotIn("stops", evidence_block(d, {RID: r}, tagged, {}, False)[RID])
+
+
 @unittest.skipUnless(os.path.exists(os.path.join(
     os.path.dirname(ENGINE), "_map_viewer.html")), "no vendored viewer")
-class ThePage(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1178 @integration
+class ThePage(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1178
     def _synced(self, *flags):
         d = _repo(self)
         _commit(d, REL, _block(RID, "`pay` charges once."))

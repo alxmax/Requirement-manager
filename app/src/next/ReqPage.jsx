@@ -7,7 +7,8 @@ import { EVIDENCE } from "../lib/data.js";
 import { clarifyQuestions } from "../lib/tree.js";
 import { Icon } from "../lib/icons.jsx";
 import { Command } from "./Command.jsx";
-import { Back, Prose, Title, useWords } from "./text.jsx";
+import { Back, Prose, Stops, Title, useWords } from "./text.jsx";
+import { stopsOf } from "./confirmFile.js";
 import { Changes, ChangeLines, Dates, testLabel } from "./Changes.jsx";
 import {
   casesOf, evidenceOf, familyOf, historyState, membersOf, perCase, repeats, versionsOf,
@@ -225,12 +226,14 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy }) 
             ? t("This is a draft. Does the code do what the text says?")
             : t("Nobody has confirmed this one yet. Does the code do what the text says?")}</p>
         <div className="nx-actions">
-          <button type="button" className="nx-btn nx-primary" onClick={agree}>
+          <button type="button" className="nx-btn nx-primary" onClick={agree}
+            disabled={stopsOf(r.id).length > 0}>
             {t("I agree, confirm it")}</button>
           <button type="button" className="nx-btn" onClick={ask}>
             {asked ? t("Prompt copied") : t("Have an assistant check it")}</button>
         </div>
       </section>}
+      {item && !mine && <Stops id={r.id} />}
       {inFile && <section className="nx-review is-ok">
         <p>{t("You confirmed it, and its file says so. Run sync, so the map shows it.")}</p>
         <button type="button" className="nx-btn" onClick={() => takeBack(r.id)}>

@@ -9,6 +9,9 @@ import re
 
 from . import ENGINE_DIR
 from .answers import ask_rows
+from .lint import lint_requirement
+from .lintrules import LINT_STRICT_PROMOTE
+from .model import _as_list, _impl_exempt
 from .scan import read_source_lines
 
 EXCERPT_LINES = 60        # lines one excerpt shows
@@ -167,12 +170,24 @@ def text_hash(body):  # implements: REQ-EVIDENCE-1189
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+def gate_stops(rid, r, coded):  # implements: REQ-REVIEWUI-1204
+    """Why `gate --full` would refuse the draft `r` once it is confirmed."""
+    meta = r.get("meta") or {}
+    if meta.get("status") != "draft":
+        return []
+    free = coded or _impl_exempt(meta) or "RM006" in _as_list(meta.get("gate_exempt"))
+    said = lint_requirement(rid, dict(r, meta=dict(meta, status="confirmed")))
+    return ([] if free else ["No code points to it."]) + [
+        f["detail"] for f in said
+        if f["severity"] == "error" or f["check"] in LINT_STRICT_PROMOTE]
+
+
 def evidence_block(code_root, reqs, members, ac_cover, source=True):
     # implements: ARCH-EVIDENCE-081
     """{id: {"file", "hash", "code": [{loc, name, text, more, whole}],
-    "tests": {case: [{name, loc}]}, "asks": [{q, lines}]}}, `asks` only where
-    a question is open. Without `source`, only what the page needs to write an
-    answer into its file: no code and no test."""
+    "tests": {case: [{name, loc}]}, "asks": [{q, lines}], "stops": [why]}},
+    `asks` only where a question is open, `stops` where the gate would refuse a
+    yes. Without `source`, only what the page needs to write: no code, no test."""
     cache = {}
 
     def read(path):
@@ -191,9 +206,12 @@ def evidence_block(code_root, reqs, members, ac_cover, source=True):
         asks = ask_rows(r["body"])
         if asks:
             out[rid]["asks"] = asks
+        hits = [(p, ln) for role, p, ln in members.get(rid, []) if role == "implements"]
+        stops = gate_stops(rid, r, hits)
+        if stops:
+            out[rid]["stops"] = stops
         if not source:
             continue
-        hits = [(p, ln) for role, p, ln in members.get(rid, []) if role == "implements"]
         tests = {}
         for case, found in ac_cover.get(rid, {}).items():
             for path, ln in found:

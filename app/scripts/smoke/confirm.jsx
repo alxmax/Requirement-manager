@@ -3,6 +3,8 @@
 import { openCommand } from "../../src/next/Command.jsx";
 import { adoptMapExport } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
+import { renderToString } from "react-dom/server";
+import { Stops } from "../../src/next/text.jsx";
 import { confirmAll, forgetFolder, moveStatus, textHash, blockOf, answerIn, sendAnswer, ownFolder } from "../../src/next/confirmFile.js";
 import { json, test } from "./harness.jsx";
 
@@ -70,6 +72,16 @@ export async function confirmChecks() {
   const undone = await confirmAll(["X-1"], "confirmed", "draft");
   test("confirm: undoing gives the file back as it was",
     undone.written.join() === "X-1" && files["A.md"] === before["A.md"]);
+  // tested-by: REQ-REVIEWUI-1204
+  // verifies: REQ-REVIEWUI-1204#CASE-3
+  const stopped = { "X-1": { file: "requirements/A.md", hash: await hash("# One"), stops: ["No code points to it."] } };
+  adoptMapExport({ evidence: stopped });
+  const barred = await confirmAll(["X-1"]);
+  test("confirm: what the gate would refuse is not written, and the page says why",
+    !barred.written.length && barred.refused[0].why === "No code points to it."
+    && files["A.md"] === before["A.md"]
+    && renderToString(<Stops id="X-1" />).includes("cannot be confirmed yet")
+    && renderToString(<Stops id="X-2" />) === "");
   // verifies: REQ-REVIEWUI-1198#CASE-1
   const asked = "- Who pays?\n  a) the buyer\n  b) the shop";
   const lines = asked.split("\n");

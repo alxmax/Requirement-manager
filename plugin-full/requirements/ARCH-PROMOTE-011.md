@@ -1,6 +1,6 @@
 ---
 id: ARCH-PROMOTE-011
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -29,6 +29,8 @@ Every bullet below is binding.
   `confirmed` or `implemented` requirement's binding content no longer matches the lock,
   it writes `draft` into that requirement and advances the baseline.
   [[REQ-PROMOTE-974]] details the behaviour.
+- **A newer engine is not an edit.** When only the way the text is hashed changed, the
+  confirmation stays. [[REQ-PROMOTE-1205]] details the behaviour.
 - **`--accept-drift` is the escape hatch, and it is a human saying so:** it keeps the
   status and advances the baseline. It exists because "I edited it and it is still valid"
   is a real answer — it just has to be given, not assumed.
@@ -166,14 +168,7 @@ Every bullet below is binding.
   advances, and the run reports no RM018 for a contract it has just accepted. The same holds
   for a contract the run demoted: it was re-baselined in that run, so it is not reported as
   drift either.
-- **An unchanged file is not an edit.** A drifted requirement whose file is identical to its
-  copy in the commit that last wrote the lock keeps its status when that commit names another
-  engine than the one running: its hash moved because a newer engine hashes differently. The
-  run says so, and records the waiver in the drift log with that commit.
-- The engine a commit names is the one in its `_memberlock.json`, or, in a commit from before
-  that file named one, in its `_map.json`.
-- Without git, with a lock never committed, a file git does not track, or a commit that names
-  no engine or this same one, the requirement is demoted as before.
+- The one exception is a hash that moved with no edit, in [[REQ-PROMOTE-1205]].
 - The in-memory status is updated too, so the same run's own summary counts the
   requirement as a draft rather than reporting a status it has just changed.
 - A `sync` that demoted anything ends with one line giving the count and every demoted id,
@@ -196,32 +191,64 @@ CASE-3 — accept-drift keeps the status
   When   `sync --accept-drift` runs
   Then   the status stays `confirmed`, the lock advances, and no RM018 line names it
 
-CASE-4 — a new hash on unchanged text keeps the confirmation
+CASE-4 — init demotes an edited contract and records no waiver
+  Given  a `confirmed` requirement, synced once, whose contract is then edited
+  When   `init --minimal` runs over it
+  Then   it is demoted to `draft` and no `_driftlog.json` is written
+
+CASE-5 — sync ends with what it demoted
+  Given  a `confirmed` requirement, synced once, whose contract is then edited
+  When   `sync` runs, then runs again
+  Then   the first run's last line reads `Demoted 1 confirmed -> draft (contract changed):`
+         with its id and `--accept-drift`, and the second run prints no such line
+
+
+--------------------
+
+
+---
+id: REQ-PROMOTE-1205
+status: draft
+level: code
+layer: feature
+owner: Alex
+milestone: v5.6
+satisfies: [ARCH-PROMOTE-011]
+---
+
+# A newer engine does not cost a confirmation
+
+## Description
+> A newer engine can compute another hash for the same text. Demoting for that would strip
+> every confirmation a repository holds on its first `sync` after an upgrade, with nothing
+> edited.
+
+Every bullet below is binding.
+- **An unchanged file is not an edit.** A drifted requirement whose file is identical to its
+  copy in the commit that last wrote the lock keeps its status when that commit names another
+  engine than the one running: its hash moved because a newer engine hashes differently. The
+  run says so, and records the waiver in the drift log with that commit.
+- The engine a commit names is the one in its `_memberlock.json`, or, in a commit from before
+  that file named one, in its `_map.json`.
+- Without git, with a lock never committed, a file git does not track, or a commit that names
+  no engine or this same one, the requirement is demoted as [[REQ-PROMOTE-974]] says.
+
+## Cases
+CASE-1 — a new hash on unchanged text keeps the confirmation
   Given  a committed lock holding another hash for a `confirmed` requirement whose file is
          unchanged since that commit
   When   `sync` runs
   Then   the status stays `confirmed`, the output says it was re-baselined, and the drift log
          names the lock commit; had the file been edited after that commit, it is demoted
 
-CASE-5 — a lock written by this same engine is not an upgrade
+CASE-2 — a lock written by this same engine is not an upgrade
   Given  the same committed lock, once with a map and once with a member lock naming the
          running engine, and once with neither naming one
   When   `sync` runs
   Then   the requirement is demoted and nothing is re-baselined
 
-CASE-6 — init demotes an edited contract and records no waiver
-  Given  a `confirmed` requirement, synced once, whose contract is then edited
-  When   `init --minimal` runs over it
-  Then   it is demoted to `draft` and no `_driftlog.json` is written
-
-CASE-7 — sync ends with what it demoted
-  Given  a `confirmed` requirement, synced once, whose contract is then edited
-  When   `sync` runs, then runs again
-  Then   the first run's last line reads `Demoted 1 confirmed -> draft (contract changed):`
-         with its id and `--accept-drift`, and the second run prints no such line
-
-CASE-8 — an upgrade is recognised with no map in git
-  Given  the lock of CASE-4, committed with no map, beside a `_memberlock.json` naming an
+CASE-3 — an upgrade is recognised with no map in git
+  Given  the lock of CASE-1, committed with no map, beside a `_memberlock.json` naming an
          older engine
   When   `sync` runs
   Then   the status stays `confirmed` and the output says it was re-baselined

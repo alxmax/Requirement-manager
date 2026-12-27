@@ -33,6 +33,10 @@ const writes = () => served() || canWrite();
 export const canAnswer = (item) => writes() && item.lines.length > 0;
 export const canConfirm = (id) => writes() && !!(EVIDENCE[id] || {}).hash;
 
+/** Why the gate would refuse `id` once confirmed; the engine worked it out.
+ * implements: REQ-REVIEWUI-1204 */
+export const stopsOf = (id) => (EVIDENCE[id] || {}).stops || [];
+
 /** Why nothing can be written for `id`, as the tray shows it. `cmd` where
  * opening the page through the engine is the way out. */
 export function whyNot(id) {
@@ -231,13 +235,18 @@ async function edit(dir, id, change) {
  * otherwise. `{written: [id], refused: [{id, why}]}`. Cancelling the folder picker
  * throws its AbortError, and nothing is written. */
 export async function confirmAll(ids, from = "draft", to = "confirmed") {
+  const stopped = to === "confirmed" ? ids.filter((id) => stopsOf(id).length) : [];
+  const refused = stopped.map((id) => ({ id, why: stopsOf(id)[0] }));
+  const free = ids.filter((id) => !stopped.includes(id));
+  if (!free.length) return { written: [], refused };
   if (served()) {
-    return ask("/status", { from, to,
-      items: ids.map((id) => ({ id, hash: EVIDENCE[id].hash })) });
+    const out = await ask("/status", { from, to,
+      items: free.map((id) => ({ id, hash: EVIDENCE[id].hash })) });
+    return { written: out.written, refused: refused.concat(out.refused) };
   }
   const dir = await requirementsFolder();
-  const written = [], refused = [];
-  for (const id of ids) {
+  const written = [];
+  for (const id of free) {
     const why = await edit(dir, id, (text) => moveStatus(text, id, EVIDENCE[id].hash, from, to));
     if (why) refused.push({ id, why }); else written.push(id);
   }

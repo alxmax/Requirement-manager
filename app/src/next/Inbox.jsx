@@ -4,10 +4,10 @@
 import { useState } from "react";
 import { HEALTH, REQUIREMENTS, GENERATED_AT } from "../lib/data.js";
 import { Command } from "./Command.jsx";
-import { Back, FolderNote, Prose, Title, useWords } from "./text.jsx";
+import { Back, FolderNote, Prose, Stops, Title, useWords } from "./text.jsx";
 import { AskCard } from "./AskCard.jsx";
 import { Changes, Dates } from "./Changes.jsx";
-import { canConfirm } from "./confirmFile.js";
+import { canConfirm, stopsOf } from "./confirmFile.js";
 import { readQuestion } from "./questions.js";
 import { gateErrors, historyState, versionsOf } from "./model.js";
 
@@ -115,8 +115,10 @@ function Card({ item, open, agree, later, back }) {
       <h2 className="nx-h2">{r ? <Title r={r} /> : item.id}</h2>
       {r && r.intent && <p className="nx-why"><Prose text={r.intent} /></p>}
       {draft ? <DraftBody item={item} v={versions[at]} at={at} /> : <LooseBody item={item} />}
+      {draft && <Stops id={item.id} />}
       <div className="nx-actions">
-        <button type="button" className="nx-btn nx-primary" onClick={agree}>
+        <button type="button" className="nx-btn nx-primary" onClick={agree}
+          disabled={draft && stopsOf(item.id).length > 0}>
           {draft ? t("I agree, confirm it") : t("I will do it")}</button>
         {r && <button type="button" className="nx-btn" onClick={() => open(r.id)}>
           {t("See the code and tests")}</button>}

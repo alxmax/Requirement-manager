@@ -175,7 +175,7 @@ def demotion_summary(demoted):  # implements: REQ-PROMOTE-974
             % (len(demoted), ", ".join(demoted)))
 
 
-def _lock_writer(sha, root):  # implements: REQ-PROMOTE-974
+def _lock_writer(sha, root):  # implements: REQ-PROMOTE-1205
     """The engine that wrote the locks committed at `sha`, or None. The
     member lock names it; a commit from before it did has the version only
     in the map beside it."""
@@ -190,7 +190,7 @@ def _lock_writer(sha, root):  # implements: REQ-PROMOTE-974
     return None
 
 
-def _unchanged_since_lock(reqs, reqs_dir, rids):  # implements: REQ-PROMOTE-974
+def _unchanged_since_lock(reqs, reqs_dir, rids):  # implements: REQ-PROMOTE-1205
     """(the ids among `rids` whose requirement file is byte-identical to its
     copy in the commit that last wrote the lock, that commit's short sha).
 
@@ -253,7 +253,7 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason):
                        and reqs.get(rid, {}).get("meta", {}).get("status")
                        in ("confirmed", "implemented")]
     try:
-        if confirmed_drift and not accept_drift:  # implements: REQ-PROMOTE-974
+        if confirmed_drift and not accept_drift:  # implements: REQ-PROMOTE-1205
             same, sha = _unchanged_since_lock(reqs, reqs_dir, confirmed_drift)
             if same:
                 record_accepted_drift(

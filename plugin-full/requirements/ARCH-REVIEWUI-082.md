@@ -1,6 +1,6 @@
 ---
 id: ARCH-REVIEWUI-082
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -24,6 +24,7 @@ Every bullet below is binding.
 - Every place a reader can go is named in a menu that stays on screen. [[REQ-REVIEWUI-1187]]
 - A change says which part is a rule and which is a case, and says each thing once. [[REQ-REVIEWUI-1188]]
 - The page writes the reader's confirmation into the requirement file. [[REQ-REVIEWUI-1190]]
+- A draft the gate would refuse cannot be confirmed on the page. [[REQ-REVIEWUI-1204]]
 - Open questions have a list of their own, each with answers to choose from. [[REQ-REVIEWUI-1197]]
 - The page writes the reader's answer under the question it answers. [[REQ-REVIEWUI-1198]]
 - A command the page shows can be copied and run as it stands. [[REQ-REVIEWUI-1203]]
@@ -416,3 +417,42 @@ CASE-2 - a copy of the page, and an engine from elsewhere
   Given  a copied page, once with the engine's place and once without
   When   the command is shown
   Then   the first is relative and says where to run it, and the second says the engine is not here
+
+---
+id: REQ-REVIEWUI-1204
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# A draft the gate would refuse cannot be confirmed
+
+## Description
+> A yes that the gate throws out later wastes the reading. The page knows the reason before the
+> reader answers, so it says it then.
+
+Every bullet below is binding.
+- For each draft, `sync` works out what `gate --full` would report as an error about that
+  requirement if it were confirmed: no `implements:` tag, a missing section, or a structure
+  over its limit. `lint_exempt`, `gate_exempt` and the layers that need no code count as they
+  do in the gate.
+- The page lists those reasons on the draft and turns the confirm button off.
+- Nothing is written for such a draft, whichever way the page writes.
+
+## Cases
+CASE-1 - no code
+  Given  a draft with no `implements:` tag
+  When   the reasons are worked out
+  Then   the one reason is that no code points to it, and with a tag there is none
+
+CASE-2 - too many cases
+  Given  a draft with code and 8 cases, where the limit is 7
+  When   the reasons are worked out
+  Then   the one reason names both numbers, and with 7 cases there is none
+
+CASE-3 - a yes to such a draft
+  Given  a page that holds a reason for a draft
+  When   the draft is confirmed
+  Then   its file is unchanged and the page gives the reason

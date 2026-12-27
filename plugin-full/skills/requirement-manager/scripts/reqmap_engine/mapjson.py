@@ -155,7 +155,7 @@ def _build_json_text(data, compact=None, stamped=False):
             payload["forge"] = data["forge"]
         if data.get("revisions"):               # implements: REQ-REVISION-1159
             payload["revisions"] = data["revisions"]
-        if data.get("evidence"):                # implements: ARCH-EVIDENCE-081
+        if data.get("evidence"):                # implements: REQ-EVIDENCE-1178
             payload["evidence"] = data["evidence"]
         if data.get("engine_place"):            # implements: REQ-REVIEWUI-1203
             payload["engine_place"] = data["engine_place"]
