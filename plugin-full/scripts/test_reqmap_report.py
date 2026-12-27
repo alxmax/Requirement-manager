@@ -2806,6 +2806,19 @@ class PlanCadence(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: R
                          cadence={"every": "month", "on": 15})
         self.assertEqual(["2026-09-15", "2026-10-15"], got["releases"])
 
+    def test_an_unusable_day_falls_back_to_the_month_end(self):
+        # `"²"` passes str.isdigit and int() refuses it; `true` is an int in Python.
+        for on in ("\u00b2", True, 0, 31, [1]):
+            got = self._load(cadence={"every": "month", "on": on})
+            self.assertEqual(("last", ["2026-09-30"]), (got["cadence"]["on"], got["releases"]), on)
+
+    def test_a_bom_and_a_padded_due_date_are_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "_planning.json"), "w", encoding="utf-8-sig") as f:
+                json.dump({"milestones": {"v1.0": " 2026-09-13 "}}, f)
+            self.assertEqual({"v1.0": {"due": "2026-09-13"}},
+                             R.load_targets(d).get("milestones"))
+
     def test_a_long_span_truncates_rather_than_thinning(self):  # verifies: REQ-PLANCADENCE-1000#CASE-4
         got = self._load(bars=[{"title": "a", "lane": "E", "start": "2026-01-01", "end": "2040-01-01"}],
                          cadence={"every": "week"})

@@ -27,7 +27,7 @@ def _parse_milestone_entry(raw):
     if raw is None:
         return None
     if isinstance(raw, str):
-        return {"due": raw} if _is_date(raw) else None
+        return {"due": raw.strip()} if _is_date(raw) else None
     if not isinstance(raw, dict):
         return None
     out = {}
@@ -97,10 +97,10 @@ def _cadence_month_on(on):
     list of what the key accepts."""
     if isinstance(on, str) and on.strip().lower() == "last":
         return "last"
-    if isinstance(on, int) and 1 <= on <= 28:
+    if isinstance(on, str) and on.strip().isdecimal():   # not isdigit: `²`
+        on = int(on)
+    if isinstance(on, int) and not isinstance(on, bool) and 1 <= on <= 28:
         return on
-    if isinstance(on, str) and on.strip().isdigit() and 1 <= int(on) <= 28:
-        return int(on.strip())
     return None
 
 
@@ -238,7 +238,7 @@ def _release_dates(cadence, first, last):
 
 def _read_planning_file(path):
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             return json.load(f)
     except (OSError, json.JSONDecodeError, TypeError, ValueError):
         return None
