@@ -2760,6 +2760,17 @@ class SpecLevel(unittest.TestCase):  # tested-by: ARCH-LEVEL-051  # tested-by: R
         self.assertIn("invalid level", out)
         self.assertEqual(code, 1)
 
+    def test_a_list_where_one_word_belongs_is_an_error_not_a_crash(self):
+        # verifies: REQ-LEVEL-862#CASE-6
+        good = {"status": "baseline", "layer": "feature", "level": "code"}
+        for key in good:
+            meta = dict(good, **{key: "[code, bus]"})
+            code, out = self._check({"A-FOO-001.md": REQ.format(
+                id="A-FOO-001", status=meta["status"], layer=meta["layer"],
+                extra="level: {}\n".format(meta["level"]), title="T")})
+            self.assertIn("invalid {} '[code, bus]'".format(key), out)
+            self.assertEqual(code, 1)
+
     def test_absent_level_says_nothing(self):  # verifies: ARCH-LEVEL-051#CASE-3  # verifies: REQ-LEVEL-862#CASE-3
         _, out = self._check({"A-FOO-001.md": REQ.format(
             id="A-FOO-001", status="baseline", layer="feature", extra="", title="T")})

@@ -65,6 +65,12 @@ def _parse_meta_lines(lines):
             # '#' as a comment only at the start or after whitespace (so
             # "issue#123" is preserved). See _scalar_value.
             meta[k] = _scalar_value(v)
+    # One word belongs here. A list stays a value the gate can name, not one
+    # that raises in the first `in {...}` that reads it.
+    for k in ("status", "layer", "level", "form", "area", "milestone", "owner",
+              "priority", "level_source"):
+        if isinstance(meta.get(k), list):
+            meta[k] = "[{}]".format(", ".join(meta[k])) if meta[k] else ""
     return meta
 
 
