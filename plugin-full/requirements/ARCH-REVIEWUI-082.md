@@ -1,6 +1,6 @@
 ---
 id: ARCH-REVIEWUI-082
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -420,7 +420,7 @@ CASE-2 - a copy of the page, and an engine from elsewhere
 
 ---
 id: REQ-REVIEWUI-1204
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

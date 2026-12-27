@@ -1,6 +1,6 @@
 ---
 id: ARCH-PROMOTE-011
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -138,7 +138,7 @@ CASE-5 — no character is read away as a line break
 
 ---
 id: REQ-PROMOTE-974
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -208,7 +208,7 @@ CASE-5 — sync ends with what it demoted
 
 ---
 id: REQ-PROMOTE-1205
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

@@ -8888,7 +8888,7 @@
       "id": "REQ-EVIDENCE-1178",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Source reaches the page only when asked",
       "intent": "A page with source in it is a different thing to publish than a list of requirements. So nobody gets one by running the everyday command.",
@@ -8927,12 +8927,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -17835,7 +17830,7 @@
       "id": "ARCH-PROMOTE-011",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Confirmation is a human's answer, and an edit takes it back",
       "intent": "A requirement is `confirmed` when a human has read it and said so. That was a command for a long time, and a command is the wrong shape for it: `confirm <ID>` let anything that could type — a script, an agent, a habit — record a human's judgement. Worse, the judgement then outlived the thing it was about. A contract could be rewritten line by line and keep the `confirmed` its old text earned, because nothing connected editing to re-validating. Confirmation is now asked for and written by hand, and an edit takes it back automatically.",
@@ -17909,12 +17904,7 @@
       "test_exempt": null,
       "milestone": "v1.08",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": []
@@ -17996,7 +17986,7 @@
       "id": "REQ-PROMOTE-974",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An edited contract loses its confirmation",
       "intent": "A `confirmed` status is a claim that a human read THIS text. Once the text changes, the claim is about something that no longer exists. Before this, `sync` refused to advance the baseline and told the caller to pass `--accept-drift`, which made accepting the edit the easy path and re-reading it the hard one. Now the safe outcome is the default.",
@@ -18056,12 +18046,7 @@
       "test_exempt": null,
       "milestone": "v5.6",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": [
@@ -18080,7 +18065,7 @@
       "id": "REQ-PROMOTE-1205",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A newer engine does not cost a confirmation",
       "intent": "A newer engine can compute another hash for the same text. Demoting for that would strip every confirmation a repository holds on its first `sync` after an upgrade, with nothing edited.",
@@ -18123,12 +18108,7 @@
       "test_exempt": null,
       "milestone": "v5.6",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": []
@@ -20061,7 +20041,7 @@
       "id": "ARCH-REVIEWUI-082",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "The viewer opens on what needs a person",
       "intent": "The classic viewer opens on an outline of everything, and leaves the reader to find what matters. Most visits have one purpose: see what changed, decide if it is right. The review UI starts there. It is a prototype beside the classic viewer, not a replacement yet.",
@@ -20185,12 +20165,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": []
@@ -20871,7 +20846,7 @@
       "id": "REQ-REVIEWUI-1204",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A draft the gate would refuse cannot be confirmed",
       "intent": "A yes that the gate throws out later wastes the reading. The page knows the reason before the reader answers, so it says it then.",
@@ -20922,12 +20897,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": []
@@ -35644,72 +35614,28 @@
     }
   },
   "health": {
-    "score": 98,
+    "score": 100,
     "total": 435,
     "scored": 396,
-    "healthy": 389,
+    "healthy": 395,
     "exempt": 4,
     "deprecated": 39,
-    "confirmed": 390,
+    "confirmed": 396,
     "implemented": 387,
     "tested": 386,
-    "drafts": 6,
+    "drafts": 0,
     "orphans": 0,
     "untested": 2,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "reviewed_score": 100,
-    "reviewed_total": 390,
     "unhealthy": [
-      {
-        "id": "ARCH-PROMOTE-011",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-REVIEWUI-082",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-EVIDENCE-1178",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-PROMOTE-1205",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-PROMOTE-974",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
       {
         "id": "REQ-REVIEWUI-1198",
         "status": "confirmed",
         "why": [
           "not tested"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1204",
-        "status": "draft",
-        "why": [
-          "not confirmed"
         ]
       }
     ],

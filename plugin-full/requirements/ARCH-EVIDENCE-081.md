@@ -31,7 +31,7 @@ CASE-1 - a page for reviewing
 
 ---
 id: REQ-EVIDENCE-1178
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

@@ -1376,37 +1376,17 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  subgraph sg_ARCH["ARCH"]
-    ARCH_PROMOTE_011["Confirmation is a human's answer, and an edit takes it back<br><small>ARCH-PROMOTE-011</small><br>unreviewed"]
-    ARCH_REVIEWUI_082["The viewer opens on what needs a person<br><small>ARCH-REVIEWUI-082</small><br>unreviewed"]
-  end
   subgraph sg_REQ["REQ"]
-    REQ_EVIDENCE_1178["Source reaches the page only when asked<br><small>REQ-EVIDENCE-1178</small><br>unreviewed"]
-    REQ_PROMOTE_974["An edited contract loses its confirmation<br><small>REQ-PROMOTE-974</small><br>unreviewed"]
-    REQ_PROMOTE_1205["A newer engine does not cost a confirmation<br><small>REQ-PROMOTE-1205</small><br>unreviewed"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
     REQ_REVIEWUI_1198["The page sends an answer into the file<br><small>REQ-REVIEWUI-1198</small><br>untested"]
-    REQ_REVIEWUI_1204["A draft the gate would refuse cannot be confirmed<br><small>REQ-REVIEWUI-1204</small><br>unreviewed"]
   end
-  style REQ_EVIDENCE_1178 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_PROMOTE_011 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_PROMOTE_974 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_PROMOTE_1205 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RETIRE_1130 fill:#fff9c4,stroke:#aa0,color:#550
-  style ARCH_REVIEWUI_082 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1198 fill:#fff9c4,stroke:#aa0,color:#550
-  style REQ_REVIEWUI_1204 fill:#fff3cd,stroke:#a66,color:#630
 ```
 
 ### Risk Table
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
-| REQ-EVIDENCE-1178 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-PROMOTE-011 | draft | 8 | 1 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-PROMOTE-974 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-PROMOTE-1205 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
-| ARCH-REVIEWUI-082 | draft | 18 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1198 | confirmed | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
-| REQ-REVIEWUI-1204 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
