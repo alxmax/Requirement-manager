@@ -87,7 +87,7 @@
       "plugin-full/skills/requirement-quality-review/SKILL.universal.md": "cccb42ac13eaf897cf1761febf8384e71cb4b72cdacc8654b0609bd439db70d1"
     },
     "ARCH-REVIEWUI-082": {
-      "app/src/next/next.css": "f83520c3096dafef5eae5691f0189a4fda4d717ea2a24fc0706b5d2ea86bcdb4"
+      "app/src/next/next.css": "688f3e511c8f5276393a44f0edfb89bc96bd27c5a37163201555a055b82a24a4"
     },
     "ARCH-RULES-059": {
       "plugin-full/scripts/reqmap_engine/model.py#Rule": "3c911b1e97ad572738a99a386a135deb1174d1a5a2b945170745d83f0d2fd07f"
@@ -683,7 +683,7 @@
       "plugin-full/scripts/reqmap_engine/similar.py#_test_suite_pairs": "d126a0b2084b3d99d483cd4110d3c08bc3803485662749d304f0cdab69828cbd"
     },
     "REQ-SURFACE-1095": {
-      "pyproject.toml": "e8961b0cbd19ac5e2146f40b4f03fe1f4fa27551ed2acbd41e47b6e81e756159",
+      "pyproject.toml": "d9049bb7695de7be12b50c9e0c6ed43cba76fc6c81abecb0bddda679e05d418b",
       "setup.py": "24df080e226ef903e995d08c942a40f03f5e6c3e37dd8f9a71eb99060aca039e"
     },
     "REQ-TESTGAPS-1088": {

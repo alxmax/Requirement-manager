@@ -1,6 +1,6 @@
 // Offline checks for GitHub Pages. Run with node --test scripts/test_landing.mjs.
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { Script } from "node:vm";
 
@@ -57,6 +57,13 @@ test("walkthroughs retain the release videos and link to shipped slides", () => 
     assert.ok(entry.description.trim());
     assert.ok(!sources.has(entry.src), entry.title);
     sources.add(entry.src);
+    if (entry.src.startsWith("./")) {
+      const file = new URL(entry.src, docs);
+      assert.ok(existsSync(file), entry.src);
+      // the plugin directory refuses a repository file over 5 MiB
+      assert.ok(statSync(file).size < 5 * 1024 * 1024, entry.src);
+    }
+    if (entry.poster) assert.ok(existsSync(new URL(entry.poster, docs)), entry.poster);
     for (const [, path] of entry.slides || []) assert.ok(existsSync(new URL(path, docs)), path);
   }
   const originals = [...read("architecture.html").matchAll(/<source src="([^"]+\.mp4)"/g)];

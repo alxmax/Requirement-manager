@@ -39,7 +39,10 @@ function addVideos(section) {
       img.alt = "";
       img.loading = "lazy";
       still.prepend(img);
-      img.onload = () => (find(".stillArt").hidden = true);
+      img.onload = () => {
+        find(".stillArt").hidden = true;
+        still.classList.add("hasPoster");
+      };
     }
     find(".topic").textContent = entry.topic || "Walkthrough";
     if (entry.duration) {

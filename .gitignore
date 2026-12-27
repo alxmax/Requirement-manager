@@ -49,5 +49,6 @@ docs/local/
 build/
 *.egg-info/
 
-# Videos are release assets (v8.33.1), not repository files: the plugin directory refuses a file over 5 MiB
+# The plugin directory refuses a file over 5 MiB, so a long video is a release asset (v8.33.1).
+# The short ones the site plays are committed in docs/videos/, and a landing test holds the limit.
 docs/*.mp4

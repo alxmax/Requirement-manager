@@ -15,6 +15,7 @@ import NextApp from "../../src/next/NextApp.jsx";
 import { areasOf, changesSince, inboxItems } from "../../src/next/model.js";
 import { clauseChanges, foldCases, stepsOf } from "../../src/next/diff.js";
 import { answerText, readQuestion } from "../../src/next/questions.js";
+import { Prose } from "../../src/next/text.jsx";
 import { json, test } from "./harness.jsx";
 
 const rev = (n, status, added, removed = []) => ({ rev: n, commit: "c" + n,
@@ -66,6 +67,10 @@ adopt([fresh, edited], { revisions, evidence });
   const marked = (op) => line.parts.filter((p) => p.op === op).map((p) => p.text).join();
   test("review: one changed number is one edited line with that number marked",
     !rest.length && line.tag === "Edited" && marked("-") === "50" && marked("+") === "30");
+  const seen = (html) => html.replace(/<[^>]+>/g, "");
+  test("review: an old and a new last word do not run together",
+    seen(renderToString(<Prose parts={clauseChanges(["the total is 50"], ["the total is 70"])[0].parts} />))
+      === "the total is 50 70");
   // verifies: REQ-REVIEWUI-1183#CASE-1
   const page = show({ view: "req", id: "PAY-1" });
   test("review: text, code and tests share one screen",

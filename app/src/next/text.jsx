@@ -100,7 +100,9 @@ export function Prose({ text, parts, links = true }) {
     const marked = !!OP[p.op];
     const inside = marked && next && next.op === p.op;
     let body = marked && !inside ? p.text.trimEnd() : p.text;
-    const gap = p.kind === "word" ? (body === p.text ? "" : " ") : p.space;
+    const own = p.kind === "word" ? (body === p.text ? "" : " ") : p.space;
+    // at the end of a sentence the old word has no space, and "50" and "70" would read 5070
+    const gap = own || (marked && next && OP[next.op] && !inside ? " " : "");
     if (p.kind === "code") body = <code>{p.text}</code>;
     if (p.kind === "link") {
       const r = REQ_BY_ID[p.text];
