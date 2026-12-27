@@ -1204,8 +1204,6 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_135["plugin-full/scripts/reqmap_engine/rulesrepo.py:135"]
   ARCH_UNSCANNEDTAG_045 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_135
   ARCH_VIEWER_007["Self-contained HTML map viewer<br><small>ARCH-VIEWER-007</small>"]
-  f_Claude_outputs_demo_scheme_in_cerinte_html_4["Claude outputs/demo-scheme-in-cerinte.html:4"]
-  ARCH_VIEWER_007 -->|implements| f_Claude_outputs_demo_scheme_in_cerinte_html_4
   f_app_scripts_run_ssr_smoke_mjs_1["app/scripts/run-ssr-smoke.mjs:1"]
   ARCH_VIEWER_007 -->|implements| f_app_scripts_run_ssr_smoke_mjs_1
   f_app_scripts_ssr_smoke_jsx_1["app/scripts/ssr-smoke.jsx:1"]

@@ -27366,10 +27366,6 @@
       "members": [
         {
           "role": "implements",
-          "loc": "Claude outputs/demo-scheme-in-cerinte.html:4"
-        },
-        {
-          "role": "implements",
           "loc": "app/scripts/run-ssr-smoke.mjs:1"
         },
         {

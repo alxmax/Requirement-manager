@@ -139,7 +139,6 @@
       "plugin-full/scripts/reqmap_engine/rulesrepo.py#_unscanned_tags_rule": "fe7a8e0d8ef46fea9236998f2e4f59a869465315b9377396d2dbcf87c3ee4e4c"
     },
     "ARCH-VIEWER-007": {
-      "Claude outputs/demo-scheme-in-cerinte.html": "93cdd0e40600e5fb82c3d3ce91f8ead16d9100d9c992bc8d03d3e93c297e2d01",
       "app/scripts/run-ssr-smoke.mjs": "189b80bff7f50c386c85eeab72ffdeed6c952757d16ff219e0b721e38542a975",
       "app/scripts/smoke/edges.jsx": "352412022703c92ef976fb90b40782e4643f9d4fe0455e79b821a65ac173e876",
       "app/scripts/smoke/fixes.jsx": "1a912478bfc4879be92362c11d99000c96d31174aff29e51d22267994731b563",
