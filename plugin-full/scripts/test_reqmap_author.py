@@ -5573,6 +5573,18 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
             self.assertFalse(os.path.exists(
                 os.path.join(d, "docs", "architecture.html")))
 
+    def test_a_failed_site_step_prints_one_note(self):  # tested-by: REQ-SITE-924
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "docs"))
+            _write(os.path.join(d, "a.py"), "x = 1\n")
+            out = io.StringIO()
+            with mock.patch.object(R.init, "cmd_site", side_effect=OSError("disk full")), \
+                 redirect_stdout(out):
+                rc = R.cmd_init(os.path.join(d, "requirements"), d)
+            self.assertEqual(rc, 0)
+            self.assertEqual(out.getvalue().count("note: site step skipped (disk full)."), 1)
+            self.assertTrue(os.path.isfile(os.path.join(d, "requirements", "_map.json")))
+
     def test_site_stale_fires_only_after_tampering(self):  # verifies: ARCH-SITE-026#CASE-4
         # verifies: REQ-SITE-924#CASE-6
         with tempfile.TemporaryDirectory() as d:
