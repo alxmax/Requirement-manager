@@ -9,18 +9,16 @@
  * criteria, member paths) stays in the author's language by default, for the
  * original reason: it is the artifact under review, and translating it live
  * would put words in the author's mouth and break the match with the .md file
- * on disk. The one exception is opt-in and never silent: `reqmap.py translate`
- * — a separate, MANUAL engine command, never run by gate/sync/lint/CI/the
- * pre-commit hook — caches a `claude -p` translation per requirement, gated
- * by
- * a structural-fidelity check, in requirements/_i18n/<locale>.json. `map`
- * inlines that cache onto each node as `node.i18n[locale]`, read-only, no
- * network call of its own. `translatedText()` below is the ONLY thing that
- * reads it, and it always reports whether a value came from the cache
- * (`isTranslated`) — callers render an explicit "machine-translated,
- * unreviewed" badge next to it (see SpecView.jsx) and NEVER present it as the
- * authored source. Absent a cache entry, content still falls back to the
- * author's own text, exactly as before.
+ * on disk. The one exception is opt-in and never silent: a translation written
+ * by hand into requirements/_i18n/<locale>.json (no engine command writes it
+ * since 2026-09-05). `sync` inlines an entry onto its node as
+ * `node.i18n[locale]` while the requirement's text is the one it was made
+ * from. Everything that RENDERS it goes through `translatedText()` below,
+ * which reports whether a value came from the cache (`isTranslated`) —
+ * callers render an explicit "machine-translated, unreviewed" badge next to
+ * it (see SpecDoc.jsx) and NEVER present it as the authored source; the
+ * search index reads it to match a query. Absent a cache entry, content
+ * falls back to the author's own text.
  *
  * The engine's own vocabulary is out of scope too, deliberately: `confirmed`,
  * `draft`, `orphan`, `deprecated`, `bus`/`feature`/`need`,

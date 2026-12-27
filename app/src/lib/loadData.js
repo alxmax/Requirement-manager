@@ -110,8 +110,7 @@ export function adaptNode(n) {
     milestone: n.milestone || null,
     priority: n.priority || "",
     // cached content translations, keyed by locale — see i18n.jsx's
-    // translatedText(). Absent for nodes with no `reqmap.py translate`
-    // cache.
+    // translatedText(). Absent for nodes with no fresh cache entry.
     // implements: REQ-TRANSLATE-938
     i18n: (n.i18n && typeof n.i18n === "object") ? n.i18n : null,
   };
