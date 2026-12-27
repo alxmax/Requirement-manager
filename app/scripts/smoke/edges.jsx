@@ -60,4 +60,15 @@ test("links: such a word in a cross-reference is marked, not linked",
     blocks.length === 2 && asked.join() === "SR-1.2,SR-1.2");
 }
 
+// ---- a version's planned bars ----------------------------------------------
+const planned = renderToString(<VersionNote version={{ ms: "v1", due: "2026-01-09" }}
+  bars={["SR-1.2", "GONE-X-9"].map((reqId) => ({ key: reqId, title: "bar",
+    milestone: "v1", start: "2026-01-05", end: "2026-01-06", reqId }))}
+  openSpec={noop} onClose={noop} onPickBar={noop} />);
+// verifies: REQ-VIEWER-999#CASE-7
+test("roadmap: a version's bar offers no button for an id the map lacks",
+  /<button[^>]*>SR-1\.2<\/button>/.test(planned)
+    && planned.includes("GONE-X-9")
+    && !/<button[^>]*>GONE-X-9<\/button>/.test(planned));
+
 adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });
