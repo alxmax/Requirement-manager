@@ -4292,6 +4292,42 @@ class Relevel(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ
         self.assertEqual(R.relevel_residue_lines(reqs), [])
 
 
+class BareParent(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-RELEVEL-1215
+    """A parent that links to none of its children gets a line a reader can act on."""
+    def _lines(self, kids, linked, kid_status="draft"):
+        body = "# T\n\n## Description\n- It groups.{}\n\n## Cases\n".format(
+            "".join(" [[REQ-K-%03d]]" % i for i in range(linked)))
+        reqs = {"ARCH-P-001": {"meta": {"status": "draft", "level": "architecture"},
+                               "path": "p.md", "body": body}}
+        for i in range(kids):
+            reqs["REQ-K-%03d" % i] = {
+                "meta": {"status": kid_status, "level": "code", "satisfies": ["ARCH-P-001"]},
+                "path": "k%d.md" % i, "body": "# K\n"}
+        return R.relevel_residue_lines(reqs)
+
+    def test_a_draft_parent_with_no_link(self):  # verifies: REQ-RELEVEL-1215#CASE-1
+        lines = self._lines(4, 0)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("link to none of the requirements they group - ARCH-P-001 (4)", lines[0])
+        self.assertIn("Write what each area is for", lines[0])
+        self.assertNotIn("REQ-K-", lines[0])
+
+    def test_a_parent_with_one_link(self):  # verifies: REQ-RELEVEL-1215#CASE-2
+        lines = self._lines(4, 1)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("misses REQ-K-001, REQ-K-002, REQ-K-003", lines[0])
+        self.assertNotIn("link to none", lines[0])
+        self.assertNotIn("more", lines[0])
+
+    def test_many_missing_links_are_shortened(self):  # verifies: REQ-RELEVEL-1215#CASE-3
+        line = self._lines(9, 1)[0]
+        self.assertEqual(line.count("REQ-K-"), 3)
+        self.assertIn("and 5 more (`gate --show ARCH-P-001`", line)
+
+    def test_deprecated_children_ask_for_nothing(self):  # verifies: REQ-RELEVEL-1215#CASE-4
+        self.assertEqual(self._lines(2, 0, "deprecated"), [])
+
+
 class CasesNext(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: REQ-NEXT-883  # tested-by: REQ-NEXT-884  # tested-by: REQ-NEXT-885  # tested-by: REQ-NEXT-886  # tested-by: REQ-NEXT-887
     def _run(self, reqs, members, code_root=None, reqs_dir=None, **kw):
         buf = io.StringIO()
