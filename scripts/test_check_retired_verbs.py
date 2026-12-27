@@ -97,6 +97,13 @@ class RetiredFlags(unittest.TestCase):
         self.assertEqual(scan(line), [])
 
 
+    def test_flags_after_a_pipe_or_a_single_quote_are_not_attributed(self):  # verifies: REQ-SELFGATE-1011#CASE-5
+        self.assertEqual(scan("`python scripts/reqmap.py gate | grep --color RM018`"), [])
+        self.assertEqual(scan("python -c 'reqmap.py gate' then npm test --workspace=x"), [])
+        self.assertEqual(scan("`python reqmap.py gate --nope | grep --color x`"),
+                         [("flag", "--nope")])
+
+
 class RemovalNotes(unittest.TestCase):
     """A line saying a name is GONE is the opposite of an instruction to type it."""
 
