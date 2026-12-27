@@ -373,3 +373,51 @@ CASE-6 — a corpus with no level axis is silent
   Given  a corpus in which no requirement declares a `level:`
   When   `sync` completes
   Then   the tail prints no residue line at all
+
+
+--------------------
+
+
+---
+id: REQ-RELEVEL-1215
+status: draft
+level: code
+layer: feature
+owner: Alex
+milestone: v9.7
+satisfies: [ARCH-AUDIT-065]
+---
+
+# A group nobody described is named in plain words
+
+## Description
+> A parent that links to none of its children is a label, not a description. Listed among hundreds
+> of missing ids, that was impossible to notice.
+
+Every bullet below is binding.
+- After a successful `sync`, one line names every `level: architecture` parent whose Description links to none of its `level: code` children, each with its child count.
+- The line says what to write: what the area is for, then its obligations with their links.
+- A parent that links to some of its children is named on the separate missing-link line, not here.
+- The missing-link line gives at most three child ids per parent, then how many more there are and the command that lists them.
+- A draft parent is named like any other.
+
+## Cases
+CASE-1 — a draft parent with no link
+  Given  a draft `architecture` parent with four code children and no link in its Description
+  When   the tail is built
+  Then   one line names the parent and 4, says to write what the area is for, and lists no child id
+
+CASE-2 — a parent with one link
+  Given  the same parent, linking one of its four children
+  When   the tail is built
+  Then   the missing-link line names the other three, and no line says it links to none
+
+CASE-3 — many missing links
+  Given  a parent that links one of its nine children
+  When   the tail is built
+  Then   the line names three children, says "5 more" and gives `gate --show` with the parent's id
+
+CASE-4 — a group whose children are all deprecated
+  Given  a parent whose only children are deprecated
+  When   the tail is built
+  Then   neither line names it

@@ -1,12 +1,7 @@
-"""Half-done re-level residue: five read-only signals surfaced in `sync`'s tail
-report when the corpus has adopted the `level:` axis (ADR-0019) but a
-promotion/demotion along it left a footprint behind. This is advice, never a
-check: no signal here is a `@gate_rule`, none affects the gate's exit code, and
-none writes anything — the axis stays a decision the author makes by hand
-(ADR-0031, ADR-0036). Silent on a corpus that declares no `level:` at all,
-because every detector below is itself scoped to a `level:`-declaring
-requirement — there is no separate "corpus adopted the axis" guard to bolt on;
-the emptiness falls out of each detector's own condition.
+"""Half-done re-level residue: read-only signals surfaced in `sync`'s tail when a
+promotion or demotion along the `level:` axis (ADR-0019) left a footprint behind.
+Advice, never a check: no gate rule, no exit code, no write (ADR-0031, ADR-0036).
+Silent on a corpus that declares no `level:`: every detector is scoped to one that does.
 """
 from collections import Counter
 
@@ -18,12 +13,9 @@ from .tags import _ID_RE
 
 def _file_convention_residue(reqs):
     # implements: ARCH-AUDIT-065  # implements: REQ-RELEVEL-997
-    """A `level:`-declaring parent whose children (via `satisfies:`) are split
-    across more than one file path, where at least one child still shares a file
-    with a sibling or with the parent itself — i.e. the group has NOT settled
-    into one file per requirement, so the odd-file-out child(ren) look like a
-    move that only finished for part of the group. A group cleanly split
-    one-file-per-requirement, or one that never split at all, is not residue."""
+    """A `level:`-declaring parent whose children are split across files while at
+    least one still shares a file with a sibling or the parent: a move that finished
+    for part of the group. One file each, or one file for all, is not residue."""
     children = _satisfied_by(reqs)
     out = []
     for parent_id, kids in children.items():
@@ -57,15 +49,8 @@ def _file_convention_residue(reqs):
 def _missing_obligation_residue(reqs):
     # implements: ARCH-AUDIT-065  # implements: REQ-RELEVEL-997
     """A `level: architecture` parent with `level: code` children (via
-    `satisfies:`) whose Description/Contract body never wikilinks a child's id —
-    the `- ... — see [[ID]].` sentence `clarify --decompose` writes for every
-    child it splits out. A child with no such sentence is one the parent's prose
-    never learned about, or was written out of when the prose was later edited.
-
-    A `deprecated` child is skipped: retiring one capability out of a live
-    parent is exactly the case where the obligation sentence SHOULD be gone, and
-    reporting it would ask the author to re-add the clause they just deleted on
-    purpose."""
+    `satisfies:`) whose Description/Contract body never wikilinks a child's id.
+    A `deprecated` child is skipped: its obligation sentence SHOULD be gone."""
     children = _satisfied_by(reqs)
     out = []
     for parent_id, kids in children.items():
@@ -83,8 +68,18 @@ def _missing_obligation_residue(reqs):
         missing = [
             k for k in code_kids if "[[{}]]".format(k) not in section_text]
         if missing:
-            out.append({"parent": parent_id, "missing_children": missing})
+            out.append({"parent": parent_id, "missing_children": missing,
+                        "bare": len(missing) == len(code_kids)})
     return out
+
+
+def _bare_parent_residue(reqs):  # implements: ARCH-AUDIT-065  # implements: REQ-RELEVEL-1215
+    """The parents above that link to none of their children: a group nobody described."""
+    return [r for r in _missing_obligation_residue(reqs) if r["bare"]]
+
+
+def _partly_linked_residue(reqs):  # implements: ARCH-AUDIT-065  # implements: REQ-RELEVEL-997
+    return [r for r in _missing_obligation_residue(reqs) if not r["bare"]]
 
 
 def _stale_sys_mention_residue(reqs):
@@ -136,12 +131,9 @@ class _RungCtx(object):
 
 def _wrong_rung_residue(reqs):
     # implements: ARCH-AUDIT-065  # implements: REQ-RELEVEL-997
-    """Reuses RM032's own adjacency check (`axis._parent_gap`) rather than
-    reimplementing it: a `level: architecture`/`code` requirement whose
-    `satisfies:` resolves to an id that itself declares a level, and that
-    level is not one rung up. A requirement that satisfies nothing at all is
-    RM032's own finding already and is not repeated here — this signal is
-    specifically the wrong-rung case."""
+    """RM032's own adjacency check (`axis._parent_gap`): a requirement whose
+    `satisfies:` target declares a level that is not one rung up. One that
+    satisfies nothing is RM032's own finding and is not repeated here."""
     ctx = _RungCtx(reqs)
     out = []
     for rid, r in reqs.items():
@@ -168,14 +160,21 @@ def _file_convention_line(records):
            .format(n, detail))
 
 
+def _bare_parent_line(records):  # implements: ARCH-AUDIT-065  # implements: REQ-RELEVEL-1215
+    return ("{} parent(s) link to none of the requirements they group - {}. Write what each "
+            "area is for, then its obligations with their [[ID]] links".format(
+                len(records), ", ".join("{} ({})".format(r["parent"], len(r["missing_children"]))
+                                        for r in records)))
+
+
 def _missing_obligation_line(records):
-    # implements: ARCH-AUDIT-065  # implements: REQ-RELEVEL-997
-    detail = "; ".join(
-        "{} misses {}".format(r["parent"], ", ".join(r["missing_children"]))
-        for r in records)
-    n = sum(len(r["missing_children"]) for r in records)
-    return ("{} architecture->code obligation(s) not wikilinked in the "
-           "parent's Description - {}".format(n, detail))
+    # implements: ARCH-AUDIT-065  # implements: REQ-RELEVEL-997  # implements: REQ-RELEVEL-1215
+    detail = "; ".join("{} misses {}".format(r["parent"], ", ".join(r["missing_children"][:3]))
+                       + (" and {} more (`gate --show {}` lists its children)".format(
+                           len(r["missing_children"]) - 3, r["parent"])
+                          if len(r["missing_children"]) > 3 else "") for r in records)
+    return ("{} architecture->code obligation(s) not wikilinked in the parent's Description - {}"
+            .format(sum(len(r["missing_children"]) for r in records), detail))
 
 
 def _stale_sys_mention_line(records):
@@ -209,7 +208,8 @@ def _wrong_rung_line(records):
 
 _DETECTORS = (
     (_file_convention_residue, _file_convention_line),
-    (_missing_obligation_residue, _missing_obligation_line),
+    (_bare_parent_residue, _bare_parent_line),
+    (_partly_linked_residue, _missing_obligation_line),
     (_stale_sys_mention_residue, _stale_sys_mention_line),
     (_redundant_depends_on_residue, _redundant_depends_on_line),
     (_wrong_rung_residue, _wrong_rung_line),

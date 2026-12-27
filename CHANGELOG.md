@@ -13,6 +13,14 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.7.1` — 2026-12-27
+
+**`sync` says plainly that a group of requirements has no description.**
+
+- A parent that links to none of its children is now named on its own line, with its child count and what to write. Before, it was one entry in a line that listed every missing child id (REQ-RELEVEL-1215).
+- A parent with some links missing shows at most three ids, then how many more and the command that lists them.
+- Engine `2026-12-27.20`.
+
 ## plugin `v9.7.0` — 2026-12-27
 
 **`sync` names a parent that holds too many requirements while it is still a draft.**
