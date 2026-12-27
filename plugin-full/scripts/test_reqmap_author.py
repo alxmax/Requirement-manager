@@ -806,6 +806,9 @@ class StripLineTag(unittest.TestCase):  # tested-by: ARCH-INIT-012
             "c.html": ("<!--\n{}\n-->\n<p/>\n".format(impl), "<!--\n-->\n<p/>\n"),
             "d.py": ("# {} {}\nx = 1\n".format(impl, test), "x = 1\n"),
             "e.py": ("x = 1  # {}, {}\n".format(impl, test), "x = 1\n"),
+            "f.js": ("/** {} */\nf();\n".format(impl), "f();\n"),
+            "g.c": ("/*! {} */ int x;\n".format(impl), " int x;\n"),
+            "h.rs": ("//! {}\nfn f() {{}}\n".format(impl), "fn f() {}\n"),
         }
         with tempfile.TemporaryDirectory() as d:
             for name, (source, _) in cases.items():

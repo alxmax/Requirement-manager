@@ -19,7 +19,7 @@ from .tags import PROSE_EXTS, TAG_LIST_RE, _BACKTICK_RE, _findall_tags, _visible
 from .workspace import Workspace
 
 
-_OPENERS = r"(<!--|/\*|#+|/{2,}|--|;)"
+_OPENERS = r"(<!--|/\*+!?|#+|/{2,}!?|--|;)"   # `/**` and `//!` open one too
 _OPEN = re.compile(_OPENERS + r"[ \t]*$")
 _JOIN = re.compile(r"(\s*@\w+)?[\s,;]*")     # what may sit between two tags
 
@@ -45,7 +45,7 @@ def _strip_line_tag(line, visible=None):  # implements: REQ-INIT-1161
         if not opening and re.search(_OPENERS, raw[:first]):
             continue
         start = opening.start() if opening else first
-        closer = opening and {"<!--": "-->", "/*": "*/"}.get(opening.group(1))
+        closer = opening and {"<!": "-->", "/*": "*/"}.get(opening.group(1)[:2])
         tail = result[end:]
         if closer and tail.lstrip().startswith(closer):
             tail = tail.lstrip()[len(closer):]
