@@ -3364,7 +3364,7 @@ class RemedyCanAct(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # teste
         self.assertNotIn("nothing scaffolded", out)
 
 
-class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-by: REQ-PROMOTE-974
+class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-by: REQ-PROMOTE-974  # tested-by: REQ-PROMOTE-1205
     """An edited confirmed contract loses its confirmation, in sync."""
 
     BODY = (
@@ -3444,7 +3444,7 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             # the same run's own summary counts it as a draft
             self.assertEqual("draft", reqs["AREA-E-001"]["meta"]["status"])
 
-    def test_a_file_git_does_not_track_is_demoted(self):  # verifies: REQ-PROMOTE-974#CASE-4
+    def test_a_file_git_does_not_track_is_demoted(self):  # verifies: REQ-PROMOTE-1205#CASE-1
         with tempfile.TemporaryDirectory() as d:
             rq = self._seed(d)
             self._commit_with_older_hash(d, rq)
@@ -3512,7 +3512,7 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
         git("add", "-A")
         git("commit", "-q", "-m", "baseline")
 
-    def test_unchanged_text_under_a_new_hash_keeps_its_confirmation(self):  # verifies: REQ-PROMOTE-974#CASE-4
+    def test_unchanged_text_under_a_new_hash_keeps_its_confirmation(self):  # verifies: REQ-PROMOTE-1205#CASE-1
         with tempfile.TemporaryDirectory() as d:
             rq = self._seed(d)
             self._commit_with_older_hash(d, rq)
@@ -3525,7 +3525,7 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             self.assertIn("engine upgrade", log["accepted"]["AREA-E-001"]["reason"])
             self.assertNotIn("re-baselined", self._sync(d))
 
-    def test_an_upgrade_is_recognised_with_no_map_in_git(self):  # verifies: REQ-PROMOTE-974#CASE-8  # verifies: REQ-MEMBERDRIFT-879#CASE-5
+    def test_an_upgrade_is_recognised_with_no_map_in_git(self):  # verifies: REQ-PROMOTE-1205#CASE-3  # verifies: REQ-MEMBERDRIFT-879#CASE-5
         with tempfile.TemporaryDirectory() as d:
             rq = self._seed(d)
             self._commit_with_older_hash(d, rq, named_in="lock")
@@ -3535,7 +3535,7 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             self.assertIn("re-baselined 1 confirmed contract", out)
             self.assertEqual(self._status(rq), "status: confirmed")
 
-    def test_an_edit_after_the_lock_commit_is_still_demoted(self):  # verifies: REQ-PROMOTE-974#CASE-4
+    def test_an_edit_after_the_lock_commit_is_still_demoted(self):  # verifies: REQ-PROMOTE-1205#CASE-1
         with tempfile.TemporaryDirectory() as d:
             rq = self._seed(d)
             self._commit_with_older_hash(d, rq)
@@ -3545,7 +3545,7 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             self.assertNotIn("re-baselined", out)
             self.assertEqual(self._status(rq), "status: draft")
 
-    def test_a_lock_written_by_this_same_engine_is_not_an_upgrade(self):  # verifies: REQ-PROMOTE-974#CASE-5
+    def test_a_lock_written_by_this_same_engine_is_not_an_upgrade(self):  # verifies: REQ-PROMOTE-1205#CASE-2
         for engine, where in ((R.MAP_ENGINE_VERSION, "map"),
                               (R.MAP_ENGINE_VERSION, "lock"), (None, "")):
             with tempfile.TemporaryDirectory() as d:
@@ -3556,7 +3556,7 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
                 self.assertNotIn("re-baselined", out, engine)
                 self.assertEqual(self._status(rq), "status: draft", engine)
 
-    def test_init_over_an_edited_contract_demotes_it_and_records_nothing(self):  # verifies: REQ-PROMOTE-974#CASE-6
+    def test_init_over_an_edited_contract_demotes_it_and_records_nothing(self):  # verifies: REQ-PROMOTE-974#CASE-4
         engine = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
         with tempfile.TemporaryDirectory() as d:
             rq = self._seed(d)
@@ -3570,7 +3570,7 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             self.assertEqual(self._status(rq), "status: draft")
             self.assertFalse(os.path.exists(os.path.join(rq, "_driftlog.json")))
 
-    def test_sync_ends_with_one_line_naming_what_it_demoted(self):  # verifies: REQ-PROMOTE-974#CASE-7
+    def test_sync_ends_with_one_line_naming_what_it_demoted(self):  # verifies: REQ-PROMOTE-974#CASE-5
         engine = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
 
         def sync(d):

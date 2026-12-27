@@ -75,6 +75,8 @@ export const NEXT_RO = {
     "De făcut",
   "I agree, confirm it":
     "Sunt de acord, o confirm",
+  "It cannot be confirmed yet. The gate would refuse it:":
+    "Încă nu se poate confirma. Gate-ul ar respinge-o:",
   "I will do it":
     "Mă ocup eu",
   "See the code and tests":
@@ -440,6 +442,8 @@ export const NEXT_DE = {
     "Tun",
   "I agree, confirm it":
     "Einverstanden, bestätigen",
+  "It cannot be confirmed yet. The gate would refuse it:":
+    "Noch nicht bestätigbar. Das Gate würde es ablehnen:",
   "I will do it":
     "Ich kümmere mich",
   "See the code and tests":

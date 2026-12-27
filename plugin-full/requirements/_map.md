@@ -1,6 +1,6 @@
 ---
-engine: 2026-12-27.11
-nodes: 433
+engine: 2026-12-27.12
+nodes: 435
 edges: 139
 design pass-rate: 91% (162/179 source files without a design candidate)
 ---
@@ -299,6 +299,7 @@ graph LR
     REQ_PLANDRIFT_1002["Reading an item's citations, and the six ways that goes wrong<br><small>REQ-PLANDRIFT-1002</small>"]
     REQ_PROMOTE_894["A surgical edit to the status line<br><small>REQ-PROMOTE-894</small>"]
     REQ_PROMOTE_974["An edited contract loses its confirmation<br><small>REQ-PROMOTE-974</small>"]
+    REQ_PROMOTE_1205["A newer engine does not cost a confirmation<br><small>REQ-PROMOTE-1205</small>"]
     REQ_PROMOTE_TODO_897["Scaffolding a draft from a matched TODO item<br><small>REQ-PROMOTE-TODO-897</small>"]
     REQ_PROMOTE_TODO_898["Refusing an unresolvable promotion<br><small>REQ-PROMOTE-TODO-898</small>"]
     REQ_PROMOTE_TODO_899["TODO.md stays untouched unless --mark-done asks otherwise<br><small>REQ-PROMOTE-TODO-899</small>"]
@@ -335,6 +336,7 @@ graph LR
     REQ_REVIEWUI_1197["A question is something to choose from<br><small>REQ-REVIEWUI-1197</small>"]
     REQ_REVIEWUI_1198["The page sends an answer into the file<br><small>REQ-REVIEWUI-1198</small>"]
     REQ_REVIEWUI_1203["The command is whole<br><small>REQ-REVIEWUI-1203</small>"]
+    REQ_REVIEWUI_1204["A draft the gate would refuse cannot be confirmed<br><small>REQ-REVIEWUI-1204</small>"]
     REQ_ROADMAP_907["A behind roadmap and an unversioned heading, both read-only<br><small>REQ-ROADMAP-907</small>"]
     REQ_ROADMAP_983["The roadmap can also be ahead of the requirements<br><small>REQ-ROADMAP-983</small>"]
     REQ_ROADMAP_998["ROADMAP.md: the horizon plan, and the two claims in it that can be checked<br><small>REQ-ROADMAP-998</small>"]
@@ -710,12 +712,10 @@ graph LR
   ARCH_EVIDENCE_081["The page can carry the code and the tests behind each requirement<br><small>ARCH-EVIDENCE-081</small>"]
   f_plugin_full_scripts_test_reqmap_evidence_py_1["plugin-full/scripts/test_reqmap_evidence.py:1"]
   ARCH_EVIDENCE_081 -->|tested-by| f_plugin_full_scripts_test_reqmap_evidence_py_1
-  f_plugin_full_scripts_reqmap_engine_evidence_py_171["plugin-full/scripts/reqmap_engine/evidence.py:171"]
-  ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_evidence_py_171
+  f_plugin_full_scripts_reqmap_engine_evidence_py_186["plugin-full/scripts/reqmap_engine/evidence.py:186"]
+  ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_evidence_py_186
   f_plugin_full_scripts_reqmap_engine_mapcmd_py_50["plugin-full/scripts/reqmap_engine/mapcmd.py:50"]
   ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_50
-  f_plugin_full_scripts_reqmap_engine_mapjson_py_158["plugin-full/scripts/reqmap_engine/mapjson.py:158"]
-  ARCH_EVIDENCE_081 -->|implements| f_plugin_full_scripts_reqmap_engine_mapjson_py_158
   ARCH_EXTRACT_008["Legacy extraction<br><small>ARCH-EXTRACT-008</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_33_2790["plugin-full/scripts/test_reqmap_author.py:33-2790"]
   ARCH_EXTRACT_008 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_33_2790
@@ -1362,7 +1362,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>76 caps</small>"]
-  a_REQ["REQ<br><small>347 caps</small>"]
+  a_REQ["REQ<br><small>349 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1377,13 +1377,9 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 ```mermaid
 graph LR
   subgraph sg_REQ["REQ"]
-    REQ_EVIDENCE_1178["Source reaches the page only when asked<br><small>REQ-EVIDENCE-1178</small><br>unreviewed"]
-    REQ_PROMOTE_974["An edited contract loses its confirmation<br><small>REQ-PROMOTE-974</small><br>unreviewed"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
     REQ_REVIEWUI_1198["The page sends an answer into the file<br><small>REQ-REVIEWUI-1198</small><br>untested"]
   end
-  style REQ_EVIDENCE_1178 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_PROMOTE_974 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RETIRE_1130 fill:#fff9c4,stroke:#aa0,color:#550
   style REQ_REVIEWUI_1198 fill:#fff9c4,stroke:#aa0,color:#550
 ```
@@ -1392,7 +1388,5 @@ graph LR
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
-| REQ-EVIDENCE-1178 | draft | 1 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-PROMOTE-974 | draft | 10 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
 | REQ-REVIEWUI-1198 | confirmed | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |

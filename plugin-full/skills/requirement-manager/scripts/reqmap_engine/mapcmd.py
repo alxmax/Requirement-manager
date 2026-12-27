@@ -47,7 +47,7 @@ def cmd_map(ws, root=".", check=False, findings=None, history=False,
     if history or evidence:  # implements: REQ-REVISION-1159 - _map.html only, on request
         from .revisions import corpus_history
         data["revisions"] = corpus_history(reqs)
-    # implements: ARCH-EVIDENCE-081 - source only on request
+    # implements: ARCH-EVIDENCE-081  # implements: REQ-EVIDENCE-1178 - source only on request
     from .evidence import engine_place, evidence_block
     cover = ws.ac_cover if ws.ac_cover is not None or not evidence else (
         scan_ac_verifies(root, reqs_dir))
