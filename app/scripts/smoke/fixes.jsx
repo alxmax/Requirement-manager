@@ -101,6 +101,15 @@ test("fixes: id matches are the first three in id order, not map order",
     .map((id) => ({ id, title: "t", contract: [] })), "x-abc")
     .filter((h) => h.kind === "id")
     .map((h) => h.req.id).join() === "X-ABC-1,X-ABC-2,X-ABC-3");
+// verifies: REQ-SEARCH-965#CASE-2
+test("fixes: an id past the cap does not come back as a text match",
+  searchRequirements(["X-ABC-1", "X-ABC-2", "X-ABC-3", "X-ABC-4"]
+    .map((id) => ({ id, title: "t", contract: [] })), "x-abc").length === 3);
+// verifies: REQ-SEARCH-965#CASE-3
+test("fixes: a phrase wrapped over two lines is a text match, in id order",
+  searchRequirements(["R-2", "R-1"].map((id) => ({ id, title: "t",
+    gwt: "CASE-1\n  Given  a user who has\n         logged in" })),
+  "who has logged in").map((h) => h.kind + h.req.id).join() === "textR-1,textR-2");
 
 // ---- an id the map does not hold -------------------------------------------
 adoptMapExport({ health: null, nodes: [node("A-FIRST-001"),

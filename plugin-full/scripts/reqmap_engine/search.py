@@ -1,6 +1,6 @@
 """`ask --search`: free-text requirement lookup, on the model `dupes`
 compares with."""
-import json
+import json, re
 
 from .i18n import _load_translations
 from .sections import ACCEPTANCE_LABELS, CONTRACT_LABELS, _from_any
@@ -18,6 +18,7 @@ from .text import _bullets, _distinct_intent, _req_title, _section_raw
 # top result with the same authority as a real one.
 SEARCH_FLOOR = 0.05
 SEARCH_TOP = 5
+_NON_ASCII_WORD_RE = re.compile(r"(?=\w*[^\W\x00-\x7f])[^\W\d_]{3}")
 
 
 # Searching a requirement browser for `ARCH-CHECK-006` used to return
@@ -37,8 +38,9 @@ def _id_matches(reqs, query):
     q = (query or "").strip().upper()
     if len(q) < 3:
         return []
-    if q in reqs:
-        return [q]
+    exact = [rid for rid in reqs if rid.upper() == q]
+    if exact:
+        return exact
     prefix = sorted(rid for rid in reqs if rid.upper().startswith(q))
     inner = sorted(rid for rid in reqs
                    if q in rid.upper() and rid not in prefix)
@@ -60,7 +62,7 @@ def _text_matches(reqs, query, translations=None, skip=()):
     being shown: the ranking model weights one language's tokens, so a
     translated requirement is invisible to it. Substring, not ranked, and it
     only fills the slots the model left empty."""
-    q = (query or "").strip().lower()
+    q = " ".join((query or "").lower().split())
     if len(q) < 3:
         return []
     out = []
@@ -68,15 +70,13 @@ def _text_matches(reqs, query, translations=None, skip=()):
         if rid in skip:
             continue
         body = reqs[rid]["body"]
-        hay = "\n".join([
-            _req_title(body, rid),
-            _from_any(_section_raw, body, CONTRACT_LABELS) or "",
-            _from_any(_section_raw, body, ACCEPTANCE_LABELS) or "",
-        ]).lower()
+        hay = [_search_text(body),
+               _from_any(_section_raw, body, CONTRACT_LABELS) or "",
+               _from_any(_section_raw, body, ACCEPTANCE_LABELS) or ""]
         for entry in ((translations or {}).get(rid) or {}).values():
-            if isinstance(entry, dict):
-                hay += "\n" + "\n".join(str(v).lower() for v in entry.values())
-        if q in hay:
+            hay += [str(v) for v in entry.values()]
+        # a phrase the author wrapped over two lines is still that phrase
+        if any(q in " ".join(part.lower().split()) for part in hay):
             out.append(rid)
     return out
 
@@ -103,7 +103,8 @@ def search_record(reqs, query, top=SEARCH_TOP, floor=SEARCH_FLOOR,
     rec = {"query": query, "matches": [], "message": None}
     ids = _id_matches(reqs, query)
     qtok = _sim_tokens(query or "")
-    if not qtok and not ids:
+    # `[a-z0-9]` tokens miss a word such as "până": it is looked up literally
+    if not (qtok or ids or _NON_ASCII_WORD_RE.search(query or "")):
         rec["message"] = (
             "No searchable terms in {!r} (need a word of 3+ letters "
             "that is not a stopword). Nothing to rank."
@@ -111,8 +112,9 @@ def search_record(reqs, query, top=SEARCH_TOP, floor=SEARCH_FLOOR,
         return rec
     docs = {rid: _sim_tokens(_search_text(r["body"])) for rid, r in reqs.items()}
     docs = {rid: toks for rid, toks in docs.items() if toks}
-    # skip empty contracts
-    if not docs:
+    translations = _load_translations(reqs, reqs_dir) if reqs_dir else {}
+    text = _text_matches(reqs, query, translations, skip=set(ids))
+    if not (docs or ids or text):
         rec["message"] = "No requirements with contract text to search."
         return rec
     top = max(1, top)
@@ -127,9 +129,7 @@ def search_record(reqs, query, top=SEARCH_TOP, floor=SEARCH_FLOOR,
     # that CONTAINS the query is stronger evidence than a partial
     # token overlap with it -- a phrase that appears verbatim inside
     # a case used to lose to a 0.10 cosine somewhere else.
-    translations = _load_translations(reqs, reqs_dir) if reqs_dir else {}
-    text = _text_matches(reqs, query, translations,
-                         skip=set(ids))[:max(0, top - len(ids))]
+    text = text[:max(0, top - len(ids))]
     seen = set(ids) | set(text)
     lexical = [(s, rid) for s, rid in scored
                if s >= floor and rid not in seen][:max(0, top - len(seen))]

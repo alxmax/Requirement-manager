@@ -4674,12 +4674,19 @@ class CasesSearch036(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "REQ-A-001.md"),
                    "---\nid: REQ-A-001\nstatus: confirmed\n---\n\n" + _ac_body())
-            before = sorted(os.listdir(d))
+            def tree():
+                found = {}
+                for base, _dirs, names in os.walk(d):
+                    for name in names:
+                        with open(os.path.join(base, name), "rb") as f:
+                            found[name] = f.read()
+                return found
+            before = tree()
             reqs = R.load_requirements(d)
             buf = io.StringIO()
             with redirect_stdout(buf):
-                R.cmd_search(reqs, "thing")
-            after = sorted(os.listdir(d))
+                R.cmd_search(reqs, "thing", reqs_dir=d)
+            after = tree()
         self.assertEqual(before, after)
 
     def test_search_scores_a_pair_the_same_way_dupes_does(self):  # verifies: REQ-SEARCH-912#CASE-2
@@ -4697,6 +4704,9 @@ class CasesSearch036(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested
         search_vecs = R._tfidf(corpus)
         search_score = R._cosine(search_vecs["\x00query"], search_vecs["REQ-B-002"])
         self.assertAlmostEqual(dupes_score, search_score)
+        # the command itself, not only the two helpers it is meant to call
+        hit = R.search_record({"REQ-B-002": b}, query_text, floor=0.0)["matches"][0]
+        self.assertEqual((hit["match"], hit["score"]), ("lexical", round(dupes_score, 3)))
 
     def test_notes_only_word_does_not_score(self):  # verifies: REQ-SEARCH-912#CASE-3
         body = ("# Thing\n\n> does something else entirely.\n\n"
@@ -5982,8 +5992,32 @@ class SearchByIdAndText(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tes
         with tempfile.TemporaryDirectory() as d:
             self._corpus(d)
             _code, out = self._run(d, "AREA-X")
-        self.assertIn("AREA-X-001", out)
-        self.assertIn("AREA-X-002", out)
+        rows = [l.split()[:2] for l in out.splitlines() if l.startswith("  ")]
+        self.assertEqual(rows[:2], [["id", "AREA-X-001"], ["id", "AREA-X-002"]])
+
+    def test_an_id_with_small_letters_is_still_exact(self):  # verifies: REQ-SEARCH-965#CASE-1
+        """`Login-1` was read as a prefix, so `Login-10` came with it."""
+        reqs = {rid: {"body": "# Title\n"} for rid in ("Login-1", "Login-10")}
+        for query in ("Login-1", "login-1"):
+            self.assertEqual(R._id_matches(reqs, query), ["Login-1"], query)
+
+    def test_a_phrase_wrapped_over_two_lines_is_found(self):  # verifies: REQ-SEARCH-965#CASE-3
+        body = ("# T\n\n## Description\n> The reader is\n> being shown it.\n\n"
+                "- The line is distinct from an\n  empty query.\n\n## Cases\nCASE-1\n"
+                "  Given  a user who has\n         logged in\n  When   x\n  Then   y\n")
+        for query in ("reader is being shown", "from an empty query", "who has  logged in"):
+            rec = R.search_record({"AREA-X-001": {"body": body}}, query)
+            self.assertEqual([m["match"] for m in rec["matches"]], ["text"], query)
+
+    def test_a_word_the_ranking_cannot_read_is_found(self):  # verifies: REQ-SEARCH-965#CASE-4
+        """`[a-z0-9]` tokens leave nothing of these words, so the query was refused."""
+        reqs = {"AREA-X-001": {"body": "# T\n\n## Description\n- Rulează până la capăt.\n"},
+                "AREA-X-002": {"body": "# Проверка\n\n## Description\n- Проверка пароля.\n"}}
+        for query, rid in (("până", "AREA-X-001"), ("пароля", "AREA-X-002")):
+            for corpus in (reqs, {rid: reqs[rid]}):
+                rec = R.search_record(corpus, query)
+                self.assertEqual([m["id"] for m in rec["matches"]], [rid], query)
+        self.assertIn("No searchable terms", R.search_record(reqs, "la și")["message"])
 
     def test_a_phrase_inside_a_case_is_found(self):  # verifies: REQ-SEARCH-965#CASE-3
         with tempfile.TemporaryDirectory() as d:
