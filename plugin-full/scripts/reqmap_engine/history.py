@@ -43,6 +43,13 @@ HISTORY_FILES = ("CHANGELOG.md",)
 HEADLINE_MAX = 1000
 
 
+def unfenced(text):  # implements: REQ-HISTORY-1003
+    """`text` with every fenced block blanked, each offset kept: a heading
+    in there is an example, not a release."""
+    return re.sub(r"^(```|~~~).*?^\1", lambda m: re.sub(r"[^\n]", " ", m.group()),
+                  text, flags=re.M | re.S)
+
+
 def _headline(body):  # implements: REQ-HISTORY-1003
     """The entry's first bold run, flattened to one line, or its first
     prose line.
@@ -102,10 +109,11 @@ def parse_changelog(text):  # implements: REQ-HISTORY-1003
     carries `## plugin `v3.5.0` — superseded, never released`, and a
     version that never shipped has no place on a timeline of what
     shipped."""
-    out, marks = [], list(_ENTRY_RE.finditer(text))
+    bare = unfenced(text)
+    out, marks = [], list(_ENTRY_RE.finditer(bare))
     # Body runs to the next heading of ANY kind, dated or not, so an
     # undated entry's prose is never absorbed into the dated one above it.
-    stops = [m.start() for m in _HEADING_RE.finditer(text)] + [len(text)]
+    stops = [m.start() for m in _HEADING_RE.finditer(bare)] + [len(text)]
     for m in marks:
         end = next(s for s in stops if s > m.start())
         version = next(g for g in m.groups()[:3] if g)
@@ -120,7 +128,7 @@ def changelog_style(text):  # implements: REQ-RELEASECMD-1018
     """The heading form a CHANGELOG already uses — "plugin", "keep" or
     "bare" — so a new entry is written the way the file's author writes
     them. Keep a Changelog when empty."""
-    m = _ENTRY_RE.search(text or "")
+    m = _ENTRY_RE.search(unfenced(text or ""))
     if not m:
         return "keep"
     return "plugin" if m.group(1) else "keep" if m.group(2) else "bare"
@@ -139,8 +147,9 @@ def entry_body(text, version):  # implements: REQ-RELEASEWORKFLOW-1019
     notes."""
     def full(name):  # `1.5` and `v1.5.0` are one version
         return re.sub(r"^(\d+\.\d+)$", r"\1.0", name.lstrip("v"))
-    stops = [m.start() for m in _HEADING_RE.finditer(text)] + [len(text)]
-    for m in _ENTRY_RE.finditer(text):
+    bare = unfenced(text)
+    stops = [m.start() for m in _HEADING_RE.finditer(bare)] + [len(text)]
+    for m in _ENTRY_RE.finditer(bare):
         found = next(g for g in m.groups()[:3] if g)
         if full(found) == full(version):
             end = next(s for s in stops if s > m.start())

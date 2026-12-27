@@ -17,7 +17,8 @@ import re
 from .gate import run_gate_rules
 from .git import _git, _git_remote_url
 from .history import (
-    _ENTRY_RE, changelog_style, entry_body, parse_changelog, release_heading
+    _ENTRY_RE, changelog_style, entry_body, parse_changelog, release_heading,
+    unfenced
 )
 from .author import _parse_todos
 from .mapdata import _read_roadmap
@@ -114,12 +115,13 @@ def _insert_entry(text, entry):
     there becomes this release's notes; otherwise above the newest
     release, or the first `## ` heading; otherwise at the end."""
     lines = text.split("\n") if text else ["# Changelog", ""]
-    for i, line in enumerate(lines):
+    heads = unfenced("\n".join(lines)).split("\n")
+    for i, line in enumerate(heads):
         if re.match(r"##\s+\[?unreleased\b", line.strip(), re.I):
             return "\n".join(
                 lines[:i + 1] + ["", entry.rstrip("\n")] + lines[i + 1:])
-    releases = any(_ENTRY_RE.match(line) for line in lines)
-    for i, line in enumerate(lines):
+    releases = any(_ENTRY_RE.match(line) for line in heads)
+    for i, line in enumerate(heads):
         if _ENTRY_RE.match(line) if releases else line.startswith("## "):
             return "\n".join(lines[:i] + [entry.rstrip("\n"), ""] + lines[i:])
     return "\n".join(lines).rstrip("\n") + "\n\n" + entry

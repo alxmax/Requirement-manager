@@ -4604,6 +4604,15 @@ class ChangelogForms(unittest.TestCase):  # tested-by: REQ-CHANGELOGFORMS-1015 @
                          h.release_heading(h.changelog_style(plugin), "v7.2.0", "2026-09-20"))
         self.assertEqual("keep", h.changelog_style(""))
 
+    def test_a_heading_inside_a_fence_is_an_example(self):  # verifies: REQ-CHANGELOGFORMS-1015#CASE-1
+        head = ("# Changelog\n\n```\n## [Unreleased]\n## v9.9.9 - 2026-01-01\n```\n\n")
+        last = "## [1.4.0] - 2026-09-01\nold\n```\n## v8.8.8 - 2026-01-01\n```\nend\n"
+        self.assertEqual([("v1.4.0", last.split("\n", 1)[1].strip())], [
+            (e["version"], e["body"]) for e in R.history.parse_changelog(head + last)])
+        self.assertTrue(R.history.entry_body(head + last, "v1.4.0").endswith("end"))
+        self.assertEqual("keep", R.history.changelog_style(head + last))
+        self.assertEqual(head + "NEW\n\n" + last, R.release._insert_entry(head + last, "NEW\n"))
+
     def test_init_seeds_a_changelog_once_and_does_not_scan_it(self):  # verifies: REQ-CHANGELOGFORMS-1015#CASE-3
         with tempfile.TemporaryDirectory() as d:
             reqs = os.path.join(d, "requirements")
