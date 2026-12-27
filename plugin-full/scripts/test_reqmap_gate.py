@@ -743,6 +743,13 @@ class TestLink(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by:
             _write(p, "it('works', () => { expect(1).toBe(1); });\n")
             self.assertEqual("", R._test_link_problem(p))
 
+    def test_a_typescript_module_file_with_a_call_is_a_test(self):  # verifies: REQ-TESTLINK-931#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("cart.test.mts", "cart.test.cts"):
+                p = os.path.join(d, name)
+                _write(p, "test('works', () => { expect(1).toBe(1); });\n")
+                self.assertEqual("", R._test_link_problem(p), name)
+
     def test_go_test_func_recognized(self):  # bug-hunt #21  # verifies: REQ-TESTLINK-931#CASE-5
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "scan_test.go")
@@ -1084,6 +1091,29 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
                       "  it(\"is empty\") { assert(true) }\n",
                       "  property(\"sum\") = forAll { (n: Int) => n == n }\n",
                       "  @Test\n  def emptyCart(): Unit = ()\n")
+
+    def test_a_marker_after_other_attributes_on_its_line(self):
+        # verifies: REQ-TESTLINK-1166#CASE-1  # verifies: REQ-TESTLINK-1166#CASE-2
+        # verifies: REQ-TESTLINK-1166#CASE-3  # verifies: REQ-TESTLINK-1166#CASE-4
+        self._accepts("CartTest.kt", '@DisplayName("empty (new)") @Test fun empty() {}\n')
+        self._accepts("CartTests.cs", '    [Trait("a", "b")] [Fact]\n',
+                      '    [Trait("a", "b")][Theory, InlineData(1)]\n')
+        self._accepts("CartTests.swift", "    @MainActor @Test func empty() {}\n",
+                      "    @available(iOS 16, *) @Test func empty() {}\n",
+                      "    @available(iOS 16, *) func testEmpty() {}\n",
+                      "    override @objc func testEmpty() {}\n")
+        self._accepts("CartTest.scala", "  @Ignore @Test def empty(): Unit = ()\n")
+        self._refuses("CartTests.cs", "    [Trait] int First() => rows[Test];\n")
+        self._refuses("CartTests.swift", "// call it @Test\nlet a = @Test\n")
+
+    def test_a_utf16_file_is_read_as_the_scan_reads_it(self):
+        # verifies: REQ-TESTLINK-1166#CASE-2  # verifies: REQ-TESTLINK-930#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "CartTests.cs")
+            for body, want in (("    [Fact]\n", ""), ("int a;\n", "no test function")):
+                with open(p, "wb") as f:
+                    f.write(body.encode("utf-16"))
+                (self.assertEqual if not want else self.assertIn)(want, R._test_link_problem(p))
 
     def test_a_mention_is_not_a_test(self):  # verifies: REQ-TESTLINK-1166#CASE-5
         jvm = ("import org.junit.Test\n\n// @Test goes here\n/**\n * @Test\n */\n"

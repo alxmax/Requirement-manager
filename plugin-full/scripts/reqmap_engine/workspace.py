@@ -8,7 +8,9 @@ from .locks import load_lock
 from .mapcmd import _assemble_map_data
 from .model import Requirement, _as_list, _satisfied_by
 from .parse import load_requirements
-from .scan import _is_source_repo, scan_ac_verifies, scan_all, scan_test_levels  # noqa: F401
+from .scan import (  # noqa: F401
+    _is_source_repo, read_source_text, scan_ac_verifies, scan_all, scan_test_levels
+)
 from .sections import binding_hash
 
 
@@ -31,7 +33,7 @@ _DEF_TEST_RE = re.compile(
 # .md), so it is honored ONLY in a JS/TS source file, where it is a
 # genuine test idiom.
 _CALL_TEST_RE = re.compile(r"\b(?:it|test)\s*\(", re.IGNORECASE)
-_CALL_TEST_EXTS = (".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs")
+_CALL_TEST_EXTS = (".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".mts", ".cts")
 
 # A stdlib-only Python suite often exposes no `def test…` — it drives
 # its checks from a runnable entry point (`run` / `run_tests` /
@@ -62,17 +64,19 @@ _SH_TEST_RE = re.compile(
 # trust in any file, so each marker counts only under its own extension and
 # at the start of a line: an import, a comment or `@TestOnly` is no test.
 # Swift needs an empty parameter list: XCTest runs no `testX(arg)`.
+_ANNOTATED = r'(?m)^[ \t]*(?:@[\w.]+(?:\((?:"[^"\n]*"|[^")\n])*\))?[ \t]+)*'
 _JVM_TEST_RE = re.compile(
-    r"(?m)^[ \t]*(?:@[\w.]+(?:\([^)\n]*\))?[ \t]+)*@(?:[\w.]+\.)?"
+    _ANNOTATED + r"@(?:[\w.]+\.)?"
     r"(?:Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b")
 _LANG_TEST_RE = {  # implements: REQ-TESTLINK-1166
     ".kt": _JVM_TEST_RE, ".kts": _JVM_TEST_RE, ".java": _JVM_TEST_RE,
     ".cs": re.compile(
-        r"(?m)^[ \t]*\[[ \t]*(?:[\w.]+(?:\([^)\n]*\))?[ \t]*,[ \t]*)*(?:\w+\.)*"
+        r"(?m)^[ \t]*(?:\[[^\]\n]*\][ \t]*)*"
+        r"\[[ \t]*(?:[\w.]+(?:\([^)\n]*\))?[ \t]*,[ \t]*)*(?:\w+\.)*"
         r"(?:Fact|Theory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)\b"),
-    ".swift": re.compile(
-        r"(?m)^[ \t]*(?:@Test\b|(?:@?\w+[ \t]+)*func[ \t]+test\w*[ \t]*\(\s*\))"),
-    ".scala": re.compile(r"(?m)^[ \t]*(?:@Test\b|(?:test|it|property)[ \t]*\()"),
+    ".swift": re.compile(_ANNOTATED + r"(?:@Test\b|(?:\w+[ \t]+(?:@?\w+[ \t]+)*)?"
+                         r"func[ \t]+test\w*[ \t]*\(\s*\))"),
+    ".scala": re.compile(_ANNOTATED + r"(?:@Test\b|(?:test|it|property)[ \t]*\()"),
 }
 
 
@@ -89,10 +93,8 @@ def _test_link_problem(path):
     per-AC tag, deferred)."""
     if not os.path.isfile(path):
         return "does not exist (broken tested-by link)"
-    try:
-        with open(path, encoding="utf-8", errors="ignore") as f:
-            src = f.read()
-    except OSError:
+    src = read_source_text(path)[0]   # UTF-16 as the scan reads it
+    if src is None:
         return "is unreadable"
     if _DEF_TEST_RE.search(src):
         return ""
