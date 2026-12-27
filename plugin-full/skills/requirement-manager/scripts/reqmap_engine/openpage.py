@@ -7,6 +7,7 @@ for the text the reader was shown, put an answer under an open question or take
 it back, save a requirement's diagram, and rebuild the map.
 """
 import fnmatch
+import contextlib
 import json
 import os
 import secrets
@@ -136,18 +137,25 @@ class _Page(BaseHTTPRequestHandler):  # implements: REQ-OPENPAGE-1191
                 '</script>').format(self.server.token, now)
         return self._send(200, html.replace(b"<head>", mark.encode("ascii"), 1), "text/html")
 
+    def _refuse(self, code, why):
+        """Answer, then read what is still being sent: closed before, the answer is lost."""
+        self._send(code, {"why": why})
+        self.connection.settimeout(0.5)
+        with contextlib.suppress(OSError):
+            any(not self.rfile.read1(MAX_BODY) for _ in range(64))     # up to 4 MB
+
     def do_POST(self):
         given = self.headers.get("X-Reqmap-Token") or ""
         size = self.headers.get("Content-Length") or "0"
         if not self._here() or not size.isdecimal() or int(size[:9]) > MAX_BODY \
                 or not secrets.compare_digest(
                     given.encode("utf-8"), self.server.token.encode("ascii")):
-            return self._send(403, {"why": "Refused."})
+            return self._refuse(403, "Refused.")
         act = {"/status": self.server.status, "/answer": self.server.answer,
                "/diagram": self.server.diagram,
                "/sync": lambda _asked: {"ok": self.server.rebuild()}}.get(self.path)
         if not act:
-            return self._send(404, {"why": "Not here."})
+            return self._refuse(404, "Not here.")
         try:
             asked = json.loads(self.rfile.read(int(size)) or b"{}")
             with self.server.lock:

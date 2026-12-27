@@ -364,6 +364,18 @@ class Serves(_Repo):  # tested-by: REQ-OPENPAGE-1191 @integration
             time.sleep(0.2)
             self.assertEqual(self.ask("GET", "/")[0], 200)
 
+    def test_a_refusal_reaches_a_sender_that_is_still_sending(self):
+        # closed with the body unread, the connection is reset and the answer lost
+        for path, size, code in (("/status", 300000, b"403"), ("/none", 40000, b"404")):
+            with socket.create_connection(self.server.server_address[:2], timeout=10) as s:
+                s.sendall("POST {} HTTP/1.1\r\nHost: {}\r\nX-Reqmap-Token: {}\r\n"
+                          "Content-Length: {}\r\n\r\n".format(
+                              path, self.server.names[0], self.server.token, size).encode())
+                time.sleep(0.2)
+                for _ in range(size // 10000):
+                    s.sendall(b"x" * 10000)
+                self.assertIn(code, s.recv(100).split(b"\r\n")[0])
+
     def test_a_malformed_request_gets_an_answer(self):
         self.assertEqual(self.yes(**{"X-Reqmap-Token": self.server.token,
                                      "Content-Length": "abc"})[0], 403)
