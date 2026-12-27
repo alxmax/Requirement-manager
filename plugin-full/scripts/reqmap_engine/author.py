@@ -213,7 +213,7 @@ def _parse_todos(root):  # implements: REQ-MAP-871
     for base in dict.fromkeys([root, os.path.dirname(os.path.abspath(root))]):
         path = os.path.join(base, "TODO.md")
         try:
-            with open(path, encoding="utf-8") as f:
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
                 return _parse_todos_from_text(f.read())
         except OSError:
             continue

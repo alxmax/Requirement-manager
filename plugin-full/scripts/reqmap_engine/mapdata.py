@@ -172,7 +172,7 @@ def _roadmap_signals(root):
         if not os.path.exists(path):
             continue
         try:
-            with open(path, encoding="utf-8") as f:
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
                 text = f.read()
         except OSError:
             return None
@@ -328,7 +328,7 @@ def _roadmap_text(root):
         if not os.path.exists(path):
             continue
         try:
-            with open(path, encoding="utf-8") as f:
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
                 return f.read()
         except OSError:
             return None

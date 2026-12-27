@@ -6046,8 +6046,22 @@ class PlanBucket(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: R
         with tempfile.TemporaryDirectory() as d:
             rd = self._repo(d, roadmap=self.ROADMAP, planning={"bars": []})
             _, out = self._next(d, rd, show_all=True)
-            self.assertIn("Someday idea", out)
-            self.assertIn("unpark", out)
+            self.assertRegex(out, r"no `unpark:` +Someday idea")
+
+    def test_a_plan_file_in_another_encoding_is_still_read(self):
+        # a BOM hid the first heading, a latin-1 byte ended the run in a traceback
+        for raw in (b"\xef\xbb\xbf## Now\n- [ ] Ship it\n",
+                    b"## Now\n- [ ] Ship it at the caf\xe9\n"):
+            with tempfile.TemporaryDirectory() as d:
+                rd = self._repo(d, roadmap="", planning={"bars": []})
+                for name in ("ROADMAP.md", "TODO.md"):
+                    with open(os.path.join(d, name), "wb") as f:
+                        f.write(raw.replace(b"Now", b"v1.2") if name == "TODO.md" else raw)
+                code, out = self._next(d, rd)
+                self.assertEqual("v1.2", R.mapdata._roadmap_signals(d)["newest_milestone"])
+                self.assertEqual(1, len(R.author._parse_todos(d)))
+            self.assertEqual(0, code)
+            self.assertRegex(out, "no bar +Ship it")
 
     def test_unparked_item_with_a_condition_is_not_a_gap(self):  # verifies: REQ-PLANGAPS-1033#CASE-2
         plan = self.ROADMAP.replace("- [ ] Someday idea",
