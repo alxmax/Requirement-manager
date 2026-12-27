@@ -7,6 +7,7 @@ import { EVIDENCE } from "../lib/data.js";
 import { clarifyQuestions } from "../lib/tree.js";
 import { Icon } from "../lib/icons.jsx";
 import { Command } from "./Command.jsx";
+import { Diagram } from "./Diagram.jsx";
 import { Asked, Back, Prose, Stops, Title, useWords } from "./text.jsx";
 import { stopsOf } from "./confirmFile.js";
 import { Changes, ChangeLines, Dates, testLabel } from "./Changes.jsx";
@@ -240,6 +241,7 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy, as
         <button type="button" className="nx-btn" onClick={() => takeBack(r.id)}>
           {t("Undo the confirmation")}</button>
       </section>}
+      <Diagram key={r.id} r={r} />
       <div className="nx-pair">
         <div>
           <Agreed r={r} change={change} />

@@ -338,3 +338,47 @@
   .nx-line { flex-direction: column; gap: 2px; }
   .nx-legacy { height: calc(100vh - var(--nx-tabs)); }
 }
+
+/* a requirement's diagram, and the board it is drawn on. The paper is the
+   file's own (drawing.js), the same in every theme. */
+.nx-diagram { display: flex; flex-direction: column; gap: 14px; }
+.nx-diagram-h { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+.nx-diagram-h > div { flex: 1 1 260px; }
+.nx-diagram-h p { color: var(--fg-secondary); }
+.nx-diagram-old { padding: 10px 14px; border: 1px solid var(--status-drift); border-radius: var(--radius-1); }
+.nx-diagram-pic { overflow: auto; border-radius: var(--radius-1); background: #f6f0e2; text-align: center; }
+.nx-diagram-pic img { display: block; max-width: 100%; max-height: 560px; height: auto; margin: 0 auto; }
+.nx .nx-draw { justify-self: start; align-self: flex-start; }
+.nx.nx-board { position: fixed; inset: 0; z-index: 60; min-height: 0; padding: 0; display: flex; flex-direction: column; }
+:root:has(.nx-board) { overflow: hidden; }
+.nx-board [hidden] { display: none !important; }
+.nx-board header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--bg-raised); }
+.nx-board header h2 { flex: 1 1 200px; font: 600 17px/1.32 var(--font-sans); overflow-wrap: anywhere; }
+.nx-board header .nx-btn { min-height: 40px; padding: 0 14px; }
+.nx-board button:disabled { opacity: .45; }
+.nx-board-bad { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 2px solid var(--status-error); background: var(--surface); }
+.nx-board-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: crosshair; background: #f6f0e2 radial-gradient(#dccfb2 1px, transparent 1px) 0 0 / 22px 22px; }
+.nx-board-stage[data-tool="select"] { cursor: default; }
+.nx-board-stage[data-tool="hand"] { cursor: grab; }
+.nx-board-stage > svg { display: block; width: 100%; height: 100%; outline-offset: -3px; user-select: none; }
+.nx-board-stage > svg .hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; }
+.nx-board-stage[data-tool="select"] [data-id] { cursor: move; }
+.nx-board-stage .is-sel > rect { stroke: #1746c7; stroke-width: 3; }
+.nx-board-stage .is-sel > .hit { stroke: #1746c7; opacity: .28; }
+.nx-board-stage .grip { fill: #1746c7; cursor: nwse-resize; }
+.nx-board-aim { stroke: #1746c7; stroke-width: 2; stroke-dasharray: 6 5; pointer-events: none; }
+.nx-board-bar { position: absolute; z-index: 1; display: flex; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-3); background: var(--bg-raised); box-shadow: var(--shadow-pop); cursor: default; }
+.nx-board-bar.is-tools { left: 10px; top: 10px; flex-direction: column; max-height: calc(100% - 20px); overflow: auto; scrollbar-width: none; }
+.nx-board-bar.is-pens { left: 72px; top: 10px; }
+.nx-board-bar button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-1); background: none; }
+.nx-board-bar button:hover { background: var(--surface-hov); }
+.nx-board-bar button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.nx-board-bar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nx-board-bar i { width: 16px; border-radius: 999px; box-shadow: 0 0 0 1px var(--bg-raised); }
+.nx .nx-board-count, .nx .nx-board-say { position: absolute; margin: 0; pointer-events: none; color: #24201a; }
+.nx-board-count { right: 14px; bottom: 10px; font-size: 13px; }
+.nx-board-say { left: 72px; right: 14px; bottom: 34px; text-align: center; font-weight: 600; }
+.nx-board > textarea { position: fixed; z-index: 2; width: 250px; height: 84px; padding: 8px; border: 2px solid #1746c7; border-radius: var(--radius-1); background: #fffdf8; color: #24201a; font: 400 15px/1.35 var(--font-sans); resize: none; }
+@media (max-width: 760px) {
+  .nx-board-bar.is-pens { flex-wrap: wrap; right: 10px; }
+}

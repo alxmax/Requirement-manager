@@ -498,7 +498,7 @@ _LAZY_MODULES = ("review", "mcp", "audit", "design",
                  "testgaps", "init", "levelshape", "todoparse",
                  "draftquestions", "customtrace", "bugs", "bugclose",
                  "bugreqs", "sourcerows", "revisions", "nextsteps", "since",
-                 "evidence", "openpage", "answers")
+                 "evidence", "openpage", "answers", "diagrams")
 
 
 def __getattr__(name):

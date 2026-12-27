@@ -13,6 +13,18 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.6.0` — 2026-12-27
+
+**A requirement can carry a small drawing, made on the review page.**
+
+- **"Add a diagram" on the page `sync --open` serves** opens a board: boxes, links that follow them, notes, a pen, lines, arrows, frames and an eraser. It is saved as `requirements/diagrams/<ID>.svg`, which GitHub shows too. Double click or the button opens it again (ARCH-DIAGRAM-084, ADR-0116).
+- **The drawing only illustrates.** A confirmed requirement stays confirmed, `_map.json` and `gate` do not change, and the page says when the text changed after the drawing.
+- At most 11 boxes, and none at `level: code`.
+- The engine refuses a drawing that could run or load something, and a save over a file or a text that changed since the page read it. The board then keeps the drawing and offers it as a file.
+- Five requirements of this repository have a drawing.
+- A status is never written into a file whose frontmatter has no closing `---`: the rule is now stated, with a test. Four more tests notice mistakes that none did.
+- Engine `2026-12-27.17`.
+
 ## plugin `v9.5.1` — 2026-12-27
 
 **The engine is 122 lines shorter and does the same.**

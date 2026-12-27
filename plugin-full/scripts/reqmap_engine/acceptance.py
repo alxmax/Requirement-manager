@@ -59,14 +59,9 @@ def _parse_acc_blocks(body):
     # implements: ARCH-ACVERIFY-019  # implements: REQ-ATOMICFORM-053
     _sp = _atomic_spans(body)
     if _sp:
-        # atomic: the Scenario is the one criterion
-        _txt = " ".join(l.strip() for l in _sp[1])
-        return [{
-            "label": "",
-            "text": _txt,
-            "manual": bool(_AC_VERIFIABLE_RE.search(_txt))
-            and any(w in _txt.lower() for w in _AC_MANUAL_WORDS),
-        }]
+        # atomic: the Scenario is the one criterion, with no label to exempt
+        return [{"label": "", "manual": False,
+                 "text": " ".join(l.strip() for l in _sp[1])}]
     out = []
     for s in _section_lines(body, ACCEPTANCE_LABELS):
         m = _AC_LABEL_RE.match(s)

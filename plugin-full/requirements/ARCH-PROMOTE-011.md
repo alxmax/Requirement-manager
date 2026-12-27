@@ -79,7 +79,7 @@ CASE-3
 
 ---
 id: REQ-PROMOTE-894
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -105,6 +105,7 @@ Every bullet below is binding.
 - In a module file holding several requirements, it edits the block of the requirement it
   was given, not the first block in the file.
 - A status write ends a line on `\n` alone: every other byte of the file is kept, U+2028, U+0085, `\x0b` and `\x0c` included.
+- When the leading frontmatter has no closing `---`, nothing is written.
 
 ## Cases
 CASE-1 — only the frontmatter's first status line changes
@@ -131,6 +132,11 @@ CASE-5 — no character is read away as a line break
   Given  a requirement holding U+2028, U+0085, `\x0b` and `\x0c`
   When   its status is changed by a drift demotion
   Then   all four are still in the file
+
+CASE-6 — a frontmatter that never closes
+  Given  a file that opens with `---` and has no second one
+  When   its status is changed
+  Then   the file is unchanged and the call says that nothing was written
 
 
 --------------------

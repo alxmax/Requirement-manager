@@ -7,7 +7,7 @@
  * only into a folder the reader picks. The answer is the reader's, so it holds only
  * for the text they read: a file whose text is no longer the one on the page is
  * left alone. Nothing but the word after `status:` changes. */
-import { EVIDENCE, REPO } from "../lib/data.js";
+import { DIAGRAMS, EVIDENCE, REPO } from "../lib/data.js";
 import { canWrite } from "../lib/bugFile.js";
 
 const BLOCK_RE = /^---[ \t]*\r?\n(?=id:)/gm;
@@ -284,6 +284,24 @@ export async function sendAnswer(id, lines, { text, line }) {
   if (why) throw new Error(why);
   own.hash = now;
   return put;
+}
+
+/** Only the engine writes a drawing, and none for a code requirement.
+ * implements: REQ-DIAGRAM-1213 */
+export const canDraw = (r) => served() && r.level !== "code" && !!(EVIDENCE[r.id] || {}).hash;
+
+const MAX_ASKED = 1 << 16;       // the engine's MAX_BODY
+
+/** Save `svg` as the drawing of `id`, "" to take it away, or throw why not.
+ * implements: REQ-DIAGRAM-1210 */
+export async function saveDiagram(id, svg) {
+  const asked = { id, svg, was: (DIAGRAMS[id] || {}).hash || "", text: EVIDENCE[id].hash };
+  if (new TextEncoder().encode(JSON.stringify(asked)).length > MAX_ASKED) {
+    throw new Error("The drawing is too large to save. Erase some of the pen strokes.");
+  }
+  const out = await ask("/diagram", asked);
+  if (out.why) throw new Error(out.why);
+  if (svg) DIAGRAMS[id] = { svg, hash: out.hash, old: false }; else delete DIAGRAMS[id];
 }
 
 /** For the smoke test, which chooses a folder of its own. */

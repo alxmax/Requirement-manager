@@ -81,6 +81,10 @@ export let EVIDENCE = {};
 /* `{reqs, root}`: the engine's path from the requirements and from the code
  * root, in `_map.html` only. implements: REQ-REVIEWUI-1203 */
 export let ENGINE_PLACE = null;
+/* `{id: {svg, hash, old}}`, the drawing beside a requirement, in `_map.html`
+ * only; the page `sync --open` serves brings the files as they are now.
+ * implements: REQ-DIAGRAM-1211 */
+export let DIAGRAMS = {};
 
 function derive() {
   REQ_EDGES = REQUIREMENTS.flatMap(r => (r.deps || []).map(d => [r.id, d]));
@@ -124,6 +128,8 @@ export function adoptMapExport(data) {
     ? data.evidence : {};
   ENGINE_PLACE = (data.engine_place && typeof data.engine_place.root === "string")
     ? data.engine_place : null;
+  DIAGRAMS = (typeof window !== "undefined" && window.__REQMAP_DIAGRAMS__)
+    || data.diagrams || {};
   if ("commands" in data) {
     COMMANDS = Array.isArray(data.commands) ? data.commands : [];
   }

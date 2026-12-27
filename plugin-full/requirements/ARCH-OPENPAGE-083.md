@@ -32,7 +32,7 @@ CASE-1 - from the command to the file
 
 ---
 id: REQ-OPENPAGE-1191
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -47,10 +47,10 @@ satisfies: [ARCH-OPENPAGE-083]
 
 Every bullet below is binding.
 - The server listens on `127.0.0.1` alone, on the first free port from 8791, and stops at
-  Ctrl+C. When something was confirmed or answered since the last map, it then rebuilds
-  the map.
-- It answers one page, and three requests: move a status, write or take back an answer, and
-  rebuild the map.
+  Ctrl+C. When something was confirmed, answered or drawn since the last map, it then
+  rebuilds the map.
+- It answers one page, and four requests: move a status, write or take back an answer, save a
+  requirement's diagram, and rebuild the map.
 - A request is refused when its `Host` is not this address, or when it lacks the token that
   only the served page carries. The token is new on every run and never in `_map.html`.
 
