@@ -1029,6 +1029,54 @@ class Lint(unittest.TestCase):  # tested-by: ARCH-LINT-014  # tested-by: ARCH-LI
         fs = R.lint_requirement("REQ-X-001", self._req("confirmed", self._body(**sections)))
         return [f["check"] for f in fs]
 
+    def test_the_criteria_and_scope_limits_are_the_documented_ones(self):
+        many = lambda n: "".join("- The item {}.\n".format(i) for i in range(n))
+        count = {"ac-count-low", "ac-count-high"}
+        for n, want in ((2, {"ac-count-low"}), (3, set()), (7, set()), (8, {"ac-count-high"})):
+            self.assertEqual(want, count & set(self._checks(acceptance=many(n))), n)
+        self.assertNotIn("over-scoped", self._checks(contract=many(10), acceptance=many(8)))
+        self.assertIn("over-scoped", self._checks(contract=many(11), acceptance=many(8)))
+
+    def test_each_empty_section_is_named(self):
+        for part, name in (("contract", "Description"), ("acceptance", "Cases")):
+            fs = R.lint_requirement("REQ-X-001", self._req("confirmed", self._body(**{part: ""})))
+            self.assertEqual([("warn", "'## {}'".format(name))], [
+                (f["severity"], f["detail"].split(" section")[0])
+                for f in fs if f["check"] == "empty-section"])
+
+    def test_every_status_but_draft_is_linted(self):
+        for status, linted in (("baseline", True), ("implemented", True), ("confirmed", True),
+                               ("draft", False)):
+            _, out = self._lint({"REQ-X-001": self._req(status, "# T\n")})
+            self.assertEqual(linted, "REQ-X-001" in out, status)
+
+    def test_strict_promotes_the_four_structural_warnings_only(self):
+        found = {}
+        for check in ("ac-count-high", "over-scoped", "atomic-story-overlong",
+                      "atomic-bullet-then-mismatch", "vague-term"):
+            fs = []
+            finding = {"severity": "warn", "check": check, "detail": "x"}
+            with mock.patch.object(R.lint, "lint_requirement", return_value=[finding]), \
+                    redirect_stdout(io.StringIO()):
+                code = R.cmd_lint(R.Workspace({"REQ-X-001": self._req("confirmed", "")}),
+                                  strict=True, findings=fs)
+            found[check] = (code, fs[0]["severity"])
+        self.assertEqual((0, "warn"), found.pop("vague-term"))
+        self.assertEqual({(1, "error")}, set(found.values()), found)
+
+    def test_the_run_reads_where_the_members_are(self):
+        members = {"REQ-X-001": [("implements", d + "/a.py", 1) for d in "xyz"]}
+        out = io.StringIO()
+        with redirect_stdout(out):
+            R.cmd_lint(R.Workspace({"REQ-X-001": self._req("confirmed", self._body())}, members))
+        self.assertIn("file-spread", out.getvalue())
+
+    def test_a_story_may_say_must(self):
+        body = ("# T\n\n> The user must see the total.\n\nScenario: it runs\n"
+                "  Given a cart\n  When it opens\n  Then the total shows\n")
+        fs = R.lint_requirement("REQ-X-001", self._req("confirmed", body))
+        self.assertNotIn("redundant-modal", [f["check"] for f in fs])
+
     def test_a_code_span_that_wraps_is_still_code(self):
         prose = {"stacked-conditions", "vague-term", "redundant-modal"}
         inside = "- The tool runs `x and y and\n  z and robust and shall` each time.\n"
