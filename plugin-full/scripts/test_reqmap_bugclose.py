@@ -1,11 +1,13 @@
 """The life of a known bug after it is listed (ADR-0082): written in the file's
 own shape, closed by hand or by a commit, kept in the register."""
 import argparse
+import io
 import json
 import os
 import subprocess
 import sys
 import unittest
+from contextlib import redirect_stdout
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -515,6 +517,88 @@ class FixedOnTheMap(unittest.TestCase):  # tested-by: REQ-BUGS-1129 @integration
         with mock.patch.object(C, "_git_remote_web_url",
                                return_value="https://gitlab.example/o/r"):
             self.assertEqual("", C.forge_of(d))
+
+
+class ManyInOneRun(unittest.TestCase):  # tested-by: REQ-BUGS-1208 @integration
+    def _from(self, d, rows, *flags):
+        path = os.path.join(d, "rows.json")
+        _write(path, rows if isinstance(rows, str) else json.dumps(rows))
+        return _run(d, "sync", "--bugs-from", path, *flags)
+
+    def test_rows_add_and_close(self):  # verifies: REQ-BUGS-1208#CASE-1
+        d = _gitrepo(self)
+        done = self._from(d, [
+            {"bug": "Tax is missing", "module": "Billing", "prio": "P1*",
+             "where": "pay.py:3", "why": "-5 per order"},
+            {"bug": "Login loops", "module": "Accounts"},
+            {"fix": "Billing B1", "commit": "abc1234", "version": "2.0.0"},
+            {"fix": "Billing:B2", "duplicate-of": "Billing:B3"},
+            {"fix": "Rounding", "new": True, "module": "Billing"}])
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertIn("5 of 5 rows written", done.stdout)
+        self.assertEqual({"Billing:B3", "Accounts:B1"}, set(_listed(d)))
+        rows = _register(d)
+        self.assertEqual(["Billing:B1", "Billing:B2", "Billing:B4"],
+                         [r["id"] for r in rows])
+        self.assertEqual(("2.0.0", "abc1234"), (rows[0]["version"], rows[0]["commit"]))
+        self.assertEqual("duplicate of Billing:B3", rows[1]["note"])
+        text = _bytes(os.path.join(d, "requirements", "bugs", "Billing.md")).decode("utf-8")
+        self.assertIn("| P1* |", text)
+        self.assertIn("-5 per order", text)
+
+    def test_a_refused_row_does_not_stop_the_rest(self):
+        # verifies: REQ-BUGS-1208#CASE-2
+        d = _gitrepo(self)
+        rows = [{"fix": "Billing B9"}, {"bug": "Login loops", "module": "Accounts"},
+                {"bug": "x", "module": "Accounts", "prio": "high"}]
+        done = self._from(d, rows)
+        self.assertEqual(2, done.returncode)
+        self.assertIn("row 1: sync --fix: no open bug", done.stdout)
+        self.assertIn("row 3: sync --bug: --prio is", done.stdout)
+        self.assertIn("1 of 3 rows written", done.stdout)
+        self.assertIn("Accounts:B1", _listed(d))
+        again = self._from(d, rows)     # the same list twice adds nothing twice
+        self.assertIn("0 of 3 rows written", again.stdout)
+        self.assertEqual(1, _listed(d).count("Accounts:B1"))
+
+    def test_a_list_of_another_shape_writes_nothing(self):
+        # verifies: REQ-BUGS-1208#CASE-3
+        d = _gitrepo(self)
+        good = {"bug": "Login loops", "module": "Accounts"}
+        for rows in ("{", "{}", "[1]", [good, {"module": "Accounts"}],
+                     [good, {"bug": "a", "fix": "b"}], [good, dict(good, colour="red")],
+                     [good, dict(good, prio=1)], [good, dict(good, force="no")],
+                     [good, {"bugs-from": "rows.json", "fix": "Billing B1"}]):
+            done = self._from(d, rows)
+            self.assertEqual(2, done.returncode, rows)
+            self.assertIn("nothing written", done.stdout, rows)
+            self.assertNotIn("Traceback", done.stderr)
+        self.assertEqual(2, _run(d, "sync", "--bugs-from", "none.json").returncode)
+        self.assertEqual(["Billing:B1", "Billing:B2"], _listed(d))
+        self.assertEqual([], _register(d) if os.path.exists(os.path.join(
+            d, "requirements", "bugs", "_fixed.md")) else [])
+
+    def test_the_command_line_fills_a_row(self):  # verifies: REQ-BUGS-1208#CASE-4
+        d = _gitrepo(self)
+        done = self._from(d, [{"bug": "Login loops"},
+                              {"bug": "Tax is missing", "module": "Billing"}],
+                          "--module", "Accounts", "--prio", "P3")
+        self.assertEqual(0, done.returncode, done.stdout)
+        self.assertLessEqual({"Accounts:B1", "Billing:B3"}, set(_listed(d)))
+
+    def test_the_repository_is_not_scanned(self):  # verifies: REQ-BUGS-1208#CASE-5
+        import reqmap as R
+        d = _gitrepo(self)
+        _write(os.path.join(d, "rows.json"), '[{"bug": "c", "module": "C"}]')
+        for call in (["--bug", "Login loops", "--module", "Accounts"],
+                     ["--fix", "Billing B1"],
+                     ["--bugs-from", os.path.join(d, "rows.json")]):
+            argv = ["reqmap", "sync", "--root", d] + call
+            with mock.patch.object(sys, "argv", argv), \
+                    mock.patch.object(R.Workspace, "load") as load, \
+                    redirect_stdout(io.StringIO()):
+                self.assertEqual(0, R.main(), call)
+            load.assert_not_called()
 
 
 class BugCloseInIsolation(unittest.TestCase):

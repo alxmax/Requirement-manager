@@ -312,6 +312,12 @@ COMMANDS = {
                      "file if needed. Needs --module; a title the module "
                      "already holds needs --force. Run `sync` after it to "
                      "show the bug on the map."},
+            {"name": "bugs_from", "flag": "--bugs-from",
+             "consumer": "plugin-full/skills/requirement-manager/references/bugs.md",
+             "type": "str",
+             "help": "Add and close many bugs in one run: a JSON list, each "
+                     "object one --bug or --fix call, its keys the flags "
+                     "without the dashes."},
             {"name": "module", "flag": "--module",
              "consumer": "app/src/views/problems/BugsPanel.jsx", "type": "str",
              "help": "With --bug: the module the bug belongs to, which names "
@@ -472,9 +478,9 @@ EVERYDAY = {"init": ("--minimal",), "sync": ("--accept-drift",),
 # is listed: they read or write a list of bugs and none of them syncs.
 BUG_HEADING = "bug register (does NOT sync)"
 BUG_FLAGS = {
-    "sync": ("--bug", "--force", "--module", "--prio", "--date", "--where", "--why",
-             "--source", "--fix", "--commit", "--version", "--note", "--new",
-             "--duplicate-of"),
+    "sync": ("--bug", "--bugs-from", "--force", "--module", "--prio", "--date",
+             "--where", "--why", "--source", "--fix", "--commit", "--version",
+             "--note", "--new", "--duplicate-of"),
     "ask": ("--bugs", "--module", "--prio"),
 }
 

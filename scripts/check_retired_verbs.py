@@ -92,18 +92,21 @@ def live_flags(root=None):
     Both sources are scanned because the calls moved:
     `reqmap_engine/cliflags.py` holds them since v7.13, and reading only
     `reqmap.py` returned an empty set the moment they did — the guard went
-    silent on every flag instead of one.
+    silent on every flag instead of one. `cliflags.py` registers most flags
+    in loops, and quotes nothing that starts with `--` except a live flag, so
+    every such string there counts.
     """
     base = root or ROOT
-    src = ""
-    for parts in (("plugin-full", "scripts", "reqmap.py"),
-                  ("plugin-full", "scripts", "reqmap_engine", "cliflags.py")):
+    flags = set()
+    for parts, call in (((), r"add_argument\(\s*"), (("reqmap_engine",), "")):
+        name = "cliflags.py" if parts else "reqmap.py"
         try:
-            with io.open(os.path.join(base, *parts), encoding="utf-8") as fh:
-                src += fh.read()
+            with io.open(os.path.join(base, "plugin-full", "scripts", *parts, name),
+                         encoding="utf-8") as fh:
+                flags |= set(re.findall(call + r'"(--[a-z][a-z0-9-]*)"', fh.read()))
         except OSError:
             continue
-    return set(re.findall(r'add_argument\(\s*"(--[a-z][a-z0-9-]*)"', src))
+    return flags
 
 
 # Prose that tells someone what to type. Everything else is history or

@@ -71,10 +71,13 @@ def read_version_file(path):  # implements: REQ-VERSIONFILES-1014
     none it can read."""
     try:
         with open(path, encoding="utf-8-sig") as f:
-            text = f.read()
+            return version_in(os.path.basename(path), f.read())
     except (OSError, UnicodeDecodeError):
         return None
-    name = os.path.basename(path)
+
+
+def version_in(name, text):  # implements: REQ-VERSIONFILES-1014
+    """The version `text` declares, read as a file called `name`, or None."""
     if name.endswith(".json"):
         try:
             data = json.loads(text)

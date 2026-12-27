@@ -23,16 +23,12 @@ def _add_workspace_flags(ap):
 
 def _add_query_flags(ap):
     # implements: ARCH-CMDREGISTRY-033
+    for flag in ("--strict", "--no-lint", "--full", "--no-map-check", "--untagged",
+                 "--plan", "--force", "--decompose", "--levels", "--wipe", "--dry-run",
+                 "--cache", "--minimal", "--no-site", "--allow-writes", "--history",
+                 "--evidence"):
+        ap.add_argument(flag, action="store_true")
     ap.add_argument("--all", dest="show_all", action="store_true")
-    ap.add_argument("--strict", action="store_true")
-    ap.add_argument("--no-lint", dest="no_lint", action="store_true")
-    ap.add_argument("--full", dest="full", action="store_true")
-    ap.add_argument("--no-map-check", dest="no_map_check", action="store_true")
-    ap.add_argument("--untagged", action="store_true")
-    ap.add_argument("--plan", action="store_true")
-    ap.add_argument("--force", action="store_true")
-    ap.add_argument("--decompose", action="store_true")
-    ap.add_argument("--levels", action="store_true")
     ap.add_argument("--threshold", type=_threshold_arg, default=None)
     ap.add_argument("--top", type=int, default=None)
     ap.add_argument("--json", dest="as_json", action="store_true")
@@ -40,54 +36,34 @@ def _add_query_flags(ap):
                     dest="accept_drift", nargs="?", const=True,
                     default=False, metavar="REASON")
     ap.add_argument("--since", metavar="REF")
-    ap.add_argument("--wipe", action="store_true")
-    ap.add_argument("--dry-run", dest="dry_run", action="store_true")
 
 def _add_todo_and_mode_flags(ap):
     # implements: ARCH-CMDREGISTRY-033
-    ap.add_argument("--cache", action="store_true")
-    ap.add_argument("--minimal", action="store_true")
-    ap.add_argument("--no-site", dest="no_site", action="store_true")
-    ap.add_argument("--allow-writes", dest="allow_writes", action="store_true")
     ap.add_argument("--apply", dest="do_apply", action="store_true")
     # Mode flags: the read-only queries that used to be their own verbs.
     # The work they do is unchanged — only the entry point moved: `gate`
     # keeps the verdict and the reports on it, `ask` every other question
     # (ADR-0044), `sync` every write.
-    ap.add_argument("--audit", dest="mode_audit", action="store_true")
-    ap.add_argument("--risk", dest="mode_risk", action="store_true")
-    ap.add_argument("--show", dest="mode_show", metavar="ID", nargs="?",
-                    default=None, const="")
-    ap.add_argument("--history", action="store_true")
-    ap.add_argument("--evidence", action="store_true")
-    ap.add_argument("--open", dest="mode_open", action="store_true")
-    ap.add_argument("--search",
-                    dest="mode_search", metavar="QUERY", nargs="?",
-                    default=None, const="")
-    ap.add_argument("--review", dest="mode_review", metavar="ID", nargs="?",
-                    default=None, const="")
-    ap.add_argument("--dupes", dest="mode_dupes", action="store_true")
-    ap.add_argument("--design", dest="mode_design", action="store_true")
+    # `--bugs` is REQ-BUGS-1120's.
+    for flag in ("--audit", "--risk", "--open", "--dupes", "--design", "--bugs"):
+        ap.add_argument(flag, dest="mode_" + flag[2:], action="store_true")
+    for flag, value in (("--show", "ID"), ("--search", "QUERY"), ("--review", "ID")):
+        ap.add_argument(flag, dest="mode_" + flag[2:], metavar=value,
+                        nargs="?", default=None, const="")
     ap.add_argument("--release", dest="mode_release", metavar="VERSION",
                     nargs="?", const=True,
                     default=None)
     # implements: REQ-BUGS-1119  # implements: REQ-BUGS-1120
     ap.add_argument("--bug", dest="mode_bug", metavar="TITLE", default=None)
-    ap.add_argument("--bugs", dest="mode_bugs", action="store_true")
-    ap.add_argument("--module", default=None)
-    ap.add_argument("--prio", default=None)
-    ap.add_argument("--date", default=None)
-    ap.add_argument("--where", default=None)
-    ap.add_argument("--why", default=None)
-    ap.add_argument("--source", default=None)
+    ap.add_argument("--bugs-from", metavar="FILE", default=None)
+    for flag in ("--module", "--prio", "--date", "--where", "--why",
+                 "--source", "--commit", "--note", "--duplicate-of"):
+        ap.add_argument(flag, default=None)
     # implements: REQ-BUGS-1127
     ap.add_argument("--fix", dest="mode_fix", metavar="ID", default=None)
-    ap.add_argument("--commit", default=None)
     ap.add_argument("--version", dest="bug_version", default=None)
-    ap.add_argument("--note", default=None)
     # implements: REQ-BUGS-1156
     ap.add_argument("--new", dest="fix_new", action="store_true")
-    ap.add_argument("--duplicate-of", dest="duplicate_of", default=None)
 
 
 # The flags every verb accepts: where the workspace is, and whether to

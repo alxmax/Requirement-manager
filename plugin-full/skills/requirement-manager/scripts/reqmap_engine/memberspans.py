@@ -43,9 +43,8 @@ def _py_spans_text(text):  # implements: REQ-MEMBERDRIFT-982
 
 
 def _span_sha(path, lo, hi):  # implements: REQ-MEMBERDRIFT-982
-    """SHA-256 of one line span, LF-normalized exactly as `_file_sha`
-    normalizes a whole file — for the same reason: a CRLF checkout must
-    not read as drift."""
+    """SHA-256 of one line span, LF-normalized so that a CRLF checkout does
+    not read as drift. `_file_sha` is the span from line 1 to the end."""
     try:
         with open(path, "rb") as f:
             data = f.read()

@@ -5,6 +5,7 @@
 never written. Imported at call time, so a repository with no bugs never loads
 it. Bugs are not the corpus: nothing here reaches the drift lock, and an open
 bug never fails the gate."""
+import argparse
 import datetime
 import difflib
 import glob
@@ -14,6 +15,7 @@ import re
 import unicodedata
 
 from . import config as cfg
+from .commands import BUG_FLAGS
 
 COLUMNS = ("ID", "Bug", "Priority", "Date", "Where", "Why it matters", "Source")
 _KEYS = ("id", "title", "prio", "date", "where", "why", "source")
@@ -490,8 +492,40 @@ def cmd_bug_add(reqs_dir, title, a):  # implements: REQ-BUGS-1149
     os.makedirs(folder, exist_ok=True)
     write_text(path, text)
     print("bug {} added to {}. Run `sync` to show it on the map.".format(
-        ref, os.path.relpath(path).replace(os.sep, "/")))
+        ref, os.path.normpath(path).replace(os.sep, "/")))
     return 0
+
+
+def cmd_bugs_from(a, run):  # implements: REQ-BUGS-1208
+    """`sync --bugs-from FILE`: each object of a JSON list is one `--bug` or
+    `--fix` call for `run`, its keys the flags without the dashes, the command
+    line filling what it leaves out. A list of another shape writes nothing;
+    a row refused on its own does not stop the rest. Exit 2 for either."""
+    try:
+        with open(a.bugs_from, encoding="utf-8-sig") as f:
+            rows = json.load(f)
+        if not (isinstance(rows, list) and all(isinstance(r, dict) for r in rows)):
+            raise ValueError("it is not a JSON list of objects")
+        for n, row in enumerate(rows, 1):
+            wrong = [k for k, v in row.items() if not isinstance(
+                v, {"force": bool, "new": bool}.get(k, str))
+                or "--" + k not in BUG_FLAGS["sync"] or k == "bugs-from"]
+            if wrong or ("bug" in row) == ("fix" in row):
+                raise ValueError("row {}: {}".format(n, "not a flag or its value: "
+                                 + ", ".join(wrong) if wrong else
+                                 "needs `bug` or `fix`, and not both"))
+    except (OSError, ValueError) as exc:
+        print("sync --bugs-from: nothing written: {}".format(exc))
+        return 2
+    names, done = {"bug": "mode_bug", "fix": "mode_fix", "new": "fix_new",
+                   "version": "bug_version", "duplicate-of": "duplicate_of"}, 0
+    for n, row in enumerate(rows, 1):
+        print("row {}: ".format(n), end="")
+        call = dict(vars(a), bugs_from=None, mode_bug=None, mode_fix=None)
+        call.update((names.get(k, k), v) for k, v in row.items())
+        done += not run(argparse.Namespace(**call))
+    print("{} of {} rows written".format(done, len(rows)))
+    return 0 if done == len(rows) else 2
 
 
 def _matches(bug, module, prios):
