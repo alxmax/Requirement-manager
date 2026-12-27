@@ -128,7 +128,7 @@ elif [[ -d "$CACHE" ]]; then
   # step ever looked like it worked. The engine and the viewer template are what the
   # cache needs from this script; the map it carries is whatever the release shipped.
 else
-  echo "  WARN: plugin cache not found at $CACHE — skipping"
+  echo "  WARN: plugin cache not found at ${CACHE:-$CACHE_BASE} — skipping"
 fi
 
 # ── 3. push to consumer repos (optional args) ────────────────────────────────

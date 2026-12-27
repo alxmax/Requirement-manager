@@ -173,6 +173,7 @@ class CacheSync(Shell):
         bare.mkdir()
         has = self._consumer("has", "print('{\"findings\": []}')\n")
         out = self._run(bare, has)
+        self.assertIn("plugin cache not found at " + str(self.tmp / "home"), out)
         self.assertIn("no vendored reqmap.py under " + str(bare), out)
         self.assertEqual(list(bare.iterdir()), [])
         self.assertTrue((has / "scripts/reqmap_engine").is_dir())
