@@ -13,7 +13,7 @@ from .mapcmd import cmd_map
 from .mcpconfig import seed_mcp_files
 from .versions import version_files
 from .parse import load_requirements
-from .scan import _walk_code, scan_members
+from .scan import _walk_code
 from .site import _site_default_target, _site_pages_bootstrap, cmd_site
 from .tags import PROSE_EXTS, TAG_LIST_RE, _BACKTICK_RE, _findall_tags, _visible_lines
 from .workspace import Workspace
@@ -455,12 +455,10 @@ def cmd_init(reqs_dir, code_root, wipe=False, no_site=False, minimal=False,
               "`init --wipe --apply` again.")
         return 1
     print("Bootstrapping draft requirements from existing code...\n")
-    cmd_extract(Workspace(load_requirements(reqs_dir),
-                          scan_members(code_root, reqs_dir),
-                          reqs_dir, code_root))
+    # `load` reads the REQUIREMENT_SOURCES files too: none is drafted, all are locked
+    cmd_extract(Workspace.load(reqs_dir, code_root))
     # extract wrote new files -> reload before locking + mapping
-    ws = Workspace(load_requirements(reqs_dir),
-                   scan_members(code_root, reqs_dir), reqs_dir, code_root)
+    ws = Workspace.load(reqs_dir, code_root)
     reqs = ws.reqs
     cmd_check(ws, update_lock=True)
     cmd_map(ws, code_root)

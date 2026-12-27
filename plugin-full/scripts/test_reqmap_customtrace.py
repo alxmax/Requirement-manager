@@ -240,6 +240,24 @@ class RequirementSources(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1113 
             self.assertFalse(R.customtrace.is_source_path(os.path.join(d, "mods", "c.html")))
 
 
+    def test_init_neither_drafts_nor_tags_a_source(self):
+        d = _tmp(self)
+        text = "AB_HT01: The horn sounds.\n"
+        for folder in ("mods", "specs"):
+            _write(os.path.join(d, folder, "rules.md"), text)
+            src = {"glob": folder + "/*.md", "format": "text", "start": "^([A-Z0-9_]+):"}
+            _write(os.path.join(d, "requirements", "_config.json"),
+                   json.dumps({"REQUIREMENT_SOURCES": [src]}))
+            _write(os.path.join(d, ".reqmapignore"), "")
+            out = _run(d, "init", "--minimal").stdout
+            self.assertNotIn(folder + "/rules.md", out)
+            with open(os.path.join(d, folder, "rules.md"), encoding="utf-8") as f:
+                self.assertEqual(text, f.read())
+            with open(os.path.join(d, "requirements", "_reqlock.json"), encoding="utf-8") as f:
+                self.assertIn("AB_HT01", f.read())
+            shutil.rmtree(os.path.join(d, folder))
+
+
 class SourcesOutsideTheCodeFolder(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1137 @unit
     """A source's glob reads from the code folder, as it always has, or, with
     `root: repo`, from the repository that holds it; never both silently."""

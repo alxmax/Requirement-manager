@@ -1,9 +1,11 @@
 """Drafting requirements from untagged code (`init`'s draft step, `plan`)."""
 import os, re
 
+from . import config as cfg
 from .candidates import (
     SYS_PLACEHOLDER_ID, _assign_arch_ids, _draft_id, _file_facts, _foreign_ids
 )
+from .orphans import _requirement_source
 from .parse import parse_frontmatter
 from .scan import _walk_files, read_source_text
 from .sections import _fence_transition
@@ -303,8 +305,9 @@ def cmd_extract(ws):
             lambda fn, _r: _is_code_file(fn) or fn.endswith(PROSE_EXTS)):
         dirpath, fn = os.path.dirname(fp), os.path.basename(fp)
         is_prose = fn.endswith(PROSE_EXTS)
-        if rel in tagged:
-            continue
+        if rel in tagged or (
+                cfg.REQUIREMENT_SOURCES and _requirement_source(fp)):
+            continue                     # a requirement is not untagged code
         if is_prose and classify_prose(rel) != "capability":
             continue                     # bucket 1/2 -> never auto-drafted
         if _is_test_path(rel, fp):
