@@ -768,7 +768,7 @@ CASE-5 — no requirements directory, and a scan that fails
 
 ---
 id: REQ-TESTGAPS-1202
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

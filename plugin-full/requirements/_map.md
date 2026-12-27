@@ -1376,130 +1376,23 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  subgraph sg_ARCH["ARCH"]
-    ARCH_EVIDENCE_081["The page can carry the code and the tests behind each requirement<br><small>ARCH-EVIDENCE-081</small><br>unreviewed"]
-    ARCH_MAP_007["Requirement graph (_map.json)<br><small>ARCH-MAP-007</small><br>unreviewed"]
-    ARCH_OPENPAGE_083["One command opens the review, and a yes is written by the engine<br><small>ARCH-OPENPAGE-083</small><br>unreviewed"]
-    ARCH_RELEASE_072["Releasing from the plan<br><small>ARCH-RELEASE-072</small><br>unreviewed"]
-    ARCH_REVIEWUI_082["The viewer opens on what needs a person<br><small>ARCH-REVIEWUI-082</small><br>unreviewed"]
-    ARCH_ROADMAP_038["Roadmap coherence signals<br><small>ARCH-ROADMAP-038</small><br>unreviewed"]
-  end
   subgraph sg_REQ["REQ"]
     REQ_EVIDENCE_1178["Source reaches the page only when asked<br><small>REQ-EVIDENCE-1178</small><br>unreviewed"]
-    REQ_EVIDENCE_1179["An excerpt is the code the requirement is about<br><small>REQ-EVIDENCE-1179</small><br>unreviewed"]
-    REQ_EVIDENCE_1180["A case names its tests<br><small>REQ-EVIDENCE-1180</small><br>unreviewed"]
-    REQ_EVIDENCE_1181["The history knows what was last confirmed<br><small>REQ-EVIDENCE-1181</small><br>unreviewed"]
-    REQ_EVIDENCE_1189["The page knows which text it was built from<br><small>REQ-EVIDENCE-1189</small><br>unreviewed"]
-    REQ_EVIDENCE_1195["A question knows where it stands in its file<br><small>REQ-EVIDENCE-1195</small><br>unreviewed"]
-    REQ_INIT_860["Scaffolding the requirements folder and a starter .reqmapignore<br><small>REQ-INIT-860</small><br>unreviewed"]
-    REQ_MAPUNTRACKED_1175["The map may stay out of git<br><small>REQ-MAPUNTRACKED-1175</small><br>unreviewed"]
-    REQ_MEMBERDRIFT_879["The member-hash sidecar<br><small>REQ-MEMBERDRIFT-879</small><br>unreviewed"]
-    REQ_TESTGAPS_1202["The worklist names an exemption that a test contradicts<br><small>REQ-TESTGAPS-1202</small><br>unreviewed"]
-    REQ_OPENPAGE_1191["The page is served to this computer, and only its own requests count<br><small>REQ-OPENPAGE-1191</small><br>unreviewed"]
-    REQ_OPENPAGE_1192["A yes is written for the text that was read<br><small>REQ-OPENPAGE-1192</small><br>unreviewed"]
-    REQ_OPENPAGE_1193["The repository is found, not asked for<br><small>REQ-OPENPAGE-1193</small><br>unreviewed"]
-    REQ_OPENPAGE_1194["An answer is one line under its question<br><small>REQ-OPENPAGE-1194</small><br>unreviewed"]
-    REQ_ANSWERS_1196["An answer waits until it is written into the rules<br><small>REQ-ANSWERS-1196</small><br>unreviewed"]
-    REQ_ANSWERS_1199["An update finds the questions to sort again<br><small>REQ-ANSWERS-1199</small><br>unreviewed"]
-    REQ_ANSWERS_1200["The assistant is told when a session starts<br><small>REQ-ANSWERS-1200</small><br>unreviewed"]
     REQ_PROMOTE_974["An edited contract loses its confirmation<br><small>REQ-PROMOTE-974</small><br>unreviewed"]
-    REQ_RELEASEREADY_1176["A milestone that is not ready is not the next release<br><small>REQ-RELEASEREADY-1176</small><br>unreviewed"]
     REQ_RETIRE_1130["A retirement that fails says so and stops<br><small>REQ-RETIRE-1130</small><br>untested"]
-    REQ_REVIEWUI_1182["The inbox holds what only a person can settle<br><small>REQ-REVIEWUI-1182</small><br>unreviewed"]
-    REQ_REVIEWUI_1183["Text, code and tests side by side<br><small>REQ-REVIEWUI-1183</small><br>unreviewed"]
-    REQ_REVIEWUI_1184["A change shows the words that moved<br><small>REQ-REVIEWUI-1184</small><br>unreviewed"]
-    REQ_REVIEWUI_1185["Areas come from the corpus's own tree<br><small>REQ-REVIEWUI-1185</small><br>unreviewed"]
-    REQ_REVIEWUI_1186["The classic viewer stays one click away<br><small>REQ-REVIEWUI-1186</small><br>unreviewed"]
-    REQ_REVIEWUI_1187["The menu is always in view<br><small>REQ-REVIEWUI-1187</small><br>unreviewed"]
-    REQ_REVIEWUI_1188["A rule and its case are told apart<br><small>REQ-REVIEWUI-1188</small><br>unreviewed"]
-    REQ_REVIEWUI_1190["The page writes the answer, for the text that was read<br><small>REQ-REVIEWUI-1190</small><br>unreviewed"]
-    REQ_REVIEWUI_1197["A question is something to choose from<br><small>REQ-REVIEWUI-1197</small><br>unreviewed"]
-    REQ_REVIEWUI_1198["The page sends an answer into the file<br><small>REQ-REVIEWUI-1198</small><br>unreviewed, untested"]
-    REQ_REVIEWUI_1203["The command is whole<br><small>REQ-REVIEWUI-1203</small><br>unreviewed"]
-    REQ_PLANOVERDUE_1177["A planned version past its due date is reported<br><small>REQ-PLANOVERDUE-1177</small><br>unreviewed"]
-    REQ_SHOW_1201["The dossier says how much of a requirement is tested<br><small>REQ-SHOW-1201</small><br>unreviewed"]
+    REQ_REVIEWUI_1198["The page sends an answer into the file<br><small>REQ-REVIEWUI-1198</small><br>untested"]
   end
-  style ARCH_EVIDENCE_081 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_EVIDENCE_1178 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_EVIDENCE_1179 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_EVIDENCE_1180 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_EVIDENCE_1181 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_EVIDENCE_1189 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_EVIDENCE_1195 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_INIT_860 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_MAP_007 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_MAPUNTRACKED_1175 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_MEMBERDRIFT_879 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_TESTGAPS_1202 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_OPENPAGE_083 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_OPENPAGE_1191 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_OPENPAGE_1192 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_OPENPAGE_1193 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_OPENPAGE_1194 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_ANSWERS_1196 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_ANSWERS_1199 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_ANSWERS_1200 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_PROMOTE_974 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_RELEASE_072 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_RELEASEREADY_1176 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RETIRE_1130 fill:#fff9c4,stroke:#aa0,color:#550
-  style ARCH_REVIEWUI_082 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1182 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1183 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1184 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1185 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1186 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1187 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1188 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1190 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1197 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1198 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1203 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_ROADMAP_038 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_PLANOVERDUE_1177 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_SHOW_1201 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_REVIEWUI_1198 fill:#fff9c4,stroke:#aa0,color:#550
 ```
 
 ### Risk Table
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
-| ARCH-EVIDENCE-081 | draft | 4 | 2 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-EVIDENCE-1178 | draft | 1 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-EVIDENCE-1179 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-EVIDENCE-1180 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-EVIDENCE-1181 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-EVIDENCE-1189 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-EVIDENCE-1195 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-INIT-860 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-MAP-007 | draft | 44 | 11 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-MAPUNTRACKED-1175 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-MEMBERDRIFT-879 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-TESTGAPS-1202 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-OPENPAGE-083 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-OPENPAGE-1191 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-OPENPAGE-1192 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-OPENPAGE-1193 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-OPENPAGE-1194 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-ANSWERS-1196 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-ANSWERS-1199 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-ANSWERS-1200 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-PROMOTE-974 | draft | 10 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-RELEASE-072 | draft | 11 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-RELEASEREADY-1176 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RETIRE-1130 | deprecated | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
-| ARCH-REVIEWUI-082 | draft | 18 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1182 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1183 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1184 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1185 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1186 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1187 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1188 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1190 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1197 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1198 | draft | 1 | 0 | unreviewed, untested | Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced. Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |
-| REQ-REVIEWUI-1203 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-ROADMAP-038 | draft | 21 | 2 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-PLANOVERDUE-1177 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-SHOW-1201 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-REVIEWUI-1198 | confirmed | 1 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |

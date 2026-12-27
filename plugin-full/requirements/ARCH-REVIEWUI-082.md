@@ -1,6 +1,6 @@
 ---
 id: ARCH-REVIEWUI-082
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -36,7 +36,7 @@ CASE-1 - it opens on the inbox
 
 ---
 id: REQ-REVIEWUI-1182
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -70,7 +70,7 @@ CASE-2 - git cannot answer
 
 ---
 id: REQ-REVIEWUI-1183
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -102,7 +102,7 @@ CASE-2 - without evidence
 
 ---
 id: REQ-REVIEWUI-1184
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -135,7 +135,7 @@ CASE-2 - came and went
 
 ---
 id: REQ-REVIEWUI-1185
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -166,7 +166,7 @@ CASE-2 - no tree
 
 ---
 id: REQ-REVIEWUI-1186
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -192,7 +192,7 @@ CASE-1 - the reused views render
 
 ---
 id: REQ-REVIEWUI-1187
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -228,7 +228,7 @@ CASE-2 - one list
 
 ---
 id: REQ-REVIEWUI-1188
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -262,7 +262,7 @@ CASE-2 - the case adds an example
 
 ---
 id: REQ-REVIEWUI-1190
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -314,7 +314,7 @@ CASE-4 - undo
 
 ---
 id: REQ-REVIEWUI-1197
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -352,7 +352,7 @@ CASE-2 - a list of its own
 
 ---
 id: REQ-REVIEWUI-1198
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -385,7 +385,7 @@ CASE-2 - nowhere to put it
 
 ---
 id: REQ-REVIEWUI-1203
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

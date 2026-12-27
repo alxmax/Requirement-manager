@@ -1,6 +1,6 @@
 {
   "engine_version": "2026-12-27.11",
-  "repo": "alxmax/requirement-manager",
+  "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
       "id": "ARCH-ACVERIFY-019",
@@ -8813,7 +8813,7 @@
       "id": "ARCH-EVIDENCE-081",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "The page can carry the code and the tests behind each requirement",
       "intent": "Confirming a requirement means answering one question: does the code do this? The map gives a file and a line, so the reader leaves the page to find out. When asked, the page brings the code and the tests to the reader instead.",
@@ -8873,12 +8873,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": [
@@ -8952,7 +8947,7 @@
       "id": "REQ-EVIDENCE-1179",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An excerpt is the code the requirement is about",
       "intent": "A file and a line are not an answer. The definition the tag sits on usually is; when the tag covers a whole file, the definitions the text names are.",
@@ -9000,12 +8995,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": []
@@ -9014,7 +9004,7 @@
       "id": "REQ-EVIDENCE-1180",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A case names its tests",
       "intent": "\"Covered\" is a claim. The name of the test is something a reader can go and read.",
@@ -9048,12 +9038,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -9072,7 +9057,7 @@
       "id": "REQ-EVIDENCE-1181",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The history knows what was last confirmed",
       "intent": "\"What changed since you confirmed it\" needs the revision a person said yes to. The status in git answers that; the last revision alone does not.",
@@ -9106,12 +9091,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -9130,7 +9110,7 @@
       "id": "REQ-EVIDENCE-1189",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The page knows which text it was built from",
       "intent": "Before the page writes an answer into a file, it has to know the file still says what the reader read.",
@@ -9164,12 +9144,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": [
@@ -9197,7 +9172,7 @@
       "id": "REQ-EVIDENCE-1195",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A question knows where it stands in its file",
       "intent": "The map holds a question as one folded text. To put an answer under it, a page needs the lines as the file has them.",
@@ -9232,12 +9207,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": [
@@ -11362,7 +11332,7 @@
       "id": "REQ-INIT-860",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Scaffolding the requirements folder and a starter .reqmapignore",
       "intent": "A fresh repo has neither a `requirements/` folder nor a `.reqmapignore`, and both are needed before any other command can run cleanly. `init` writes them once and never again: a second run must not clobber a `.reqmapignore` a human has since edited by hand. The starter file also excludes the vendored engine and isolated-agent-worktree copies, or the gate would immediately flag their tags as dangling.",
@@ -11410,12 +11380,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -12902,7 +12867,7 @@
       "id": "ARCH-MAP-007",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Requirement graph (_map.json)",
       "intent": "A list of requirement files tells you what exists but not how it all connects. This builds the graph: one node per requirement, one edge per dependency, each node carrying what the requirement says, what code backs it and what is at risk. Everything that draws or publishes a picture reads this file; nothing draws from the corpus directly.",
@@ -13142,12 +13107,7 @@
       "test_exempt": null,
       "milestone": "v1.04",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -13804,7 +13764,7 @@
       "id": "REQ-MAPUNTRACKED-1175",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The map may stay out of git",
       "intent": "Every `sync` rewrites the map whole. In a large repository it is many megabytes, two branches that both ran `sync` always conflict on it, and the gate fails a change for nothing but an old map. Everything in it can be rebuilt from the requirements and the code.",
@@ -13844,12 +13804,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -14868,7 +14823,7 @@
       "id": "REQ-MEMBERDRIFT-879",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The member-hash sidecar",
       "intent": "Member hashes are kept in their own file, `_memberlock.json`, rather than folded into `_reqlock.json` — that keeps the requirement lock a byte-stable cross-repo contract an older seeded engine can still read, while giving reverse-direction drift its own versioned, fail-open storage. Only what belongs to one requirement gets a hash, because a change in something shared cannot be attributed to any single spec without noise.",
@@ -14925,12 +14880,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": []
@@ -16413,7 +16363,7 @@
       "id": "REQ-TESTGAPS-1202",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The worklist names an exemption that a test contradicts",
       "intent": "An exempt requirement leaves every count of missing tests. When a test is linked all the same, the reason has grown too wide, and the cases still without a test are hidden behind it.",
@@ -16451,12 +16401,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": [
@@ -16484,7 +16429,7 @@
       "id": "ARCH-OPENPAGE-083",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "One command opens the review, and a yes is written by the engine",
       "intent": "A person who has read a requirement and agrees has nothing left to decide. Editing a status line by hand after that is work a script should do. The answer stays the person's: the engine writes it only for the text they were shown.",
@@ -16542,12 +16487,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": [
@@ -16575,7 +16515,7 @@
       "id": "REQ-OPENPAGE-1191",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The page is served to this computer, and only its own requests count",
       "intent": "Anything that can write files on request has to be sure who is asking. Other pages open in the same browser are not.",
@@ -16618,12 +16558,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -16651,7 +16586,7 @@
       "id": "REQ-OPENPAGE-1192",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A yes is written for the text that was read",
       "intent": "Between opening the page and answering, someone may edit the file. A yes to the old text is not a yes to the new one.",
@@ -16686,12 +16621,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -16710,7 +16640,7 @@
       "id": "REQ-OPENPAGE-1193",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The repository is found, not asked for",
       "intent": "Someone standing in a repository has already said which one they mean.",
@@ -16754,12 +16684,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": [
@@ -16787,7 +16712,7 @@
       "id": "REQ-OPENPAGE-1194",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An answer is one line under its question",
       "intent": "A dated `*Answer (YYYY-MM-DD):*` line already closes a question everywhere (ADR-0058). The page writes that line for the person who chose the answer, and touches nothing else.",
@@ -16830,12 +16755,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -16863,7 +16783,7 @@
       "id": "REQ-ANSWERS-1196",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An answer waits until it is written into the rules",
       "intent": "Closing a question is not the same as doing what the answer says. Turning \"B\" into a rule takes somebody who reads the requirement, so the engine keeps the list and leaves the writing to them.",
@@ -16910,12 +16830,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": [
@@ -16934,7 +16849,7 @@
       "id": "REQ-ANSWERS-1199",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An update finds the questions to sort again",
       "intent": "A better rule for questions helps only the next question, unless the old ones are looked at again. A question that keeps the rule says what stays in force meanwhile, so one that does not say it was written before.",
@@ -16973,12 +16888,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": [
@@ -16997,7 +16907,7 @@
       "id": "REQ-ANSWERS-1200",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The assistant is told when a session starts",
       "intent": "Nobody should have to remember to ask for this. The engine cannot read, but the assistant can, so the plugin tells it at the start of every session.",
@@ -17032,12 +16942,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -18876,7 +18781,7 @@
       "id": "ARCH-RELEASE-072",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Releasing from the plan",
       "intent": "The plan says which version the work goes out in, the CHANGELOG says what shipped, and a version file says what the repository is. Keeping the three in step used to be three hand edits, and they drifted: the plan scheduled a shipped version three times. This capability reads all three in one form, reports where they disagree, and cuts the next planned release in one step, so a repository set up by `init` can release without a script of its own.",
@@ -18972,12 +18877,7 @@
       "test_exempt": null,
       "milestone": "v7.21.0",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -19545,7 +19445,7 @@
       "id": "REQ-RELEASEREADY-1176",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A milestone that is not ready is not the next release",
       "intent": "The plan's lowest milestone is the next release only while the work goes in the plan's order. A repository that ships fixes daily under a milestone months away was offered that milestone's number for every fix.",
@@ -19580,12 +19480,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -20112,7 +20007,7 @@
       "id": "ARCH-REVIEWUI-082",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "The viewer opens on what needs a person",
       "intent": "The classic viewer opens on an outline of everything, and leaves the reader to find what matters. Most visits have one purpose: see what changed, decide if it is right. The review UI starts there. It is a prototype beside the classic viewer, not a replacement yet.",
@@ -20234,12 +20129,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": []
@@ -20248,7 +20138,7 @@
       "id": "REQ-REVIEWUI-1182",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The inbox holds what only a person can settle",
       "intent": "A count of signals is not a list of work. The inbox keeps what a person has to read or decide, and says why each one is there.",
@@ -20288,12 +20178,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -20312,7 +20197,7 @@
       "id": "REQ-REVIEWUI-1183",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Text, code and tests side by side",
       "intent": "The three things that must agree are the three things on the screen.",
@@ -20348,12 +20233,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -20372,7 +20252,7 @@
       "id": "REQ-REVIEWUI-1184",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A change shows the words that moved",
       "intent": "Two long sentences that differ in one number are read twice to find it.",
@@ -20411,12 +20291,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -20435,7 +20310,7 @@
       "id": "REQ-REVIEWUI-1185",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Areas come from the corpus's own tree",
       "intent": "A project with one root and a project with three should both split into parts a person recognises.",
@@ -20474,12 +20349,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -20498,7 +20368,7 @@
       "id": "REQ-REVIEWUI-1186",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The classic viewer stays one click away",
       "intent": "Whether the new screens are better is settled by using both on the same repository.",
@@ -20537,12 +20407,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": [
@@ -20570,7 +20435,7 @@
       "id": "REQ-REVIEWUI-1187",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The menu is always in view",
       "intent": "A menu that has to be opened hides what the tool can do. A reader should see every place to go, and where they are, without clicking.",
@@ -20606,12 +20471,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -20630,7 +20490,7 @@
       "id": "REQ-REVIEWUI-1188",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A rule and its case are told apart",
       "intent": "A rule says what the code must do; a case says how that is checked. Shown as two unnamed boxes, and with the same sentence in both, a reader cannot tell why there are two.",
@@ -20669,12 +20529,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -20702,7 +20557,7 @@
       "id": "REQ-REVIEWUI-1190",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The page writes the answer, for the text that was read",
       "intent": "Copying a status line by hand after reading is a chore that loses answers. The page can write it, but an answer holds only for the text the reader saw, so a file that moved on since is left alone.",
@@ -20740,12 +20595,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": [
@@ -20764,7 +20614,7 @@
       "id": "REQ-REVIEWUI-1197",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A question is something to choose from",
       "intent": "A question in a paragraph is easy to put off. The author usually wrote the options and a recommendation into it already, so the page can show them as buttons.",
@@ -20809,12 +20659,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -20833,7 +20678,7 @@
       "id": "REQ-REVIEWUI-1198",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The page sends an answer into the file",
       "intent": "An answer that stays in the browser is lost.",
@@ -20867,10 +20712,6 @@
       "priority": "",
       "risks": [
         {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract, wire its `tested-by` tests, then promote to `confirmed`. Until then it is tracked, not enforced."
-        },
-        {
           "signal": "untested",
           "advice": "Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal."
         }
@@ -20902,7 +20743,7 @@
       "id": "REQ-REVIEWUI-1203",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The command is whole",
       "intent": "`reqmap.py sync --open` names no interpreter and no folder, so nobody can run it as shown.",
@@ -20950,12 +20791,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -20974,7 +20810,7 @@
       "id": "ARCH-ROADMAP-038",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Roadmap coherence signals",
       "intent": "`TODO.md` is this project's roadmap and decision log, and nothing checks that it still matches reality. Twice it has fallen behind — once by seven milestones — and once a cosmetic heading rename silently re-filed the only open item under the wrong version, because a heading that is not a version leaves the previous one in force. These two read-only signals surface both, so the roadmap stops drifting unnoticed between manual clean-ups.",
@@ -21120,12 +20956,7 @@
       "test_exempt": null,
       "milestone": "v2.17",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -21777,7 +21608,7 @@
       "id": "REQ-PLANOVERDUE-1177",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A planned version past its due date is reported",
       "intent": "A milestone's date passed with the version not released, and nothing said so: the date was read for the chart and by no check. A plan nobody corrects stops being read.",
@@ -21819,12 +21650,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": []
@@ -24575,7 +24401,7 @@
       "id": "REQ-SHOW-1201",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The dossier says how much of a requirement is tested",
       "intent": "`tested-by: file, line 1` reads like a tested requirement when half of its cases have no test. The worklist counts cases, but only for confirmed requirements without an exemption, and a reader opens the dossier of a draft just when that is unknown.",
@@ -24624,12 +24450,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -35671,16 +35492,16 @@
     }
   },
   "health": {
-    "score": 90,
+    "score": 99,
     "total": 433,
     "scored": 394,
-    "healthy": 356,
+    "healthy": 391,
     "exempt": 4,
     "deprecated": 39,
-    "confirmed": 356,
+    "confirmed": 392,
     "implemented": 384,
     "tested": 384,
-    "drafts": 38,
+    "drafts": 2,
     "orphans": 0,
     "untested": 2,
     "open_intent": 0,
@@ -35688,168 +35509,14 @@
     "gate_errors": 0,
     "gate_link_sync_clean": true,
     "reviewed_score": 100,
-    "reviewed_total": 356,
+    "reviewed_total": 392,
     "unhealthy": [
-      {
-        "id": "ARCH-EVIDENCE-081",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-MAP-007",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-OPENPAGE-083",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-RELEASE-072",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-REVIEWUI-082",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-ROADMAP-038",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-ANSWERS-1196",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-ANSWERS-1199",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-ANSWERS-1200",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
       {
         "id": "REQ-EVIDENCE-1178",
         "status": "draft",
         "why": [
           "not confirmed",
           "not implemented"
-        ]
-      },
-      {
-        "id": "REQ-EVIDENCE-1179",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-EVIDENCE-1180",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-EVIDENCE-1181",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-EVIDENCE-1189",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-EVIDENCE-1195",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-INIT-860",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-MAPUNTRACKED-1175",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-MEMBERDRIFT-879",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-OPENPAGE-1191",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-OPENPAGE-1192",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-OPENPAGE-1193",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-OPENPAGE-1194",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-PLANOVERDUE-1177",
-        "status": "draft",
-        "why": [
-          "not confirmed"
         ]
       },
       {
@@ -35860,102 +35527,10 @@
         ]
       },
       {
-        "id": "REQ-RELEASEREADY-1176",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1182",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1183",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1184",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1185",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1186",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1187",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1188",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1190",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1197",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
         "id": "REQ-REVIEWUI-1198",
-        "status": "draft",
+        "status": "confirmed",
         "why": [
-          "not confirmed",
           "not tested"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1203",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-SHOW-1201",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-TESTGAPS-1202",
-        "status": "draft",
-        "why": [
-          "not confirmed"
         ]
       }
     ],

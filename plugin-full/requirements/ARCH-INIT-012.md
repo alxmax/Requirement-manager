@@ -96,7 +96,7 @@ CASE-7
 
 ---
 id: REQ-INIT-860
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
