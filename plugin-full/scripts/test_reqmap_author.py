@@ -5603,6 +5603,8 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
             ws = self._ws(d, reqs)
             data = R._build_map_data(ws.reqs, ws.members)
             self.assertIsNone(R.site_stale(data, d))
+            with mock.patch.object(R.site, "MAP_ENGINE_VERSION", "2999-01-01"):
+                self.assertIsNone(R.site_stale(data, d))    # an engine bump is no change
             cur = _text(page)
             _write(page, cur.replace(R._extract_region(cur, "stats"),
                                      "TAMPERED"))

@@ -135,6 +135,8 @@ class StalenessProbe(unittest.TestCase):  # tested-by: REQ-STALEENGINE-925  # te
             _, in_ci = self._run(v, r, mode="warn", in_actions=True)
             _, local = self._run(v, r, mode="warn", in_actions=False)
             self.assertTrue(in_ci.startswith("::warning"), in_ci)
+            _, failing = self._run(v, r, mode="error", in_actions=True)
+            self.assertTrue(failing.startswith("::error"), failing)
             self.assertNotIn("::warning", local)
             self.assertIn("WARN", local)
 

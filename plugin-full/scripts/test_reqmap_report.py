@@ -1662,6 +1662,7 @@ class Search(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tested-by: REQ
         code, out = self._search(reqs, "photosynthesis quarterly dividend wombat")
         self.assertEqual(code, 0)
         self.assertIn("No match for", out)
+        self.assertRegex(out, r"score 0\.\d{3} is below the 0\.05 floor")
         # the failure mode being guarded: NO spurious ranked result below the floor
         self.assertNotIn("REQ-DRIFT-001", out)
         self.assertNotIn("REQ-MAP-002", out)
@@ -5994,6 +5995,12 @@ class SearchByIdAndText(unittest.TestCase):  # tested-by: ARCH-SEARCH-036  # tes
             _code, out = self._run(d, "AREA-X")
         rows = [l.split()[:2] for l in out.splitlines() if l.startswith("  ")]
         self.assertEqual(rows[:2], [["id", "AREA-X-001"], ["id", "AREA-X-002"]])
+
+    def test_a_common_id_part_cannot_crowd_out_the_ranking(self):  # verifies: REQ-SEARCH-965#CASE-2
+        reqs = {"AREA-X-00{}".format(i): {"body": "# Title\n"} for i in (5, 4, 3, 2, 1)}
+        rec = R.search_record(reqs, "area-x")
+        self.assertEqual([(m["id"], m["match"]) for m in rec["matches"]],
+                         [("AREA-X-00{}".format(i), "id") for i in (1, 2, 3)])
 
     def test_an_id_with_small_letters_is_still_exact(self):  # verifies: REQ-SEARCH-965#CASE-1
         """`Login-1` was read as a prefix, so `Login-10` came with it."""
