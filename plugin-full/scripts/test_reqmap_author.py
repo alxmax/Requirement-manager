@@ -1431,6 +1431,34 @@ class Translate(unittest.TestCase):  # tested-by: ARCH-TRANSLATE-044  # tested-b
         out = R._load_translations(reqs, reqs_dir)
         self.assertEqual(out, {})
 
+    def test_an_edited_scenario_drops_an_atomic_translation(self):
+        # verifies: REQ-TRANSLATE-938#CASE-2
+        # The atomic form has no Description and no Cases heading, so the key
+        # covered its title and story only: an edited Scenario kept the old text.
+        body = ("# T\n\n> As a reader, I want x, so that y.\n\n"
+                "Scenario: one\n  Given  a\n  When   b\n  Then   c\n")
+        reqs_dir = self._tmp_reqs_dir()
+        entry = {"hash": R.translation_hash(body, "T"), "title": "Titlu",
+                 "acceptance": "Atunci c"}
+        _write(os.path.join(reqs_dir, "_i18n", "ro.json"), json.dumps({"SYS-A-001": entry}))
+        self.assertIn("SYS-A-001",
+                      R._load_translations({"SYS-A-001": self._req(body)}, reqs_dir))
+        edited = body.replace("Then   c", "Then   d")
+        self.assertEqual({}, R._load_translations({"SYS-A-001": self._req(edited)}, reqs_dir))
+
+    def test_a_cache_with_a_bom_is_read_and_a_too_deep_one_is_not(self):
+        # verifies: REQ-TRANSLATE-938#CASE-3
+        reqs_dir = self._tmp_reqs_dir()
+        reqs = {"REQ-A-001": self._req(self.RO_BODY)}
+        entry = {"hash": R.translation_hash(self.RO_BODY, R._title(self.RO_BODY)),
+                 "title": "English title"}
+        path = os.path.join(reqs_dir, "_i18n", "en.json")
+        _write(path, "\ufeff" + json.dumps({"REQ-A-001": entry}))
+        self.assertEqual("English title",
+                         R._load_translations(reqs, reqs_dir)["REQ-A-001"]["en"]["title"])
+        _write(path, "[" * 100000)
+        self.assertEqual({}, R._load_translations(reqs, reqs_dir))
+
     def test_translator_version_bump_invalidates_every_entry(self):  # verifies: REQ-TRANSLATE-937#CASE-3
         # The version is folded into the key, so ONE bump retires the whole cache;
         # without it each stale entry would have to be invalidated file by file.

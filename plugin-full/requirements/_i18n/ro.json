@@ -1584,28 +1584,28 @@
   "SYS-QUALITY-104": {
     "acceptance": "",
     "contract": "",
-    "hash": "4dd8cd2360e2",
+    "hash": "f50e92cd2cef",
     "intent": "",
     "title": "Menținerea cerințelor lizibile"
   },
   "SYS-READ-103": {
     "acceptance": "",
     "contract": "",
-    "hash": "ca113125454a",
+    "hash": "9ffe6cee4168",
     "intent": "",
     "title": "Citirea unui repository"
   },
   "SYS-REPORT-105": {
     "acceptance": "",
     "contract": "",
-    "hash": "165ee0146ed9",
+    "hash": "b5f55a9a5100",
     "intent": "",
     "title": "Răspunzând ce este aici și ce urmează"
   },
   "SYS-SHIP-108": {
     "acceptance": "",
     "contract": "",
-    "hash": "10a99534d0e9",
+    "hash": "a581ae4212aa",
     "intent": "",
     "title": "Adoptarea și livrarea motorului"
   },
@@ -1619,14 +1619,14 @@
   "SYS-VISUAL-106": {
     "acceptance": "",
     "contract": "",
-    "hash": "7f197b212f1a",
+    "hash": "29f98d52308e",
     "intent": "",
     "title": "Văzând sistemul dintr-o privire"
   },
   "SYS-VMODEL-107": {
     "acceptance": "",
     "contract": "",
-    "hash": "65d3e27da2ef",
+    "hash": "05ca1977dd3c",
     "intent": "",
     "title": "Plasarea unei cerințe în V"
   }
