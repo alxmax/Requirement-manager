@@ -1,16 +1,18 @@
 // implements: ARCH-VIEWER-007
 // tested-by: REQ-VIEWER-944
+// tested-by: REQ-VIEWER-964
 // tested-by: REQ-VIEWER-999
 // tested-by: REQ-VIEWER-1084
 // tested-by: REQ-HISTORY-1081
-/* Render smoke test, part: ids the page is asked for, the Health chips and
- * the labels of the Shipped band. Each check adopts its own fixture and the
+/* Render smoke test, part: ids the page is asked for, the Health chips,
+ * the Shipped band's labels and the commands' summaries. Each check adopts its own fixture and the
  * real export is put back at the end. */
 import { renderToString } from "react-dom/server";
 
 import App from "../../src/App.jsx";
 import { adoptMapExport } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
+import { commandSummary } from "../../src/lib/i18n.jsx";
 import { mdInline } from "../../src/lib/ui.jsx";
 import { layoutPlan } from "../../src/views/roadmap/ganttLayout.js";
 import {
@@ -119,5 +121,15 @@ test("history: a pre-release is lower than the release it leads to",
     "v2.0.0-beta.1"].map((v) => shipped(v, "2026-10-05"))), "en")
     .pastBars[0].members.map((m) => m.version).join()
       === "v2.0.0-beta.1,v2.0.0-rc.2,v2.0.0-rc.10,v2.0.0");
+
+// ---- the command reference in the bundled languages ------------------------
+// verifies: REQ-VIEWER-964#CASE-2
+test("commands: Romanian and German say what every command of this map does",
+  json.commands.length > 0 && json.commands.every((c) => ["ro", "de"]
+    .every((loc) => commandSummary(c, loc) !== c.summary)));
+// verifies: REQ-VIEWER-964#CASE-2
+test("commands: no language says clarify always ends with 0 or only reads",
+  json.commands.filter((c) => c.name === "clarify").every((c) =>
+    ["ro", "de"].every((loc) => commandSummary(c, loc).includes("--apply"))));
 
 adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });

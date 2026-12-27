@@ -488,7 +488,9 @@ export const COMMAND_RO = {  // implements: REQ-VIEWER-964
   "clarify":
     "Întreabă ce nu a răspuns cerința: termeni fără prag măsurabil, "
       + "numere fără unitate, cantități nemărginite, clauze fără caz, "
-      + "lipsa căii de eșec. Doar citește, iese mereu cu 0.",
+      + "lipsa căii de eșec. Doar citește; iese cu 1 numai la un id "
+      + "necunoscut. --decompose împarte o cerință în copii la nivel de "
+      + "cod și scrie doar cu --apply.",
   "gate":
     "Verdictul complet: legăturile tag-urilor, driftul, legătura cu "
       + "testele, apoi lizibilitatea cerințelor și prospețimea hărții "
@@ -497,4 +499,15 @@ export const COMMAND_RO = {  // implements: REQ-VIEWER-964
     "Reconstruiește tot ce e derivat: lock-ul, harta, digestul de "
       + "constatări, regiunile paginii de prezentare. --accept-drift "
       + "când un contract confirmat chiar s-a schimbat.",
+  "ask":
+    "Pune cerințelor o întrebare, fără verdict. Nu scrie nimic în "
+      + "repository, iar codul de ieșire e al întrebării, nu al gate-ului: "
+      + "--search caută, --dupes arată contractele care se suprapun, "
+      + "--design verifică forma codului, --review scoate planul de "
+      + "review, --bugs listează bug-urile cunoscute pe module. Un singur "
+      + "mod la un apel.",
+  "mcp":
+    "Dă cerințele acestui repository unui asistent AI prin Model Context "
+      + "Protocol (stdio). Fiecare unealtă e un apel reqmap într-un proces "
+      + "nou. Doar citește, dacă nu primește --allow-writes.",
 };
