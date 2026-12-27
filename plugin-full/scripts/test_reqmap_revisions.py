@@ -261,6 +261,15 @@ class TrailEndsFromTexts(unittest.TestCase):  # tested-by: REQ-REVISION-1158 @un
         self.assertTrue(hist["trail_end"]["file_created"])
         self.assertEqual(hist["trail_end"]["gone_in_same_commit"], ["OLD-Z-001", "REQ-A-009"])
 
+    def test_only_requirement_files_beside_it_are_named(self):
+        # verifies: REQ-REVISION-1158#CASE-3
+        gone = ("_map.md", "logo.png", "notes.txt", "bugs/REQ-B-001.md", "REQ-A-009.md")
+        hist = _history(RID, _block(RID, "A."),
+                        deleted="".join("D\trequirements/" + g + "\n" for g in gone))
+        self.assertEqual(hist["trail_end"]["gone_in_same_commit"], ["REQ-A-009"])
+        self.assertIsNone(_history(RID, _block(RID, "A."),
+                                   deleted="D\trequirements/logo.png\n")["trail_end"])
+
     def test_an_uncommitted_edit_is_said_and_newest_comes_first(self):
         # verifies: REQ-REVISION-1158#CASE-4
         edited = _block(RID, "C.").split("---\n", 2)[2]
