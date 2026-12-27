@@ -112,6 +112,7 @@ const checks = [
       && crc32(new TextEncoder().encode("123456789")).toString(16) === "cbf43926"
       && colName(0) === "A" && colName(25) === "Z" && colName(26) === "AA"
       && /<c r="A1" t="inlineStr" s="1">/.test(text)
+      && text.includes("<font><b/>") && text.includes('<xf numFmtId="0" fontId="1"')
       && text.includes('state="frozen"') && text.includes('<autoFilter ref="A1:B3"/>')
       && text.includes("A &amp; B") && text.includes("x &lt; y")
       && text.includes("[Content_Types].xml") && text.includes("xl/worksheets/sheet1.xml")],

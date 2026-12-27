@@ -36,6 +36,7 @@ test("keys: the outline has one tab stop and follows the arrows",
     && does("C", "ArrowLeft") === '{"select":"A"}'
     && does("A", "ArrowLeft") === '{"toggle":"A"}'
     && does("A", "End") === '{"select":"C"}'
+    && does("C", "Home") === '{"select":"A"}'
     && does("A", "x") === "null");
 
 // verifies: REQ-VIEWER-1170#CASE-3

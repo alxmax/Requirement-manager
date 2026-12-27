@@ -384,7 +384,9 @@ const mergeChecks = [
         keep={(q) => q.rule === "vague-term"} />).includes("the no-cases question")],
   // verifies: REQ-VIEWER-1101#CASE-4
   ["questions: the rail counts High and Medium, leaving Low out",
-    questionCount(asked) === 4 && railHtml.includes(">4<")],
+    questionCount(asked) === 4
+      && /<\/svg>Questions<span class="count">4</.test(railHtml)
+      && railHtml.includes("1 more, of low priority, are on the page")],
   // verifies: REQ-VIEWER-1101#CASE-5
   ["questions: Problems has no Questions tab and lists no question row",
     !problemsHtml.includes(">Questions<")
@@ -472,7 +474,8 @@ closeBtn.props.onClick();
 const pickChecks = [
   // verifies: REQ-VIEWER-1114#CASE-1
   ["questions: a chosen question opens a panel beside the list",
-    pickHtml.includes('class="q-split"') && pickHtml.includes(" picked")
+    /<span class="prob-id">Q-PICK-001<[\s\S]*?confirmed[\s\S]*?<h3>picked<\/h3>/.test(panel)
+      && pickHtml.includes('class="q-split"') && pickHtml.includes(" picked")
       && panel.includes("Should the panel stay open?")
       && (panel.match(/class="q-opt"/g) || []).length === 2
       && panel.includes("the clause-without-case question")
