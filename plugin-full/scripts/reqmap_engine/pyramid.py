@@ -54,7 +54,7 @@ def _insert_frontmatter_key(text, key, value,
                              after=("level_source", "level", "status")):
     # implements: ARCH-LEVELRETROFIT-066  # implements: REQ-LEVELRETROFIT-986
     """Add `key: value` to one block's frontmatter, right after the first
-    of `after` that is present (after the opening `---` when none is).
+    of `after` that is present, else after `id:`, else first.
     Returns (text, n), with n=0 when there is no frontmatter to edit or
     the key is already declared, so the caller reports a miss instead of
     writing a duplicate. A key left empty (`satisfies: []`) declares nothing
@@ -71,7 +71,7 @@ def _insert_frontmatter_key(text, key, value,
     if any(ln.startswith(key + ":") for ln in fm):
         return text, 0
     at = -1
-    for anchor in after:
+    for anchor in (*after, "id"):    # never between `---` and `id:`, which opens a block
         at = next((i for i, ln in enumerate(fm)
                    if ln.startswith(anchor + ":")), -1)
         if at >= 0:

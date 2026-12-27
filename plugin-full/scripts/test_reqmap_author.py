@@ -1553,6 +1553,14 @@ class LevelRetrofit(unittest.TestCase):  # tested-by: ARCH-LEVELRETROFIT-066  # 
         self.assertIn("id: REQ-B-002\nstatus: confirmed\nlevel: code\nlevel_source: auto\n",
                       raw[len(first):])
 
+    def test_a_block_with_no_status_is_still_a_block_afterwards(self):
+        # a block starts at `---` followed by `id:`; a key put between them hid it
+        bare = self._req("REQ-B-002").replace("status: confirmed\n", "")
+        _d, ws = self._repo({"REQ-A-001.md": self._req("REQ-A-001") + "\n" + bare})
+        self._run(ws, apply_it=True)
+        reread = R.load_requirements(ws.reqs_dir)
+        self.assertEqual("code", reread["REQ-B-002"]["meta"]["level"])
+
     def test_a_block_that_already_carries_a_level_is_skipped_not_forced(self):  # verifies: REQ-LEVELRETROFIT-986#CASE-3
         _d, ws = self._repo({"REQ-A-001.md": self._req("REQ-A-001")})
         before = open(ws.reqs["REQ-A-001"]["path"], "rb").read()
