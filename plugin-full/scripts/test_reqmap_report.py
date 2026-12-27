@@ -553,6 +553,15 @@ class RepoName(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: REQ-
             os.environ.pop("REQMAP_REPO", None)
             self.assertEqual(R._repo_name("."), "acme/widgets")
 
+    def test_the_name_never_carries_a_credential_or_a_backslash(self):
+        for url, want in (("https://user:s3cret@host.example/proj.git", "host.example/proj"),
+                          ("https://github.com/acme/widgets.git/", "acme/widgets"),
+                          ("C:\\work\\acme\\widgets", "acme/widgets")):
+            with mock.patch.object(R.git, "_git_remote_url", return_value=url), \
+                    mock.patch.dict(os.environ):
+                os.environ.pop("REQMAP_REPO", None)
+                self.assertEqual(want, R._repo_name("."))
+
     def test_falls_back_to_dir_name_without_git_remote(self):  # verifies: REQ-MAP-871#CASE-2
         # a bare temp dir has no remote.origin.url -> directory basename is used,
         # and the call never raises (git absent / not a checkout must be tolerated)

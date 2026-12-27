@@ -88,10 +88,11 @@ def _repo_name(root):  # implements: ARCH-MAP-007  # implements: REQ-MAP-871
     override = os.environ.get("REQMAP_REPO")
     if override is not None:
         return override or None
-    url = _git_remote_url(root)
+    # the part before `@` can hold a token, and this name is committed
+    url = re.sub(r"//[^/]*@", "//", _git_remote_url(root)).rstrip("/\\")
     if url:
         slug = url[:-4] if url.endswith(".git") else url
-        parts = [p for p in re.split(r"[:/]", slug.rstrip("/")) if p]
+        parts = [p for p in re.split(r"[:/\\]", slug) if p]
         if len(parts) >= 2:
             return "/".join(parts[-2:])
     return os.path.basename(os.path.abspath(root)) or None
