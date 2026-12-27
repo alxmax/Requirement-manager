@@ -1848,8 +1848,9 @@ class Health(unittest.TestCase):  # tested-by: ARCH-HEALTH-017  # tested-by: REQ
                 self._gcommit(d, "c{}".format(i))
             buf = io.StringIO()
             with redirect_stdout(buf):
-                R.cmd_health(R.Workspace({"REQ-A-001": self._green()}, members, rdir, d), True)
+                rc = R.cmd_health(R.Workspace({"REQ-A-001": self._green()}, members, rdir, d), True)
             obj = json.loads(buf.getvalue())
+        self.assertEqual(rc, 0)
         self.assertEqual(obj["commits_since_req_touch"], 2)
         self.assertEqual(obj["score"], 100)   # informational — never lowers the score
 
@@ -5125,7 +5126,7 @@ class CasesRegistrylag035(unittest.TestCase):  # tested-by: REQ-REGISTRYLAG-903 
                 R.cmd_health(R.Workspace({}, {}, rdir2, lagged), False)
             out_lagged = buf2.getvalue()
         self.assertNotIn("commits since requirements touched", out_fresh)
-        self.assertIn("commits since requirements touched", out_lagged)
+        self.assertRegex(out_lagged, r"commits since requirements touched:\s*2\n")
 
     def test_reqs_dir_never_committed_reads_as_unmeasurable(self):  # verifies: REQ-REGISTRYLAG-904#CASE-5
         with tempfile.TemporaryDirectory() as d:
