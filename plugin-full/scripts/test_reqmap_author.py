@@ -4533,6 +4533,21 @@ class VersionFiles(unittest.TestCase):  # tested-by: REQ-VERSIONFILES-1014 @unit
             reqs = _release_repo(d, version=None)
             self.assertEqual([], R.version_files(reqs, d))
 
+    def test_init_says_where_the_version_is_read(self):
+        for version, said, code in (("1.4.0", "package.json (1.4.0)", True),
+                                    ("1.4.0", "package.json (1.4.0)", False),
+                                    (None, "no version file found", False)):
+            with tempfile.TemporaryDirectory() as d:
+                if code:
+                    _write(os.path.join(d, "app.py"), "def f(x):\n    return x\n")
+                if version:
+                    _write(os.path.join(d, "package.json"), '{"version": "%s"}\n' % version)
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    R.cmd_init(os.path.join(d, "requirements"), d)
+                line, = [ln for ln in buf.getvalue().splitlines() if ln.startswith("version: ")]
+                self.assertIn(said, line)
+
     def test_the_files_beside_the_requirements_directory_are_probed(self):  # verifies: REQ-VERSIONFILES-1014#CASE-1
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "pkg", "VERSION"), "1.4.0\n")

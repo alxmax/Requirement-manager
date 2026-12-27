@@ -476,6 +476,8 @@ def cmd_init(reqs_dir, code_root, wipe=False, no_site=False, minimal=False,
               "by .reqmapignore).")
         if created:
             print("created: " + ", ".join(created))
+        if not minimal:
+            _print_release_setup(reqs_dir, code_root, release_notes)
         print("\nNext: write your first requirement as "
               "requirements/AREA-NAME-NNN.md.")
         return 0
