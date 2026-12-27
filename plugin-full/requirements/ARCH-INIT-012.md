@@ -117,20 +117,22 @@ Every bullet below is binding.
 - `init` creates the requirements folder if it is missing.
 - `init` writes a starter `.reqmapignore` only if the repo has none. It never overwrites one
   that is already there.
-- The starter file lists `scripts/reqmap.py`. Without that line, the engine's own tags look
-  like they point at requirements that do not exist.
+- The starter file lists the vendored engine: `scripts/reqmap.py` and
+  `scripts/reqmap_engine/**`. Without those lines, the engine's own tags look like they point
+  at requirements that do not exist.
 - The starter file also lists `.worktrees/**` and `.claude/worktrees/**` — the two places an
   isolated agent worktree is created. Each holds a full second copy of the repo, so without
   those lines every member is counted twice and the copies' tags read as dangling refs:
   errors that are not in the code, in files a clean CI checkout never has.
-- One exception: if the engine describes itself in this repo, `init` leaves the line out and
-  writes a comment saying why. There the engine is ordinary tracked code, so the scan keeps
+- One exception: if the engine describes itself in this repo, `init` leaves both engine lines
+  out and writes a comment saying why. There the engine is ordinary tracked code, so the scan keeps
   reading it.
 - "Describes itself" means `scripts/reqmap.py` carries tags whose ids match requirements
   already in the repo.
 - `init` adds the generated map, `_map.html`, `_map.json` and `_map.md` under the
   requirements folder, to `.gitignore` once, creating the file if needed. It appends and
-  never rewrites a line already there.
+  never rewrites a line already there, and it leaves out a map file git already tracks
+  ([[REQ-MAPUNTRACKED-1175]]).
 - A `.gitignore` that is not UTF-8 never stops `init`: its bytes are kept and the line is
   appended, except to a UTF-16 file, which is left as it is and named in one printed line.
 
