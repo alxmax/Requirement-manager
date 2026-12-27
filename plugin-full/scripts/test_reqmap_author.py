@@ -5452,6 +5452,15 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
         self.assertEqual(1, out.count("<!--##REQMAP:NAV##-->"))
         self.assertNotIn("old", out)
 
+    def test_an_unclosed_marker_takes_no_authored_text(self):  # verifies: REQ-SITE-924#CASE-1
+        """The second run replaced everything from the unclosed marker to the new region."""
+        page = ("<head><!--##REQMAP:NAV##--><title>Mine</title></head>\n"
+                "<body>\n<h1>AUTHORED</h1>\n</body>")
+        first = R._inject_region(page, "nav", "NEW")
+        self.assertEqual(R._inject_region(first, "nav", "NEW"), first)
+        self.assertIn("<title>Mine</title></head>\n<body>", first)
+        self.assertEqual(R._extract_region(first, "nav"), "NEW")
+
     def test_extract_region_roundtrip(self):
         html = R._inject_region("<body></body>", "stats", "DATA")
         self.assertEqual("DATA", R._extract_region(html, "stats"))
