@@ -437,8 +437,6 @@ class DigitSeparators(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-1140
         text = "int a() {\n  return'{';\n}\n\nint b() { return 0xFF'FF + u8'}'; }\n"
         self.assertEqual([s[3] for s in c_def_spans_text(text) or []], ["a", "b"])
 
-
-class DefinitionNamesAndSpans(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-1140
     def _names(self, text):
         return [s[3] for s in c_def_spans_text(text) or []]
 

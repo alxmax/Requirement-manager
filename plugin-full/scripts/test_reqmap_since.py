@@ -100,7 +100,7 @@ class CodeChanged(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
         self.assertIn("No member baseline at empty", r.stdout)
 
 
-class CodeChangedList(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
+class CodeChangedList(_Repo):
     """Which requirements the review list holds, in which order, and how many."""
 
     def _change(self, edit):

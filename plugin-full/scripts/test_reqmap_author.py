@@ -980,6 +980,8 @@ class Lint(unittest.TestCase):  # tested-by: ARCH-LINT-014  # tested-by: ARCH-LI
         # three files in one directory are one place to read (ADR-0042)
         pkg = [("implements", "pkg/a.py", 1), ("implements", "pkg/b.py", 2), ("implements", "pkg/c.py", 3)]
         self.assertNotIn("file-spread", [f["check"] for f in R.lint_requirement("REQ-H-001", r, pkg)])
+        two = spread[:2] + [("tested-by", "z/c.py", 3)]
+        self.assertNotIn("file-spread", [f["check"] for f in R.lint_requirement("REQ-T-001", r, two)])
         # implements within a single file (tested-by files don't count) => silent in single-file repos
         one = [("implements", "a.py", 1), ("implements", "a.py", 9), ("tested-by", "t.py", 1)]
         self.assertNotIn("file-spread", [f["check"] for f in R.lint_requirement("REQ-E-001", r, one)])
@@ -1023,7 +1025,36 @@ class Lint(unittest.TestCase):  # tested-by: ARCH-LINT-014  # tested-by: ARCH-LI
         fs = R.lint_requirement("REQ-X-001", self._req("confirmed", self._body(contract=line + "\n")))
         self.assertTrue(any(f["check"] == "stacked-conditions" for f in fs))
 
+    def _checks(self, **sections):
+        fs = R.lint_requirement("REQ-X-001", self._req("confirmed", self._body(**sections)))
+        return [f["check"] for f in fs]
+
+    def test_a_code_span_that_wraps_is_still_code(self):
+        prose = {"stacked-conditions", "vague-term", "redundant-modal"}
+        inside = "- The tool runs `x and y and\n  z and robust and shall` each time.\n"
+        self.assertEqual(set(), prose & set(self._checks(contract=inside)))
+        between = "- The tool runs `x\n  y` and a robust `z` tool.\n"
+        self.assertEqual({"vague-term"}, prose & set(self._checks(contract=between)))
+        next_bullet = "- A stray ` mark.\n- The robust `z` tool.\n"
+        self.assertEqual({"vague-term"}, prose & set(self._checks(contract=next_bullet)))
+
+    def test_a_comment_opener_written_as_code_hides_no_clause(self):
+        text = "- The scan reads `<!--` as an opener.\n- The robust tool runs.\n"
+        self.assertIn("vague-term", self._checks(contract=text))
+        self.assertNotIn("vague-term", self._checks(
+            contract="- `f` runs. <!-- a `b`\n  robust -->\n"))
+
+    def test_a_table_row_and_a_heading_are_not_prose(self):
+        text = "- `f` runs.\n| a and b and c and robust |\n### a and b and c and robust\n"
+        self.assertFalse({"stacked-conditions", "vague-term"} & set(self._checks(contract=text)))
+
+    def test_two_joins_are_not_stacked(self):
+        self.assertNotIn("stacked-conditions", self._checks(contract="- `f` runs A or B and C.\n"))
+        self.assertIn("stacked-conditions", self._checks(contract="- `f` runs A or B and C or D.\n"))
+
     def test_stacked_conditions_fires_without_a_modal_keyword(self):  # verifies: REQ-LINTCHECKS-865#CASE-3
+        self.assertIn("stacked-conditions", self._checks(
+            acceptance="- the folder and the lock and the map and the summary exist.\n"))
         # plain present tense, no 'shall'/'must' anywhere: the check must still fire
         line = "- `init` creates the folder and the lock and the map and the summary."
         fs = R.lint_requirement("REQ-X-001", self._req("confirmed", self._body(contract=line + "\n")))
@@ -1096,8 +1127,9 @@ class Lint(unittest.TestCase):  # tested-by: ARCH-LINT-014  # tested-by: ARCH-LI
     def test_strict_zero_on_warnings_only(self):  # verifies: ARCH-LINT-014#CASE-5
         long_sent = " ".join(["word"] * 40) + "."
         reqs = {"REQ-X-001": self._req("confirmed", self._body(contract="- " + long_sent + "\n"))}
-        code, _ = self._lint(reqs, strict=True)
+        code, out = self._lint(reqs, strict=True)
         self.assertEqual(code, 0)   # warnings never fail --strict
+        self.assertIn("warn  ac-count-low", out)
 
     def test_strict_nonzero_on_missing_section(self):  # verifies: ARCH-LINT-014#CASE-6  # verifies: REQ-LINT-864#CASE-6
         body = "# T\n\n{}\n- the contract.\n".format(self.CONTRACT)  # no acceptance
@@ -1161,6 +1193,8 @@ class Lint(unittest.TestCase):  # tested-by: ARCH-LINT-014  # tested-by: ARCH-LI
         fs = R.lint_requirement("REQ-X-001", self._req("confirmed", body))
         vague = [f for f in fs if f["check"] == "vague-term"]
         self.assertEqual(len(vague), 2)            # 'appropriate' + 'user-friendly'
+        twice = "- The appropriate log is user-friendly.\n- An Appropriate log.\n"
+        self.assertEqual(2, self._checks(contract=twice).count("vague-term"))
         self.assertEqual(vague[0]["severity"], "warn")
 
     def test_vague_term_skips_code_spans(self):  # verifies: REQ-LINTCHECKS-868#CASE-2  # verifies: ARCH-LINTCHECKS-025#CASE-4
@@ -1179,6 +1213,8 @@ class Lint(unittest.TestCase):  # tested-by: ARCH-LINT-014  # tested-by: ARCH-LI
         fs = R.lint_requirement("REQ-X-001", self._req("confirmed", body))
         modal = [f for f in fs if f["check"] == "redundant-modal"]
         self.assertEqual(len(modal), 2)          # 'shall' + 'must'
+        twice = "- The log shall open and must close.\n- The log Shall stay.\n"
+        self.assertEqual(2, self._checks(contract=twice).count("redundant-modal"))
         self.assertEqual(modal[0]["severity"], "warn")
 
     def test_redundant_modal_skips_code_spans(self):  # verifies: REQ-LINTCHECKS-869#CASE-2
@@ -1547,6 +1583,21 @@ class LayerMismatchLint(unittest.TestCase):  # tested-by: ARCH-LINTCHECKS-025  #
         fs = R.lint_requirement("A-ROOF-001", self._req("bus", ["A-1", "B-2", "C-3"]), None, 0)
         self.assertIn("layer-mismatch", self._checks(fs))
 
+    def test_two_dependencies_are_under_the_floor(self):
+        fs = R.lint_requirement("A-LEAF-001", self._req("bus", ["A-1", "B-2"]), None, 0)
+        self.assertNotIn("layer-mismatch", self._checks(fs))
+
+    def test_the_run_counts_who_depends_on_a_bus(self):
+        reqs = {"A-ROOF-001": self._req("bus", ["B-X-1", "B-X-2", "B-X-3"]),
+                "B-X-1": self._req("bus", ["B-X-2", "B-X-3", "A-X-9"])}
+        for r in reqs.values():
+            r["meta"]["status"] = "confirmed"
+        found = []
+        with redirect_stdout(io.StringIO()):
+            R.cmd_lint(R.Workspace(reqs), findings=found)
+        self.assertEqual(["A-ROOF-001"], [f["rid"] for f in found
+                                          if f["rule"] == "LINT:layer-mismatch"])
+
     def test_bus_with_dependents_is_clean(self):
         fs = R.lint_requirement("A-BUS-001", self._req("bus", ["A-1", "B-2", "C-3"]), None, 4)
         self.assertNotIn("layer-mismatch", self._checks(fs))
@@ -1625,6 +1676,22 @@ class QuestionLint(unittest.TestCase):  # tested-by: ARCH-LINTCHECKS-025  # test
             "  *Default:*", "  c) The legal team decides.\n  *Default:*"))
         self.assertEqual(["recommendation-without-source"], self._swap(
             "  *Recommendation source:* the 2026-09-01 decision in the team notes.\n", ""))
+
+    def test_an_empty_list_switches_its_check_off(self):
+        bad = (_QUESTION.replace("A restore may miss signed files.", "See `export.py:120`.")
+               .replace("Restores need", "**Restores** need")
+               .replace("  *Recommendation source:* the 2026-09-01 decision in the team notes.\n",
+                        "  c) The legal team decides.\n"))
+        self.assertEqual(5, len(self._checks(bad, marker="")))
+        for name, check in (("DEFAULT_LABELS", "default-has-code"),
+                            ("CONTEXT_LABELS", "context-repeats-question"),
+                            ("RECOMMENDED_MARKS", "recommendation-without-source"),
+                            ("SOURCE_LABELS", "recommendation-without-source"),
+                            ("DEFER_WORDS", "option-defers-decision"),
+                            ("AUDIENCE_MARKERS", "question-no-audience")):
+            with mock.patch.object(R.config, "LINT_QUESTION_" + name, []):
+                got = self._checks(bad, marker="")
+            self.assertEqual((4, False), (len(got), check in got), name)
 
     def test_one_missing_audience_marker_warns_once(self):  # verifies: REQ-LINTCHECKS-1089#CASE-5
         self.assertEqual(["question-no-audience"], self._checks(_QUESTION + _QUESTION, marker=""))
