@@ -62,14 +62,13 @@ def _prune_dirs(dirpath, dirs, reqs_dir, code_root=None, ignore=()):
 def _read_ignore_file(path):
     # implements: ARCH-SCAN-002  # implements: REQ-SCAN-909
     """Patterns from one `.reqmapignore` file (blanks and `#` comments
-    skipped), or None when the file is missing, unreadable, or undecodable."""
-    try:
-        with open(path, encoding="utf-8") as f:
-            return [s for s in (line.strip() for line in f)
-                    if s and not s.startswith("#")]
-    except (OSError, ValueError):
-        # unreadable OR undecodable: no patterns, no crash
+    skipped), or None when the file is missing, unreadable, or undecodable.
+    Read like a source file: Windows tools write it with a BOM or as UTF-16."""
+    lines, problem = read_source_lines(path)
+    if lines is None or problem:
         return None
+    pats = (line.lstrip("\ufeff").strip() for line in lines)
+    return [p for p in pats if p and not p.startswith("#")]
 
 
 def load_ignore(code_root, reqs_dir=None):
@@ -156,12 +155,13 @@ def _walk_files(code_root, reqs_dir=None, accept=None):
     own = any(_is_source_repo(r) for r in (
         code_root, os.path.dirname(os.path.abspath(code_root))))
     for dirpath, dirs, files in os.walk(code_root):
-        _prune_dirs(dirpath, dirs, reqs_dir, code_root, ignore)
         if "reqmap.py" in files and "reqmap_engine" in dirs and not own:
             # implements: REQ-SCAN-1136 — a copied engine carries tags naming
-            # requirements only its source repository has
+            # requirements only its source repository has. Asked before the
+            # pruning: an ignored package would hide that its CLI is a copy.
             dirs.remove("reqmap_engine")
             files = [f for f in files if f not in ("reqmap.py", "_map_viewer.html")]
+        _prune_dirs(dirpath, dirs, reqs_dir, code_root, ignore)
         # deterministic descent — raw os.walk order is OS-dependent
         dirs.sort()
         # deterministic file order — the map must not depend on the filesystem
@@ -312,7 +312,7 @@ def scan_all(code_root, reqs_dir=None, cache=False):
             except OSError:
                 continue
             e = old.get(rel)
-            if (e and e.get("mtime_ns") == st.st_mtime_ns
+            if (isinstance(e, dict) and e.get("mtime_ns") == st.st_mtime_ns
                     and e.get("size") == st.st_size
                     and "ac" in e and "lv" in e and e.get("sig") == sig):
                 ent = e

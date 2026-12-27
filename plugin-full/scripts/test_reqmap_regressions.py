@@ -19,7 +19,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reqmap as R
 from reqmap_engine import config as cfg
-from test_reqmap_common import _spec, _write, v_tag
+from test_reqmap_common import _spec, _write, tag, v_tag
 
 
 class _Dir(unittest.TestCase):
@@ -54,6 +54,35 @@ class ScanRegressions(_Dir):  # tested-by: REQ-SCAN-909, REQ-SCAN-1136 @unit
         rels = [rel for _, rel in R.scan._walk_files(self.d)]
         self.assertIn("build/a.py", rels)
         self.assertIn("docs/a.py", rels)
+
+    def test_an_ignore_file_in_any_windows_encoding_keeps_its_patterns(self):
+        # Notepad writes a byte order mark, PowerShell 5's `>` writes UTF-16.
+        _write(self.at("gen", "a.py"), "")
+        _write(self.at("src", "b.py"), "")
+        for encoding in ("utf-8", "utf-8-sig", "utf-16"):
+            with open(self.at(".reqmapignore"), "w", encoding=encoding, newline="\r\n") as f:
+                f.write("gen/**\n# a comment\n\n")
+            self.assertEqual(["gen/**"], R.load_ignore(self.d), encoding)
+            rels = [rel for _, rel in R.scan._walk_code(self.d)]
+            self.assertEqual(["src/b.py"], rels, encoding)
+
+    def test_ignoring_only_the_engine_package_does_not_bring_its_cli_back(self):
+        # verifies: REQ-SCAN-1136#CASE-2
+        for name in ("reqmap.py", "_map_viewer.html", "own.py"):
+            _write(self.at("scripts", name), tag("AB-CD-001") + "\n")
+        _write(self.at("scripts", "reqmap_engine", "a.py"), tag("AB-CD-001") + "\n")
+        _write(self.at(".reqmapignore"), "scripts/reqmap_engine/**\n")
+        self.assertEqual({"AB-CD-001": [("implements", "scripts/own.py", 1)]},
+                         R.scan_members(self.d))
+
+    def test_a_cache_entry_of_the_wrong_type_is_read_again(self):
+        # verifies: REQ-SCANCACHE-911#CASE-5  # tested-by: REQ-SCANCACHE-911 @unit
+        _write(self.at("a.py"), tag("AB-CD-001") + "\n")
+        reqs = self.at("requirements")
+        for entry in (5, [1], "x", None):
+            _write(os.path.join(reqs, "_scancache.json"), json.dumps({"a.py": entry}))
+            self.assertEqual({"AB-CD-001": [("implements", "a.py", 1)]},
+                             R.scan_members(self.d, reqs, cache=True), entry)
 
     def test_a_bom_hides_neither_a_definition_nor_an_empty_test(self):
         # tested-by: REQ-MEMBERDRIFT-982 @unit
