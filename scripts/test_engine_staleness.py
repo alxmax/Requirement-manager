@@ -188,9 +188,12 @@ class StalenessActionWiring(unittest.TestCase):  # tested-by: ARCH-STALEENGINE-0
             return f.read()
 
     def test_action_wires_staleness_probe_as_a_step(self):  # verifies: REQ-STALEENGINE-925#CASE-2
-        text = self._text()
-        self.assertIn("engine_staleness.py", text)
-        self.assertIn("reqmap engine staleness", text)
+        step = self._text().split("    - name: reqmap engine staleness", 1)[1]
+        step = step.split("    - name:", 1)[0]
+        self.assertIn('probe="$GITHUB_ACTION_PATH/engine_staleness.py"', step)
+        self.assertRegex(step, r'python -X utf8 "\$probe" \\\n'
+                               r' +--vendored "\$\{\{ inputs\.reqmap-path \}\}" \\\n'
+                               r' +--mode "\$\{\{ inputs\.stale-engine \}\}"')
 
     def test_stale_engine_input_defaults_to_warn(self):  # verifies: REQ-STALEENGINE-925#CASE-3
         text = self._text()

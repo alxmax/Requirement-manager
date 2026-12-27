@@ -40,11 +40,11 @@
 #
 # Scope note: reqmap's own vendored-copy staleness warning (warn_if_stale) is gated on the
 # CLAUDE_PLUGIN_ROOT env var, which is unset in CI — so it stays silent here. That is why
-# this action carries its own probe (`engine_staleness.py`, the first step below): a stale
+# this action carries its own probe (`engine_staleness.py`, run before the gate): a stale
 # vendored engine cannot contain the check that reports it stale, so the detector has to
 # run from the action, which is always current for the `@vN` the caller references. Beyond
 # that, this action enforces the gate proper (link sync + drift + depends_on) and, by
-# default, map freshness (`map --check`) so a stale/uncommitted map can't merge.
+# default, map freshness so a stale/uncommitted map can't merge.
 #
 # `lint` defaults to 'true', like `freshness`. The gate proves the LINKS are real; it says
 # nothing about whether the requirement is readable. Shipping the clarity rules switched off
