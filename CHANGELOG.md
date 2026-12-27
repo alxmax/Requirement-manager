@@ -19,7 +19,7 @@
 
 - The review page of a requirement shows the bugs recorded against it, as `REQ-BUGS-1131` asks. They were only on the older card.
 - In an edited rule, an old and a new last word no longer run together: "50 70", not "5070".
-- The presentation page plays eight short videos: an introduction, setup, vague requirements, the review page, tracing, a pull request, MCP and an audit. The new audit video replaces the one recorded with version 8; its slides stay linked from the architecture page.
+- The presentation page plays eight short videos: an introduction, setup, vague requirements, the review page, tracing, a pull request, MCP and an audit. The new audit video replaces the one recorded with version 8; its slides stay linked from the architecture page. The files are part of the site, in `docs/videos/` (24 MB, each under the 5 MiB the plugin directory accepts).
 - No engine change.
 
 ## plugin `v9.6.2` — 2026-12-27

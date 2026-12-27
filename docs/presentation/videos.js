@@ -1,7 +1,6 @@
 // Append a {title, description, src} entry for each new MP4.
 // Optional properties: topic, duration, poster, slides (array of [caption, URL]).
 // Keep permanent URLs here, never a temporary signed redirect.
-const release = "https://github.com/alxmax/Requirement-manager/releases/download/";
 const walkthroughVideos = [
   {
     title: "What Requirement Manager does",
@@ -10,7 +9,7 @@ const walkthroughVideos = [
     topic: "Introduction",
     duration: "1:07",
     poster: "./presentation/posters/intro.webp",
-    src: release + "v9.6.2/RequirementManager_Intro.mp4",
+    src: "./videos/RequirementManager_Intro.mp4",
   },
   {
     title: "Drafting requirements from existing code",
@@ -19,7 +18,7 @@ const walkthroughVideos = [
     topic: "Setup",
     duration: "1:46",
     poster: "./presentation/posters/setup.webp",
-    src: release + "v9.6.2/RequirementManager_Setup_Drafting_Requirements.mp4",
+    src: "./videos/RequirementManager_Setup_Drafting_Requirements.mp4",
   },
   {
     title: "Turning vague requirements into testable cases",
@@ -28,7 +27,7 @@ const walkthroughVideos = [
     topic: "Clarity",
     duration: "1:07",
     poster: "./presentation/posters/clarity.webp",
-    src: release + "v9.6.2/RequirementManager_Clarity_Vague_Requirements.mp4",
+    src: "./videos/RequirementManager_Clarity_Vague_Requirements.mp4",
   },
   {
     title: "Reviewing requirements in your browser",
@@ -37,7 +36,7 @@ const walkthroughVideos = [
     topic: "Review page",
     duration: "1:27",
     poster: "./presentation/posters/review.webp",
-    src: release + "v9.6.2/RequirementManager_Review_Page.mp4",
+    src: "./videos/RequirementManager_Review_Page.mp4",
   },
   {
     title: "Tracing a requirement to its code and tests",
@@ -46,7 +45,7 @@ const walkthroughVideos = [
     topic: "Traceability",
     duration: "0:59",
     poster: "./presentation/posters/trace.webp",
-    src: release + "v9.6.2/RequirementManager_Map_Tracing_A_Requirement.mp4",
+    src: "./videos/RequirementManager_Map_Tracing_A_Requirement.mp4",
   },
   {
     title: "Catching drift in a pull request",
@@ -55,7 +54,7 @@ const walkthroughVideos = [
     topic: "GitHub Actions",
     duration: "1:08",
     poster: "./presentation/posters/pull-request.webp",
-    src: release + "v9.6.2/RequirementManager_CI_Drift_In_A_Pull_Request.mp4",
+    src: "./videos/RequirementManager_CI_Drift_In_A_Pull_Request.mp4",
   },
   {
     title: "Giving AI assistants access to project requirements",
@@ -64,7 +63,7 @@ const walkthroughVideos = [
     topic: "MCP",
     duration: "0:59",
     poster: "./presentation/posters/mcp.webp",
-    src: release + "v9.6.2/RequirementManager_MCP_AI_Assistants.mp4",
+    src: "./videos/RequirementManager_MCP_AI_Assistants.mp4",
   },
   {
     title: "Auditing a component",
@@ -73,7 +72,7 @@ const walkthroughVideos = [
     topic: "Audit",
     duration: "2:13",
     poster: "./presentation/posters/audit.webp",
-    src: release + "v9.6.2/RequirementManager_Auditing_A_Component.mp4",
+    src: "./videos/RequirementManager_Auditing_A_Component.mp4",
   },
   {
     title: "Checking a repository with GitHub Copilot",
@@ -81,7 +80,7 @@ const walkthroughVideos = [
       "See which issues the engine flags and where Copilot helps a reviewer investigate them. Recorded with version 8.33.",
     topic: "Repository review",
     duration: "3:30",
-    src: release + "v8.33.1/RequirementManager_Copilot_Audit_Presentation.mp4",
+    src: "https://github.com/alxmax/Requirement-manager/releases/download/v8.33.1/RequirementManager_Copilot_Audit_Presentation.mp4",
     slides: [["Presentation slides", "./presentation-copilot-audit.pdf"]],
   },
   // A title without a video source appears under Upcoming videos.

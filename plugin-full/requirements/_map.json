@@ -35524,7 +35524,7 @@
           "version": "v9.6.3",
           "date": "2026-12-27",
           "headline": "The review page lists a requirement's open bugs, and the site has eight new videos",
-          "body": "**The review page lists a requirement's open bugs, and the site has eight new videos.**\n\n- The review page of a requirement shows the bugs recorded against it, as `REQ-BUGS-1131` asks. They were only on the older card.\n- In an edited rule, an old and a new last word no longer run together: \"50 70\", not \"5070\".\n- The presentation page plays eight short videos: an introduction, setup, vague requirements, the review page, tracing, a pull request, MCP and an audit. The new audit video replaces the one recorded with version 8; its slides stay linked from the architecture page.\n- No engine change.",
+          "body": "**The review page lists a requirement's open bugs, and the site has eight new videos.**\n\n- The review page of a requirement shows the bugs recorded against it, as `REQ-BUGS-1131` asks. They were only on the older card.\n- In an edited rule, an old and a new last word no longer run together: \"50 70\", not \"5070\".\n- The presentation page plays eight short videos: an introduction, setup, vague requirements, the review page, tracing, a pull request, MCP and an audit. The new audit video replaces the one recorded with version 8; its slides stay linked from the architecture page. The files are part of the site, in `docs/videos/` (24 MB, each under the 5 MiB the plugin directory accepts).\n- No engine change.",
           "first_commit": "2026-12-27",
           "last_commit": "2026-12-27"
         },
