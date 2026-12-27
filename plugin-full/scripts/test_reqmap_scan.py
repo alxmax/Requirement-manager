@@ -1136,6 +1136,11 @@ class ProseBuckets(unittest.TestCase):  # tested-by: ARCH-PROSE-024
         title, heads = R._prose_facts("# Title\n\n## Real section\n\n# Stray H1\n")
         self.assertEqual(heads, ["Real section"])
 
+    def test_a_frontmatter_title_that_is_no_text_falls_back_to_the_h1(self):
+        for title in ("[WIP] my prompt", ">"):
+            src = "---\ntitle: {}\n---\n# Real title\n\n## One\n".format(title)
+            self.assertEqual(R._prose_facts(src), ("Real title", ["One"]), title)
+
     def test_fenced_lines_are_no_headings(self):
         title, heads = R._prose_facts(
             "```bash\n# install it\n## not a section\n```\n# Real title\n\n## One\n")

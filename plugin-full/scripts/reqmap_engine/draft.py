@@ -28,7 +28,9 @@ def _prose_facts(src):
     (None, []) when absent. The scaffold lists headings as an authoring
     hint — never the contract."""
     meta, body = parse_frontmatter(src)
-    title = meta.get("title") or None
+    title = meta.get("title")
+    if not isinstance(title, str) or not title.strip(">|+- "):
+        title = None                     # absent, `[WIP] x` or a block scalar
     headings, h1_sections, fence = [], [], None
     for line in body.splitlines():
         fence, marker = _fence_transition(line, fence)
