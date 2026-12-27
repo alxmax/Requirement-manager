@@ -1514,6 +1514,23 @@ class Traceability(unittest.TestCase):  # tested-by: ARCH-TRACE-020  # tested-by
         self.assertIn("ARCH-X-003", out)
         self.assertEqual(code, 0)                                   # warn, not error
 
+    def test_the_same_parent_written_twice_is_one_parent(self):
+        files = {"SYS-A-001.md": self._need("SYS-A-001"),
+                 "ARCH-X-003.md": self._levelled("ARCH-X-003", "architecture",
+                                                 "satisfies: [SYS-A-001, SYS-A-001]\n"),
+                 "REQ-X-004.md": self._levelled("REQ-X-004", "code", "satisfies: [ARCH-X-003]\n"),
+                 "mod.py": self._tagged("ARCH-X-003", "REQ-X-004")}
+        self.assertNotIn("RM032", self._check(files)[1])
+
+    def test_a_parent_on_another_rung_warns(self):
+        files = {"SYS-A-001.md": self._need("SYS-A-001"),
+                 "REQ-X-004.md": self._levelled("REQ-X-004", "code", "satisfies: [SYS-A-001]\n"),
+                 "mod.py": self._tagged("REQ-X-004")}
+        code, out = self._check(files)
+        self.assertIn("REQ-X-004: level: code satisfies SYS-A-001 at another rung", out)
+        self.assertIn("SYS-A-001: level: system groups no `level: architecture`", out)
+        self.assertEqual(0, code)
+
     def test_an_apex_with_sub_needs_holds_needs_not_architecture(self):  # verifies: REQ-TRACE-934#CASE-7
         tree = {"SYS-X-001.md": self._need("SYS-X-001"),
                 "SYS-X-002.md": self._need("SYS-X-002", "satisfies: [SYS-X-001]\n"),
