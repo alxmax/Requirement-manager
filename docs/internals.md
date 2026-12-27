@@ -18,11 +18,11 @@ plugin-full/                                     the plugin — self-contained
   scripts/reqmap.py                         the command line: parser, dispatch, the Python floor
   scripts/reqmap_engine/                    the engine, one module per capability (Python stdlib only, 21,498 lines in all)
   scripts/reqmap_engine/mcp.py              the MCP server: protocol, the tool table, resources
-  scripts/test_reqmap.py                    the regression suite's entry point — re-exports the five parts below
+  scripts/test_reqmap.py                    the regression suite's entry point — re-exports every `test_reqmap_*.py` part, the main ones below
   scripts/test_reqmap_common.py             fixtures the parts share (runtime-built tag strings)
   scripts/test_reqmap_scan.py               reading the tree: parser, scanning, masking, walk, git
   scripts/test_reqmap_gate.py               the verdict: gate rules, drift, --since, test links
-  scripts/test_reqmap_author.py             writing requirements: new, init, lint, clarify, retire
+  scripts/test_reqmap_author.py             writing requirements: init, lint, clarify, status writes, releases
   scripts/test_reqmap_report.py             what it prints: map, viewer, site, health, audit, design
   requirements/*.md                         the source of truth (one file per architecture capability, its children beside it)
   requirements/_reqlock.json                the drift baseline (committed)
