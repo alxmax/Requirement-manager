@@ -2805,6 +2805,11 @@ class Clarify(unittest.TestCase):  # tested-by: ARCH-CLARIFY-062  # tested-by: R
         self.assertEqual((q["severity"], q["where"], q["quote"]),
                          ("advisory", "clause 1", clause))
         self.assertIn("exactly 100 ms", q["question"])
+        far = tuple("CASE-{}\n  Given {} ms\n  When sampled\n  Then read".format(i, ms)
+                    for i, ms in enumerate((50, 200), 3))
+        q, = [item for item in self._qs([clause], cases + far) if item["rule"] == "boundary-case"]
+        self.assertIn("99", q["question"])
+        self.assertIn("101", q["question"])
 
     def test_boundaries_need_both_sides_in_one_unit(self):
         # tested-by: REQ-CLARIFY-1164 @unit
@@ -4098,11 +4103,6 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         self.assertTrue(self._read(d, "core/Dockerfile").startswith(docker + "# implements: "))
         self.assertTrue(self._read(d, "core/plain.py").startswith("# implements: "))
 
-    def test_a_test_file_is_left_alone(self):  # verifies: REQ-INITTAG-1008#CASE-4
-        body = "def test_a(): pass\n"
-        d, reqs = self._repo({"tests/test_a.py": body, "core/a.py": "x = 1\n"})
-        self.assertEqual(self._read(d, "tests/test_a.py"), body)
-        self.assertEqual(R.orphans._scan_untagged(d, reqs), [])
     def test_a_php_page_never_shows_the_tag(self):  # verifies: REQ-INITTAG-1008#CASE-3
         pages = {"core/a.php": "<html>\n<?php f(); ?>\n</html>\n",
                  "core/b.php": "<?php f(); ?>\n<p>Hi</p>\n"}
@@ -4111,6 +4111,11 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
             self.assertEqual(body, self._read(d, rel))
         self.assertTrue(self._read(d, "core/c.php").startswith("<?php\n// implements: "))
 
+    def test_a_test_file_is_left_alone(self):  # verifies: REQ-INITTAG-1008#CASE-4
+        body = "def test_a(): pass\n"
+        d, reqs = self._repo({"tests/test_a.py": body, "core/a.py": "x = 1\n"})
+        self.assertEqual(self._read(d, "tests/test_a.py"), body)
+        self.assertEqual(R.orphans._scan_untagged(d, reqs), [])
         out = io.StringIO()
         with redirect_stdout(out):
             R.cmd_extract(R.Workspace({}, R.scan_members(d, reqs), reqs, d))

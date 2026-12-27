@@ -188,6 +188,7 @@ class AuditedEdges(unittest.TestCase):  # tested-by: REQ-BUGS-1118 @integration
             f.write(b"\xff\xfe")
         self.assertEqual(2, _run(d, "sync", "--bug", "x", "--module",
                                  "Billing").returncode)
+        self.assertEqual(b"\xff\xfe", _bytes(path))
 
 
 class FixByHand(unittest.TestCase):  # tested-by: REQ-BUGS-1127 @integration

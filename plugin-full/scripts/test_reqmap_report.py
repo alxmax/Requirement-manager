@@ -270,6 +270,15 @@ class Findings(unittest.TestCase):  # tested-by: ARCH-FINDINGS-010  # tested-by:
             self.assertIn("`f.py:10`", md)
             self.assertIn("1 confirmed bug(s)", out)
 
+    def test_bugs_are_listed_from_high_to_low(self):  # verifies: REQ-FINDINGS-855#CASE-2
+        rows = [("F", "FALSE_POSITIVE", "high"), ("I", "INTENTIONAL", "high"),
+                ("L", "REAL_BUG", "low"), ("D", "USER_DECISION", "high"),
+                ("M", "REAL_BUG", "medium"), ("H", "REAL_BUG", "high")]
+        items = [{"req_id": "AREA-X-001", "finding": "item " + n, "classification": c,
+                  "severity": s} for n, c, s in rows]
+        md = R._render_findings_triaged({"items": items}, 6)[0]
+        self.assertEqual(list("HMLDIF"), re.findall(r"item (\w)", md))
+
     def test_an_answered_question_is_closed_where_it_stands(self):  # verifies: REQ-FINDINGS-853#CASE-7
         answered = "**Retry?**\n  a) Yes.\n  b) No.\n  *Answer (2026-10-01):* b), as it is."
         nested = "**Export?**\n  - a) Yes.\n  - *Answer (2026-10-01):* a), keep it."
@@ -2169,10 +2178,18 @@ class CommandRegistry(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  # 
         with tempfile.TemporaryDirectory() as d:
             dst = os.path.join(d, "plugin")
             shutil.copytree(os.path.join(HERE, ".."), dst)
+            cmd = [sys.executable, "-X", "utf8", os.path.join(dst, "scripts", "reqmap.py"),
+                   "gate", "--json"]
+
+            def stale():
+                got = subprocess.run(cmd, cwd=dst, capture_output=True, encoding="utf-8")
+                return got, ["tool_definition" in str(f) for f in json.loads(got.stdout)["findings"]
+                             if f["rule"] == "RM028"]
+            self.assertNotIn(True, stale()[1])
             with open(os.path.join(dst, "tool_definition.json"), "w", encoding="utf-8") as f:
                 f.write("[]\n")                                   # stale
-            r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(dst, "scripts", "reqmap.py"),
-                                "gate", "--json"], cwd=dst, capture_output=True, text=True)
+            r, named = stale()
+            self.assertIn(True, named)
             self.assertNotEqual(r.returncode, 0, "gate --json must fail on a stale artifact")
 
     def test_write_region_preserves_untouched_line_endings(self):  # verifies: REQ-CMDREGISTRY-834#CASE-3
@@ -6276,8 +6293,9 @@ class Design(unittest.TestCase):  # tested-by: ARCH-DESIGN-061  # tested-by: REQ
         self.assertEqual((f[0]["name"], f[0]["line"]), ("f", 1))
 
     def test_long_function_and_deep_nesting(self):  # verifies: REQ-DESIGN-950#CASE-3
-        long_src = "def big():\n" + "".join("    x = {}\n".format(i) for i in range(90))
-        self.assertIn("long-function", self._kinds(long_src))
+        for lines, longer in ((80, False), (81, True)):
+            src = "def big():\n" + "    x = 1\n" * (lines - 1)
+            self.assertEqual(longer, "long-function" in self._kinds(src), lines)
         deep = ("def deep(a):\n    if a:\n        for i in a:\n            while i:\n"
                 "                with a:\n                    if i:\n"
                 "                        try:\n                            pass\n"

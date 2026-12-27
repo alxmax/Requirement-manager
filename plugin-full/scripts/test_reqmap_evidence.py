@@ -58,6 +58,14 @@ class Excerpts(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1179 @unit
         got = _build({"a.py": "# implements: X\n" + text}, [("a.py", 1)])["code"][0]
         self.assertEqual((len(got["text"].split("\n")), got["more"]), (60, 20))
 
+    def test_comments_are_left_out_and_four_excerpts_are_the_most(self):
+        # tested-by: REQ-EVIDENCE-1179 @unit
+        text = "".join("# implements: X\ndef f{0}():\n    # why\n    return {0}\n\n\n".format(i)
+                       for i in range(6))
+        got = _build({"a.py": text}, [("a.py", 1 + 6 * i) for i in range(6)])["code"]
+        self.assertEqual(["f0", "f1", "f2", "f3"], [c["name"] for c in got])
+        self.assertEqual("def f0():\n    return 0", got[0]["text"])
+
     def test_a_missing_file_gives_nothing(self):
         # verifies: REQ-EVIDENCE-1179#CASE-4
         self.assertEqual(_build({}, [("gone.py", 3)])["code"], [])
@@ -75,7 +83,10 @@ class CaseTests(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1180 @unit
         text = "// tag\ntest(\"pays once\", () => {\n});\n"
         got = _build({"t.mjs": text}, cover={"CASE-1": [("t.mjs", 1)]})["tests"]
         self.assertEqual(got["CASE-1"][0]["name"], "pays once")
-
+        for between, name in ((6, "far"), (7, "")):     # the 8 lines from the tag on
+            text = "// tag\n" + "run();\n" * between + "test('far', () => {});\n"
+            got = _build({"t.mjs": text}, cover={"CASE-1": [("t.mjs", 1)]})["tests"]
+            self.assertEqual(name, got["CASE-1"][0]["name"], between)
 
     def test_a_decorator_over_several_lines_is_passed(self):
         # verifies: REQ-EVIDENCE-1180#CASE-3

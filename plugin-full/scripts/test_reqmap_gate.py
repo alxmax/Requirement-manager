@@ -286,6 +286,10 @@ class DocBundle(unittest.TestCase):  # tested-by: ARCH-DOCBUNDLE-026  # tested-b
             _write(os.path.join(d, "docs", "arch.html"), self._big())
             members = R.scan_members(d, None)
             self.assertEqual(R.untagged_doc_bundles(d, members), ["docs/arch.html"])
+            exact = R.DOC_BUNDLE_MIN_BYTES - len("<html></html>")
+            for n, want in ((exact, ["docs/arch.html"]), (exact - 1, [])):
+                _write(os.path.join(d, "docs", "arch.html"), self._big(n))
+                self.assertEqual(want, R.untagged_doc_bundles(d, members), n)
 
     def test_small_docs_html_not_flagged(self):  # verifies: ARCH-DOCBUNDLE-026#CASE-2  # verifies: REQ-DOCBUNDLE-840#CASE-5
         with tempfile.TemporaryDirectory() as d:
@@ -645,12 +649,14 @@ class GateErrors(unittest.TestCase):  # tested-by: ARCH-CHECK-006  # tested-by: 
             reqs_dir = os.path.join(d, "requirements")
             os.makedirs(reqs_dir)
             R.save_lock(reqs_dir, {"REQ-A-001": "abc"})
+            _write(os.path.join(reqs_dir, "_memberlock.json"), '{"_schema": 2, "members": {}}')
             # not a git work tree yet -> fail open, no false positive
             self.assertEqual([], R.untracked_locks(reqs_dir))
             for args in (["init", "-q"], ["config", "user.email", "t@t"], ["config", "user.name", "t"]):
                 _sp.run(["git", "-C", d, *args], check=True, capture_output=True)
             # lock on disk but untracked -> flagged
-            self.assertTrue(any("_reqlock.json" in p for p in R.untracked_locks(reqs_dir)))
+            self.assertEqual(["_reqlock.json", "_memberlock.json"],
+                             [os.path.basename(p) for p in R.untracked_locks(reqs_dir)])
             # once tracked -> cleared
             _sp.run(["git", "-C", d, "add", "-A"], check=True, capture_output=True)
             self.assertEqual([], R.untracked_locks(reqs_dir))
@@ -3666,6 +3672,15 @@ class QuietGate(unittest.TestCase):  # tested-by: REQ-CHECK-1036
             "RM022", "RM027", "RM037")))
         errors = {r.id for r in R.GATE_RULES if r.severity == "error"}
         self.assertLessEqual(errors, R.gate.DEFAULT_RULES)
+
+    def test_a_readability_warning_waits_for_full(self):
+        # tested-by: REQ-CHECK-1036 @unit
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "REQ-A-001.md"),
+                   _spec("REQ-A-001", ["The lock is written quickly."]))
+            _write(os.path.join(d, "a.py"), tag("REQ-A-001") + "\ndef f():\n    return 1\n")
+            self.assertNotIn("quickly", self._gate(d)[1])
+            self.assertIn("quickly", self._gate(d, "--full")[1])
 
     def test_breakage_still_fails_a_bare_gate(self):  # verifies: REQ-CHECK-1036#CASE-2
         with tempfile.TemporaryDirectory() as d:

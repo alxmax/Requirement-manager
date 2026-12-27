@@ -42,6 +42,10 @@ class BugsNameARequirement(unittest.TestCase):  # tested-by: ARCH-BUGS-078 @inte
         _bugs(d, ("B1", "Crash", "P0", "a.py", "[[{}]]".format(RID)))
         rec = json.loads(_run(d, "gate", "--show", RID, "--json").stdout)
         self.assertEqual(["Core:B1"], [b["id"] for b in rec["bugs"]])
+        _bugs(d, ("B1", "Slow", "P3", "", RID), ("B2", "Crash", "P0", "", RID),
+              ("B3", "Lost", "P1", "", RID))        # the highest priority first
+        rec = json.loads(_run(d, "gate", "--show", RID, "--json").stdout)
+        self.assertEqual(["Core:B2", "Core:B3", "Core:B1"], [b["id"] for b in rec["bugs"]])
         _bugs(d, ("B1", "Crash", "P0", "a.py", "nothing named"))
         rec = json.loads(_run(d, "gate", "--show", RID, "--json").stdout)
         self.assertEqual([], rec["bugs"])
