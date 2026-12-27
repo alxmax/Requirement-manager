@@ -310,6 +310,20 @@ export function groupPatchReleases(releases) {
 const asMember = (r) => (r.commitStart
   ? { ...r, start: r.commitStart, end: r.commitEnd } : r);
 
+/** How many releases a `vX.Y.x` block that stands alone holds; 0 for a lone
+ *  release and for a range, which names its ends instead.
+ *  implements: REQ-HISTORY-1081 */
+export function groupCount(h) {
+  return h.members && /^v?\d+\.\d+\.x$/.test(h.version) ? h.members.length : 0;
+}
+
+/** A block's own lowest (`i` 0) or highest (`i` -1) version: a week's range is
+ *  read by its members, so two ranges never join into a chain of versions. */
+function endVersion(r, i) {
+  return r.members && !groupCount(r)
+    ? r.members.slice(i)[0].version : r.version;
+}
+
 /** Releases that start on the same day are one block, labelled from the
  *  lowest version to the highest: `v5.10.x-v6.3.0`. A patch group already
  *  folded to `vX.Y.x` counts as one end of that range.
@@ -329,10 +343,13 @@ export function groupSameStart(releases) {
     const members = sorted
       .flatMap((r) => r.members || [asMember(r)])
       .sort((a, b) => cmpVer(a.version, b.version));
-    const version = `${sorted[0].version}-${sorted[sorted.length - 1].version}`;
+    const version = `${endVersion(sorted[0], 0)}`
+      + `-${endVersion(sorted[sorted.length - 1], -1)}`;
     out.push({
       version, headline: "", date: members[members.length - 1].date,
       month: sorted[0].month, start: sorted[0].start, end, members,
+      commitStart: members.map((m) => m.start).sort()[0],
+      commitEnd: members.map((m) => m.end).sort().pop(),
     });
   }
   return out.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
@@ -410,8 +427,7 @@ export function layoutPlan(planning, history, locale) {
     return {
       ...h, startIdx, endIdx, key: `rel-${h.version}`,
       labelW: releaseLabelWidth(h.version,
-        h.members && !String(h.version).includes("-v")
-          ? `${h.members.length} releases` : ""),
+        groupCount(h) ? `${groupCount(h)} releases` : ""),
     };
   });
   /* Same start and end keep this order: `stackBars` sorts by those two

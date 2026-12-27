@@ -4,7 +4,7 @@
  * ruler. */
 import {
   PX, PAD, ROW_H, SHIP_H, HEAD_H, LABEL_LINES, LANE_TONE, extent,
-  shipExtent, PILL_W, pillTop, barTop,
+  shipExtent, PILL_W, pillTop, barTop, groupCount,
 } from "./ganttLayout.js";
 import { onActivate } from "./PlanNotes.jsx";
 
@@ -52,8 +52,8 @@ function shippedStyle(h, picked) {
  * tooltip with both commit dates. */
 function ShippedBar({ h, picked, toggle, t }) {
   const pick = () => toggle({ kind: "release", ...h });
-  const caption = h.members && !String(h.version).includes("-v")
-    ? `${h.members.length} ${t("releases")}` : "";
+  const count = groupCount(h);
+  const caption = count ? `${count} ${t("releases")}` : "";
   const dates = `${h.version}\n${t("first commit")} ${h.commitStart || h.start}\n`
     + `${t("last commit")} ${h.commitEnd || h.end}`;
   const tip = h.members

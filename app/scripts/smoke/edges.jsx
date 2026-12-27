@@ -81,4 +81,37 @@ test("filters: an axis chip leaves out the exempt rows, and All brings them back
   panel("drift").includes("A-1") && !panel("drift").includes("WAIVED-1")
     && panel(null).includes("WAIVED-1"));
 
+// ---- the label of a same-day block -----------------------------------------
+const plan = { lanes: ["Feature"] };
+const shipped = (version, date, first = date) => ({ version, date,
+  headline: "h", first_commit: first, last_commit: date });
+const months = (entries) => [{ month: "2026-10", count: entries.length,
+  first: "2026-09-01", last: "2026-10-30",
+  versions: entries.map((e) => e.version), landmark: entries[0].version,
+  headline: "h", entries }];
+// v3.2 runs over two weeks, so its second week is `v3.2.2-v3.2.3`; v3.3.0
+// starts on the same Monday
+const twoWeeks = months([
+  shipped("v3.2.0", "2026-09-30"), shipped("v3.2.1", "2026-10-01"),
+  shipped("v3.2.2", "2026-10-05", "2026-09-20"), shipped("v3.2.3", "2026-10-06"),
+  shipped("v3.3.0", "2026-10-05"),
+]);
+const range = layoutPlan(plan, twoWeeks, "en").pastBars
+  .find((b) => b.start === "2026-10-05");
+// verifies: REQ-HISTORY-1081#CASE-6
+test("history: a same-day block names its lowest and highest version only",
+  range.version === "v3.2.2-v3.3.0");
+// verifies: REQ-HISTORY-1081#CASE-4
+test("history: a same-day block's note gives commit dates, not changelog ones",
+  renderToString(<ReleaseNote release={range} t={(s) => s} onClose={noop} />)
+    .includes("first commit 2026-09-20 · last commit 2026-10-06"));
+const bare = (entries) => renderToString(<PlanGantt planning={plan}
+  history={months(entries)} locale="en" t={(s) => s} zoom={100} />);
+// verifies: REQ-HISTORY-1081#CASE-6
+test("history: a range of versions written without a v shows no count",
+  !/\d releases</.test(bare([shipped("1.4.0", "2026-10-05"),
+    shipped("1.5.0", "2026-10-05")]))
+    && bare([shipped("1.4.0", "2026-10-05"), shipped("1.4.1", "2026-10-06")])
+      .includes("2 releases<"));
+
 adoptMapExport({ ...json, nodes: json.nodes.map(adaptNode) });
