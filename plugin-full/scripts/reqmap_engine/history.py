@@ -137,10 +137,12 @@ def release_heading(style, version, date):  # implements: REQ-RELEASECMD-1018
 def entry_body(text, version):  # implements: REQ-RELEASEWORKFLOW-1019
     """The prose under `version`'s dated heading, or "" — the release
     notes."""
+    def full(name):  # `1.5` and `v1.5.0` are one version
+        return re.sub(r"^(\d+\.\d+)$", r"\1.0", name.lstrip("v"))
     stops = [m.start() for m in _HEADING_RE.finditer(text)] + [len(text)]
     for m in _ENTRY_RE.finditer(text):
         found = next(g for g in m.groups()[:3] if g)
-        if found.lstrip("v") == version.lstrip("v"):
+        if full(found) == full(version):
             end = next(s for s in stops if s > m.start())
             return text[m.end():end].strip()
     return ""

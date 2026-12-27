@@ -194,7 +194,9 @@ def release_plan(ws, code_root, reqs_dir, version=True):
               else next_planned_version(reqs_dir, code_root))
     key = semver3(wanted) if wanted else None
     problems = []
-    if key is None:
+    if key is None and wanted:
+        problems.append("{!r} is not a version - write vX.Y.Z".format(wanted))
+    elif key is None:
         problems.append(
             "no planned milestone above {} - plan one in "
             "_planning.json, or name "

@@ -4811,6 +4811,10 @@ class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit
             rc, out = _release(d, reqs, version="v1.4.0", apply_it=True)
             self.assertEqual(2, rc)
             self.assertIn("v1.4.0 is not above v1.4.0", out)
+            rc, out = _release(d, reqs, version="v1.5.0-rc1", apply_it=True)
+            self.assertEqual(2, rc)
+            self.assertIn("'v1.5.0-rc1' is not a version", out)
+            self.assertNotIn("no planned milestone", out)
 
     def test_a_milestone_that_is_not_ready_asks_for_the_number(self):  # verifies: REQ-RELEASEREADY-1176#CASE-1  # verifies: REQ-RELEASEREADY-1176#CASE-2
         for due, todo, why in (
@@ -5097,6 +5101,13 @@ class ReleaseWorkflow(unittest.TestCase):  # tested-by: REQ-RELEASEWORKFLOW-1019
             got = json.loads(out)
             self.assertEqual(("v1.5.0", False, "**Export to CSV.**"),
                              (got["declared"], got["tag_exists"], got["notes"]))
+
+    def test_a_two_part_version_finds_its_entry(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            reqs = _release_repo(d, None, changelog="## 1.5 - 2026-10-02\n**Export.**\n")
+            _write(os.path.join(d, "VERSION"), "1.5\n")
+            got = json.loads(_release(d, reqs, as_json=True)[1])
+            self.assertEqual(("v1.5.0", "**Export.**"), (got["declared"], got["notes"]))
 
     def test_a_missing_workflow_is_named_and_never_written(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-6
         plan = {"v1.5.0": {"due": "2026-10-02"}}
