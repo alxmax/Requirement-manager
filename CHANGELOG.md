@@ -13,6 +13,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.4.1` — 2026-12-27
+
+**Fixes from a check of the requirements against the code: `init` keeps a source file valid, no open question disappears, and `gate --audit` fails when `gate` does.**
+
+- **`init` keeps a source file valid.** It put its tag between a shebang and `# -*- coding: ... -*-`, and a Latin-1 Python file stopped compiling. A Dockerfile's `# syntax=` and `# escape=` lines stay first too.
+- **`init` never drafts an id that a requirement in another file holds.** The draft used to win, and a confirmed requirement left the gate.
+- `_capmap.json` may start with a byte order mark, and one that is not UTF-8 reads as absent. `*_test`, `*_tests` and `*_unittest` mark a test with every C/C++ extension.
+- Engine `2026-12-27.2`.
+
 ## plugin `v9.4.0` — 2026-12-27
 
 **The dossier says how much of a requirement is tested, and the page writes answers without a special build.**

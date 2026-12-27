@@ -38,7 +38,8 @@ class CppTestFiles(unittest.TestCase):  # tested-by: REQ-CANDIDATES-1141 @unit
 
     def test_the_c_and_cpp_names_mark_a_test(self):  # verifies: REQ-CANDIDATES-1141#CASE-1
         for rel in ("src/brake_test.cc", "src/brake_unittest.cpp",
-                    "src/brake_tests.c", "UnitTests/brake.cpp",
+                    "src/brake_tests.c", "src/brake_unittest.c", "src/brake_tests.cxx",
+                    "src/brake_test.hpp", "UnitTests/brake.cpp",
                     "unit_tests/brake.c"):
             self.assertTrue(R.tags._is_test_path(rel), rel)
         self.assertFalse(R.tags._is_test_path("src/RamTest.c"))

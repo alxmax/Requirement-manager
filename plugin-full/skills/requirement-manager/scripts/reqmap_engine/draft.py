@@ -2,7 +2,7 @@
 import os, re
 
 from .candidates import (
-    SYS_PLACEHOLDER_ID, _assign_arch_ids, _draft_id, _file_facts
+    SYS_PLACEHOLDER_ID, _assign_arch_ids, _draft_id, _file_facts, _foreign_ids
 )
 from .parse import parse_frontmatter
 from .scan import _walk_files, read_source_text
@@ -307,7 +307,8 @@ def cmd_extract(ws):
             continue
         rel_dir = os.path.relpath(dirpath, code_root).replace(os.sep, "/")
         jobs.append((fp, rel, is_prose, dest, cap, rel_dir))
-    id_of = _assign_arch_ids({rel_dir for *_rest, rel_dir in jobs})
+    id_of = _assign_arch_ids({rel_dir for *_rest, rel_dir in jobs},
+                             _foreign_ids(ws.reqs))
     # rel dir -> [code-level draft ids], for the ARCH rung
     by_dir = {}
     for fp, rel, is_prose, dest, cap, rel_dir in jobs:

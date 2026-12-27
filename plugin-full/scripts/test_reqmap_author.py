@@ -192,6 +192,14 @@ class CapmapMalformed(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009
             _write(os.path.join(d, "_capmap.json"), "{ not json")
             self.assertEqual(R._load_capmap(d), [])
 
+    def test_a_bom_is_read_and_bad_bytes_are_absent(self):
+        good = json.dumps([{"id": "CORE-AB-001", "files": ["a.py"]}]).encode()
+        for raw, want in ((b"\xef\xbb\xbf" + good, 1), (b'[{"id": "caf\xe9"}]', 0)):
+            with tempfile.TemporaryDirectory() as d:
+                with open(os.path.join(d, "_capmap.json"), "wb") as f:
+                    f.write(raw)
+                self.assertEqual(want, len(R._load_capmap(d)))
+
     def test_bare_list_shape_accepted(self):
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "_capmap.json"),
@@ -3916,6 +3924,20 @@ class PlanMatchesWritePath(unittest.TestCase):  # tested-by: REQ-PLANTAGGED-1005
     def test_an_untagged_file_is_still_reported(self):  # verifies: REQ-PLANTAGGED-1005#CASE-3
         d, reqs = self._repo()
         _write(os.path.join(d, "core", "loose.py"), "def g(): pass\n")
+    def test_a_drafted_id_never_repeats_one_held_in_another_file(self):
+        # verifies: REQ-EXTRACT-981#CASE-4
+        d, reqs = self._repo()
+        _write(os.path.join(reqs, "core.md"), _spec("ARCH-CORE-001", ["is confirmed"]))
+        _write(os.path.join(d, "core", "new.py"), "x = 1\n")
+        plan, ws = self._plan(d, reqs)
+        self.assertEqual({"ARCH-CORE-002"}, {c["arch_id"] for c in plan["candidates"]
+                                             if c.get("arch_id")})
+        with redirect_stdout(io.StringIO()):
+            R.cmd_extract(ws)
+        self.assertFalse(os.path.exists(os.path.join(reqs, "ARCH-CORE-001.md")))
+        self.assertTrue(os.path.exists(os.path.join(reqs, "ARCH-CORE-002.md")))
+        self.assertEqual("confirmed", R.load_requirements(reqs)["ARCH-CORE-001"]["meta"]["status"])
+
         plan, ws = self._plan(d, reqs)
         new = [c for c in plan["candidates"] if not c["existing_req"]]
         self.assertEqual([c["files"] for c in new], [["core/loose.py"]])
@@ -4065,6 +4087,16 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         plan = json.loads(out.getvalue())
         self.assertEqual([c["draft_id"] for c in plan["candidates"]], [None])
         self.assertEqual(plan["pyramid"], {"architecture": [], "system": None})
+
+    def test_a_directive_read_only_at_the_top_stays_there(self):  # verifies: REQ-INITTAG-1008#CASE-3
+        head = "#!/usr/bin/env python\n# -*- coding: latin-1 -*-\n"
+        docker = "# syntax=docker/dockerfile:1\n"
+        d, _reqs = self._repo({"core/old.py": head + "x = 1\n",
+                               "core/Dockerfile": docker + "FROM scratch\n",
+                               "core/plain.py": "# a comment\nx = 1\n"})
+        self.assertTrue(self._read(d, "core/old.py").startswith(head + "# implements: "))
+        self.assertTrue(self._read(d, "core/Dockerfile").startswith(docker + "# implements: "))
+        self.assertTrue(self._read(d, "core/plain.py").startswith("# implements: "))
 
     def test_crlf_survives_the_insertion(self):  # verifies: REQ-INITTAG-1008#CASE-5
         d, _reqs = self._repo({"core/w.jsx": "export const A = 1;\r\nexport const B = 2;\r\n"})
