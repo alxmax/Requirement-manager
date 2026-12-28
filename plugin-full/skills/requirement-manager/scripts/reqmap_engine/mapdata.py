@@ -97,8 +97,7 @@ def _build_map_node(rid, r, used_by, satisfied_by, members, ac_cover):
         "milestone": m.get("milestone"),
         "priority": m.get("priority", ""),
         "risks": [{"signal": s, "advice": risk_advice(
-            s, any(x[0] == "tested-by" for x in members.get(rid, [])),
-            bool(m.get("test_exempt")))}
+            s, any(x[0] == "tested-by" for x in members.get(rid, [])), m)}
                   for s in _risk_signals(
             {"status": m.get("status", "draft"),
              "layer": m.get("layer", "feature"),

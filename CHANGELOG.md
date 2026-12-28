@@ -28,7 +28,12 @@
 - The question `init` writes in a prose draft is no longer listed by the next `sync` as an old question to sort.
 - `clarify --decompose` keeps the text of a case written as a plain bullet: the child got an empty `CASE-1`. A child with no case has an empty section the gate names once confirmed, not `Given <precondition>`. A second run counts only the cases it copies and says no clause is left, and a scaffold no longer asks how to split nor names the removed `lint` command.
 - The guides match the engine: who writes the system placeholder, the `superseded_by` key, what the `need` warning is about, what a draft reads from code, and what `clarify` asks.
-- Engine `2026-12-28.1`.
+- The review page breaks a long word in a title: a parent's or child's link pushed the page sideways, and an area's title ran over its counts.
+- The review page says what the gate says about a parent with no code tag of its own. It said only that the code is in the requirements under it, while the gate stopped on that parent.
+- A page from a plain `sync` says how many cases have a test when the map counted them, not that the tests are tied to the whole requirement.
+- The one `Scenario:` of an atomic requirement shows as a title with its steps, not as one run-on line. A draft without its two sections is told so in plain words.
+- A draft that owes no code (`need`, `aggregate`) is no longer told to wire tests, and `gate --risk`, the map and the health counts ask nothing of a deprecated requirement.
+- Engine `2026-12-28.2`.
 
 ## plugin `v9.7.1` — 2026-12-27
 
