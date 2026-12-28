@@ -4566,6 +4566,20 @@ class ShowSaysWhatIsTested(unittest.TestCase):  # tested-by: REQ-SHOW-1201 @inte
             self.assertEqual(told, "wire its" in shown[0]["advice"], layer)
             self.assertEqual(told, "wire its" in R._build_md_text(data), layer)
 
+    def test_a_retired_requirement_owes_nothing(self):
+        # tested-by: ARCH-NEXT-013 @integration  # tested-by: ARCH-HEALTH-017 @integration
+        body = ("## Description\n- `a` holds.\n\n## Cases\nCASE-1\n  Then  c\n\n"
+                "## Verify intent\n- Who pays?\n")
+        for status, n in (("deprecated", 0), ("confirmed", 1)):
+            reqs = {"REQ-S-001": {"meta": {"status": status, "layer": "feature"},
+                                  "body": body, "path": "x"}}
+            members = {"REQ-S-001": [("implements", "a.py", 1)]}
+            buckets = [sig for sig, _l, _ids in R.pending_buckets(reqs, members)]
+            self.assertEqual(["untested", "unverified-intent"] if n else [], buckets)
+            with tempfile.TemporaryDirectory() as d:
+                rec = R._health_record(reqs, members, d)
+            self.assertEqual((n, n), (rec["untested"], rec["open_intent"]), status)
+
     def test_the_map_gives_the_same_advice(self):  # verifies: REQ-SHOW-1201#CASE-3
         with tempfile.TemporaryDirectory() as d:
             rd = os.path.join(d, "requirements")

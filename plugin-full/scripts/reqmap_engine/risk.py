@@ -352,6 +352,8 @@ def _member_roles(members):
 
 def _risk_signals(node):
     signals = []
+    if node["status"] == "deprecated":      # retired: nothing is owed
+        return signals
     # 'unimplemented' must mirror the gate, which errors when an
     # ENFORCED requirement has no `implements:` member (a
     # `tested-by`-only member must not satisfy it). Keying on the
