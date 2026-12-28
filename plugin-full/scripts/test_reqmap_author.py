@@ -2796,6 +2796,72 @@ class ExtractRungs(unittest.TestCase):  # tested-by: REQ-EXTRACT-981
         self.assertNotIn("note:", out)
 
 
+class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # tested-by: REQ-EXTRACT-850
+    """`init` on a repository that already holds its drafts, as it is after code has grown."""
+
+    def _init(self, d, files):
+        rq = os.path.join(d, "requirements")
+        os.makedirs(rq, exist_ok=True)
+        for rel in files:
+            _write(os.path.join(d, *rel.split("/")), "x = 1\n")
+        reqs = R.load_requirements(rq)
+        ws = R.Workspace(reqs, R.scan_members(d, rq), rq, d)
+        with redirect_stdout(io.StringIO()) as out:
+            R.cmd_candidates(ws)
+        self.plan = json.loads(out.getvalue())
+        with redirect_stdout(io.StringIO()) as out:
+            R.cmd_extract(ws)
+        self.said = out.getvalue()
+        return rq, R.load_requirements(rq)
+
+    def test_a_new_file_joins_the_parent_of_its_own_directory(self):  # verifies: REQ-EXTRACT-981#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _rq, reqs = self._init(d, ["app/src/lib/a.py", "src/lib/b.py"])
+            self.assertEqual(["ARCH-SRC-LIB-002"], reqs["DRAFT-SRC-LIB-B"]["meta"]["satisfies"])
+            _rq, reqs = self._init(d, ["src/lib/c.py"])
+            self.assertEqual(["ARCH-SRC-LIB-002"], reqs["DRAFT-SRC-LIB-C"]["meta"]["satisfies"])
+            self.assertEqual({"ARCH-SRC-LIB-002"},
+                             {c["arch_id"] for c in self.plan["candidates"] if c["arch_id"]})
+            _rq, reqs = self._init(d, ["web/src/lib/d.py"])
+        self.assertEqual(["ARCH-SRC-LIB-003"], reqs["DRAFT-WEB-SRC-LIB-D"]["meta"]["satisfies"])
+
+    def test_a_new_file_whose_id_is_taken_gets_a_draft_of_its_own(self):  # verifies: REQ-EXTRACT-850#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            self._init(d, ["src/a.py"])
+            rq, reqs = self._init(d, ["src/a.js"])
+            self.assertIn("DRAFT-SRC-A-2", reqs)
+            self.assertEqual("src/a.js", R.scan_members(d, rq)["DRAFT-SRC-A-2"][0][1])
+
+    def test_a_draft_moved_to_another_file_is_not_written_again(self):  # verifies: REQ-EXTRACT-851#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            rq, _reqs = self._init(d, ["src/page.php"])     # a type `init` cannot tag here
+            os.replace(os.path.join(rq, "DRAFT-SRC-PAGE.md"), os.path.join(rq, "pages.md"))
+            self._init(d, [])
+            self.assertFalse(os.path.exists(os.path.join(rq, "DRAFT-SRC-PAGE.md")))
+
+    def test_a_named_need_does_not_bring_the_hole_back(self):  # verifies: REQ-PLANLEVEL-1006#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            rq, _reqs = self._init(d, ["src/a.py"])
+            hole = R.SYS_PLACEHOLDER_ID
+            for name in (hole, "ARCH-SRC-001"):
+                path = os.path.join(rq, name + ".md")
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                _write(path, text.replace(hole, "SYS-PAY-001"))
+            os.replace(os.path.join(rq, hole + ".md"), os.path.join(rq, "SYS-PAY-001.md"))
+            _rq, reqs = self._init(d, ["src/b.py"])
+            self.assertNotIn(hole, reqs)
+            self.assertIsNone(self.plan["pyramid"]["system"])
+            self.assertNotIn("architecture draft(s) proposed", self.said)
+            _rq, reqs = self._init(d, ["lib/c.py"])     # a new group still needs one
+            self.assertIn(hole, reqs)
+
+    def test_the_root_directory_has_a_title(self):  # verifies: REQ-EXTRACT-981#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _rq, reqs = self._init(d, ["a.py"])
+        self.assertIn("# root\n", reqs["ARCH-ROOT-001"]["body"])
+
+
 class CasesAtomicity049(unittest.TestCase):  # tested-by: ARCH-ATOMICITY-049  # tested-by: REQ-ATOMICITY-824  # tested-by: REQ-ATOMICITY-825
     def test_default_statement_size_threshold_is_150(self):  # verifies: REQ-ATOMICITY-824#CASE-3
         self.assertEqual(R.LINT_STATEMENT_WORDS, 150)
