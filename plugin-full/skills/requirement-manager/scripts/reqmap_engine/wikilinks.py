@@ -13,25 +13,15 @@ skipped (`[[ID]]` written as an example), and only an id-shaped target
 counts, so a note like `[[child]]` is prose. Warn, like RM034: the link is
 broken, the build is not.
 """
-import re
-
 from . import docclaims  # noqa: F401 — RM036 registers after RM035
 from .model import gate_rule
-from .sections import CONTRACT_LABELS, _section_lines
-from .tags import _ID_PAT
-
-_ID_LINK_RE = re.compile(r"\[\[(" + _ID_PAT + r")\]\]")
+from .tags import description_links
 
 
 def dangling_links(body, known):  # implements: REQ-CHECK-1035
     """The id-shaped `[[ID]]` targets in `body`'s Description that are not
     in `known`, in order of first appearance."""
-    out = []
-    for raw in _section_lines(body, CONTRACT_LABELS, raw=True):
-        for target in _ID_LINK_RE.findall(re.sub(r"`[^`]*`", "", raw)):
-            if target not in known and target not in out:
-                out.append(target)
-    return out
+    return [target for target in description_links(body) if target not in known]
 
 
 @gate_rule("RM036", "warn")

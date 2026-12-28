@@ -6,7 +6,7 @@ classifiers.
 import os, re
 
 from . import config as cfg
-from .sections import _fence_transition
+from .sections import CONTRACT_LABELS, _fence_transition, _section_lines
 
 
 ROLES = ("implements", "generated-from", "validated-against", "tested-by")
@@ -28,6 +28,15 @@ TAG_RE = re.compile(r"(?<![\w-])(" + _ROLE_ALT + r")\s*:\s*(" + _ID_PAT + r")")
 TAG_LIST_RE = re.compile(r"(?<![\w-])(" + _ROLE_ALT + r")\s*:\s*("
                          + _ID_PAT + r"(?:\s*,\s*" + _ID_PAT + r")*)")
 _ID_RE = re.compile(_ID_PAT)
+_ID_LINK_RE = re.compile(r"\[\[(" + _ID_PAT + r")\]\]")
+# a code span of any length; it may wrap, but not past a blank line or into a new bullet
+_CODE_SPAN_RE = re.compile(r"(?<!`)(`+)(?!`)(?:(?!\n\s*(?:\n|[-*+] )).)+?(?<!`)\1(?!`)", re.S)
+
+
+def description_links(body):  # implements: REQ-CHECK-1035  # implements: REQ-RELEVEL-997
+    """The id-shaped `[[ID]]` targets in `body`'s Description, code spans left out."""
+    text = "\n".join(_section_lines(body, CONTRACT_LABELS, raw=True))
+    return list(dict.fromkeys(_ID_LINK_RE.findall(_CODE_SPAN_RE.sub("", text))))
 
 
 def _findall_tags(text):  # implements: REQ-VLEVEL-944

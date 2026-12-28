@@ -4292,6 +4292,47 @@ class Relevel(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ
         self.assertEqual(R.relevel_residue_lines(reqs), [])
 
 
+    def test_a_link_written_as_an_example_is_not_a_link(self):
+        # verifies: REQ-RELEVEL-997#CASE-2
+        body = "# T\n\n## Description\n- A [[REQ-A-001]].\n- Write `[[REQ-B-002]]`.\n"
+        reqs = {"ARCH-P-001": self._req(level="architecture", body=body)}
+        for rid in ("REQ-A-001", "REQ-B-002"):
+            reqs[rid] = self._req(level="code", satisfies=["ARCH-P-001"])
+        self.assertIn("ARCH-P-001 misses REQ-B-002", "\n".join(R.relevel_residue_lines(reqs)))
+
+    def test_an_empty_level_declares_none(self):  # verifies: REQ-RELEVEL-997#CASE-6
+        reqs = {"REQ-P-001": self._req(path="p.md"),
+                "REQ-A-001": self._req(satisfies=["REQ-P-001"], depends_on=["REQ-P-001"], path="p.md"),
+                "REQ-B-002": self._req(satisfies=["REQ-P-001"], path="b.md")}
+        for r in reqs.values():
+            r["meta"]["level"] = ""
+        self.assertEqual([], R.relevel_residue_lines(reqs))
+
+    def test_only_the_parent_on_the_wrong_rung_is_named(self):  # verifies: REQ-RELEVEL-997#CASE-5
+        body = "# T\n\n## Description\n- A [[REQ-A-001]].\n"
+        reqs = {"SYS-X-001": self._req(level="system"),
+                "ARCH-P-001": self._req(level="architecture", satisfies=["SYS-X-001"], body=body),
+                "REQ-A-001": self._req(level="code", satisfies=["ARCH-P-001", "SYS-X-001"])}
+        lines = R.relevel_residue_lines(reqs)
+        self.assertEqual(1, len(lines), lines)
+        self.assertIn("REQ-A-001 satisfies SYS-X-001 at another rung", lines[0])
+
+    def test_a_sub_need_may_name_its_apex_and_its_siblings(self):
+        # neither ever satisfied it: needs nest one deep
+        body = "# T\n\n## Description\n- Part of [[SYS-X-001]], beside [[SYS-C-003]].\n"
+        reqs = {"SYS-X-001": self._req(level="system"),
+                "SYS-B-002": self._req(level="system", satisfies=["SYS-X-001"], body=body),
+                "SYS-C-003": self._req(level="system", satisfies=["SYS-X-001"])}
+        self.assertEqual([], R.relevel_residue_lines(reqs))
+
+    def test_a_retired_requirement_has_no_move_to_finish(self):
+        reqs = {"SYS-X-001": self._req(level="system"),
+                "REQ-A-001": self._req(level="code", satisfies=["SYS-X-001"],
+                                       depends_on=["SYS-X-001"])}
+        reqs["REQ-A-001"]["meta"]["status"] = "deprecated"
+        self.assertEqual([], R.relevel_residue_lines(reqs))
+
+
 class BareParent(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-RELEVEL-1215
     """A parent that links to none of its children gets a line a reader can act on."""
     def _lines(self, kids, linked, kid_status="draft"):
@@ -4513,6 +4554,31 @@ class ShowSaysWhatIsTested(unittest.TestCase):  # tested-by: REQ-SHOW-1201 @inte
             meta = {"status": "draft", "layer": layer}
             ws = R.Workspace({"REQ-S-001": {"meta": meta, "body": body, "path": "x"}}, {})
             self.assertEqual(counted, bool(R.show_record(ws, "REQ-S-001")["cases"]), layer)
+
+    def test_a_draft_that_owes_no_code_is_not_told_to_wire_tests(self):
+        body = "## Description\n- `a` holds.\n\n## Cases\nCASE-1\n  Then  c\n"
+        for layer, told in (("need", False), ("aggregate", False), ("feature", True)):
+            reqs = {"REQ-S-001": {"meta": {"status": "draft", "layer": layer},
+                                  "body": body, "path": "x"}}
+            shown = R.show_record(R.Workspace(reqs, {}), "REQ-S-001")["risk"]
+            data = R._build_map_data(reqs, {})
+            self.assertEqual(shown, data["nodes"][0]["risks"], layer)
+            self.assertEqual(told, "wire its" in shown[0]["advice"], layer)
+            self.assertEqual(told, "wire its" in R._build_md_text(data), layer)
+
+    def test_a_retired_requirement_owes_nothing(self):
+        # tested-by: ARCH-NEXT-013 @integration  # tested-by: ARCH-HEALTH-017 @integration
+        body = ("## Description\n- `a` holds.\n\n## Cases\nCASE-1\n  Then  c\n\n"
+                "## Verify intent\n- Who pays?\n")
+        for status, n in (("deprecated", 0), ("confirmed", 1)):
+            reqs = {"REQ-S-001": {"meta": {"status": status, "layer": "feature"},
+                                  "body": body, "path": "x"}}
+            members = {"REQ-S-001": [("implements", "a.py", 1)]}
+            buckets = [sig for sig, _l, _ids in R.pending_buckets(reqs, members)]
+            self.assertEqual(["untested", "unverified-intent"] if n else [], buckets)
+            with tempfile.TemporaryDirectory() as d:
+                rec = R._health_record(reqs, members, d)
+            self.assertEqual((n, n), (rec["untested"], rec["open_intent"]), status)
 
     def test_the_map_gives_the_same_advice(self):  # verifies: REQ-SHOW-1201#CASE-3
         with tempfile.TemporaryDirectory() as d:
@@ -6038,6 +6104,24 @@ class DocsAreTrue(unittest.TestCase):  # implements: REQ-SELFGATE-990  # tested-
         index = open(os.path.join(self.root, "docs", "adr", "README.md"), encoding="utf-8").read()
         head = index.split("| # |")[0]
         self.assertNotRegex(head, r"(?i)\b(twenty|thirty|forty|fourteen|\d+)\s+decisions\b")
+
+
+    def test_the_guides_say_what_the_engine_does(self):
+        """Each sentence below sent an assistant after something the engine does not do."""
+        for edition in ("plugin", "plugin-full"):
+            refs = os.path.join(self.root, edition, "skills", "requirement-manager", "references")
+            with open(os.path.join(refs, "workflow.md"), encoding="utf-8") as f:
+                flow = " ".join(f.read().split())
+            # `clarify --levels --apply` writes the system placeholder too (ADR-0038)
+            self.assertNotIn("Only `init` drafts a system-level", flow, edition)
+            self.assertIn("superseded_by:", R.REQUIREMENT_TEMPLATE)
+            self.assertNotIn("superseded-by", flow, edition)
+            # RM015 is about a need nothing satisfies
+            self.assertNotIn("missing `satisfies:` for a `need`", flow, edition)
+        with open(os.path.join(refs, "releasing-and-legacy.md"), encoding="utf-8") as f:
+            self.assertNotIn("`depends_on` from imports", f.read())     # a draft's is empty
+        # retired by ADR-0075
+        self.assertNotIn("no unit", R.COMMANDS["clarify"]["summary"])
 
 
 class DocsAreTrueInASeededCopy(unittest.TestCase):

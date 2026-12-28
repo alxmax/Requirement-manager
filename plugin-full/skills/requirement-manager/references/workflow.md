@@ -270,7 +270,7 @@ expected and acceptable.
   by the gate — only `confirmed` requirements trigger drift alerts.
 - `implemented` — built.
 - `confirmed` — intent validated by a human. The gate enforces it as truth.
-- `deprecated` / `superseded-by: <ID>`
+- `deprecated` / `superseded_by: <ID>`
 
 ## The gate (run at commit/merge — keep it non-optional)
 
@@ -290,7 +290,7 @@ unknown key or mistyped value is reported on stderr and skipped, and the gate li
 | link sync (dangling tag, enforced req with no member, bad `depends_on`) | **ERROR** | exit 1 |
 | test-link integrity (tested-by file missing or holds no test function) — **at every status**; strict-promoted only for `confirmed` | **WARN** | exit 0 |
 | drift (confirmed contract changed vs lock, members not re-touched) | **WARN** | exit 0 |
-| missing `satisfies:` for a `need` layer requirement | **WARN** | exit 0 |
+| `layer: need` that no requirement satisfies | **WARN** | exit 0 |
 | AC-coverage gap (one line per requirement: `N/M automatable criteria carry a verifies: tag`) | **WARN** | exit 0 |
 | committed `_map.md` / `_map.json` missing or stale (a map that is not in git is never checked) | **ERROR** | exit 1 |
 | duplicate IDs or unreadable requirements | **ERROR** | exit 1 |
@@ -368,9 +368,10 @@ owns. Only a parent that adds no behaviour of its own takes `layer: aggregate`, 
 in `depends_on`; that waives its own code and test checks. A stakeholder need is `layer: need`.
 
 Decomposition builds downward only: the children `satisfies:` the requirement you split,
-and nothing above it is created, linked or checked. Only `init` drafts a system-level
-placeholder; a corpus that started at the architecture rung names its own needs by hand
-(ADR-0036 records why the engine does not, and the evidence that would reopen it).
+and nothing above it is created, linked or checked. `init` and
+`clarify --levels --apply` write one system-level placeholder, a hole to name; the needs
+themselves are written by hand (ADR-0036 records why the engine does not, and the evidence
+that would reopen it).
 
 An exemption IS legitimate when the shape is deliberate: a capability whose five files are
 the capability, a stakeholder need with no cases of its own. Then write `lint_exempt:

@@ -14,10 +14,10 @@ _RUNG_BELOW = {"system": "architecture", "architecture": "code"}
 
 def _level_of(ctx, rid):
     # implements: ARCH-TRACE-020  # implements: REQ-TRACE-934
-    """The declared rung of `rid`, or None when it declares none or does not
-    exist."""
+    """The declared rung of `rid`, or None when it declares none, is empty or
+    does not exist."""
     r = ctx.reqs.get(rid)
-    return r["meta"].get("level") if r else None
+    return r["meta"].get("level") or None if r else None
 
 
 def _group_gap(ctx, rid, level):
@@ -72,7 +72,7 @@ def _pyramid_complete_rule(ctx):
     for rid, r in ctx.reqs.items():
         m = r["meta"]
         level = m.get("level")
-        if level not in ("system", "architecture", "code"):
+        if level not in ("system", "architecture", "code") or m.get("status") == "deprecated":
             continue
         from .levelshape import shape_gap   # the level axis is opt-in
         for msg in (shape_gap(ctx, rid, level, m),

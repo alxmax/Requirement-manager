@@ -74,8 +74,7 @@ def show_record(ws, cap_id, levels=None):
         "cases": _case_count(ws, cap_id, r),
         # implements: REQ-SHOW-1201
         "exempt_yet_tested": bool(tested and m.get("test_exempt")),
-        "risk": [{"signal": s, "advice": risk_advice(
-            s, tested, bool(m.get("test_exempt")))}
+        "risk": [{"signal": s, "advice": risk_advice(s, tested, m)}
                  for s in _risk_signals(node)],
         "path": r.get("path"), "frontmatter": m, "body": body,
     }

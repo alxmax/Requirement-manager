@@ -19,26 +19,19 @@ superseded_by:
 <!-- decomposed-from: {parent}#{n} -->
 
 ## Description
-> Scaffolded by `lint --decompose` from a clause that ran past
+> Scaffolded by `clarify --decompose` from a clause that ran past
 > LINT_STATEMENT_WORDS words. Rewrite this quote before confirming: say what
 > this capability is and what breaks without it.
 
 Every bullet below is binding.
 - {clause}
 
-## Verify intent (open questions for the human)
-- Does this clause state one obligation, or several? The split point was chosen
-  by word count, so this file may hold a clause that was atomic all along.
-
 ## Cases (= tests)
-CASE-1
-  Given  <precondition>
-  When   <action>
-  Then   <observable, pass/fail result>
+<!-- One labelled case per behaviour: Given / When / Then. -->
 
 ## Context (non-binding)
 **Notes**
-- SCAFFOLD, NOT A DECISION. `lint --decompose` copied clause {n} of {parent}
+- SCAFFOLD, NOT A DECISION. `clarify --decompose` copied clause {n} of {parent}
   here verbatim. The split point was chosen by WORD COUNT, never by obligation —
   the engine cannot observe how many obligations a clause holds
   (ARCH-ATOMICITY-049). Read the clause and decide for yourself whether it

@@ -123,6 +123,16 @@ export const gateErrors = () => (HEALTH && typeof HEALTH.gate_errors === "number
 /* ---- cases ---------------------------------------------------------------- */
 const STEP_RE = /^\s*(Given|When|Then|And|But)\b\s*(.*)$/i;
 
+/* The one case of an atomic requirement: the engine sends it as a single line. */
+function scenario(line) {
+  const said = /^Scenario:\s*(.*)$/s.exec(line);
+  if (!said) return { label: "", title: line, steps: [] };
+  const [title, ...rest] = said[1].split(/(?:^|\s+)(Given|When|Then|And|But)\s+/);
+  const steps = [];
+  for (let i = 0; i < rest.length; i += 2) steps.push([rest[i], rest[i + 1]]);
+  return { label: "", title, steps };
+}
+
 /** `[{label, title, steps: [[word, text]], tests}]` from the authored text. */
 export function casesOf(r) {
   const tests = evidenceOf(r.id).tests || {};
@@ -139,7 +149,7 @@ export function casesOf(r) {
     else if (now.steps.length) now.steps[now.steps.length - 1][1] += " " + s;
     else now.title = (now.title + " " + s.replace(/^- /, "")).trim();
   });
-  if (!out.length) (r.acc || []).forEach((a) => out.push({ label: "", title: a, steps: [] }));
+  if (!out.length) (r.acc || []).forEach((a) => out.push(scenario(a)));
   return out.map((c) => ({ ...c, tests: tests[c.label] || [] }));
 }
 
@@ -195,8 +205,10 @@ export function areasOf() {
 
 export function familyOf(r) {
   const kids = childMap(), up = REQ_BY_ID[parentOf(r)];
-  const own = kids.get(r.id) || [];
-  return { parent: up || null, made: own,
+  // every link counts here, though a tree gives a requirement one place only
+  const own = REQUIREMENTS.filter((k) => k !== r && (k.satisfies || []).includes(r.id));
+  const parents = [...new Set(r.satisfies || [])].map((p) => REQ_BY_ID[p]).filter((p) => p && p !== r);
+  return { parents, made: own,
     near: own.length || !up ? [] : (kids.get(up.id) || []).filter((k) => k.id !== r.id) };
 }
 

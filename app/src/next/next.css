@@ -37,7 +37,7 @@
 .nx .nx-link, .nx .nx-quiet { border: 0; background: none; padding: 0; text-align: left; }
 .nx .nx-link { min-height: 44px; color: var(--accent-hov); }
 .nx-ref, .nx a.nx-link { color: var(--accent-hov); text-decoration: none; }
-.nx a.nx-link { display: inline-flex; align-items: center; min-height: 36px; }
+.nx a.nx-link { display: inline-flex; align-items: center; min-height: 36px; min-width: 0; overflow-wrap: anywhere; }
 .nx .nx-link:hover, .nx-ref:hover { text-decoration: underline; }
 .nx .nx-quiet { min-height: 44px; color: var(--fg-secondary); }
 .nx-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -260,7 +260,7 @@
 .nx .nx-area > button { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 16px 20px 18px; border: 0; background: none; text-align: left; }
 .nx-area > button:focus-visible, .nx-req:focus-visible { outline-offset: -3px; }
 .nx-area-h { display: flex; align-items: center; gap: 16px; width: 100%; }
-.nx-area-h .nx-h3 { flex: 1; min-width: 0; }
+.nx-area-h .nx-h3 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .nx-drafts { flex: none; font-size: 14px; font-weight: 600; color: var(--status-drift); }
 .nx-count { flex: none; min-width: 24px; text-align: right; font-size: 14px; color: var(--fg-secondary); }
 .nx-area-h .ico { flex: none; color: var(--fg-muted); transition: transform var(--dur) var(--ease); transform: rotate(90deg); }

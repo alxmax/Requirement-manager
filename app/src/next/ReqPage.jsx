@@ -10,7 +10,7 @@ import { Icon } from "../lib/icons.jsx";
 import { Command } from "./Command.jsx";
 import { Diagram } from "./Diagram.jsx";
 import { Asked, Back, Prose, Stops, Title, useWords } from "./text.jsx";
-import { stopsOf } from "./confirmFile.js";
+import { owesCode, stopsOf } from "./confirmFile.js";
 import { Changes, ChangeLines, Dates, testLabel } from "./Changes.jsx";
 import {
   casesOf, evidenceOf, familyOf, historyState, membersOf, perCase, repeats, versionsOf,
@@ -91,7 +91,9 @@ function Code({ r, made }) {
       {!code.length && hits.length > 0 && !hasEvidence() && <div className="nx-note">
         {t("The page has no code in it. Run this to add it:")} <Command /></div>}
       {hits.length === 0
-        ? <p className="nx-note">{made
+        ? <p className="nx-note">{made && owesCode(r)
+          ? t("No code points to it, and the gate asks for that. The code is in the requirements under it.")
+          : made
           ? t("No code of its own. The code is in the requirements under it.")
           : t("No code points to it.")}</p>
         : <button type="button" className="nx-more" aria-expanded={places}
@@ -142,6 +144,7 @@ function Checked({ r }) {
       <p className="nx-note">{!cases.length ? t("It has no cases.")
         : measured ? t("Cases with a test: {a} of {b}.",
           { a: cases.filter((c) => c.tests.length).length, b: cases.length })
+          : r.covered > 0 ? t("Cases with a test: {a} of {b}.", { a: r.covered, b: r.clauses })
           : tests.length ? t("Tests are tied to the whole requirement, not to single cases.")
             : t("No test is linked to it.")}</p>
       {cases.map((c, i) => <CaseItem key={i} c={c} n={i} on={i === on} measured={measured}
@@ -203,7 +206,7 @@ function Around({ r, family }) {
   const shown = all ? near : near.slice(0, 12);
   return (
     <section className="nx-around">
-      <Links title={t("Part of")} list={family.parent ? [family.parent] : []} />
+      <Links title={t("Part of")} list={family.parents} />
       <Links title={family.made.length ? t("Made of") : t("Next to it")} list={shown} />
       {near.length > 12 && <button type="button" className="nx-quiet"
         onClick={() => setAll(!all)}>

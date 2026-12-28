@@ -8,11 +8,13 @@
 // tested-by: REQ-REVIEWUI-1188
 // tested-by: REQ-REVIEWUI-1197
 /* Render smoke test, part: the review UI. Swaps the dataset and puts it back. */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { renderToString } from "react-dom/server";
 import { adoptMapExport, REQUIREMENTS, REQ_BY_ID } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
 import NextApp from "../../src/next/NextApp.jsx";
-import { areasOf, changesSince, inboxItems } from "../../src/next/model.js";
+import { areasOf, casesOf, changesSince, inboxItems } from "../../src/next/model.js";
 import { clauseChanges, foldCases, stepsOf } from "../../src/next/diff.js";
 import { answerText, readQuestion } from "../../src/next/questions.js";
 import { Prose } from "../../src/next/text.jsx";
@@ -83,6 +85,43 @@ adopt([fresh, edited], { revisions });
   const page = show({ view: "req", id: "PAY-1" });
   test("review: a page without evidence names the command and accuses no case",
     page.includes("sync --open") && !page.includes("No test is tied"));
+  // the map counted the cases, so "tied to the whole requirement" would be false
+  adopt([node("PAY-1", { accept: "CASE-1 - a\n  Then   x\n\nCASE-2 - b\n  Then   y",
+    clauses: 2, covered: 1, members: [{ role: "tested-by", loc: "tests/test_pay.py:9" }] })]);
+  const counted = show({ view: "req", id: "PAY-1" });
+  test("review: a page without evidence still says how many cases have a test",
+    counted.includes("Cases with a test: 1 of 2.") && !counted.includes("tied to the whole")
+    && !counted.includes("No test is tied"));
+}
+{
+  // a parent with no code of its own: what the page says is what the gate says
+  const kid = node("PAY-2", { satisfies: ["PAY-1"] });
+  const says = (more, extra) => {
+    adopt([node("PAY-1", more), kid], extra);
+    return show({ view: "req", id: "PAY-1" });
+  };
+  const asked = "No code points to it, and the gate asks for that.", fine = "No code of its own.";
+  const stops = { evidence: { "PAY-1": { file: "a.md", hash: "h", stops: ["No code points to it."] } } };
+  test("review: a parent whose missing code stops the gate is not told that all is well",
+    says({ risks: [{ signal: "unimplemented", advice: "" }] }).includes(asked)
+    && says({ status: "draft" }, stops).includes(asked)
+    && says({ layer: "need", level: "system" }).includes(fine));
+  // the gate asks for one parent, but the page shows what the files say
+  adopt([node("PAY-1"), node("PAY-3"), node("PAY-2", { satisfies: ["PAY-1", "PAY-3"] })]);
+  const link = (at, to) => show({ view: "req", id: at }).includes(`href="#/req/${to}"`);
+  test("review: a requirement with two parents is on the page of both, and names both",
+    link("PAY-1", "PAY-2") && link("PAY-3", "PAY-2") && link("PAY-2", "PAY-1") && link("PAY-2", "PAY-3"));
+  // the one case of an atomic requirement comes as a single line
+  const [one] = casesOf(node("PAY-3", { accept: "",
+    acc: ["Scenario: a card pays Given  a card When   it is used Then   the bill, Given or not, is paid"] }));
+  test("review: a scenario is a title and its steps, not one line",
+    one.title === "a card pays" && one.steps.map(([w]) => w).slice(0, 3).join() === "Given,When,Then"
+    && one.steps[0][1] === "a card" && casesOf(node("PAY-3", { acc: ["it pays"] }))[0].title === "it pays");
+  // a title is somebody's text, and may hold a word longer than the screen
+  const css = readFileSync(resolve(process.cwd(), "src/next/next.css"), "utf8");
+  test("review: a long word in a title breaks in the links and in the area list",
+    [".nx a.nx-link", ".nx-area-h .nx-h3"].every((s) => css.split(s + " {").slice(1)
+      .some((x) => x.split("}")[0].includes("overflow-wrap: anywhere"))));
 }
 {
   const both = (rule, kase) => history({ rev: 1, date: "2026-12-01", commit: "c1" },

@@ -1717,6 +1717,77 @@ class LevelRetrofit(unittest.TestCase):  # tested-by: ARCH-LEVELRETROFIT-066  # 
         self.assertNotIn("satisfies", reread["JS-E-005"]["meta"])     # not asked for
         self.assertEqual(set(reread), set(ws.reqs))                   # no placeholder
 
+    def test_a_capability_in_another_file_is_joined_not_written_again(self):
+        # the id is what exists, not a file by its name: a second copy hid the author's
+        sat = "satisfies: [%s]\n" % R.SYS_PLACEHOLDER_ID
+        _d, ws = self._repo({
+            "js.md": self._req("ARCH-JS-001", extra=sat + "level: architecture\n")
+                     + "\n" + self._req("JS-A-001"),
+            "needs.md": self._req(R.SYS_PLACEHOLDER_ID, layer="need"),
+            "ARCH-X-001.md": self._req("ARCH-X-001", extra="level: architecture\n")})
+        _rc, out = self._run(ws, apply_it=True)
+        self.assertEqual(["ARCH-X-001.md", "js.md", "needs.md"], sorted(os.listdir(ws.reqs_dir)))
+        self.assertIn("0 capability placeholder(s) and 0 system placeholder written", out)
+        reread = R.load_requirements(ws.reqs_dir)
+        self.assertEqual(["ARCH-JS-001"], reread["JS-A-001"]["meta"]["satisfies"])
+        self.assertEqual("confirmed", reread["ARCH-JS-001"]["meta"]["status"])
+
+    def test_init_does_not_write_an_apex_the_corpus_already_has(self):
+        d, ws = self._repo({"needs.md": self._req(R.SYS_PLACEHOLDER_ID, layer="need")})
+        _write(os.path.join(d, "src", "a.py"), "def a():\n    return 1\n")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            R.cmd_extract(ws)
+        self.assertNotIn(R.SYS_PLACEHOLDER_ID + ".md", os.listdir(ws.reqs_dir))
+        self.assertIn("0 system placeholder", buf.getvalue())
+
+    def test_the_plan_names_only_the_apex_edges_it_would_write(self):
+        # eleven capabilities already under a need: the plan adds nothing to the apex
+        files = {"SYS-X-001.md": self._req("SYS-X-001", layer="need", extra="level: system\n")}
+        for i in range(11):
+            arch, new = "ARCH-F%d-001" % i, "F%d-A-001" % i
+            files[arch + ".md"] = self._req(
+                arch, extra="level: architecture\nsatisfies: [SYS-X-001]\n")
+            files[new + ".md"] = self._req(new)
+        _d, ws = self._repo(files)
+        _rc, out = self._run(ws)
+        self.assertIn("exists \u2014 reused", out)
+        self.assertNotIn(R.SYS_PLACEHOLDER_ID, out)
+        self.assertNotIn("note:", out)
+
+    def test_children_already_held_count_toward_the_band(self):
+        # verifies: REQ-LEVELRETROFIT-987#CASE-4
+        files = {"ARCH-JS-001.md": self._req(
+            "ARCH-JS-001", extra="level: architecture\nsatisfies: [SYS-X-001]\n")}
+        for i in range(30):
+            rid = "JS-A-%03d" % i
+            files[rid + ".md"] = self._req(rid, extra="level: code\nsatisfies: [ARCH-JS-001]\n")
+        files["JS-B-031.md"] = self._req("JS-B-031")
+        _d, ws = self._repo(files)
+        _rc, out = self._run(ws)
+        self.assertIn("(largest: ARCH-JS-001, 31)", out)
+
+    def test_every_spelling_of_an_empty_key_is_filled(self):
+        spellings = ("satisfies: [ ]", "satisfies: []  # none yet", "satisfies:  # none yet",
+                     'satisfies: ""')
+        files = {"JS-A-00%d.md" % i: self._req("JS-A-00%d" % i, extra=s + "\nlevel:  # which?\n")
+                 for i, s in enumerate(spellings)}
+        _d, ws = self._repo(files)
+        self._run(ws, apply_it=True)
+        reread = R.load_requirements(ws.reqs_dir)
+        for i, spelling in enumerate(spellings):
+            meta = reread["JS-A-00%d" % i]["meta"]
+            self.assertEqual((["ARCH-JS-001"], "code"), (meta["satisfies"], meta["level"]), spelling)
+        self.assertIn("nothing to propose", self._run(R.Workspace(reread, {}, ws.reqs_dir, _d))[1])
+
+    def test_nothing_to_propose_does_not_vouch_for_the_links(self):
+        _d, ws = self._repo({
+            "SYS-X-001.md": self._req("SYS-X-001", layer="need", extra="level: system\n"),
+            "JS-A-001.md": self._req("JS-A-001", extra="level: code\nsatisfies: [SYS-X-001]\n")})
+        _rc, out = self._run(ws)
+        self.assertIn("nothing to propose", out)
+        self.assertNotIn("satisfies the rung above it", " ".join(out.split()))
+
     def test_an_empty_satisfies_is_filled(self):  # verifies: REQ-LEVELRETROFIT-987#CASE-2
         for empty in ("satisfies: []\n", "satisfies:\n"):
             _d, ws = self._repo({"JS-A-001.md": self._req("JS-A-001", extra=empty)})
@@ -2383,12 +2454,19 @@ class Decompose(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # tested-b
         self._lint(decompose=True, reqs_dir=self.reqs_dir)
         self.assertIn("REQ-AUTH-050.md", self._created())
 
+    def test_a_scaffold_asks_no_question_and_names_a_command_that_exists(self):
+        from reqmap_engine.decompose import DECOMPOSED_TEMPLATE as text
+        self.assertNotIn("Verify intent", text)     # how to split is no question (ADR-0114)
+        self.assertNotIn("`lint", text)             # `lint` is no verb since v8
+        self.assertNotIn("<precondition>", text)    # an empty section, as ADR-0107 has it
+
     def test_rerunning_skips_the_same_clause(self):  # verifies: ARCH-DECOMPOSE-050#CASE-6  # verifies: REQ-DECOMPOSE-839#CASE-4
         self._lint(decompose=True, reqs_dir=self.reqs_dir)
         made = self._created()
         stamp = open(os.path.join(self.reqs_dir, made[0]), "rb").read()
         _, out = self._lint(decompose=True, reqs_dir=self.reqs_dir)
         self.assertIn("skipped", out)
+        self.assertIn("has none left", out)            # not "has none": it was skipped
         self.assertEqual(self._created(), made)        # no second file under a fresh number
         self.assertEqual(open(os.path.join(self.reqs_dir, made[0]), "rb").read(), stamp)
 
@@ -2725,6 +2803,90 @@ class ExtractRungs(unittest.TestCase):  # tested-by: REQ-EXTRACT-981
         self.assertNotIn("note:", out)
 
 
+class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # tested-by: REQ-EXTRACT-850
+    """`init` on a repository that already holds its drafts, as it is after code has grown."""
+
+    def _init(self, d, files):
+        rq = os.path.join(d, "requirements")
+        os.makedirs(rq, exist_ok=True)
+        for rel in files:
+            _write(os.path.join(d, *rel.split("/")), "x = 1\n")
+        reqs = R.load_requirements(rq)
+        ws = R.Workspace(reqs, R.scan_members(d, rq), rq, d)
+        with redirect_stdout(io.StringIO()) as out:
+            R.cmd_candidates(ws)
+        self.plan = json.loads(out.getvalue())
+        with redirect_stdout(io.StringIO()) as out:
+            R.cmd_extract(ws)
+        self.said = out.getvalue()
+        return rq, R.load_requirements(rq)
+
+    def test_a_new_file_joins_the_parent_of_its_own_directory(self):  # verifies: REQ-EXTRACT-981#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _rq, reqs = self._init(d, ["app/src/lib/a.py", "src/lib/b.py"])
+            self.assertEqual(["ARCH-SRC-LIB-002"], reqs["DRAFT-SRC-LIB-B"]["meta"]["satisfies"])
+            _rq, reqs = self._init(d, ["src/lib/c.py"])
+            self.assertEqual(["ARCH-SRC-LIB-002"], reqs["DRAFT-SRC-LIB-C"]["meta"]["satisfies"])
+            self.assertEqual({"ARCH-SRC-LIB-002"},
+                             {c["arch_id"] for c in self.plan["candidates"] if c["arch_id"]})
+            _rq, reqs = self._init(d, ["web/src/lib/d.py"])
+        self.assertEqual(["ARCH-SRC-LIB-003"], reqs["DRAFT-WEB-SRC-LIB-D"]["meta"]["satisfies"])
+
+    def test_a_new_file_whose_id_is_taken_gets_a_draft_of_its_own(self):  # verifies: REQ-EXTRACT-850#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            self._init(d, ["src/a.py"])
+            rq, reqs = self._init(d, ["src/a.js"])
+            self.assertIn("DRAFT-SRC-A-2", reqs)
+            self.assertEqual("src/a.js", R.scan_members(d, rq)["DRAFT-SRC-A-2"][0][1])
+
+    def test_a_draft_whose_source_has_no_tag_still_holds_its_id(self):  # verifies: REQ-EXTRACT-850#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            self._init(d, ["src/page.php"])                 # a type `init` cannot tag here
+            for new in (["src/page.js"], []):
+                rq, reqs = self._init(d, new)
+                drafts = {rid: r["body"] for rid, r in reqs.items() if rid.startswith("DRAFT-")}
+                self.assertEqual(["DRAFT-SRC-PAGE", "DRAFT-SRC-PAGE-2"], sorted(drafts))
+                self.assertIn("extracted from src/page.php.", drafts["DRAFT-SRC-PAGE"])
+                self.assertIn("extracted from src/page.js.", drafts["DRAFT-SRC-PAGE-2"])
+                self.assertIn("DRAFT-SRC-PAGE-2", R.scan_members(d, rq))
+
+    def test_a_draft_moved_to_another_file_is_not_written_again(self):  # verifies: REQ-EXTRACT-851#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            rq, _reqs = self._init(d, ["src/page.php"])     # a type `init` cannot tag here
+            os.replace(os.path.join(rq, "DRAFT-SRC-PAGE.md"), os.path.join(rq, "pages.md"))
+            self._init(d, [])
+            self.assertFalse(os.path.exists(os.path.join(rq, "DRAFT-SRC-PAGE.md")))
+
+    def test_a_named_need_does_not_bring_the_hole_back(self):  # verifies: REQ-PLANLEVEL-1006#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            rq, _reqs = self._init(d, ["src/a.py"])
+            hole = R.SYS_PLACEHOLDER_ID
+            for name in (hole, "ARCH-SRC-001"):
+                path = os.path.join(rq, name + ".md")
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                _write(path, text.replace(hole, "SYS-PAY-001"))
+            os.replace(os.path.join(rq, hole + ".md"), os.path.join(rq, "SYS-PAY-001.md"))
+            _rq, reqs = self._init(d, ["src/b.py"])
+            self.assertNotIn(hole, reqs)
+            self.assertIsNone(self.plan["pyramid"]["system"])
+            self.assertNotIn("architecture draft(s) proposed", self.said)
+            _rq, reqs = self._init(d, ["lib/c.py"])     # a new group still needs one
+            self.assertIn(hole, reqs)
+
+    def test_the_root_directory_has_a_title(self):  # verifies: REQ-EXTRACT-981#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _rq, reqs = self._init(d, ["a.py"])
+        self.assertIn("# root\n", reqs["ARCH-ROOT-001"]["body"])
+
+    def test_the_question_of_a_prose_draft_is_no_old_question(self):  # verifies: REQ-EXTRACT-850#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "prompts", "one.md"), "# One\n\n## A\n\n## B\n")
+            _rq, reqs = self._init(d, [])
+        self.assertIn("2 sections", R._verify_bullets(reqs["DRAFT-PROMPTS-ONE"]["body"])[0])
+        self.assertEqual([], R.unsorted_questions(reqs))
+
+
 class CasesAtomicity049(unittest.TestCase):  # tested-by: ARCH-ATOMICITY-049  # tested-by: REQ-ATOMICITY-824  # tested-by: REQ-ATOMICITY-825
     def test_default_statement_size_threshold_is_150(self):  # verifies: REQ-ATOMICITY-824#CASE-3
         self.assertEqual(R.LINT_STATEMENT_WORDS, 150)
@@ -2736,6 +2898,17 @@ class CasesAtomicity049(unittest.TestCase):  # tested-by: ARCH-ATOMICITY-049  # 
         r = {"meta": {"status": "confirmed"}, "body": body}
         fs = R.lint_requirement("REQ-X-001", r)
         self.assertNotIn("statement-size", [f["check"] for f in fs])
+
+
+class FanOutCount(unittest.TestCase):  # tested-by: ARCH-FANOUT-052  # tested-by: REQ-FANOUT-852
+    def test_a_parent_written_twice_counts_the_child_once(self):
+        reqs = {"ARCH-P-001": {"meta": {}, "body": ""},
+                "REQ-A-001": {"meta": {"satisfies": ["ARCH-P-001", "ARCH-P-001"]}, "body": ""}}
+        self.assertEqual(1, R._fanin_and_kids(reqs)[1]["ARCH-P-001"])
+        self.assertEqual(1, R._corpus_shape(reqs)["satisfies_edges"])
+        self.assertEqual([["REQ-A-001", "ARCH-P-001"]],
+                         R._build_map_data(reqs, {})["upstream_edges"])
+        self.assertEqual(["REQ-A-001"], R.model._satisfied_by(reqs)["ARCH-P-001"])
 
 
 class CasesFanout052(unittest.TestCase):  # tested-by: ARCH-FANOUT-052  # tested-by: REQ-FANOUT-852
@@ -4173,12 +4346,30 @@ CASE-3
                        "- On empty stdin it exits 2 naming `name`."):
             self.assertIn(needle, child)
 
+    def test_a_case_with_no_label_keeps_its_text(self):  # verifies: REQ-DECOMPOSE-994#CASE-2
+        head = self.PARENT.split("## Cases")[0].split("## HOW")[0].rstrip()
+        _write(os.path.join(self.rd, "TOOL-UTILS.md"), head + "\n\n## Cases\n"
+               "- `is_headless` answers True\n  on a build server.\n")
+        self._run(apply_it=True)
+        with open(os.path.join(self.rd, "TOOL-UTILS-IS-HEADLESS.md"), encoding="utf-8") as f:
+            self.assertIn("CASE-1 — `is_headless` answers True on a build server.\n", f.read())
+
+    def test_a_child_with_no_case_is_named_once_confirmed(self):  # verifies: REQ-LINT-1171#CASE-1
+        """`Given <precondition>` counted as a written case, so nothing said it was scaffold."""
+        self._run(apply_it=True)
+        child = R.load_requirements(self.rd)["TOOL-UTILS-MODULE"]
+        child["meta"]["status"] = "confirmed"
+        said = [f["detail"] for f in R.lint_requirement("TOOL-UTILS-MODULE", child)
+                if f["check"] == "empty-section"]
+        self.assertEqual(["'## Cases' section present but has no criteria"], said)
+
     def test_a_rerun_writes_no_second_set_of_children(self):  # verifies: REQ-DECOMPOSE-994#CASE-1
         self._run(apply_it=True)
         first = self._files()
-        rc, _ = self._run(apply_it=True)
+        rc, out = self._run(apply_it=True)
         self.assertEqual(rc, 0)
         self.assertEqual(self._files(), first)
+        self.assertIn("0 child requirement(s) from 1 parent(s); 0 case(s) copied", out)
 
     def test_a_case_moves_only_when_it_names_exactly_one_subject(self):  # verifies: REQ-DECOMPOSE-994#CASE-2
         rc, out = self._run(apply_it=True)

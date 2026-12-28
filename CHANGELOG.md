@@ -13,6 +13,29 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.7.2` — 2026-12-28
+
+**What the engine writes and says about levels is right in more cases.**
+
+- `clarify --levels --apply` and `init` no longer write a second `ARCH-…-001` or `SYS-NEEDS-A-NAME-001` when the corpus already defines that id in a file with another name. The copy failed the gate with a duplicate id and hid the requirement a person wrote.
+- The plan `clarify --levels` prints names the system placeholder only when it would point something at it, counts the children a parent already has, and no longer says that every requirement satisfies the rung above it. An empty `satisfies:` or `level:` is filled however it is spelled (`[ ]`, `""`, a comment alone).
+- An `[[ID]]` in a code span is an example in every form: double backticks, or a span that wraps to the next line. `sync`'s missing-link line follows the same rule as `RM036`, so a link written as an example no longer counts as one.
+- `sync`'s lines about half-made moves are quiet where nothing moved: an empty `level:`, a sub-need that names its apex or a sibling, a deprecated requirement. The wrong-rung line names only the parent on the wrong rung.
+- `RM032` says nothing about a deprecated requirement, and a deprecated sub-need no longer makes its parent an apex.
+- A parent written twice in `satisfies:` counts its child once in `fan-out`, the map and the audit.
+- A second `init` drafts every new file: one whose id was taken (`a.js` beside a drafted `a.py`) was skipped in silence. It goes under the architecture draft of its own directory, also when two directories share a name (`src/lib`, `app/src/lib`), and `init --plan` says the same.
+- `init` no longer writes `SYS-NEEDS-A-NAME-001` again after a person named the need, nor a draft that was moved to another file. The draft of the root directory is titled `root`, not `.`.
+- The question `init` writes in a prose draft is no longer listed by the next `sync` as an old question to sort.
+- `clarify --decompose` keeps the text of a case written as a plain bullet: the child got an empty `CASE-1`. A child with no case has an empty section the gate names once confirmed, not `Given <precondition>`. A second run counts only the cases it copies and says no clause is left, and a scaffold no longer asks how to split nor names the removed `lint` command.
+- The guides match the engine: who writes the system placeholder, the `superseded_by` key, what the `need` warning is about, what a draft reads from code, and what `clarify` asks.
+- The review page breaks a long word in a title: a parent's or child's link pushed the page sideways, and an area's title ran over its counts.
+- The review page says what the gate says about a parent with no code tag of its own. It said only that the code is in the requirements under it, while the gate stopped on that parent.
+- A page from a plain `sync` says how many cases have a test when the map counted them, not that the tests are tied to the whole requirement.
+- The one `Scenario:` of an atomic requirement shows as a title with its steps, not as one run-on line. A draft without its two sections is told so in plain words, and so is one with lines still to write.
+- A requirement with two parents is on the page of both and names both; the second parent said that no code points to it.
+- A draft that owes no code (`need`, `aggregate`) is no longer told to wire tests, and `gate --risk`, the map and the health counts ask nothing of a deprecated requirement.
+- Engine `2026-12-28.2`.
+
 ## plugin `v9.7.1` — 2026-12-27
 
 **`sync` says plainly that a group of requirements has no description.**

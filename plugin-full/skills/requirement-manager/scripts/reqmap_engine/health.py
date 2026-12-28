@@ -176,7 +176,7 @@ def _requirement_health_flags(rid, r, members, lock, satisfied):
     has_test_member = "tested-by" in roles
     has_test = has_test_member or bool(m.get("test_exempt"))
     is_confirmed = status == "confirmed"
-    open_now = status != "draft" and bool(_open_questions(body))
+    open_now = status not in ("draft", "deprecated") and bool(_open_questions(body))
     old = lock.get(rid)
     is_drifted = bool(old) and old != binding_hash(body) and is_confirmed
     return {"status": status, "has_impl": has_impl,
@@ -260,7 +260,7 @@ def _health_record(reqs, members, reqs_dir, with_rows=False):
         drafts += f["status"] == "draft"
         orphans += f["is_confirmed"] and not f["covered"]
         untested += (f["has_impl"] and not f["has_test_member"]
-                    and not f["test_exempt"])
+                    and not f["test_exempt"] and f["status"] != "deprecated")
         open_intent += f["open_now"]
         drifted += f["is_drifted"]
         healthy += _is_healthy(f)

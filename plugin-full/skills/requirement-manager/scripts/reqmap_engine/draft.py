@@ -3,7 +3,7 @@ import os, re
 
 from . import config as cfg
 from .candidates import (
-    SYS_PLACEHOLDER_ID, _assign_arch_ids, _draft_id, _file_facts, _foreign_ids
+    SYS_PLACEHOLDER_ID, _assign_arch_ids, _draft_id, _file_facts, _held_dirs
 )
 from .orphans import _requirement_source
 from .parse import parse_frontmatter
@@ -118,7 +118,6 @@ def _write_arch_drafts(reqs_dir, by_dir, id_of):
         aid = id_of[rel_dir]
         dest = os.path.join(reqs_dir, aid + ".md")
         if os.path.exists(dest):
-            written.append(aid)
             continue
         kids = sorted(by_dir[rel_dir])
         with open(dest, "w", encoding="utf-8") as f:
@@ -159,8 +158,8 @@ def _write_prose_draft(dest, cap, rel, fn, src, arch_id):
     hint = "\n".join("  - {}".format(h) for h in headings) \
         or "  - (no section headings detected)"
     ask = ("## Verify intent (open questions for the human)\n"
-           "- Which of the {} sections of `{}` are binding, and which only "
-           "illustrate?\n\n".format(len(headings), rel)
+           "- Observed in `{}`: {} sections. Which are binding, and which "
+           "only illustrate?\n\n".format(rel, len(headings))
            if len(headings) > 1 else "")
     # str.format (not f-string): the template embeds literal {cap}/{rel}
     # inside backticked instructions
@@ -286,6 +285,14 @@ def _tag_the_source(fp, rel, cap):
     return True
 
 
+def _draft_of_another(r, rel):  # implements: REQ-EXTRACT-850
+    """True while requirement `r` still says it was drafted from another file: a
+    source `init` could not tag holds its id by that line alone."""
+    said = re.search(r"(?m)^> DRAFT extracted from (.+?)(?:\. Describes| \(prose)",
+                     r["body"]) if r else None
+    return bool(said) and said.group(1) != rel
+
+
 def cmd_extract(ws):
     # implements: ARCH-EXTRACT-008  # implements: ARCH-PROSE-024
     # implements: REQ-EXTRACT-849  # implements: REQ-EXTRACT-850
@@ -296,14 +303,16 @@ def cmd_extract(ws):
     members, reqs_dir, code_root = ws.members, ws.reqs_dir, ws.code_root
     # the same definition `plan` reports (REQ-PLANTAGGED-1005)
     tagged = tagged_files(members)
-    proposed, tagged_n, tests, used = 0, 0, 0, set()
+    proposed, tagged_n, tests = 0, 0, 0
+    # an id another file's tag carries is taken, by an earlier run or by hand
+    used = {cap for cap, ms in members.items() if any(m[0] != "tested-by" for m in ms)}
     # pending writes: (fp, rel, is_prose, dest, cap, rel_dir)
     jobs = []
     os.makedirs(reqs_dir, exist_ok=True)
     for fp, rel in _walk_files(
             code_root, reqs_dir,
             lambda fn, _r: _is_code_file(fn) or fn.endswith(PROSE_EXTS)):
-        dirpath, fn = os.path.dirname(fp), os.path.basename(fp)
+        fn = os.path.basename(fp)
         is_prose = fn.endswith(PROSE_EXTS)
         if rel in tagged or (
                 cfg.REQUIREMENT_SOURCES and _requirement_source(fp)):
@@ -315,16 +324,15 @@ def cmd_extract(ws):
             continue
         cap = base = _draft_id(rel)
         k = 2
-        while cap in used:                 # residual collision (case/ext only)
+        while cap in used or _draft_of_another(ws.reqs.get(cap), rel):  # `a.py`, `a.js`
             cap = "{}-{}".format(base, k); k += 1
         used.add(cap)
         dest = os.path.join(reqs_dir, cap + ".md")
-        if os.path.exists(dest):
+        if os.path.exists(dest) or cap in ws.reqs:
             continue
-        rel_dir = os.path.relpath(dirpath, code_root).replace(os.sep, "/")
-        jobs.append((fp, rel, is_prose, dest, cap, rel_dir))
+        jobs.append((fp, rel, is_prose, dest, cap, os.path.dirname(rel)))
     id_of = _assign_arch_ids({rel_dir for *_rest, rel_dir in jobs},
-                             _foreign_ids(ws.reqs))
+                             _held_dirs(ws.reqs, members))
     # rel dir -> [code-level draft ids], for the ARCH rung
     by_dir = {}
     for fp, rel, is_prose, dest, cap, rel_dir in jobs:
@@ -346,7 +354,8 @@ def cmd_extract(ws):
     # The two rungs above the code level. Written last, so they know
     # their children.
     arch_ids = _write_arch_drafts(reqs_dir, by_dir, id_of)
-    n_sys = _write_sys_placeholder(reqs_dir, arch_ids)
+    n_sys = (0 if SYS_PLACEHOLDER_ID in ws.reqs   # in any file, not only its own
+             else _write_sys_placeholder(reqs_dir, arch_ids))
     if arch_ids:
         print(f"\n{len(arch_ids)} architecture draft(s) proposed from "
               f"directory names, and "

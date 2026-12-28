@@ -326,8 +326,7 @@ def _build_md_text(data):
         sigs = _risk_signals(n)
         if sigs:
             tested = any(x["role"] == "tested-by" for x in n["members"])
-            rec = " ".join(risk_advice(s, tested, bool(n.get("test_exempt")))
-                           for s in sigs).replace(
+            rec = " ".join(risk_advice(s, tested, n) for s in sigs).replace(
                 "|", "/").replace("\n", " ")
             risk_rows.append((n["id"], n["status"],
                               len(n["members"]), dep_count.get(n["id"], 0),

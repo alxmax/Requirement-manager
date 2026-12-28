@@ -1,11 +1,11 @@
 // tested-by: REQ-REVIEWUI-1190
 /* Render smoke test, part: the confirmation the page writes into the files. */
 import { openCommand } from "../../src/next/Command.jsx";
-import { adoptMapExport } from "../../src/lib/data.js";
+import { adoptMapExport, EVIDENCE } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
 import { renderToString } from "react-dom/server";
 import { Stops } from "../../src/next/text.jsx";
-import { confirmAll, forgetFolder, moveStatus, textHash, blockOf, answerIn, sendAnswer, ownFolder } from "../../src/next/confirmFile.js";
+import { confirmAll, forgetFolder, stopsOf, moveStatus, textHash, blockOf, answerIn, sendAnswer, ownFolder } from "../../src/next/confirmFile.js";
 import { json, test } from "./harness.jsx";
 
 const block = (id, text, status = "draft") => `---\nid: ${id}\nstatus: ${status}   # mine\n---\n\n${text}\n\n`;
@@ -90,6 +90,16 @@ export async function confirmChecks() {
   test("confirm: an empty draft is not written, and the page says so without markdown",
     !empty.written.length && empty.refused[0].why === "It has no case yet."
     && files["A.md"] === before["A.md"] && card.includes("It has no case yet.") && !card.includes("##"));
+  adoptMapExport({ evidence: { "X-1": { ...stopped["X-1"],
+    stops: ["no '## Description' section", "no '## Cases' section"] } } });
+  adoptMapExport({ evidence: { ...EVIDENCE, "X-2": { stops: ["'## Description' still holds 1 unwritten TODO clause(s)",
+    "'## Cases' still holds 2 unwritten TODO case(s)"] } } });
+  test("confirm: the scaffold's unwritten lines are named once, without markdown",
+    stopsOf("X-2").join() === "Part of its text is not written yet.");
+  const bareCard = renderToString(<Stops id="X-1" />);
+  test("confirm: a draft without the two sections is told so without markdown",
+    bareCard.includes("It has no rule yet.") && bareCard.includes("It has no case yet.")
+    && !bareCard.includes("##"));
   // verifies: REQ-REVIEWUI-1198#CASE-1
   const asked = "- Who pays?\n  a) the buyer\n  b) the shop";
   const lines = asked.split("\n");

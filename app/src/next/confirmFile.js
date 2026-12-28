@@ -35,6 +35,8 @@ export const canConfirm = (id) => writes() && !!(EVIDENCE[id] || {}).hash;
 
 /* What the engine says about an empty part, for somebody who reads no markdown. */
 const PLAIN = {
+  "no '## Description' section": "It has no rule yet.",
+  "no '## Cases' section": "It has no case yet.",
   "'## Description' section present but has no clauses": "It has no rule yet.",
   "'## Cases' section present but has no criteria": "It has no case yet.",
 };
@@ -42,7 +44,13 @@ const PLAIN = {
 /** Why `id` cannot be confirmed yet; the engine worked it out.
  * implements: REQ-REVIEWUI-1204
  * implements: REQ-REVIEWUI-1206 */
-export const stopsOf = (id) => ((EVIDENCE[id] || {}).stops || []).map((x) => PLAIN[x] || x);
+export const stopsOf = (id) => ((EVIDENCE[id] || {}).stops || [])
+  .map((x) => PLAIN[x] || (/ unwritten TODO /.test(x) ? "Part of its text is not written yet." : x))
+  .filter((x, i, all) => all.indexOf(x) === i);
+
+/** Whether the gate asks `r` for a code tag of its own that it does not have. */
+export const owesCode = (r) => stopsOf(r.id).includes("No code points to it.")
+  || (r.risks || []).some((x) => x.signal === "unimplemented");
 
 /** Why nothing can be written for `id`, as the tray shows it. `cmd` where
  * opening the page through the engine is the way out. */

@@ -111,7 +111,7 @@ def _corpus_shape(reqs):
             levels[lv] = levels.get(lv, 0) + 1
             if meta.get("level_source") == "auto":
                 auto += 1
-        edges += len(_as_list(meta.get("satisfies")))
+        edges += len(set(_as_list(meta.get("satisfies"))))
     levelled = sum(levels.values())
     return {"total": total, "levelled": levelled, "levels": levels,
             "satisfies_edges": edges, "auto": auto,

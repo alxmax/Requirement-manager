@@ -1529,6 +1529,23 @@ class Traceability(unittest.TestCase):  # tested-by: ARCH-TRACE-020  # tested-by
                  "mod.py": self._tagged("ARCH-X-003", "REQ-X-004")}
         self.assertNotIn("RM032", self._check(files)[1])
 
+    def test_a_retired_requirement_is_not_asked_to_fix_its_place(self):
+        files = {"SYS-A-001.md": self._need("SYS-A-001"), "SYS-B-002.md": self._need("SYS-B-002"),
+                 "ARCH-X-003.md": REQ.format(
+                     id="ARCH-X-003", status="deprecated", layer="feature", title="T",
+                     extra="level: architecture\nsatisfies: [SYS-A-001, SYS-B-002]\n")}
+        self.assertNotIn("RM032 ARCH-X-003", self._check(files)[1])
+
+    def test_a_retired_sub_need_does_not_make_an_apex(self):
+        files = {"SYS-A-001.md": self._need("SYS-A-001"),
+                 "SYS-B-002.md": self._need("SYS-B-002", "satisfies: [SYS-A-001]\n").replace(
+                     "status: confirmed", "status: deprecated"),
+                 "ARCH-X-003.md": self._levelled("ARCH-X-003", "architecture",
+                                                 "satisfies: [SYS-A-001]\n"),
+                 "REQ-X-004.md": self._levelled("REQ-X-004", "code", "satisfies: [ARCH-X-003]\n"),
+                 "mod.py": self._tagged("ARCH-X-003", "REQ-X-004")}
+        self.assertNotIn("RM032", self._check(files)[1])
+
     def test_a_parent_on_another_rung_warns(self):
         files = {"SYS-A-001.md": self._need("SYS-A-001"),
                  "REQ-X-004.md": self._levelled("REQ-X-004", "code", "satisfies: [SYS-A-001]\n"),
@@ -3594,6 +3611,14 @@ class DanglingWikiLink(unittest.TestCase):  # tested-by: REQ-CHECK-1035
         # A code span is an example; `[[child]]` is not id-shaped. Both are prose.
         self.assertEqual([], self._rm036(["Write `see [[REQ-X-001]]` to point at a child.",
                                           "Each group becomes one [[child]] line."]))
+
+    def test_every_shape_of_code_span_is_an_example(self):  # verifies: REQ-CHECK-1035#CASE-3
+        self.assertEqual([], self._rm036(["Write ``see `[[REQ-X-001]]` `` for a child.",
+                                          "Write `see\n  [[REQ-X-002]]` across two lines."]))
+
+    def test_a_stray_backtick_hides_no_link_of_the_next_clause(self):
+        found = self._rm036(["A stray ` mark.", "See [[REQ-P-GONE]].", "Another ` mark."])
+        self.assertEqual(1, len(found), found)
 
     def test_a_link_outside_the_description_is_not_checked(self):  # verifies: REQ-CHECK-1035#CASE-4
         self.assertEqual([], self._rm036(["`gate` writes the lock."],

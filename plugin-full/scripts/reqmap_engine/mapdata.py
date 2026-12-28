@@ -97,8 +97,7 @@ def _build_map_node(rid, r, used_by, satisfied_by, members, ac_cover):
         "milestone": m.get("milestone"),
         "priority": m.get("priority", ""),
         "risks": [{"signal": s, "advice": risk_advice(
-            s, any(x[0] == "tested-by" for x in members.get(rid, [])),
-            bool(m.get("test_exempt")))}
+            s, any(x[0] == "tested-by" for x in members.get(rid, [])), m)}
                   for s in _risk_signals(
             {"status": m.get("status", "draft"),
              "layer": m.get("layer", "feature"),
@@ -146,7 +145,7 @@ def _build_map_data(reqs, members, ac_cover=None):
             if dep in reqs:          # skip dangling targets — no phantom node
                 data["edges"].append([rid, dep])
         # implements: ARCH-TRACE-020
-        for up in _as_list(r["meta"].get("satisfies")):
+        for up in dict.fromkeys(_as_list(r["meta"].get("satisfies"))):
             if up in reqs:
                 data["upstream_edges"].append([rid, up])
     return data

@@ -81,6 +81,8 @@ export const NEXT_RO = {
     "Nu are încă nicio regulă.",
   "It has no case yet.":
     "Nu are încă niciun caz.",
+  "Part of its text is not written yet.":
+    "O parte din text nu e scrisă încă.",
   "One question about it is still open.":
     "O întrebare despre ea e încă fără răspuns.",
   "{n} questions about it are still open.":
@@ -115,6 +117,8 @@ export const NEXT_RO = {
     "Ce face codul",
   "No code of its own. The code is in the requirements under it.":
     "Nu are cod propriu. Codul e la cerințele de sub ea.",
+  "No code points to it, and the gate asks for that. The code is in the requirements under it.":
+    "Niciun cod nu trimite la ea, iar verificarea cere asta. Codul e la cerințele de sub ea.",
   "No code points to it.":
     "Niciun cod nu trimite la ea.",
   "{x}, in {y}":
@@ -546,6 +550,8 @@ export const NEXT_DE = {
     "Sie hat noch keine Regel.",
   "It has no case yet.":
     "Sie hat noch keinen Fall.",
+  "Part of its text is not written yet.":
+    "Ein Teil des Textes ist noch nicht geschrieben.",
   "One question about it is still open.":
     "Eine Frage dazu ist noch offen.",
   "{n} questions about it are still open.":
@@ -580,6 +586,8 @@ export const NEXT_DE = {
     "Was der Code macht",
   "No code of its own. The code is in the requirements under it.":
     "Kein eigener Code. Er liegt bei den Anforderungen darunter.",
+  "No code points to it, and the gate asks for that. The code is in the requirements under it.":
+    "Kein Code verweist darauf, und die Prüfung verlangt das. Er liegt bei den Anforderungen darunter.",
   "No code points to it.":
     "Kein Code verweist darauf.",
   "{x}, in {y}":

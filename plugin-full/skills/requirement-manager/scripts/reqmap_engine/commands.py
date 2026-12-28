@@ -281,8 +281,8 @@ COMMANDS = {
     "clarify": {
         "summary": (
             "Ask what a requirement has not answered yet: vague terms with no "
-            "threshold, numbers with no unit, clauses "
-            "with no case, a missing failure path. Read-only; exit 1 only for an unknown id; "
+            "threshold, clauses with no case, a missing failure path. "
+            "Read-only; exit 1 only for an unknown id; "
             "never a gate rule. --decompose is the write half of the same "
             "question: it splits a requirement into code-rung children along "
             "the bold group labels in its Description (--apply writes), or "
