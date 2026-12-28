@@ -46,6 +46,7 @@ class _Results(_Repo):
         return [c["status"] for c in json.loads(r.stdout)["results"]["cases"]]
 
 
+# tested-by: ARCH-TESTRESULT-085 @integration
 class Matching(_Results):  # tested-by: REQ-TESTRESULT-1218 @unit
     PY = ("import unittest\n\n\nclass T(unittest.TestCase):\n"
           "    def test_a(self):  # {0}1\n        pass\n\n"

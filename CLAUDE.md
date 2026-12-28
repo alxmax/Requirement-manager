@@ -36,7 +36,7 @@ The viewer's tests and rebuild are in `app/CLAUDE.md`; any `app/` change needs `
 From the **repo root**, the packaging side:
 
 ```bash
-python scripts/check_versions.py [--fix]          # plugin.json semver == marketplace.json (x2) == pyproject == apm.yml, Action major, MAP_ENGINE_VERSION shape
+python scripts/check_versions.py [--fix]          # plugin.json semver == marketplace.json == pyproject == apm.yml, Action major, MAP_ENGINE_VERSION shape
 python scripts/gen_tokens.py [--check]           # design/tokens.json -> colors_and_type.css + site_template.py
 python scripts/bundle_skill_engine.py [--check]  # plugin-full/scripts/ -> plugin-full/skills/requirement-manager/scripts/ (ADR-0068); run after ANY engine edit
 python scripts/check_engine_bump.py --base main   # reqmap.py or reqmap_engine/ changed => MAP_ENGINE_VERSION changed

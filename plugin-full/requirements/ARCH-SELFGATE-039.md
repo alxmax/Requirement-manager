@@ -21,9 +21,8 @@ Every bullet below is binding.
 - The CI workflow runs the one verdict after the version checks on every push or pull request, then re-points the published Action's major alias on each push to `main`. [[REQ-SELFGATE-916]]
 - The dev git hooks run the same checks in the same order before a commit is created, and refuse a direct push to `main`. [[REQ-SELFGATE-1070]]
 - The published Action runs a consumer's vendored engine through the same `gate` this repo runs on itself. [[REQ-SELFGATE-1071]]
-- The cache-sync script refreshes the engine in the full edition's local plugin cache and in every consumer repo that already vendors one, and never replaces a newer engine with an older one. [[REQ-SELFGATE-1072]]
-- The directory edition in `plugin/` holds only files the plugin directory accepts from an organization that is not Verified. [[REQ-SELFGATE-1130]]
-- The Action's `check@vN` alias is named identically in every file that documents it and equals the full edition's major; `scripts/check_versions.py` refuses a tree where either is untrue.
+- The cache-sync script refreshes the engine in the local plugin cache and in every consumer repo that already vendors one, and never replaces a newer engine with an older one. [[REQ-SELFGATE-1072]]
+- The Action's `check@vN` alias is named identically in every file that documents it and equals the plugin's major; `scripts/check_versions.py` refuses a tree where either is untrue.
 - `scripts/check_versions.py --fix` keeps each rewritten file's own line endings.
 - The repo's own documentation is checked against the code it describes, because a drift detector whose own front page has drifted is an argument against itself. [[REQ-SELFGATE-990]]
 - A live instruction that tells a reader to type a CLI name the engine no longer has is found at merge time, read from the engine's own surface rather than from a list kept beside it. [[REQ-SELFGATE-1011]]
@@ -40,7 +39,7 @@ CASE-2 — a documented alias that disagrees is refused
   When   `scripts/check_versions.py` runs in the `gate-and-tests` job
   Then   it exits 1 and names the file that disagrees, before the alias can be published
 
-CASE-3 — the alias tracks the full edition's major
+CASE-3 — the alias tracks the plugin's major
   Given  every documented `check@vN` agrees, but names a major other than the one in
          `plugin-full/.claude-plugin/plugin.json`
   When   `scripts/check_versions.py` runs in the `gate-and-tests` job
@@ -65,8 +64,6 @@ CASE-4 — a version fix keeps line endings
 - The wiring: `.github/workflows/ci.yml` ([[REQ-SELFGATE-916]]), `.githooks/`
   ([[REQ-SELFGATE-1070]]), `check/action.yml` ([[REQ-SELFGATE-1071]]), `sync_reqmap.sh`
   ([[REQ-SELFGATE-1072]]); `scripts/test_pipeline_wiring.py` reads each one.
-- The directory edition's file rules: `scripts/check_directory_edition.py`
-  ([[REQ-SELFGATE-1130]]), run in `gate-and-tests`.
 - The alias axis is asserted by `scripts/check_versions.py` (`ACTION_REF_FILES`), covered by
   `scripts/test_check_versions.py`.
 
@@ -254,15 +251,15 @@ satisfies: [ARCH-SELFGATE-039]
 # The cache-sync script refreshes an engine, never seeds one
 
 ## Description
-> A change to the engine reaches this machine's installed full edition and the consumer repos it
+> A change to the engine reaches this machine's installed plugin and the consumer repos it
 > works on only when someone copies it there. `sync_reqmap.sh` is that copy. It must
 > carry the whole engine, the CLI and its package, and it must never plant an engine in a
 > repo that did not ask for one.
 
 Every bullet below is binding.
 - `sync_reqmap.sh` copies `plugin-full/scripts/reqmap.py` and the `reqmap_engine/` package, less
-  `__pycache__`, into the full edition's plugin cache, with the viewer template when it exists.
-- That cache directory is `requirement-manager-full/<version>`, the version read from
+  `__pycache__`, into the plugin cache, with the viewer template when it exists.
+- That cache directory is `requirement-manager/<version>`, the version read from
   `plugin-full/.claude-plugin/plugin.json`.
 - For each consumer repo passed as an argument it refreshes an engine already vendored
   there, wherever it is located, and skips a repo that has none rather than seeding one.
@@ -278,10 +275,10 @@ Every bullet below is binding.
   trailing slash as the same repo.
 
 ## Cases
-CASE-1 — the full edition's plugin cache gets the whole engine
+CASE-1 — the plugin cache gets the whole engine
   Given  `sync_reqmap.sh`
   When   its cache step is read
-  Then   the cache directory is `requirement-manager-full` at the version in
+  Then   the cache directory is `requirement-manager` at the version in
          `plugin-full/.claude-plugin/plugin.json`, and `reqmap.py`, the
          `reqmap_engine/` package without `__pycache__` and the viewer template are copied
          into it
@@ -494,7 +491,7 @@ CASE-7 — an extra root is read against this repo's engine
 
 ---
 id: REQ-SELFGATE-1130
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -568,4 +565,4 @@ CASE-7 — a disguised image, an unsafe path or an oversized text file fails
 ## Context
 - The rules restate the directory's refusal `LOCAL_CODE_FILE_TYPE`; `LOCAL_CODE_MCP_SERVER`
   is the `.mcp.json` case. Both apply only to an organization that is not Verified.
-- The full edition lives in `plugin-full/` and is listed as `requirement-manager-full`.
+- Retired with the edition it guarded, in v9.12.0 (ADR-0122).

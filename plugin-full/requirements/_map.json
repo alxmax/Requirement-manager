@@ -812,7 +812,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6390"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6389"
         },
         {
           "role": "implements",
@@ -1033,11 +1033,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6363"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6362"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6390"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6389"
         },
         {
           "role": "implements",
@@ -3871,7 +3871,7 @@
       "id": "ARCH-CHECK-006",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "The gate",
       "intent": "Specs rot when the code moves on and nobody updates the file that describes it. This is the guard that catches that: run before every commit, it fails the build when code and requirements no longer match. The whole tool exists so this check can run.",
@@ -3893,7 +3893,7 @@
       "notes": [
         "This requirement is the gate's severity table, not a bundle of checks. Each individual check the gate runs already has its own requirement ([[ARCH-TESTLINK-018]], [[ARCH-ACVERIFY-019]], [[ARCH-MEMBERDRIFT-027]], [[ARCH-DOCBUNDLE-026]], [[ARCH-ORPHANCODE-034]], [[ARCH-DRIFTIMPACT-035]]). Its cases exercise the gate end to end for one condition per severity; the remaining conditions are cases of the children.",
         "Errors stop CI (exit 1); warnings do not. Intent sync (promote `baseline → confirmed`) is not automatable and surfaces at human review.",
-        "When `CLAUDE_PLUGIN_ROOT` is set and the vendored engine's version differs from the installed full edition's copy (`requirement-manager-full`; the directory edition ships no engine, so with it nothing is compared), `gate` prints an advisory notice (`warn_if_stale`): re-seed when the vendored engine is the older one, update the plugin and do not re-seed from it when the plugin is; the variable is unset in CI, so the notice is silent and exit-neutral there. The CI half of that signal cannot live here — a stale engine does not contain the check that reports it stale — so it ships with the published action instead ([[ARCH-STALEENGINE-043]]).",
+        "When `CLAUDE_PLUGIN_ROOT` is set and the vendored engine's version differs from the installed plugin's copy, `gate` prints an advisory notice (`warn_if_stale`): re-seed when the vendored engine is the older one, update the plugin and do not re-seed from it when the plugin is; the variable is unset in CI, so the notice is silent and exit-neutral there. The CI half of that signal cannot live here — a stale engine does not contain the check that reports it stale — so it ships with the published action instead ([[ARCH-STALEENGINE-043]]).",
         "The dev-CI version-coherence script `scripts/check_versions.py` (repo root, never seeded into consumer repos) enforces plugin manifest alignment as the first step in this repo's own CI pipeline (`check_versions.py → gate → map --check → test_reqmap.py`). It is outside the plugin scan root and has no requirement of its own; its invariant (semver consistency across `plugin.json` + `marketplace.json`) is documented in `CLAUDE.md`."
       ],
       "current_impl": [
@@ -4108,12 +4108,7 @@
       "test_exempt": null,
       "milestone": "v1.02",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -4642,7 +4637,7 @@
       "id": "REQ-CHECK-1036",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A bare gate says only what is broken",
       "intent": "A gate that prints advice on every commit teaches its reader to stop reading it. One consumer carried eighteen warnings a commit for three weeks, sixteen of them the same \"confirmed but no tested-by\", and removed the tool. Measured over four corpora, no rule fired on more than half of the confirmed requirements in two of them. The noise was the mix of advice and breakage on one screen, not any single rule firing too often.",
@@ -4696,12 +4691,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -5455,15 +5445,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6139"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6138"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6843"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6842"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7551"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7550"
         },
         {
           "role": "implements",
@@ -5542,7 +5532,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7670"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7669"
         },
         {
           "role": "implements",
@@ -5617,7 +5607,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6139"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6138"
         },
         {
           "role": "implements",
@@ -6061,7 +6051,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6843"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6842"
         },
         {
           "role": "implements",
@@ -6495,7 +6485,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6424"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6423"
         },
         {
           "role": "implements",
@@ -7104,7 +7094,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6283"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6282"
         },
         {
           "role": "implements",
@@ -7510,15 +7500,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6872"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6871"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7235"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7234"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7366"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7365"
         },
         {
           "role": "implements",
@@ -7577,7 +7567,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6872"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6871"
         },
         {
           "role": "implements",
@@ -7663,7 +7653,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6872"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6871"
         },
         {
           "role": "implements",
@@ -7745,11 +7735,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6872"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6871"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7040"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7039"
         },
         {
           "role": "implements",
@@ -7813,7 +7803,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6872"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6871"
         },
         {
           "role": "implements",
@@ -7866,7 +7856,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7235"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7234"
         },
         {
           "role": "implements",
@@ -7942,7 +7932,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6872"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6871"
         },
         {
           "role": "implements",
@@ -8009,7 +7999,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7236"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7235"
         },
         {
           "role": "implements",
@@ -8189,7 +8179,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7366"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7365"
         },
         {
           "role": "implements",
@@ -11429,7 +11419,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6283"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6282"
         },
         {
           "role": "implements",
@@ -11863,7 +11853,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7492"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7491"
         },
         {
           "role": "implements",
@@ -12072,7 +12062,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6283"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6282"
         },
         {
           "role": "implements",
@@ -13789,7 +13779,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6283"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6282"
         },
         {
           "role": "tested-by",
@@ -13950,7 +13940,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7615"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7614"
         },
         {
           "role": "implements",
@@ -14007,7 +13997,7 @@
       "id": "REQ-MAP-871",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Repo, engine version, todos, and freshness checking",
       "intent": "`repo` and `engine_version` describe the environment the map was built in, not the corpus itself — so both are excluded from the freshness diff, or a plain clone into a different fork, or bumping the vendored engine, would make every committed map falsely look stale. `todos` rides alongside for the same reason a picture needs planned work next to what already exists. `map --check` is the freshness gate that reads all of this: a committed file that no longer matches a fresh render is stale, and the gate surfaces that as a warning so a commit prepared with `gate` alone is never surprised by it later in CI.",
@@ -14062,7 +14052,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7615"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7614"
         },
         {
           "role": "implements",
@@ -14100,12 +14090,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -14771,7 +14756,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7615"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7614"
         },
         {
           "role": "implements",
@@ -16351,7 +16336,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6546"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6545"
         },
         {
           "role": "implements",
@@ -16883,7 +16868,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6546"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6545"
         },
         {
           "role": "implements",
@@ -16952,7 +16937,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6679"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6678"
         },
         {
           "role": "implements",
@@ -17034,7 +17019,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6753"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6752"
         },
         {
           "role": "implements",
@@ -18014,7 +17999,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6283"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6282"
         },
         {
           "role": "tested-by",
@@ -18831,7 +18816,7 @@
       "id": "REQ-PROMOTE-974",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An edited contract loses its confirmation",
       "intent": "A `confirmed` status is a claim that a human read THIS text. Once the text changes, the claim is about something that no longer exists. Before this, `sync` refused to advance the baseline and told the caller to pass `--accept-drift`, which made accepting the edit the easy path and re-reading it the hard one. Now the safe outcome is the default.",
@@ -18892,12 +18877,7 @@
       "test_exempt": null,
       "milestone": "v5.6",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": [
@@ -19447,7 +19427,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:145"
+          "loc": ".github/workflows/ci.yml:137"
         },
         {
           "role": "implements",
@@ -20468,19 +20448,19 @@
       "members": [
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:240"
+          "loc": ".github/workflows/ci.yml:228"
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:243"
+          "loc": ".github/workflows/ci.yml:231"
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:247"
+          "loc": ".github/workflows/ci.yml:235"
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:454"
+          "loc": ".github/workflows/ci.yml:442"
         },
         {
           "role": "tested-by",
@@ -23816,7 +23796,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6174"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6173"
         },
         {
           "role": "implements",
@@ -24173,7 +24153,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:6174"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:6173"
         },
         {
           "role": "implements",
@@ -24425,9 +24405,8 @@
         "The CI workflow runs the one verdict after the version checks on every push or pull request, then re-points the published Action's major alias on each push to `main`. [[REQ-SELFGATE-916]]",
         "The dev git hooks run the same checks in the same order before a commit is created, and refuse a direct push to `main`. [[REQ-SELFGATE-1070]]",
         "The published Action runs a consumer's vendored engine through the same `gate` this repo runs on itself. [[REQ-SELFGATE-1071]]",
-        "The cache-sync script refreshes the engine in the full edition's local plugin cache and in every consumer repo that already vendors one, and never replaces a newer engine with an older one. [[REQ-SELFGATE-1072]]",
-        "The directory edition in `plugin/` holds only files the plugin directory accepts from an organization that is not Verified. [[REQ-SELFGATE-1130]]",
-        "The Action's `check@vN` alias is named identically in every file that documents it and equals the full edition's major; `scripts/check_versions.py` refuses a tree where either is untrue.",
+        "The cache-sync script refreshes the engine in the local plugin cache and in every consumer repo that already vendors one, and never replaces a newer engine with an older one. [[REQ-SELFGATE-1072]]",
+        "The Action's `check@vN` alias is named identically in every file that documents it and equals the plugin's major; `scripts/check_versions.py` refuses a tree where either is untrue.",
         "`scripts/check_versions.py --fix` keeps each rewritten file's own line endings.",
         "The repo's own documentation is checked against the code it describes, because a drift detector whose own front page has drifted is an argument against itself. [[REQ-SELFGATE-990]]",
         "A live instruction that tells a reader to type a CLI name the engine no longer has is found at merge time, read from the engine's own surface rather than from a list kept beside it. [[REQ-SELFGATE-1011]]"
@@ -24438,10 +24417,9 @@
       ],
       "current_impl": [
         "The wiring: `.github/workflows/ci.yml` ([[REQ-SELFGATE-916]]), `.githooks/` ([[REQ-SELFGATE-1070]]), `check/action.yml` ([[REQ-SELFGATE-1071]]), `sync_reqmap.sh` ([[REQ-SELFGATE-1072]]); `scripts/test_pipeline_wiring.py` reads each one.",
-        "The directory edition's file rules: `scripts/check_directory_edition.py` ([[REQ-SELFGATE-1130]]), run in `gate-and-tests`.",
         "The alias axis is asserted by `scripts/check_versions.py` (`ACTION_REF_FILES`), covered by `scripts/test_check_versions.py`."
       ],
-      "accept": "CASE-1 — one verdict at every entry point\n  Given  `ci.yml`'s `gate-and-tests` job, the dev `.githooks/pre-commit` and the published\n         `check/action.yml`\n  When   each one's gate invocation is read\n  Then   all three run `reqmap.py gate`, the one verdict, with no second copy of its logic\n\nCASE-2 — a documented alias that disagrees is refused\n  Given  `check/action.yml`, `README.md` and `CLAUDE.md` do not all name the same `check@vN`\n  When   `scripts/check_versions.py` runs in the `gate-and-tests` job\n  Then   it exits 1 and names the file that disagrees, before the alias can be published\n\nCASE-3 — the alias tracks the full edition's major\n  Given  every documented `check@vN` agrees, but names a major other than the one in\n         `plugin-full/.claude-plugin/plugin.json`\n  When   `scripts/check_versions.py` runs in the `gate-and-tests` job\n  Then   it exits 1 and says the alias must track the plugin's major, so `v4.0.0` cannot\n         ship advertised as `@v3`\n\nCASE-4 — a version fix keeps line endings\n  Given  version files with LF, or CRLF, line endings and a stale version\n  When   `scripts/check_versions.py --fix` rewrites them\n  Then   each holds the new version with the line endings it had",
+      "accept": "CASE-1 — one verdict at every entry point\n  Given  `ci.yml`'s `gate-and-tests` job, the dev `.githooks/pre-commit` and the published\n         `check/action.yml`\n  When   each one's gate invocation is read\n  Then   all three run `reqmap.py gate`, the one verdict, with no second copy of its logic\n\nCASE-2 — a documented alias that disagrees is refused\n  Given  `check/action.yml`, `README.md` and `CLAUDE.md` do not all name the same `check@vN`\n  When   `scripts/check_versions.py` runs in the `gate-and-tests` job\n  Then   it exits 1 and names the file that disagrees, before the alias can be published\n\nCASE-3 — the alias tracks the plugin's major\n  Given  every documented `check@vN` agrees, but names a major other than the one in\n         `plugin-full/.claude-plugin/plugin.json`\n  When   `scripts/check_versions.py` runs in the `gate-and-tests` job\n  Then   it exits 1 and says the alias must track the plugin's major, so `v4.0.0` cannot\n         ship advertised as `@v3`\n\nCASE-4 — a version fix keeps line endings\n  Given  version files with LF, or CRLF, line endings and a stale version\n  When   `scripts/check_versions.py --fix` rewrites them\n  Then   each holds the new version with the line endings it had",
       "input": "",
       "output": "",
       "desc": "",
@@ -24483,10 +24461,6 @@
         },
         {
           "role": "implements",
-          "loc": "scripts/check_directory_edition.py:10"
-        },
-        {
-          "role": "implements",
           "loc": "scripts/check_engine_budget.py:2"
         },
         {
@@ -24514,20 +24488,12 @@
           "loc": "scripts/gen_tokens.py:2"
         },
         {
-          "role": "implements",
-          "loc": "scripts/sync_directory_edition.py:2"
-        },
-        {
           "role": "tested-by",
           "loc": "scripts/test_bundle_skill_engine.py:30"
         },
         {
           "role": "tested-by",
           "loc": "scripts/test_changelog_notes.py:2"
-        },
-        {
-          "role": "tested-by",
-          "loc": "scripts/test_check_directory_edition.py:6"
         },
         {
           "role": "tested-by",
@@ -24547,11 +24513,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_check_versions.py:124"
+          "loc": "scripts/test_check_versions.py:116"
         },
         {
           "role": "tested-by",
-          "loc": "scripts/test_check_versions.py:131"
+          "loc": "scripts/test_check_versions.py:123"
         },
         {
           "role": "tested-by",
@@ -24560,10 +24526,6 @@
         {
           "role": "tested-by",
           "loc": "scripts/test_pipeline_wiring.py:66"
-        },
-        {
-          "role": "tested-by",
-          "loc": "scripts/test_sync_directory_edition.py:25"
         }
       ],
       "test_exempt": null,
@@ -24611,7 +24573,7 @@
         },
         {
           "role": "implements",
-          "loc": ".github/workflows/ci.yml:282"
+          "loc": ".github/workflows/ci.yml:270"
         },
         {
           "role": "tested-by",
@@ -24747,10 +24709,10 @@
       "status": "confirmed",
       "area": "REQ",
       "title": "The cache-sync script refreshes an engine, never seeds one",
-      "intent": "A change to the engine reaches this machine's installed full edition and the consumer repos it works on only when someone copies it there. `sync_reqmap.sh` is that copy. It must carry the whole engine, the CLI and its package, and it must never plant an engine in a repo that did not ask for one.",
+      "intent": "A change to the engine reaches this machine's installed plugin and the consumer repos it works on only when someone copies it there. `sync_reqmap.sh` is that copy. It must carry the whole engine, the CLI and its package, and it must never plant an engine in a repo that did not ask for one.",
       "contract": [
-        "`sync_reqmap.sh` copies `plugin-full/scripts/reqmap.py` and the `reqmap_engine/` package, less `__pycache__`, into the full edition's plugin cache, with the viewer template when it exists.",
-        "That cache directory is `requirement-manager-full/<version>`, the version read from `plugin-full/.claude-plugin/plugin.json`.",
+        "`sync_reqmap.sh` copies `plugin-full/scripts/reqmap.py` and the `reqmap_engine/` package, less `__pycache__`, into the plugin cache, with the viewer template when it exists.",
+        "That cache directory is `requirement-manager/<version>`, the version read from `plugin-full/.claude-plugin/plugin.json`.",
         "For each consumer repo passed as an argument it refreshes an engine already vendored there, wherever it is located, and skips a repo that has none rather than seeding one.",
         "`sync_reqmap.sh` refreshes a consumer's viewer template only where that repo already has one.",
         "A cache or consumer whose engine is newer than this checkout's (`MAP_ENGINE_VERSION`: the date, then the `.N` suffix as a number) is skipped with a warning and left untouched; `--force` copies anyway.",
@@ -24760,7 +24722,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — the full edition's plugin cache gets the whole engine\n  Given  `sync_reqmap.sh`\n  When   its cache step is read\n  Then   the cache directory is `requirement-manager-full` at the version in\n         `plugin-full/.claude-plugin/plugin.json`, and `reqmap.py`, the\n         `reqmap_engine/` package without `__pycache__` and the viewer template are copied\n         into it\n\nCASE-2 — a consumer with no engine is skipped, not seeded\n  Given  a consumer-repo argument where no vendored `reqmap.py` is found\n  When   the consumer loop reaches it\n  Then   the script warns and moves to the next repo before anything is copied\n\nCASE-3 — a viewer template is refreshed only where one exists\n  Given  a consumer repo whose vendored engine has no `_map_viewer.html` beside it\n  When   the script refreshes that repo\n  Then   no viewer template is copied into it\n\nCASE-4 — an engine vendored off the documented path is found and refreshed in place\n  Given  a consumer repo whose `reqmap.py` is not at `scripts/reqmap.py`\n  When   the consumer loop locates it\n  Then   the known layouts are tried first and a bounded search after them, and\n         `reqmap.py` and the `reqmap_engine/` package without `__pycache__` are copied\n         into the directory where it was found\n\nCASE-5 — a newer engine is skipped, not downgraded\n  Given  a plugin cache or a consumer repo whose engine is newer than this checkout's\n  When   the script reaches it without `--force`\n  Then   it warns, names both versions and copies nothing into it\n\nCASE-6 — unreviewed drift is never accepted for a consumer\n  Given  a consumer whose confirmed contract was edited since its lock\n  When   the script refreshes its engine\n  Then   the drift is read before the copy, `sync` is not run there, and the warning\n         names the drifted id; no `sync --accept-drift` appears in the script\n\nCASE-7 — a `python3` that does not run is not used\n  Given  a `python3` on `PATH` that exits non-zero and a consumer repo with an engine\n  When   the script refreshes it\n  Then   the consumer's gate and `sync` run with `python`, and the run finishes",
+      "accept": "CASE-1 — the plugin cache gets the whole engine\n  Given  `sync_reqmap.sh`\n  When   its cache step is read\n  Then   the cache directory is `requirement-manager` at the version in\n         `plugin-full/.claude-plugin/plugin.json`, and `reqmap.py`, the\n         `reqmap_engine/` package without `__pycache__` and the viewer template are copied\n         into it\n\nCASE-2 — a consumer with no engine is skipped, not seeded\n  Given  a consumer-repo argument where no vendored `reqmap.py` is found\n  When   the consumer loop reaches it\n  Then   the script warns and moves to the next repo before anything is copied\n\nCASE-3 — a viewer template is refreshed only where one exists\n  Given  a consumer repo whose vendored engine has no `_map_viewer.html` beside it\n  When   the script refreshes that repo\n  Then   no viewer template is copied into it\n\nCASE-4 — an engine vendored off the documented path is found and refreshed in place\n  Given  a consumer repo whose `reqmap.py` is not at `scripts/reqmap.py`\n  When   the consumer loop locates it\n  Then   the known layouts are tried first and a bounded search after them, and\n         `reqmap.py` and the `reqmap_engine/` package without `__pycache__` are copied\n         into the directory where it was found\n\nCASE-5 — a newer engine is skipped, not downgraded\n  Given  a plugin cache or a consumer repo whose engine is newer than this checkout's\n  When   the script reaches it without `--force`\n  Then   it warns, names both versions and copies nothing into it\n\nCASE-6 — unreviewed drift is never accepted for a consumer\n  Given  a consumer whose confirmed contract was edited since its lock\n  When   the script refreshes its engine\n  Then   the drift is read before the copy, `sync` is not run there, and the warning\n         names the drifted id; no `sync --accept-drift` appears in the script\n\nCASE-7 — a `python3` that does not run is not used\n  Given  a `python3` on `PATH` that exits non-zero and a consumer repo with an engine\n  When   the script refreshes it\n  Then   the consumer's gate and `sync` run with `python`, and the run finishes",
       "input": "",
       "output": "",
       "desc": "",
@@ -24904,7 +24866,7 @@
       "id": "REQ-SELFGATE-1130",
       "layer": "feature",
       "level": "code",
-      "status": "confirmed",
+      "status": "deprecated",
       "area": "REQ",
       "title": "The directory edition holds only files the plugin directory accepts",
       "intent": "The plugin directory accepts scripts, hooks and local MCP servers only from Verified organizations, and its submission reads `plugin/`. One engine file copied there by habit gets every later version refused. CI must say so first, naming the file.",
@@ -24933,58 +24895,12 @@
         "ARCH-SELFGATE-039"
       ],
       "satisfied_by": [],
-      "members": [
-        {
-          "role": "implements",
-          "loc": ".github/workflows/ci.yml:107"
-        },
-        {
-          "role": "implements",
-          "loc": "scripts/check_directory_edition.py:10"
-        },
-        {
-          "role": "implements",
-          "loc": "scripts/check_directory_edition.py:45"
-        },
-        {
-          "role": "implements",
-          "loc": "scripts/check_directory_edition.py:87"
-        },
-        {
-          "role": "implements",
-          "loc": "scripts/check_directory_edition.py:99"
-        },
-        {
-          "role": "tested-by",
-          "loc": "scripts/test_check_directory_edition.py:6"
-        }
-      ],
+      "members": [],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 7,
-      "covered": 7,
-      "clarify": [
-        {
-          "rule": "clause-without-case",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "There are 10 clauses and 7 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
-          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
-        },
-        {
-          "rule": "case-monoculture",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "6 of 7 Given lines open on the same word (\"plugin\"). Do the cases cover the other kinds of input a caller can supply?",
-          "suggest": "Read the Givens in context: a repeated word need not be a repeated kind of input. Add a case from the caller's side only if a kind is missing."
-        }
-      ]
+      "clarify": []
     },
     {
       "id": "ARCH-SHOW-015",
@@ -27073,6 +26989,10 @@
       ],
       "members": [
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_results.py:49"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/results.py:6"
         },
@@ -27084,12 +27004,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "untested",
-          "advice": "Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": []
@@ -27130,7 +27045,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_results.py:198"
+          "loc": "plugin-full/scripts/test_reqmap_results.py:199"
         },
         {
           "role": "implements",
@@ -27188,11 +27103,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_results.py:49"
+          "loc": "plugin-full/scripts/test_reqmap_results.py:50"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_results.py:132"
+          "loc": "plugin-full/scripts/test_reqmap_results.py:133"
         },
         {
           "role": "implements",
@@ -27253,7 +27168,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_results.py:246"
+          "loc": "plugin-full/scripts/test_reqmap_results.py:247"
         },
         {
           "role": "implements",
@@ -27847,7 +27762,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_report.py:7654"
+          "loc": "plugin-full/scripts/test_reqmap_report.py:7653"
         },
         {
           "role": "implements",
@@ -36099,7 +36014,7 @@
     },
     {
       "month": "2026-12",
-      "count": 57,
+      "count": 58,
       "first": "2026-12-03",
       "last": "2026-12-28",
       "versions": [
@@ -36159,11 +36074,20 @@
         "v9.8.2",
         "v9.9.0",
         "v9.10.0",
-        "v9.11.0"
+        "v9.11.0",
+        "v9.12.0"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.12.0",
+          "date": "2026-12-28",
+          "headline": "One plugin, `requirement-manager`. An install that had only the Markdown skills now gets a Python engine and a session-start hook",
+          "body": "**One plugin, `requirement-manager`. An install that had only the Markdown skills now gets a Python engine and a session-start hook.**\n\n- **You had `requirement-manager`, the skills as Markdown:** this update adds the engine and a hook. At the start of a session the hook runs a Python script that reads the repository's requirements and tells the assistant which questions wait. It writes nothing. With auto-update on, it arrives without a question. To stay without it, pin v9.11.0 or uninstall: [how](docs/integrations.md#one-plugin-since-v9120).\n- **You had `requirement-manager-full`:** run `/plugin marketplace update requirement-manager` and start a new session. The plugin continues as `requirement-manager`, and its command is `/requirement-manager:requirement-manager`. If it is missing, run `claude plugin install requirement-manager@requirement-manager`.\n- **You had it for one project:** it is missing after the rename. Run the same install there with `--scope project`.\n- **You had both:** run `claude plugin update requirement-manager@requirement-manager` too. Until then you keep the old version without the engine.\n- The Markdown-only edition gets no more versions (ADR-0122). A vendored engine and the GitHub Action are not affected.\n- `plugin-full/README.md` named a wrong `apm install` path, one without the engine.",
+          "first_commit": "2026-12-28",
+          "last_commit": "2026-12-28"
+        },
         {
           "version": "v9.11.0",
           "date": "2026-12-28",
@@ -36902,8 +36826,8 @@
     }
   ],
   "design": {
-    "files": 186,
-    "clean_files": 164,
+    "files": 184,
+    "clean_files": 162,
     "score": 88,
     "candidates": {
       "encapsulation": 8,
@@ -37148,60 +37072,25 @@
     }
   },
   "health": {
-    "score": 98,
+    "score": 100,
     "total": 451,
-    "scored": 412,
-    "healthy": 405,
+    "scored": 411,
+    "healthy": 409,
     "exempt": 4,
-    "deprecated": 39,
-    "confirmed": 406,
-    "implemented": 403,
+    "deprecated": 40,
+    "confirmed": 409,
+    "implemented": 402,
     "tested": 402,
-    "drafts": 6,
+    "drafts": 2,
     "orphans": 0,
-    "untested": 1,
+    "untested": 0,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
     "reviewed_score": 100,
-    "reviewed_total": 406,
+    "reviewed_total": 409,
     "unhealthy": [
-      {
-        "id": "ARCH-CHECK-006",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-TESTRESULT-085",
-        "status": "confirmed",
-        "why": [
-          "not tested"
-        ]
-      },
-      {
-        "id": "REQ-CHECK-1036",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-MAP-871",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-PROMOTE-974",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
       {
         "id": "REQ-REVIEWUI-1206",
         "status": "draft",
@@ -37280,17 +37169,12 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 256,
-      "tagged_files": 247,
-      "production_files": 203,
-      "drift_files": 151
+      "code_files": 252,
+      "tagged_files": 243,
+      "production_files": 201,
+      "drift_files": 149
     },
-    "suggestions": {
-      "ARCH-TESTRESULT-085": {
-        "tier": "C",
-        "tests": []
-      }
-    },
+    "suggestions": {},
     "hygiene": {
       "duplicates": [],
       "title_only_confirmed": [],

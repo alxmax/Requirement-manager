@@ -25,12 +25,11 @@ The copy stays the offline install. See [docs/stability.md](docs/stability.md).
 The two skills also install into Copilot, Cursor, Codex, Gemini and others with
 [APM](docs/integrations.md#apm-agent-package-manager).
 
-The marketplace lists two editions of the plugin:
-
-- `requirement-manager` is the directory edition, for Claude Code only: the two skills as
-  Markdown and nothing that runs.
-- `requirement-manager-full` adds the engine, its MCP server and the pre-commit hook. The
-  engine runs under Claude, Copilot, Cursor, Codex, Gemini or in CI.
+In Claude Code it is one plugin, `requirement-manager`: the two skills, the engine with its MCP
+server, a git pre-commit hook you turn on per repository, and a session-start hook that names the
+requirement questions waiting for you. Until v9.11.0 it was two plugins; see
+[what an update changes](docs/integrations.md#one-plugin-since-v9120).
+The engine runs under Claude, Copilot, Cursor, Codex, Gemini or in CI.
 
 **[Interactive introduction](https://alxmax.github.io/Requirement-manager/)** · [Video walkthroughs](https://alxmax.github.io/Requirement-manager/#videos)
 

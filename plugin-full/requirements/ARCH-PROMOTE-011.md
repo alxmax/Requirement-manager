@@ -144,7 +144,7 @@ CASE-6 — a frontmatter that never closes
 
 ---
 id: REQ-PROMOTE-974
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
