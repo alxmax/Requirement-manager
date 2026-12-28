@@ -13,6 +13,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.8.1` — 2026-12-28
+
+**`init` keeps an architecture draft you renamed, and `init --plan` names the ids `init` writes.**
+
+- The text of an architecture draft asks for a better name. After that rename, the next `init` wrote the old id again and put the new file's draft under it, so the group was split in two. It now finds the parent through the drafts of the directory, also when the parent was moved to another file or merged with a second one (REQ-EXTRACT-981).
+- When a directory's drafts are under several parents, `init` and `init --plan` print a note with their ids instead of choosing without a word. `init` also names an existing parent whose text it left as it is.
+- `init --plan` gives `a.js` and `a.py` the two ids `init` writes, `DRAFT-A` and `DRAFT-A-2`; it gave both the first. A file that already has its draft is no longer planned again (REQ-PLANDRAFTID-1010).
+- Engine `2026-12-28.4`.
+
 ## plugin `v9.8.0` — 2026-12-28
 
 **A later `init` lists a new file's draft in the parent it already wrote.**

@@ -412,9 +412,9 @@ CASE-3 — the marker is untouched
   dependency runs `draft.py -> candidates.py` and never the reverse, the same reason
   `SYS_PLACEHOLDER_ID` and `_assign_arch_ids` already live there. The function's behaviour
   is unchanged and the flat `reqmap._draft_id` name still resolves.
-- `draft_id` is the id before the residual collision suffix the write path appends when two
-  different paths slug identically (`DRAFT-X`, `DRAFT-X-2`). That case needs a case or
-  extension-only clash and does not arise in a normal tree; the plan states the base id.
+- Two files whose paths differ only in extension or case (`a.js`, `a.py`) get `DRAFT-X` and
+  `DRAFT-X-2`. The plan and the writer read one list, `_pending_drafts`, so the plan states
+  the suffix too. Until v9.8.1 it stated the base id for both.
 - Rejected: making `cmd_candidates` emit `DRAFT-*` as its `suggested_id`. It would make an
   authoring suggestion look like the unreviewed-draft marker, and `_minted_groups` can
   group several files under one id while `_draft_id` is per file — they are different

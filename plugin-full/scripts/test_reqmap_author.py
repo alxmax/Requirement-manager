@@ -2813,13 +2813,20 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
             _write(os.path.join(d, *rel.split("/")), "x = 1\n")
         reqs = R.load_requirements(rq)
         ws = R.Workspace(reqs, R.scan_members(d, rq), rq, d)
-        with redirect_stdout(io.StringIO()) as out:
+        with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as noted:
             R.cmd_candidates(ws)
-        self.plan = json.loads(out.getvalue())
-        with redirect_stdout(io.StringIO()) as out:
+        self.plan, self.plan_noted = json.loads(out.getvalue()), noted.getvalue()
+        with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as noted:
             R.cmd_extract(ws)
-        self.said = out.getvalue()
-        return rq, R.load_requirements(rq)
+        self.said, self.noted = out.getvalue(), noted.getvalue()
+        now = R.load_requirements(rq)
+        # whatever the corpus looks like, the plan names what `init` then writes
+        self.assertEqual(
+            {c["draft_id"]: [c["arch_id"]] for c in self.plan["candidates"] if c["draft_id"]},
+            {rid: r["meta"]["satisfies"] for rid, r in now.items()
+             if rid.startswith("DRAFT-") and rid not in reqs
+             and "(prose capability)" not in r["body"]})     # the plan lists no prose
+        return rq, now
 
     def test_a_new_file_joins_the_parent_of_its_own_directory(self):  # verifies: REQ-EXTRACT-981#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -2877,6 +2884,120 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
             self._init(d, ["src/b.py"])                 # written again, without its tag
             self.assertTrue(os.path.exists(os.path.join(rq, "DRAFT-SRC-B.md")))
             self.assertEqual(before, self._arch(rq))
+
+    @staticmethod
+    def _edit(rq, name, *pairs, to=None):
+        path = os.path.join(rq, name + ".md")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        for old, new in pairs:
+            text = text.replace(old, new)
+        os.remove(path)
+        _write(os.path.join(rq, (to or name) + ".md"), text)
+
+    def _renamed(self, d, new="ARCH-TAKE-PAYMENT-001", src="src/a.py"):
+        """`init` on one file, then its parent renamed as the parent's own text asks."""
+        rq, reqs = self._init(d, [src])
+        old, = [rid for rid in reqs if rid.startswith("ARCH-")]
+        self._edit(rq, old, (old, new), to=new)
+        for rid in reqs:
+            if rid.startswith("DRAFT-"):
+                self._edit(rq, rid, (old, new))
+        return rq, new
+
+    def _parents(self, reqs):
+        return sorted(rid for rid in reqs if rid.startswith("ARCH-"))
+
+    def test_a_renamed_parent_keeps_its_directory(self):  # verifies: REQ-EXTRACT-981#CASE-6
+        for src in ("src/a.py", "src/a.php"):               # `init` cannot tag this .php
+            with self.subTest(src=src), tempfile.TemporaryDirectory() as d:
+                _rq, new = self._renamed(d, src=src)
+                _rq, reqs = self._init(d, ["src/b.py"])
+                self.assertEqual([new], self._parents(reqs))
+                self.assertEqual([new], reqs["DRAFT-SRC-B"]["meta"]["satisfies"])
+                self.assertIn("- [[DRAFT-SRC-B]]", reqs[new]["body"])
+                self.assertIn(new + ": 1 new draft(s) listed", self.said)
+                self.assertEqual([new], self.plan["pyramid"]["architecture"])
+
+    def test_a_renamed_parent_in_a_shared_file_is_not_written_twice(self):  # verifies: REQ-EXTRACT-981#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            rq, new = self._renamed(d)
+            os.replace(os.path.join(rq, new + ".md"), os.path.join(rq, "payments.md"))
+            _rq, reqs = self._init(d, ["src/b.py"])
+            self.assertFalse(os.path.exists(os.path.join(rq, new + ".md")))
+        self.assertEqual([new], self._parents(reqs))
+        self.assertEqual("payments.md", os.path.basename(reqs[new]["path"]))
+        self.assertIn("- [[DRAFT-SRC-B]]", reqs[new]["body"])
+
+    def test_parent_and_child_both_renamed(self):  # verifies: REQ-EXTRACT-981#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            rq, new = self._renamed(d)
+            self._edit(rq, "DRAFT-SRC-A", ("DRAFT-SRC-A", "PAY-A-001"), to="PAY-A-001")
+            _write(os.path.join(d, "src", "a.py"), tag("PAY-A-001") + "\nx = 1\n")
+            _rq, reqs = self._init(d, ["src/b.py"])
+        self.assertEqual([new], self._parents(reqs))
+        self.assertEqual([new], reqs["DRAFT-SRC-B"]["meta"]["satisfies"])
+
+    def test_two_directories_merged_under_one_parent(self):  # verifies: REQ-EXTRACT-981#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            rq, _reqs = self._init(d, ["src/a.py", "web/w.py"])
+            os.remove(os.path.join(rq, "ARCH-WEB-001.md"))
+            self._edit(rq, "DRAFT-WEB-W", ("ARCH-WEB-001", "ARCH-SRC-001"))
+            _rq, reqs = self._init(d, ["src/b.py", "web/x.py"])
+        self.assertEqual(["ARCH-SRC-001"], self._parents(reqs))
+        self.assertIn("- [[DRAFT-SRC-B]]", reqs["ARCH-SRC-001"]["body"])
+        self.assertIn("- [[DRAFT-WEB-X]]", reqs["ARCH-SRC-001"]["body"])
+
+    def test_a_confirmed_parent_gets_the_draft_and_keeps_its_text(self):  # verifies: REQ-EXTRACT-981#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            rq, new = self._renamed(d)
+            self._edit(rq, new, ("status: draft", "status: confirmed"))
+            before = self._arch(rq, new)
+            _rq, reqs = self._init(d, ["src/b.py"])
+            self.assertEqual(before, self._arch(rq, new))
+        self.assertEqual([new], reqs["DRAFT-SRC-B"]["meta"]["satisfies"])
+        self.assertIn(new + ": 1 new draft(s) under it, its text left as it is", self.said)
+
+    def test_two_parents_for_one_directory_are_named(self):  # verifies: REQ-EXTRACT-981#CASE-7
+        with tempfile.TemporaryDirectory() as d:
+            rq, _reqs = self._init(d, ["src/a.py", "src/b.py"])
+            for kid, new in (("DRAFT-SRC-A", "ARCH-PAY-001"), ("DRAFT-SRC-B", "ARCH-REFUND-001")):
+                _write(os.path.join(rq, new + ".md"),
+                       self._arch(rq).replace("ARCH-SRC-001", new))
+                self._edit(rq, kid, ("ARCH-SRC-001", new))
+            os.remove(os.path.join(rq, "ARCH-SRC-001.md"))
+            _rq, reqs = self._init(d, ["src/c.py"])
+        self.assertEqual(["ARCH-SRC-001"], reqs["DRAFT-SRC-C"]["meta"]["satisfies"])
+        for said in (self.noted, self.plan_noted):
+            self.assertIn("`src` are under 2 architecture requirements "
+                          "(ARCH-PAY-001, ARCH-REFUND-001)", said)
+            self.assertIn("ARCH-SRC-001", said)
+
+    def test_only_a_live_architecture_parent_is_reused(self):  # verifies: REQ-EXTRACT-981#CASE-6
+        hole = R.SYS_PLACEHOLDER_ID
+        for change in ("deleted", "need", "deprecated", "by hand"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as d:
+                rq, new = self._renamed(d)
+                if change == "deprecated":
+                    self._edit(rq, new, ("status: draft", "status: deprecated"))
+                elif change == "by hand":           # a rung a person set says nothing of `src`
+                    self._edit(rq, "DRAFT-SRC-A", ("level_source: auto\n", ""))
+                else:
+                    os.remove(os.path.join(rq, new + ".md"))
+                    if change == "need":
+                        self._edit(rq, "DRAFT-SRC-A", (new, hole))
+                _rq, reqs = self._init(d, ["src/b.py"])
+                self.assertEqual(["ARCH-SRC-001"], reqs["DRAFT-SRC-B"]["meta"]["satisfies"])
+                self.assertEqual("", self.noted)
+
+    def test_the_plan_gives_files_of_one_name_the_ids_init_writes(self):  # verifies: REQ-PLANDRAFTID-1010#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            self._init(d, ["src/a.js", "src/a.py", "src/a.ts"])     # `_init` compares the two
+            self.assertEqual(["DRAFT-SRC-A", "DRAFT-SRC-A-2", "DRAFT-SRC-A-3"],
+                             [c["draft_id"] for c in self.plan["candidates"]])
+            self._init(d, ["src/a.go"])
+            self.assertEqual(["DRAFT-SRC-A-4"], [
+                c["draft_id"] for c in self.plan["candidates"] if c["draft_id"]])
 
     def test_a_new_file_whose_id_is_taken_gets_a_draft_of_its_own(self):  # verifies: REQ-EXTRACT-850#CASE-1
         with tempfile.TemporaryDirectory() as d:
@@ -4660,8 +4781,7 @@ class PlanMatchesWritePath(unittest.TestCase):  # tested-by: REQ-PLANTAGGED-1005
     def test_the_draft_marker_is_untouched(self):  # verifies: REQ-PLANDRAFTID-1010#CASE-3
         # the whole point of disclosure over unification: `DRAFT-` stays the marker that a
         # requirement is an unreviewed auto-draft, which several call sites key on.
-        self.assertTrue(R.draft._draft_id("core/engine.py").startswith("DRAFT-"))
-        self.assertEqual(R.draft._draft_id("a/b.py"), R._draft_id("a/b.py"))
+        self.assertTrue(R._draft_id("core/engine.py").startswith("DRAFT-"))
 
     def test_an_already_linked_candidate_gets_no_rung(self):  # verifies: REQ-PLANLEVEL-1006#CASE-3
         d, reqs = self._repo()

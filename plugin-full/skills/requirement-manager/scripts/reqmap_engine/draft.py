@@ -1,18 +1,11 @@
 """Drafting requirements from untagged code (`init`'s draft step, `plan`)."""
 import os, re
 
-from . import config as cfg
-from .candidates import (
-    SYS_PLACEHOLDER_ID, _assign_arch_ids, _draft_id, _file_facts, _held_dirs
-)
-from .orphans import _requirement_source
+from .candidates import SYS_PLACEHOLDER_ID, _assign_arch_ids, _file_facts, _pending_drafts
 from .parse import parse_frontmatter
-from .scan import _walk_files, read_source_text
+from .scan import read_source_text
 from .sections import _fence_transition
-from .tags import (
-    PROSE_EXTS, TAG_RE, _is_code_file, _is_test_path, classify_prose,
-    description_links, tag_comment_for, tag_insert_index, tagged_files
-)
+from .tags import PROSE_EXTS, TAG_RE, description_links, tag_comment_for, tag_insert_index
 
 
 # What an empty section says instead of a scaffold line: a comment, so nothing
@@ -131,10 +124,10 @@ def _write_arch_drafts(reqs, reqs_dir, by_dir, id_of):
     for rel_dir in sorted(by_dir):
         aid, kids = id_of[rel_dir], sorted(by_dir[rel_dir])
         dest = os.path.join(reqs_dir, aid + ".md")
-        if os.path.exists(dest):
+        if aid in reqs or os.path.exists(dest):     # in any file, not only its own
             n = _list_new_children(reqs[aid], kids) if aid in reqs else 0
-            if n:
-                print(f"{aid}: {n} new draft(s) listed in its Description.")
+            print(f"{aid}: {n} new draft(s) listed in its Description." if n else
+                  f"{aid}: {len(kids)} new draft(s) under it, its text left as it is.")
             continue
         with open(dest, "w", encoding="utf-8") as f:
             f.write("---\nid: {aid}\nstatus: draft\nlevel: architecture\n"
@@ -292,14 +285,6 @@ def _tag_the_source(fp, rel, cap):
     return True
 
 
-def _draft_of_another(r, rel):  # implements: REQ-EXTRACT-850
-    """True while requirement `r` still says it was drafted from another file: a
-    source `init` could not tag holds its id by that line alone."""
-    said = re.search(r"(?m)^> DRAFT extracted from (.+?)(?:\. Describes| \(prose)",
-                     r["body"]) if r else None
-    return bool(said) and said.group(1) != rel
-
-
 def cmd_extract(ws):
     # implements: ARCH-EXTRACT-008  # implements: ARCH-PROSE-024
     # implements: REQ-EXTRACT-849  # implements: REQ-EXTRACT-850
@@ -307,48 +292,20 @@ def cmd_extract(ws):
     """Propose DRAFT requirements for code files that have no member tag yet.
     A test file gets neither a draft nor a tag: what it verifies is the
     author's to say (ADR-0107)."""
-    members, reqs_dir, code_root = ws.members, ws.reqs_dir, ws.code_root
-    # the same definition `plan` reports (REQ-PLANTAGGED-1005)
-    tagged = tagged_files(members)
-    proposed, tagged_n, tests = 0, 0, 0
-    # an id another file's tag carries is taken, by an earlier run or by hand
-    used = {cap for cap, ms in members.items() if any(m[0] != "tested-by" for m in ms)}
-    # pending writes: (fp, rel, is_prose, dest, cap, rel_dir)
-    jobs = []
+    reqs_dir, proposed, tagged_n = ws.reqs_dir, 0, 0
     os.makedirs(reqs_dir, exist_ok=True)
-    for fp, rel in _walk_files(
-            code_root, reqs_dir,
-            lambda fn, _r: _is_code_file(fn) or fn.endswith(PROSE_EXTS)):
-        fn = os.path.basename(fp)
-        is_prose = fn.endswith(PROSE_EXTS)
-        if rel in tagged or (
-                cfg.REQUIREMENT_SOURCES and _requirement_source(fp)):
-            continue                     # a requirement is not untagged code
-        if is_prose and classify_prose(rel) != "capability":
-            continue                     # bucket 1/2 -> never auto-drafted
-        if _is_test_path(rel, fp):
-            tests += 1
-            continue
-        cap = base = _draft_id(rel)
-        k = 2
-        while cap in used or _draft_of_another(ws.reqs.get(cap), rel):  # `a.py`, `a.js`
-            cap = "{}-{}".format(base, k); k += 1
-        used.add(cap)
-        dest = os.path.join(reqs_dir, cap + ".md")
-        if os.path.exists(dest) or cap in ws.reqs:
-            continue
-        jobs.append((fp, rel, is_prose, dest, cap, os.path.dirname(rel)))
-    id_of = _assign_arch_ids({rel_dir for *_rest, rel_dir in jobs},
-                             _held_dirs(ws.reqs, members))
+    jobs, tests = _pending_drafts(ws)
+    id_of = _assign_arch_ids((os.path.dirname(rel) for _fp, rel, _cap in jobs), ws)
     # rel dir -> [code-level draft ids], for the ARCH rung
     by_dir = {}
-    for fp, rel, is_prose, dest, cap, rel_dir in jobs:
-        dirpath, fn = os.path.dirname(fp), os.path.basename(fp)
-        src, _problem = read_source_text(os.path.join(dirpath, fn))
+    for fp, rel, cap in jobs:
+        rel_dir, fn = os.path.dirname(rel), os.path.basename(fp)
+        dest = os.path.join(reqs_dir, cap + ".md")
+        src, _problem = read_source_text(fp)
         # undecodable: draft the stub from its path, not from rubbish
         src = src or ""
         arch_id = id_of[rel_dir]
-        if is_prose:
+        if fn.endswith(PROSE_EXTS):
             review = _write_prose_draft(dest, cap, rel, fn, src, arch_id)
         else:
             review = _write_code_draft(dest, cap, rel, fp, src, arch_id)

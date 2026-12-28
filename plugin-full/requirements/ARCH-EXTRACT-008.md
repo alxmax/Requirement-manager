@@ -292,6 +292,9 @@ satisfies: [ARCH-EXTRACT-008]
 Every bullet below is binding.
 - A draft extracted from a source file carries `level: code`. A draft describes that file's behaviour, so the rung is asserted rather than inferred.
 - Each source directory that produced at least one code draft gets one architecture draft, whose id is built from the last two path segments and whose body states that a directory is not a capability.
+- When the earlier drafts of a directory (`level_source: auto`) all satisfy one architecture requirement, a new draft of that directory satisfies it too, whatever its id and whichever file holds it. No other architecture draft is written for the directory.
+- When they satisfy several, `init` uses the id built from the directory and prints a note that names the parents it found and the id it used.
+- `init` prints the id of each existing parent that gets new drafts.
 - Every code draft declares `satisfies:` its directory's architecture draft, and every architecture draft declares `satisfies:` the system placeholder.
 - One `level: system`, `layer: need` placeholder is written when the run writes an architecture draft and no requirement holds the placeholder's id, titled so a reader sees it is a hole the engine refused to fill.
 - Everything extraction writes about the level axis carries `level_source: auto`, the parallel of `owner: auto`, so a rung the engine invented stays distinguishable from one a human decided.
@@ -323,6 +326,16 @@ CASE-5 — a flat repo is told its one directory is past the band
   Given  31 source files in the repository root, and separately one file in `src/`
   When   `init` extracts drafts from each
   Then   the first names `ARCH-ROOT-001` with 31 children over the architecture ceiling of 30; the second prints no note
+
+CASE-6 — a renamed parent keeps its directory
+  Given  `init` drafted `src/a.py`, and the author renamed `ARCH-SRC-001` to `ARCH-TAKE-PAYMENT-001`, in its file and in the draft's `satisfies:`
+  When   `src/b.py` is added and `init` runs again
+  Then   the new draft satisfies `ARCH-TAKE-PAYMENT-001`, no `ARCH-SRC-001` is written, and `init --plan` had named the same parent
+
+CASE-7 — a directory with two parents
+  Given  the two drafts of `src/` satisfy `ARCH-PAY-001` and `ARCH-REFUND-001`
+  When   `src/c.py` is added and `init` runs again
+  Then   its draft satisfies `ARCH-SRC-001`, and a note names the two parents and that id
 
 ## Context
 **Notes**
