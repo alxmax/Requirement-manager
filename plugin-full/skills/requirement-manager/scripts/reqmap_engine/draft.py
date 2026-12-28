@@ -285,6 +285,14 @@ def _tag_the_source(fp, rel, cap):
     return True
 
 
+def _draft_of_another(r, rel):  # implements: REQ-EXTRACT-850
+    """True while requirement `r` still says it was drafted from another file: a
+    source `init` could not tag holds its id by that line alone."""
+    said = re.search(r"(?m)^> DRAFT extracted from (.+?)(?:\. Describes| \(prose)",
+                     r["body"]) if r else None
+    return bool(said) and said.group(1) != rel
+
+
 def cmd_extract(ws):
     # implements: ARCH-EXTRACT-008  # implements: ARCH-PROSE-024
     # implements: REQ-EXTRACT-849  # implements: REQ-EXTRACT-850
@@ -316,7 +324,7 @@ def cmd_extract(ws):
             continue
         cap = base = _draft_id(rel)
         k = 2
-        while cap in used:                 # `a.py` beside `a.js`
+        while cap in used or _draft_of_another(ws.reqs.get(cap), rel):  # `a.py`, `a.js`
             cap = "{}-{}".format(base, k); k += 1
         used.add(cap)
         dest = os.path.join(reqs_dir, cap + ".md")
