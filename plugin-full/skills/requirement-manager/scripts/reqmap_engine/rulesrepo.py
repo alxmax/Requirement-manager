@@ -208,6 +208,10 @@ def _map_stale_rule(ctx):  # implements: ARCH-MAP-007
     # skipped under update_lock: `sync` regenerates the map moments later.
     if ctx.update_lock:
         return
+    # Tags but no requirement: the wrong folder, not a stale map.
+    # implements: REQ-CMDREGISTRY-1169
+    if not ctx.reqs and ctx.full_members:
+        return
     try:
         absent_map = _absent_tracked_artifacts(ctx.reqs_dir, ctx.code_root)
         stale_map = _stale_artifacts(

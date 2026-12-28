@@ -1,5 +1,5 @@
 ---
-engine: 2026-12-28.9
+engine: 2026-12-28.10
 nodes: 451
 edges: 144
 design pass-rate: 88% (162/184 source files without a design candidate)
@@ -650,8 +650,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_registry_py_15_50["plugin-full/scripts/reqmap_engine/registry.py:15-50"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_registry_py_15_50
   ARCH_CONFIG_060["Per-repo configuration file<br><small>ARCH-CONFIG-060</small>"]
-  f_plugin_full_scripts_reqmap_py_406["plugin-full/scripts/reqmap.py:406"]
-  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_406
+  f_plugin_full_scripts_reqmap_py_422["plugin-full/scripts/reqmap.py:422"]
+  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_422
   f_plugin_full_scripts_test_reqmap_report_py_3693_6842["plugin-full/scripts/test_reqmap_report.py:3693-6842"]
   ARCH_CONFIG_060 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3693_6842
   f_plugin_full_scripts_reqmap_engine_config_py_303_411["plugin-full/scripts/reqmap_engine/config.py:303-411"]
@@ -920,8 +920,8 @@ graph LR
   ARCH_OPENPAGE_083["One command opens the review, and a yes is written by the engine<br><small>ARCH-OPENPAGE-083</small>"]
   f_plugin_full_hooks_session_start_py_5["plugin-full/hooks/session_start.py:5"]
   ARCH_OPENPAGE_083 -->|implements| f_plugin_full_hooks_session_start_py_5
-  f_plugin_full_scripts_reqmap_py_333["plugin-full/scripts/reqmap.py:333"]
-  ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_py_333
+  f_plugin_full_scripts_reqmap_py_349["plugin-full/scripts/reqmap.py:349"]
+  ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_py_349
   f_plugin_full_scripts_test_reqmap_openpage_py_1["plugin-full/scripts/test_reqmap_openpage.py:1"]
   ARCH_OPENPAGE_083 -->|tested-by| f_plugin_full_scripts_test_reqmap_openpage_py_1
   f_plugin_full_scripts_reqmap_engine_openpage_py_239["plugin-full/scripts/reqmap_engine/openpage.py:239"]
@@ -945,8 +945,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_parse_py_9_138["plugin-full/scripts/reqmap_engine/parse.py:9-138"]
   ARCH_PARSE_001 -->|implements| f_plugin_full_scripts_reqmap_engine_parse_py_9_138
   ARCH_PIPE_046["A closed output pipe ends a command quietly<br><small>ARCH-PIPE-046</small>"]
-  f_plugin_full_scripts_reqmap_py_450_471["plugin-full/scripts/reqmap.py:450-471"]
-  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_450_471
+  f_plugin_full_scripts_reqmap_py_466_487["plugin-full/scripts/reqmap.py:466-487"]
+  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_466_487
   f_plugin_full_scripts_test_reqmap_gate_py_2857["plugin-full/scripts/test_reqmap_gate.py:2857"]
   ARCH_PIPE_046 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2857
   ARCH_PLANDRIFT_069["Plan items whose code has moved on without them<br><small>ARCH-PLANDRIFT-069</small>"]
@@ -1406,17 +1406,5 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  subgraph sg_REQ["REQ"]
-    REQ_REVIEWUI_1206["An empty draft cannot be confirmed<br><small>REQ-REVIEWUI-1206</small><br>unreviewed"]
-    REQ_REVIEWUI_1207["An open question is shown before the yes<br><small>REQ-REVIEWUI-1207</small><br>unreviewed"]
-  end
-  style REQ_REVIEWUI_1206 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_REVIEWUI_1207 fill:#fff3cd,stroke:#a66,color:#630
+  ok["No risk signals detected"]
 ```
-
-### Risk Table
-
-| ID | status | members | dependents | risks | recommendation |
-| --- | --- | --- | --- | --- | --- |
-| REQ-REVIEWUI-1206 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-REVIEWUI-1207 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

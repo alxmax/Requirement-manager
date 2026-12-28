@@ -1,13 +1,13 @@
 {
   "_schema": 2,
-  "engine_version": "2026-12-28.9",
+  "engine_version": "2026-12-28.10",
   "members": {
     "ARCH-ACVERIFY-019": {
       "plugin-full/scripts/reqmap_engine/rules.py#_case_coverage_rule": "f988d93b3a15cb74600528272a0668ad332c49b71daad1096fb714bb4ed0f8ff"
     },
     "ARCH-CHECK-006": {
       "plugin-full/hooks/pre-commit": "a1c0bb742f11d3a377f3e4f261509f60f4517cd2617b23fa02364cb61cab4020",
-      "plugin-full/scripts/reqmap_engine/__init__.py": "186de0952683d8664e80c2852fb77eb5f557d2fae4ecd6b207d6e7a90ba84813",
+      "plugin-full/scripts/reqmap_engine/__init__.py": "fcf3c4babf0dfb04d168edf930d6306e93294a76865c16b6fcf35c3eaca26ea9",
       "plugin-full/scripts/reqmap_engine/gate.py#GateMode": "869959219fa60aaf121e26917cbd7ca59dd300d1c3b487337ea333755da00aae",
       "plugin-full/scripts/reqmap_engine/locks.py#_ver_key": "1745e23093550073e8bdbd40a822ad8b9214051794bb0a5ad8b4204644fba3a3",
       "plugin-full/scripts/reqmap_engine/locks.py#warn_if_stale": "fb64eb42f3ebc46457a9eccdcf398e996ef5c288f7188b06a994632304bb9d3f",
@@ -676,8 +676,7 @@
       "plugin-full/scripts/reqmap_engine/git.py#_repo_name": "8833992d57192b5d648e5e90871a3aa53c88426cf3ff6cb377c03f1ffacff92e",
       "plugin-full/scripts/reqmap_engine/mapcmd.py#_absent_tracked_artifacts": "81f176f629c1aa1da0f33d15164e8ff3c748b6196e83367a3f4930dfbfafa605",
       "plugin-full/scripts/reqmap_engine/mapcmd.py#_compared_maps": "1aa5a66e9d4b7af7a45c668f5f6b0e7a952338c6d285745aeb4f795d21b216c1",
-      "plugin-full/scripts/reqmap_engine/mapcmd.py#_map_check": "02757fd980ac9667375726fd95581eb693109c4953ee98a2b19f551426abb3ef",
-      "plugin-full/scripts/reqmap_engine/rulesrepo.py#_map_stale_rule": "898426ea46bff1c0ace8961e920795687a65d9328db08b08a8f6cc11f613fc44"
+      "plugin-full/scripts/reqmap_engine/mapcmd.py#_map_check": "02757fd980ac9667375726fd95581eb693109c4953ee98a2b19f551426abb3ef"
     },
     "REQ-MAP-872": {
       "plugin-full/scripts/reqmap_engine/text.py#_is_label_line": "bfa50448e0344a5be3f7b5f66b11db5f5267cd60b448875a3cbbcdf17c8af7fe"
@@ -891,7 +890,7 @@
       "plugin-full/scripts/reqmap_engine/draft.py#_prose_facts": "2b4310c4cde7db7b648417ed2b0d8acf6afefcb6853358af5ced34e751c1fd23"
     },
     "REQ-PYFLOOR-902": {
-      "plugin-full/scripts/reqmap.py": "0a2cf8e6d9996af28db40e05cac0aafa39fd9a8c5e9128ba18d5a53f8c1c6613",
+      "plugin-full/scripts/reqmap.py": "167923b8486ae2c46511eb57188d4b16bf1564b9afe0438cecee3b3e9310248b",
       "plugin-full/scripts/reqmap.py#_python_floor_error": "5f2ac649f4ed0c06fcecf700cc317a4cc77a37694408433c5c35f0961c1f11fc"
     },
     "REQ-REDUNDANCY-058": {
@@ -1084,7 +1083,7 @@
       "plugin-full/scripts/reqmap_engine/site.py#site_stale": "ca3b485db119a28f275f35e321f192a69234ca4ffde0b473ca288dae7cc60797"
     },
     "REQ-SURFACE-1095": {
-      "pyproject.toml": "4fad6bfa6f09aefa44efc2bf74bbb523788abee7993428c6b75b894511b9f906",
+      "pyproject.toml": "2fe1a5216039616ed2956072949f6e012fa9baed42dc1c4ce161085b4b06541d",
       "setup.py": "24df080e226ef903e995d08c942a40f03f5e6c3e37dd8f9a71eb99060aca039e"
     },
     "REQ-TESTGAPS-1088": {

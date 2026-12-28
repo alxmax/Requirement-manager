@@ -172,9 +172,12 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         cmd_check(ws, False, a.strict,
                   mode=GateMode(False, getattr(a, "since", None), quiet),
                   findings=result)
-        if not a.no_lint:
+        # Tags but no requirement: the wrong folder. Nothing here to read or compare.
+        # implements: REQ-CMDREGISTRY-1169
+        lost = not ws.reqs and any(f["rule"] == "RM001" for f in result)
+        if not a.no_lint and not lost:
             cmd_lint(ws, strict=True, quiet=quiet, findings=result)
-        if not a.no_map_check:
+        if not a.no_map_check and not lost:
             cmd_map(ws, code_root, True, findings=result)
         if a.since and not any(f["rule"] == "RM000" for f in result):
             from reqmap_engine.since import print_code_changed
@@ -212,15 +215,9 @@ def _verdict_line(a, rc, reqs, reqs_dir, quiet, dangling=True):
         return ("gate: FAIL — no requirement could be read at {}; the errors "
                 "above say why.".format(reqs_dir))
     if not reqs:
-        from reqmap_engine.nextsteps import nearby_corpora, workspace_flags
-        found = nearby_corpora(a.root)
         return ("gate: FAIL — no requirements at {}, so every tag dangles. "
-                "{}.".format(reqs_dir, (
-                    "Requirements found: " + "; ".join(
-                        "`gate{}`".format(workspace_flags(
-                            ["--root", d, "--code", a.code or a.root]))
-                        for d in found)) if found else
-                    "Check the path, or pass --root or --reqs"))
+                "{}.".format(reqs_dir, _found_elsewhere(a) or
+                             "Check the path, or pass --root or --reqs"))
     held = [r["meta"].get("status") for r in reqs.values()]
     return ("gate: {} — link sync + drift + test links{}{}; {} confirmed, "
             "{} draft (text not enforced){}.").format(
@@ -229,6 +226,15 @@ def _verdict_line(a, rc, reqs, reqs_dir, quiet, dangling=True):
         "" if a.no_map_check else ", map freshness",
         held.count("confirmed"), held.count("draft"),
         "" if not quiet else " (advice: `gate --full`)")
+
+
+def _found_elsewhere(a):  # implements: REQ-CMDREGISTRY-1169  # implements: REQ-CHECK-1133
+    """The same command for each corpus below the root, or "" for none."""
+    from reqmap_engine.nextsteps import nearby_corpora, workspace_flags
+    found = "; ".join("`{}{}`".format(a.cmd, workspace_flags(
+        ["--root", d, "--code", a.code or a.root])) for d in nearby_corpora(a.root))
+    return found and "Requirements found: " + found
+
 
 def _no_verb(argv):  # implements: REQ-NEXT-1163
     """True when every argument is a workspace flag or its value: the call
@@ -297,6 +303,16 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
         from reqmap_engine.release import cmd_release
         return cmd_release(ws, code_root, reqs_dir, version=a.mode_release,
                            apply_it=a.do_apply, as_json=a.as_json)
+    # A map written here would start a second, empty corpus beside the real one.
+    # implements: REQ-CHECK-1133
+    if not ws.reqs and ws.members and not any(
+            f.endswith(".md") and f[0] != "_" for _d, _s, names in os.walk(reqs_dir)
+            for f in names):
+        found = _found_elsewhere(a)
+        if found:
+            print("sync: nothing written — no requirements at {}. {}.".format(
+                reqs_dir, found), file=sys.stderr)
+            return 1
     if cfg.bugs_declared(reqs_dir):  # implements: REQ-BUGS-1128
         from reqmap_engine.bugclose import close_from_commits
         close_from_commits(code_root, reqs_dir)

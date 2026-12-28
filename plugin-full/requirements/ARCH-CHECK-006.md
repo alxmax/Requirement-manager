@@ -678,6 +678,8 @@ lint_exempt: [file-spread]
 
 Every bullet below is binding.
 - `sync` writes the map whatever the gate's verdict, and exits with the gate's code.
+- `sync` writes nothing and exits 1 when it finds tags, no requirement file, and a corpus up to
+  two directories below. It names the command for that corpus on stderr.
 - On a failing gate, `sync` writes only the map: the site page and the
   advisories wait for a passing one. It says so on stderr and names no verb that does not exist.
 - The map's health record carries the gate's error lines (RM001, RM002, RM003, RM006), empty

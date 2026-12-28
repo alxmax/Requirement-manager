@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-28.9",
+  "engine_version": "2026-12-28.10",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -2125,7 +2125,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:285"
+          "loc": "plugin-full/scripts/reqmap.py:291"
         },
         {
           "role": "tested-by",
@@ -2267,7 +2267,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:251"
+          "loc": "plugin-full/scripts/reqmap.py:257"
         },
         {
           "role": "tested-by",
@@ -2656,7 +2656,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:288"
+          "loc": "plugin-full/scripts/reqmap.py:294"
         },
         {
           "role": "tested-by",
@@ -2853,7 +2853,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:300"
+          "loc": "plugin-full/scripts/reqmap.py:316"
         },
         {
           "role": "tested-by",
@@ -3291,7 +3291,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:278"
+          "loc": "plugin-full/scripts/reqmap.py:284"
         },
         {
           "role": "tested-by",
@@ -4706,6 +4706,7 @@
       "intent": "A first check of an existing repository fails: tags that name no requirement, requirements with no code. That is when its map is read, and `sync` wrote none, with a message naming a `map` verb that no longer exists. A map written then must say what failed, and a tag that names no requirement has no requirement to show it on.",
       "contract": [
         "`sync` writes the map whatever the gate's verdict, and exits with the gate's code.",
+        "`sync` writes nothing and exits 1 when it finds tags, no requirement file, and a corpus up to two directories below. It names the command for that corpus on stderr.",
         "On a failing gate, `sync` writes only the map: the site page and the advisories wait for a passing one. It says so on stderr and names no verb that does not exist.",
         "The map's health record carries the gate's error lines (RM001, RM002, RM003, RM006), empty when there are none.",
         "The banner's verdict and count are that record's; a map with no health record counts the page's own error rows.",
@@ -4754,11 +4755,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:319"
+          "loc": "plugin-full/scripts/reqmap.py:231"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:327"
+          "loc": "plugin-full/scripts/reqmap.py:307"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap.py:335"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap.py:343"
         },
         {
           "role": "tested-by",
@@ -5672,7 +5681,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:247"
+          "loc": "plugin-full/scripts/reqmap.py:253"
         },
         {
           "role": "tested-by",
@@ -5883,14 +5892,14 @@
       "contract": [
         "A call the parser refuses prints at most three lines on stderr and exits 2: the verbs, what was wrong, and the nearest verb or flag, or the help to read when none is near.",
         "A text `gate` that finds no requirement and no error prints `nothing checked` with the path it read, never `PASS`, and exits 0.",
-        "A text `gate` that finds tags but no requirement exits 1. Its last line names the path it read and the command for a corpus up to two directories below, when there is one.",
+        "A text `gate` that finds tags but no requirement exits 1. Its last line names the path it read and the command for a corpus up to two directories below, when there is one. It prints no readability or map verdict, since it read no requirement.",
         "With no requirement loaded, `gate` prints at most three findings of a rule and counts the rest.",
         "`sync --help --all`, `ask --help --all` and the generated command table list the bug register's flags apart from the verb's own, under `bug register (does NOT sync)`."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a mistyped verb and a mistyped flag\n  Given  any directory\n  When   the CLI gets the verb `snyc`, and then `gate` with \"show\" misspelled as \"shwo\"\n  Then   each exits 2 with at most three stderr lines, naming `sync` and `--show`\n\nCASE-2 — nothing to check\n  Given  a directory with no requirement\n  When   `gate` and `gate --full` run\n  Then   each exits 0, prints `nothing checked` and does not print `PASS`\n\nCASE-3 — the bug register stands apart\n  Given  the command registry\n  When   the full help of `sync` and `ask` and the command table are rendered\n  Then   each lists the bug flags after the heading and every other flag before it\n\nCASE-4 — the corpus is in another directory\n  Given  ten files, each tagged with its own requirement, and the ten under `pkg/requirements/`\n  When   `gate` runs from the root, and then the command its last line names\n  Then   the first exits 1, prints three dangling tags and counts seven more. The second passes",
+      "accept": "CASE-1 — a mistyped verb and a mistyped flag\n  Given  any directory\n  When   the CLI gets the verb `snyc`, and then `gate` with \"show\" misspelled as \"shwo\"\n  Then   each exits 2 with at most three stderr lines, naming `sync` and `--show`\n\nCASE-2 — nothing to check\n  Given  a directory with no requirement\n  When   `gate` and `gate --full` run\n  Then   each exits 0, prints `nothing checked` and does not print `PASS`\n\nCASE-3 — the bug register stands apart\n  Given  the command registry\n  When   the full help of `sync` and `ask` and the command table are rendered\n  Then   each lists the bug flags after the heading and every other flag before it\n\nCASE-4 — the corpus is in another directory\n  Given  ten files, each tagged with its own requirement, and the ten under `pkg/requirements/`\n  When   `gate` runs from the root, and then the command its last line names\n  Then   the first exits 1, prints three dangling tags and counts seven more. The second passes\n\nCASE-5 — no verdict on what was not read\n  Given  a tag at the root whose requirement is under `pkg/requirements/`\n  When   `gate` runs from the root\n  Then   it exits 1 and prints neither `All clean` nor a line about the map\n\nCASE-6 — the requirements are in another folder\n  Given  a tag at the root whose requirement is under `pkg/requirements/`\n  When   `sync` runs from the root, and then the command it names\n  Then   the first exits 1 and creates no file, and the second exits 0",
       "input": "",
       "output": "",
       "desc": "",
@@ -5907,7 +5916,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:200"
+          "loc": "plugin-full/scripts/reqmap.py:176"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap.py:203"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap.py:231"
         },
         {
           "role": "tested-by",
@@ -5915,7 +5932,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_refusals.py:75"
+          "loc": "plugin-full/scripts/test_reqmap_refusals.py:109"
         },
         {
           "role": "implements",
@@ -5939,6 +5956,10 @@
         },
         {
           "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/rulesrepo.py:212"
+        },
+        {
+          "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/usage.py:82"
         },
         {
@@ -5950,19 +5971,9 @@
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 4,
-      "covered": 4,
-      "clarify": [
-        {
-          "rule": "clause-without-case",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "There are 5 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
-          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
-        }
-      ]
+      "clauses": 6,
+      "covered": 6,
+      "clarify": []
     },
     {
       "id": "REQ-CMDREGISTRY-1174",
@@ -5992,7 +6003,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:200"
+          "loc": "plugin-full/scripts/reqmap.py:203"
         },
         {
           "role": "tested-by",
@@ -6043,7 +6054,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:406"
+          "loc": "plugin-full/scripts/reqmap.py:422"
         },
         {
           "role": "tested-by",
@@ -14084,7 +14095,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/rulesrepo.py:217"
+          "loc": "plugin-full/scripts/reqmap_engine/rulesrepo.py:221"
         }
       ],
       "test_exempt": null,
@@ -17136,7 +17147,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:233"
+          "loc": "plugin-full/scripts/reqmap.py:239"
         },
         {
           "role": "tested-by",
@@ -17297,7 +17308,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:333"
+          "loc": "plugin-full/scripts/reqmap.py:349"
         },
         {
           "role": "tested-by",
@@ -18418,11 +18429,11 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:450"
+          "loc": "plugin-full/scripts/reqmap.py:466"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:471"
+          "loc": "plugin-full/scripts/reqmap.py:487"
         },
         {
           "role": "tested-by",
@@ -18477,7 +18488,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:471"
+          "loc": "plugin-full/scripts/reqmap.py:487"
         },
         {
           "role": "tested-by",
@@ -18847,7 +18858,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:331"
+          "loc": "plugin-full/scripts/reqmap.py:347"
         },
         {
           "role": "tested-by",
@@ -18855,7 +18866,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_refusals.py:105"
+          "loc": "plugin-full/scripts/test_reqmap_refusals.py:139"
         },
         {
           "role": "implements",
@@ -19439,7 +19450,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap.py:379"
+          "loc": "plugin-full/scripts/reqmap.py:395"
         },
         {
           "role": "tested-by",
@@ -21741,7 +21752,7 @@
       "id": "REQ-REVIEWUI-1206",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An empty draft cannot be confirmed",
       "intent": "A yes to nothing is worth nothing. `init` leaves drafts with empty sections, and the gate only warns about one, so the page is where the empty yes is stopped.",
@@ -21785,12 +21796,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -21809,7 +21815,7 @@
       "id": "REQ-REVIEWUI-1207",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An open question is shown before the yes",
       "intent": "The questions have a list of their own, so a reader could confirm a rule without learning that somebody asked about that very rule.",
@@ -21844,12 +21850,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 2,
       "covered": 2,
       "clarify": [
@@ -36014,7 +36015,7 @@
     },
     {
       "month": "2026-12",
-      "count": 58,
+      "count": 59,
       "first": "2026-12-03",
       "last": "2026-12-28",
       "versions": [
@@ -36075,11 +36076,20 @@
         "v9.9.0",
         "v9.10.0",
         "v9.11.0",
-        "v9.12.0"
+        "v9.12.0",
+        "v9.12.1"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.12.1",
+          "date": "2026-12-28",
+          "headline": "`gate` and `sync` say one thing when the requirements are in another folder",
+          "body": "**`gate` and `sync` say one thing when the requirements are in another folder.**\n\n- `gate` no longer prints `All clean` or calls the map stale when it read no requirement. It gives the command for the folder that has them.\n- `sync` run there writes nothing. It used to leave a `requirements/` folder with an empty map.",
+          "first_commit": "2026-12-28",
+          "last_commit": "2026-12-28"
+        },
         {
           "version": "v9.12.0",
           "date": "2026-12-28",
@@ -37011,7 +37021,7 @@
         "file": "plugin-full/scripts/reqmap.py",
         "line": 105,
         "name": "_dispatch_gate",
-        "detail": "`_dispatch_gate` is 92 lines (over 80)"
+        "detail": "`_dispatch_gate` is 95 lines (over 80)"
       },
       {
         "pillar": "encapsulation",
@@ -37075,37 +37085,20 @@
     "score": 100,
     "total": 451,
     "scored": 411,
-    "healthy": 409,
+    "healthy": 411,
     "exempt": 4,
     "deprecated": 40,
-    "confirmed": 409,
+    "confirmed": 411,
     "implemented": 402,
     "tested": 402,
-    "drafts": 2,
+    "drafts": 0,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "reviewed_score": 100,
-    "reviewed_total": 409,
-    "unhealthy": [
-      {
-        "id": "REQ-REVIEWUI-1206",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1207",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      }
-    ],
+    "unhealthy": [],
     "exempt_ids": [
       {
         "id": "ARCH-BUGS-078",

@@ -446,7 +446,8 @@ Every bullet below is binding.
 - A text `gate` that finds no requirement and no error prints `nothing checked` with the path
   it read, never `PASS`, and exits 0.
 - A text `gate` that finds tags but no requirement exits 1. Its last line names the path it read
-  and the command for a corpus up to two directories below, when there is one.
+  and the command for a corpus up to two directories below, when there is one. It prints no
+  readability or map verdict, since it read no requirement.
 - With no requirement loaded, `gate` prints at most three findings of a rule and counts the rest.
 - `sync --help --all`, `ask --help --all` and the generated command table list the bug
   register's flags apart from the verb's own, under `bug register (does NOT sync)`.
@@ -471,6 +472,16 @@ CASE-4 — the corpus is in another directory
   Given  ten files, each tagged with its own requirement, and the ten under `pkg/requirements/`
   When   `gate` runs from the root, and then the command its last line names
   Then   the first exits 1, prints three dangling tags and counts seven more. The second passes
+
+CASE-5 — no verdict on what was not read
+  Given  a tag at the root whose requirement is under `pkg/requirements/`
+  When   `gate` runs from the root
+  Then   it exits 1 and prints neither `All clean` nor a line about the map
+
+CASE-6 — the requirements are in another folder
+  Given  a tag at the root whose requirement is under `pkg/requirements/`
+  When   `sync` runs from the root, and then the command it names
+  Then   the first exits 1 and creates no file, and the second exits 0
 
 ---
 id: REQ-CMDREGISTRY-1174
