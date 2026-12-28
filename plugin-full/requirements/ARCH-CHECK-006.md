@@ -88,8 +88,7 @@ CASE-7 — the shipped hook runs a working Python and names unstaged changes
 - Errors stop CI (exit 1); warnings do not. Intent sync (promote `baseline → confirmed`)
   is not automatable and surfaces at human review.
 - When `CLAUDE_PLUGIN_ROOT` is set and the vendored engine's version differs from the installed
-  full edition's copy (`requirement-manager-full`; the directory edition ships no engine,
-  so with it nothing is compared), `gate` prints an advisory notice (`warn_if_stale`): re-seed
+  plugin's copy, `gate` prints an advisory notice (`warn_if_stale`): re-seed
   when the vendored engine is the older one, update the plugin and do not re-seed from it when
   the plugin is; the variable is unset in CI, so the notice is silent and exit-neutral there.
   The CI half of that signal cannot live here — a stale engine does not contain the check

@@ -13,6 +13,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.12.0` — 2026-12-28
+
+**One plugin, `requirement-manager`. An install that had only the Markdown skills now gets a Python engine and a session-start hook.**
+
+- **You had `requirement-manager`, the skills as Markdown:** this update adds the engine and a hook. At the start of a session the hook runs a Python script that reads the repository's requirements and tells the assistant which questions wait. It writes nothing. With auto-update on, it arrives without a question. To stay without it, pin v9.11.0 or uninstall: [how](docs/integrations.md#one-plugin-since-v9120).
+- **You had `requirement-manager-full`:** run `/plugin marketplace update requirement-manager` and start a new session. The plugin continues as `requirement-manager`, and its command is `/requirement-manager:requirement-manager`. If it is missing, run `/plugin install requirement-manager@requirement-manager`.
+- The Markdown-only edition gets no more versions (ADR-0122). A vendored engine and the GitHub Action are not affected.
+- `plugin-full/README.md` named a wrong `apm install` path, one without the engine.
+
 ## plugin `v9.11.0` — 2026-12-28
 
 **The gate reads your test results, and a new repository starts without three false stops.**

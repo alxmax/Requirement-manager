@@ -20,14 +20,14 @@ Claude Code:
 
 ```
 /plugin marketplace add alxmax/requirement-manager
-/plugin install requirement-manager-full@requirement-manager
+/plugin install requirement-manager@requirement-manager
 ```
 
-This is the full edition. The same marketplace's `requirement-manager` entry is the
-directory edition: the skills as Markdown, with no engine, MCP server or hook.
+It was called `requirement-manager-full` until v9.11.0; an installed copy moves to the new name
+after `/plugin marketplace update requirement-manager` and a new session.
 
 Other assistants through [APM](https://github.com/microsoft/apm):
-`apm install alxmax/requirement-manager/plugin`. The skill carries a copy of the engine, so
+`apm install alxmax/requirement-manager/plugin-full`. The skill carries a copy of the engine, so
 the install is self-contained. Any assistant that can run a shell command can also drive the
 engine directly; see the [integrations guide](https://github.com/alxmax/Requirement-manager/blob/main/docs/integrations.md).
 

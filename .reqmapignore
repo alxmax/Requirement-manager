@@ -13,10 +13,6 @@ plugin-full/scripts/_map_viewer.html
 # below: scanned, every member would be counted twice.
 plugin-full/skills/requirement-manager/scripts/**
 
-# The directory edition: hand-kept Markdown copies of the skills, whose example
-# tags would otherwise be read as members and dangling refs.
-plugin/**
-
 plugin-full/skills/excalidraw-diagram/SKILL.md
 plugin-full/skills/excalidraw-diagram/SKILL.universal.md
 plugin-full/skills/excalidraw-diagram/examples/*.py

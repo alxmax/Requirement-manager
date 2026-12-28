@@ -132,6 +132,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0119](0119-changed-shared-code-is-one-review-row.md) | Changed shared code is one review row | Accepted |
 | [0120](0120-test-results-are-read-not-run.md) | Test results are read, not run | Accepted |
 | [0121](0121-the-first-day-asks-for-nothing-twice.md) | The first day asks for nothing twice | Accepted |
+| [0122](0122-one-plugin.md) | One plugin, `requirement-manager` | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

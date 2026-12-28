@@ -29,28 +29,44 @@ It names those files in a warning and does not block on them. CI is the verdict.
 
 ### Claude Code plugin (most integrated)
 
-Install the full edition from the plugin marketplace — Claude Code will auto-trigger
+Install it from the plugin marketplace — Claude Code will auto-trigger
 the skills, surface commands via the menu, and update the engine when a new version ships:
 
 ```
 /plugin marketplace add alxmax/requirement-manager
-/plugin install requirement-manager-full@requirement-manager
+/plugin install requirement-manager@requirement-manager
 ```
-
-The marketplace lists two plugins: `requirement-manager-full` is `plugin-full/` (engine, MCP
-mode, hook) and `requirement-manager` is the directory edition below. An install of
-`requirement-manager` made before v8.24.7 now updates to the directory edition; install
-`requirement-manager-full` to keep the engine.
 
 On first use in any repo the skill copies `scripts/reqmap.py` into that repo and
 runs `init`. The requirement template is built into the script — nothing else to
 download.
 
-**Directory edition.** The Claude plugin directory accepts local MCP servers, scripts
-and hooks only from Verified organizations, so the listing there is built from
-`plugin/`: the two skills as Markdown, with no engine, MCP server or hook.
-It runs a repository's vendored engine when one exists and otherwise applies the
-conventions by hand. Install `requirement-manager-full` for the engine, MCP and the hook.
+#### One plugin since v9.12.0
+
+Until v9.11.0 the marketplace had two plugins: `requirement-manager-full`, with the engine, and
+`requirement-manager`, the skills as Markdown with nothing that runs. Now there is one,
+`requirement-manager`, with the engine ([ADR-0122](adr/0122-one-plugin.md)). Run
+`/plugin marketplace update requirement-manager`, then:
+
+- **You had `requirement-manager-full`.** Start a new session. The plugin continues as
+  `requirement-manager`, and its command is now `/requirement-manager:requirement-manager`. If it is
+  missing, run `/plugin install requirement-manager@requirement-manager`.
+- **You had `requirement-manager`, without the engine.** The update adds a Python engine and a
+  **session-start hook**. At the start of a session the hook runs a script that reads the
+  repository's requirements, tells the assistant which questions wait, and writes nothing. With
+  auto-update on, this arrives without a question.
+- **You want nothing that runs.** That edition gets no more versions. To stay on
+  its last one:
+
+  ```
+  /plugin marketplace remove requirement-manager
+  /plugin marketplace add alxmax/requirement-manager@v9.11.0
+  /plugin install requirement-manager@requirement-manager
+  ```
+
+  Or remove it with `/plugin uninstall requirement-manager@requirement-manager`.
+
+A repository with its own copy of the engine, and the GitHub Action, do not depend on the plugin's name.
 
 ### APM (Agent Package Manager)
 

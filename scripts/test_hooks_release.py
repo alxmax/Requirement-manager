@@ -182,7 +182,7 @@ class CacheSync(Shell):
     def test_a_newer_engine_is_left_alone(self):  # verifies: REQ-SELFGATE-1072#CASE-5
         repo = self._consumer("newer", self.NEW)
         cache = (self.tmp / "home/.claude/plugins/cache/requirement-manager"
-                 / "requirement-manager-full/99.0.0/scripts/reqmap.py")
+                 / "requirement-manager/99.0.0/scripts/reqmap.py")
         _write(cache, self.NEW)
         self.assertEqual(self._run(repo).count("2999-01-01, newer than"), 2)
         for engine in (cache, repo / "scripts/reqmap.py"):
