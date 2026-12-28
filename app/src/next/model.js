@@ -205,8 +205,10 @@ export function areasOf() {
 
 export function familyOf(r) {
   const kids = childMap(), up = REQ_BY_ID[parentOf(r)];
-  const own = kids.get(r.id) || [];
-  return { parent: up || null, made: own,
+  // every link counts here, though a tree gives a requirement one place only
+  const own = REQUIREMENTS.filter((k) => k !== r && (k.satisfies || []).includes(r.id));
+  const parents = [...new Set(r.satisfies || [])].map((p) => REQ_BY_ID[p]).filter((p) => p && p !== r);
+  return { parents, made: own,
     near: own.length || !up ? [] : (kids.get(up.id) || []).filter((k) => k.id !== r.id) };
 }
 

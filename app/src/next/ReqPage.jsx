@@ -206,7 +206,7 @@ function Around({ r, family }) {
   const shown = all ? near : near.slice(0, 12);
   return (
     <section className="nx-around">
-      <Links title={t("Part of")} list={family.parent ? [family.parent] : []} />
+      <Links title={t("Part of")} list={family.parents} />
       <Links title={family.made.length ? t("Made of") : t("Next to it")} list={shown} />
       {near.length > 12 && <button type="button" className="nx-quiet"
         onClick={() => setAll(!all)}>
