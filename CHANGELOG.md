@@ -23,7 +23,12 @@
 - `sync`'s lines about half-made moves are quiet where nothing moved: an empty `level:`, a sub-need that names its apex or a sibling, a deprecated requirement. The wrong-rung line names only the parent on the wrong rung.
 - `RM032` says nothing about a deprecated requirement, and a deprecated sub-need no longer makes its parent an apex.
 - A parent written twice in `satisfies:` counts its child once in `fan-out`, the map and the audit.
-- Engine `2026-12-28`.
+- A second `init` drafts every new file: one whose id was taken (`a.js` beside a drafted `a.py`) was skipped in silence. It goes under the architecture draft of its own directory, also when two directories share a name (`src/lib`, `app/src/lib`), and `init --plan` says the same.
+- `init` no longer writes `SYS-NEEDS-A-NAME-001` again after a person named the need, nor a draft that was moved to another file. The draft of the root directory is titled `root`, not `.`.
+- The question `init` writes in a prose draft is no longer listed by the next `sync` as an old question to sort.
+- `clarify --decompose` counts only the cases it copies: a second run said it copied cases while it wrote no child.
+- The guides match the engine: who writes the system placeholder, the `superseded_by` key, what the `need` warning is about, what a draft reads from code, and what `clarify` asks.
+- Engine `2026-12-28.1`.
 
 ## plugin `v9.7.1` — 2026-12-27
 

@@ -294,7 +294,7 @@ def _annotate_fanin(cands):
         )
 
 
-def _annotate_pyramid(cands, code_root, taken=()):
+def _annotate_pyramid(cands, code_root, held):
     # implements: ARCH-CANDIDATES-009  # implements: REQ-PLANLEVEL-1006
     # implements: REQ-PLANDRAFTID-1010
     """Mutate cands in place with the rung and architecture parent `init` would
@@ -315,7 +315,7 @@ def _annotate_pyramid(cands, code_root, taken=()):
         c["level"] = "code" if code else None
         first_of[c["suggested_id"]] = code[0] if code else None
         dirs.update(os.path.dirname(f).replace(os.sep, "/") for f in code)
-    id_of = _assign_arch_ids(dirs, taken)
+    id_of = _assign_arch_ids(dirs, held)
     for c in cands:
         first = first_of[c["suggested_id"]]
         c["arch_id"] = (
@@ -330,10 +330,9 @@ def _annotate_pyramid(cands, code_root, taken=()):
         # renaming either.
         c["draft_id"] = _draft_id(first) if first else None
     arch = sorted(set(id_of.values()))
-    # the apex is written only when there is an architecture rung to hang
-    # it under
+    # the apex is written only with an architecture rung to hang under it
     return {"architecture": arch,
-           "system": SYS_PLACEHOLDER_ID if arch else None}
+            "system": SYS_PLACEHOLDER_ID if set(arch) - set(held) else None}
 
 
 def cmd_candidates(ws):
@@ -365,7 +364,7 @@ def cmd_candidates(ws):
              "test_by_stem": test_by_stem}
     cands = _build_candidates(groups, facts_by_file, index, tagged, code_root)
     _annotate_fanin(cands)
-    pyramid = _annotate_pyramid(cands, code_root, _foreign_ids(reqs))
+    pyramid = _annotate_pyramid(cands, code_root, _held_dirs(reqs, members))
 
     authored = sum(1 for c in cands if c["existing_req"])
     plan = {
@@ -412,14 +411,19 @@ def _arch_slug(rel_dir):
     return re.sub(r"[^A-Za-z0-9]+", "-", stem).strip("-").upper() or "ROOT"
 
 
-def _foreign_ids(reqs):
-    """Ids a requirement already holds in a file not named after it: writing
-    `<id>.md` for one of these would duplicate the id, not reuse the file."""
-    return {rid for rid, r in reqs.items()
-            if os.path.basename(r.get("path") or "") != rid + ".md"}
+def _held_dirs(reqs, members):  # implements: REQ-EXTRACT-981
+    """`{id: directories of the code under it}`, or None for an id held in a file
+    not named after it: writing `<id>.md` would duplicate it, not reuse the file."""
+    held = {rid: set() if os.path.basename(r.get("path") or "") == rid + ".md" else None
+            for rid, r in reqs.items()}
+    for rid, r in reqs.items():
+        for up in _as_list(r["meta"].get("satisfies")):
+            if held.get(up) is not None:
+                held[up].update(os.path.dirname(m[1]) for m in members.get(rid, ()))
+    return held
 
 
-def _assign_arch_ids(rel_dirs, taken=()):  # implements: REQ-EXTRACT-981
+def _assign_arch_ids(rel_dirs, held):  # implements: REQ-EXTRACT-981
     """One unique ARCH id per source directory in this run.
 
     The directory is the only structural signal a per-file draft has, and
@@ -431,15 +435,17 @@ def _assign_arch_ids(rel_dirs, taken=()):  # implements: REQ-EXTRACT-981
     The slug is still the last two path segments (REQ-EXTRACT-981). Two
     directories that share that slug (`src/lib` and `app/src/lib`) must
     not collapse onto one node — the second takes `-002`, `-003`, … so the
-    pyramid keeps one ARCH row per directory and every code draft has a
-    parent that exists."""
-    claimed, out = set(taken), {}
+    pyramid keeps one ARCH row per directory. An id an earlier run gave to
+    another directory of that slug (`held`) is not this one's either."""
+    claimed, out = {rid for rid, dirs in held.items() if dirs is None}, {}
     for rel_dir in sorted(rel_dirs):
         slug = _arch_slug(rel_dir)
         n = 1
         while True:
             aid = "ARCH-{}-{:03d}".format(slug, n)
-            if aid not in claimed:
+            dirs = held.get(aid) or ()
+            if aid not in claimed and (
+                    rel_dir in dirs or slug not in map(_arch_slug, dirs)):
                 out[rel_dir] = aid
                 claimed.add(aid)
                 break

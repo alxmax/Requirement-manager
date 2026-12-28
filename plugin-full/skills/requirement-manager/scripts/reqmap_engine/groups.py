@@ -261,7 +261,7 @@ def _plan_group_split(rid, r, reqs, reqs_dir, code_root, members):
             "clauses": clauses, "cases": cases,
             "members": _expected_members(code_root, members, label),
         })
-    plan["copied_cases"] = len(owner)
+    plan["copied_cases"] = sum(len(c["cases"]) for c in plan["children"])
     plan["unassigned_cases"] = len(blocks) - len(owner)
     plan["unassigned_case_labels"] = [
         b.get("label", "") for i, b in enumerate(blocks) if i not in owner]
