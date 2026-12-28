@@ -20,6 +20,7 @@
 - A second `init` gave the draft of a new file its `satisfies:` line, but the architecture draft of that directory did not list it. It now gets the missing `[[ID]]` line, and `init` says so (REQ-EXTRACT-1216).
 - Only a parent as `init` wrote it is changed: still `draft`, still `level_source: auto`, with nothing but links in its Description. One a person wrote in is left as it is, and `sync` names the missing link as before.
 - An architecture draft no longer states how many children it has: the number was wrong after the next file.
+- REQ-EXTRACT-981 says what `init` does: when it writes the system placeholder, and that the new link is the one change it makes to an existing draft. No behaviour change.
 - The engine's line ceiling moves from 22,500 to 23,000 (ADR-0117).
 - Engine `2026-12-28.3`.
 

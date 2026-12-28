@@ -293,9 +293,9 @@ Every bullet below is binding.
 - A draft extracted from a source file carries `level: code`. A draft describes that file's behaviour, so the rung is asserted rather than inferred.
 - Each source directory that produced at least one code draft gets one architecture draft, whose id is built from the last two path segments and whose body states that a directory is not a capability.
 - Every code draft declares `satisfies:` its directory's architecture draft, and every architecture draft declares `satisfies:` the system placeholder.
-- One `level: system`, `layer: need` placeholder is written when at least one architecture draft exists, titled so a reader sees it is a hole the engine refused to fill.
+- One `level: system`, `layer: need` placeholder is written when the run writes an architecture draft and no requirement holds the placeholder's id, titled so a reader sees it is a hole the engine refused to fill.
 - Everything extraction writes about the level axis carries `level_source: auto`, the parallel of `owner: auto`, so a rung the engine invented stays distinguishable from one a human decided.
-- Every node extraction mints is `status: draft`, which the gate never enforces, and an existing file of the same id is never overwritten.
+- Every node extraction mints is `status: draft`, which the gate never enforces, and an existing file of the same id is never overwritten; the one change `init` makes to it is the link [[REQ-EXTRACT-1216]] describes.
 - An architecture or system draft given more children than its level's `LINT_FANOUT_BANDS` ceiling is named in one `note:` line that says to split it by area, because the lint never reads a draft.
 
 ## Cases
@@ -315,7 +315,7 @@ CASE-3 — the refused rung
   Then   exactly one `layer: need` placeholder exists, every architecture draft satisfies it, and its title says a human must name it
 
 CASE-4 — nothing is overwritten
-  Given  a corpus already carrying an architecture draft for a directory
+  Given  a corpus already carrying an architecture draft for a directory, and no new file in it
   When   `init` runs again
   Then   that file is left byte-identical and no duplicate is written
 

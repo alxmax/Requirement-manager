@@ -414,8 +414,8 @@
       "reason": null
     },
     "REQ-EXTRACT-981": {
-      "hash": "ca22b80b0a14",
-      "reason": "ADR-0064: the level axis is a tree; plan bars too short for their titles"
+      "hash": "1bebb0a9dca3",
+      "reason": "REQ-EXTRACT-981 says what init does since v9.7.2 and v9.8.0"
     },
     "REQ-EXTREPO-1094": {
       "hash": "9e46c0fdfc6b",
