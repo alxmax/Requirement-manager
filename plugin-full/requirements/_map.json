@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-28.4",
+  "engine_version": "2026-12-28.5",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -303,7 +303,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3513"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3532"
         },
         {
           "role": "implements",
@@ -4016,15 +4016,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3250"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3269"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3467"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3486"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3723"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3742"
         },
         {
           "role": "tested-by",
@@ -4068,15 +4068,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:295"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:296"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:434"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:458"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:442"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:466"
         },
         {
           "role": "implements",
@@ -4148,7 +4148,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4488"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4507"
         },
         {
           "role": "implements",
@@ -4221,7 +4221,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3250"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3269"
         },
         {
           "role": "implements",
@@ -4334,7 +4334,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4322"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4341"
         },
         {
           "role": "tested-by",
@@ -4342,7 +4342,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:295"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:296"
         }
       ],
       "test_exempt": null,
@@ -4398,7 +4398,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3467"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3486"
         },
         {
           "role": "implements",
@@ -4454,7 +4454,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3250"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3269"
         },
         {
           "role": "tested-by",
@@ -4598,7 +4598,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3585"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3604"
         },
         {
           "role": "implements",
@@ -4663,15 +4663,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3903"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3922"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3933"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3952"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4243"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4262"
         },
         {
           "role": "implements",
@@ -5120,15 +5120,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:273"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:274"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:277"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:278"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:286"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:287"
         }
       ],
       "test_exempt": null,
@@ -5674,11 +5674,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3782"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3801"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3849"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3868"
         },
         {
           "role": "implements",
@@ -5735,7 +5735,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3870"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3889"
         },
         {
           "role": "implements",
@@ -6123,7 +6123,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4321"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4340"
         },
         {
           "role": "tested-by",
@@ -6544,15 +6544,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_since.py:137"
+          "loc": "plugin-full/scripts/test_reqmap_since.py:163"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/since.py:67"
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:102"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/since.py:97"
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:132"
         }
       ],
       "test_exempt": null,
@@ -8779,7 +8779,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3628"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3647"
         },
         {
           "role": "implements",
@@ -8829,7 +8829,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3628"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3647"
         },
         {
           "role": "implements",
@@ -8924,11 +8924,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3152"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3171"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3323"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3342"
         },
         {
           "role": "tested-by",
@@ -8936,23 +8936,23 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:13"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:14"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:19"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:20"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:43"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:44"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:65"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:66"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:241"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:242"
         },
         {
           "role": "implements",
@@ -9013,7 +9013,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3152"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3171"
         },
         {
           "role": "tested-by",
@@ -9066,19 +9066,19 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3152"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3171"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:13"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:14"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:19"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:20"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:43"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:44"
         }
       ],
       "test_exempt": null,
@@ -9129,27 +9129,27 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3323"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3342"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:177"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:178"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:195"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:196"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:199"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:200"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:228"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:229"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:241"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:242"
         }
       ],
       "test_exempt": null,
@@ -9203,11 +9203,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:51"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:52"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:65"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:66"
         },
         {
           "role": "implements",
@@ -9259,15 +9259,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:51"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:52"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:209"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:210"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:259"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:260"
         }
       ],
       "test_exempt": null,
@@ -12390,7 +12390,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3228"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3247"
         },
         {
           "role": "implements",
@@ -12459,7 +12459,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3228"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3247"
         },
         {
           "role": "implements",
@@ -12859,7 +12859,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3757"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3776"
         },
         {
           "role": "implements",
@@ -12942,7 +12942,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3757"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3776"
         },
         {
           "role": "implements",
@@ -13721,11 +13721,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4126"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4145"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4203"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4222"
         },
         {
           "role": "tested-by",
@@ -14037,7 +14037,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4173"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4192"
         },
         {
           "role": "tested-by",
@@ -15213,7 +15213,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4310"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4329"
         },
         {
           "role": "tested-by",
@@ -15503,7 +15503,7 @@
       "title": "Reverse-direction member drift",
       "intent": "Drift detection has one eye open. `_reqlock.json` stores one hash per requirement — the contract — so it fires when the *prose* moves ahead of the code. The reverse is invisible: a member (the code or doc that realises a requirement) can change while the contract sits untouched, so behaviour ships and the spec quietly goes stale. This is the mechanical half of intent-sync: hash the dedicated members too, and warn when one moves while its requirement does not. Without it, \"confirmed\" can silently mean \"confirmed six versions ago\", and only a human re-reading both sides would ever notice.",
       "contract": [
-        "Member content hashes live in a separate, versioned sidecar `_memberlock.json` (`{\"_schema\": N, \"members\": {id: {relfile: sha}}}`) computed only for single-requirement member files, on line-ending-normalized bytes, and it fails open when absent, corrupt or newer-schema. [[REQ-MEMBERDRIFT-879]]",
+        "Member content hashes live in a separate, versioned sidecar `_memberlock.json` (`{\"_schema\": N, \"members\": {id: {relfile: sha}}}`) computed only for members that belong to one requirement, on line-ending-normalized bytes, and it fails open when absent, corrupt or newer-schema. [[REQ-MEMBERDRIFT-879]]",
         "The gate warns for each confirmed requirement whose dedicated member changed since the sidecar while the requirement's own contract hash did not; a requirement whose contract also drifted is skipped, since forward drift already owns it. [[REQ-MEMBERDRIFT-880]]",
         "The hash keys on the definition a tag sits in, not the whole file, so a file shared by several requirements is still attributable. [[REQ-MEMBERDRIFT-982]]",
         "A tag in the comments right above a Python definition owns that definition, so the code most repositories already tag keeps its drift. [[REQ-MEMBERDRIFT-1134]]",
@@ -15553,27 +15553,27 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:132"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:133"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:137"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:138"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:163"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:164"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:319"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:320"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:331"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:368"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:378"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:402"
         },
         {
           "role": "implements",
@@ -15612,7 +15612,7 @@
         "Member content hashes live in a separate, versioned sidecar `_memberlock.json` (`{\"_schema\": N, \"members\": {id: {key: sha}}}`, where a key is `relfile#definition` or `relfile`, see [[REQ-MEMBERDRIFT-982]]), so `_reqlock.json` stays a byte-stable cross-repo contract that an older seeded engine reads unchanged.",
         "The sidecar names the engine that wrote it in `engine_version`. An older engine ignores the key, so the schema number does not move.",
         "The sidecar fails open (treated as empty) when absent, corrupt, or written under any `_schema` other than the engine's own — degrading to \"reverse-drift off this run\" rather than crashing or mis-comparing.",
-        "Member hashes are recorded only for keys that belong to ONE requirement (an `implements:`/`generated-from:` member of exactly one id); a key several requirements share is excluded, because a change there cannot be attributed without noise.",
+        "Member hashes are recorded only for keys that belong to ONE requirement (an `implements:`/`generated-from:` member of one id, its parents aside, see [[REQ-MEMBERDRIFT-982]]); a key several requirements share is excluded, because a change there cannot be attributed without noise.",
         "Member hashes are computed on line-ending-normalized bytes (CRLF and lone CR folded to LF), so a lock generated on a CRLF working tree (Windows `core.autocrlf=true`) matches one verified on LF (Linux/CI). Without this every member shows spurious cross-platform drift, which `--strict` escalates to errors — mirrors the contract hash, already LF-normalized via the text-mode body parse."
       ],
       "verify": [],
@@ -15635,23 +15635,23 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:132"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:133"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:137"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:138"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:151"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:152"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:163"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:164"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:331"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:368"
         },
         {
           "role": "implements",
@@ -15701,7 +15701,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4461"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4480"
         },
         {
           "role": "implements",
@@ -15709,7 +15709,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:378"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:402"
         },
         {
           "role": "implements",
@@ -15735,6 +15735,7 @@
       "contract": [
         "`compute_member_hashes` returns keys of the form `relfile#definition` when a membership tag sits inside a Python top-level definition, and `relfile` otherwise.",
         "A key owned by more than one requirement is dropped, at whatever granularity it was formed. Sharing a file is no longer sharing a key, but sharing a definition still is.",
+        "A requirement that another owner of the same key names in `satisfies:`, directly or through a chain, does not count as an owner of that key: the change belongs to the child.",
         "`_span_sha` normalises line endings exactly as `_file_sha` does, so a CRLF checkout never reads as drift.",
         "This requirement reads only Python per definition. C and C++ are [[REQ-MEMBERDRIFT-1140]]'s; every other language keeps the whole-file hash, because a wrong span is a wrong drift signal.",
         "`_memberlock.json` declares `_schema: 2`. A lock written by an older engine is rejected as unreadable and rebaselined on the next `sync`, never half-read.",
@@ -15747,7 +15748,7 @@
         "Nesting is not descended on purpose: a tag inside a method belongs to the class a reader opens, and per-method keys would split one contract's implementation across many."
       ],
       "current_impl": [],
-      "accept": "CASE-1 — one file, two owners, two keys\n  Given  a Python file whose two top-level functions carry tags for two different requirements\n  When   the member hashes are computed\n  Then   each requirement records its own `file#function` key, where the per-file scheme recorded neither\n\nCASE-2 — drift is attributed\n  Given  that fixture, baselined\n  When   only the second function changes\n  Then   member drift names the second requirement and its `file#function`, and says nothing about the first\n\nCASE-3 — a shared definition is still ambiguous\n  Given  one function carrying tags for two requirements\n  When   the member hashes are computed\n  Then   neither requirement records a key for it\n\nCASE-4 — a non-Python member is unchanged\n  Given  a `.md` or `.yml` member dedicated to one requirement\n  When   the member hashes are computed\n  Then   its key is the plain relative path, with no `#`\n\nCASE-5 — line endings are not drift\n  Given  one Python member checked out with LF and again with CRLF\n  When   the member hashes are computed for both\n  Then   they are equal\n\nCASE-6 — an older lock is refused, then rebaselined\n  Given  a `_memberlock.json` that declares `_schema: 1`\n  When   `gate` runs, then `sync`, then `gate` again\n  Then   the first names the file as unusable, `sync` writes `_schema: 2`, and the last is silent",
+      "accept": "CASE-1 — one file, two owners, two keys\n  Given  a Python file whose two top-level functions carry tags for two different requirements\n  When   the member hashes are computed\n  Then   each requirement records its own `file#function` key, where the per-file scheme recorded neither\n\nCASE-2 — drift is attributed\n  Given  that fixture, baselined\n  When   only the second function changes\n  Then   member drift names the second requirement and its `file#function`, and says nothing about the first\n\nCASE-3 — a shared definition is still ambiguous\n  Given  one function carrying tags for two requirements, neither a parent of the other\n  When   the member hashes are computed\n  Then   neither requirement records a key for it\n\nCASE-4 — a non-Python member is unchanged\n  Given  a `.md` or `.yml` member dedicated to one requirement\n  When   the member hashes are computed\n  Then   its key is the plain relative path, with no `#`\n\nCASE-5 — line endings are not drift\n  Given  one Python member checked out with LF and again with CRLF\n  When   the member hashes are computed for both\n  Then   they are equal\n\nCASE-6 — an older lock is refused, then rebaselined\n  Given  a `_memberlock.json` that declares `_schema: 1`\n  When   `gate` runs, then `sync`, then `gate` again\n  Then   the first names the file as unusable, `sync` writes `_schema: 2`, and the last is silent\n\nCASE-7 — a parent beside its child is not a second owner\n  Given  one function tagged by a requirement and by its grandparent through `satisfies:`\n  When   the member hashes are computed\n  Then   the requirement records the key and the grandparent records none",
       "input": "",
       "output": "",
       "desc": "",
@@ -15764,11 +15765,19 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4417"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4436"
         },
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_regressions.py:152"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:331"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:346"
         },
         {
           "role": "implements",
@@ -15787,8 +15796,8 @@
       "milestone": "v6.3",
       "priority": "",
       "risks": [],
-      "clauses": 6,
-      "covered": 6,
+      "clauses": 7,
+      "covered": 7,
       "clarify": []
     },
     {
@@ -15914,12 +15923,13 @@
         "A `sync` run after the change does not shorten the list.",
         "The list holds at most 10 requirements, most changed members first, then the count of the rest.",
         "The list changes neither the verdict nor the exit code, and is not part of `--json`.",
-        "When that commit holds no readable `_memberlock.json`, `gate --since REF` says that it cannot list them."
+        "When that commit holds no readable `_memberlock.json`, `gate --since REF` says that it cannot list them.",
+        "In a file changed since that commit, code tagged by several requirements, one of them `confirmed`, is named with their ids under `Read by hand`, at most 10 places and then the count of the rest, also when the first list is empty."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — two syncs hide nothing\n  Given  a committed baseline, then a commit on a branch that changes a confirmed requirement's\n         function, with `sync` run twice before it\n  When   `gate --strict --since main` runs\n  Then   it exits 0 and lists that requirement with `file#function`\n\nCASE-2 — unchanged code is not listed\n  Given  the same branch and a second confirmed requirement whose code did not change\n  When   `gate --since main` runs\n  Then   the second requirement is not in the list\n\nCASE-3 — no baseline at the ref\n  Given  a ref whose commit has no `_memberlock.json`\n  When   `gate --since` runs against it\n  Then   it prints `No member baseline` and the exit code is the verdict's",
+      "accept": "CASE-1 — two syncs hide nothing\n  Given  a committed baseline, then a commit on a branch that changes a confirmed requirement's\n         function, with `sync` run twice before it\n  When   `gate --strict --since main` runs\n  Then   it exits 0 and lists that requirement with `file#function`\n\nCASE-2 — unchanged code is not listed\n  Given  the same branch and a second confirmed requirement whose code did not change\n  When   `gate --since main` runs\n  Then   the second requirement is not in the list\n\nCASE-3 — no baseline at the ref\n  Given  a ref whose commit has no `_memberlock.json`\n  When   `gate --since` runs against it\n  Then   it prints `No member baseline` and the exit code is the verdict's\n\nCASE-4 — shared code is named, not passed over\n  Given  a branch whose only change is in a function that two confirmed requirements tag\n  When   `gate --since main` runs after a `sync`\n  Then   it names `file#function` with both ids under `Read by hand`, and exits 0",
       "input": "",
       "output": "",
       "desc": "",
@@ -15935,20 +15945,36 @@
           "loc": "plugin-full/scripts/test_reqmap_since.py:69"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_since.py:103"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/since.py:24"
         },
         {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/since.py:49"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:66"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:79"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:86"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 3,
-      "covered": 3,
+      "clauses": 4,
+      "covered": 4,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -15956,7 +15982,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 5 clauses and 3 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 6 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -17800,7 +17826,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3276"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3295"
         },
         {
           "role": "implements",
@@ -17867,7 +17893,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3276"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3295"
         },
         {
           "role": "implements",
@@ -18040,7 +18066,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4320"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4339"
         },
         {
           "role": "tested-by",
@@ -19338,7 +19364,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3242"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3261"
         }
       ],
       "test_exempt": null,
@@ -19410,7 +19436,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3242"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3261"
         }
       ],
       "test_exempt": null,
@@ -22460,7 +22486,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3960"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3979"
         },
         {
           "role": "tested-by",
@@ -22721,11 +22747,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3404"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3423"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4099"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4118"
         },
         {
           "role": "implements",
@@ -22991,7 +23017,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3404"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3423"
         },
         {
           "role": "implements",
@@ -26679,7 +26705,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3192"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3211"
         },
         {
           "role": "implements",
@@ -26785,7 +26811,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3192"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3211"
         },
         {
           "role": "implements",
@@ -26893,7 +26919,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3192"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3211"
         },
         {
           "role": "implements",
@@ -30812,7 +30838,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3287"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3306"
         },
         {
           "role": "implements",
@@ -35769,7 +35795,7 @@
     },
     {
       "month": "2026-12",
-      "count": 54,
+      "count": 55,
       "first": "2026-12-03",
       "last": "2026-12-28",
       "versions": [
@@ -35826,11 +35852,20 @@
         "v9.7.2",
         "v9.8.0",
         "v9.8.1",
-        "v9.8.2"
+        "v9.8.2",
+        "v9.9.0"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.9.0",
+          "date": "2026-12-28",
+          "headline": "A change in code a requirement shares with its parent is reported again",
+          "body": "**A change in code a requirement shares with its parent is reported again.**\n\n- Code tagged by a requirement and by its parent has member drift again: the change belongs to the child (ADR-0118, REQ-MEMBERDRIFT-982). Here 224 of 326 confirmed code requirements have a hash, up from 131. The first `sync` after the upgrade records the new hashes and reports no drift for them.\n- `gate --since REF` names the code several requirements tag in the changed files, under `Read by hand`, also when it has nothing else to list. It said nothing when only such code changed (REQ-MEMBERDRIFT-1172).\n- Engine `2026-12-28.5`.",
+          "first_commit": "2026-12-28",
+          "last_commit": "2026-12-28"
+        },
         {
           "version": "v9.8.2",
           "date": "2026-12-28",
@@ -36538,10 +36573,10 @@
   ],
   "design": {
     "files": 185,
-    "clean_files": 164,
-    "score": 89,
+    "clean_files": 163,
+    "score": 88,
     "candidates": {
-      "encapsulation": 7,
+      "encapsulation": 8,
       "abstraction": 8,
       "inheritance": 0,
       "polymorphism": 0,
@@ -36749,6 +36784,14 @@
         "detail": "`cmd_init` is 99 lines (over 80)"
       },
       {
+        "pillar": "encapsulation",
+        "kind": "data-clump",
+        "file": "plugin-full/scripts/reqmap_engine/locks.py",
+        "line": 345,
+        "name": "_member_owners",
+        "detail": "code_root, members, reqs travel together through 3 functions: _member_owners, compute_member_hashes, member_drift"
+      },
+      {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "scripts/smoke_board.mjs",
@@ -36867,7 +36910,7 @@
       "code_files": 254,
       "tagged_files": 245,
       "production_files": 202,
-      "drift_files": 117
+      "drift_files": 150
     },
     "suggestions": {},
     "hygiene": {

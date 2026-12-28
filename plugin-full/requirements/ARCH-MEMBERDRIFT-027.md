@@ -22,7 +22,7 @@ satisfies: [SYS-DRIFT-109]
 > versions ago", and only a human re-reading both sides would ever notice.
 
 Every bullet below is binding.
-- Member content hashes live in a separate, versioned sidecar `_memberlock.json` (`{"_schema": N, "members": {id: {relfile: sha}}}`) computed only for single-requirement member files, on line-ending-normalized bytes, and it fails open when absent, corrupt or newer-schema. [[REQ-MEMBERDRIFT-879]]
+- Member content hashes live in a separate, versioned sidecar `_memberlock.json` (`{"_schema": N, "members": {id: {relfile: sha}}}`) computed only for members that belong to one requirement, on line-ending-normalized bytes, and it fails open when absent, corrupt or newer-schema. [[REQ-MEMBERDRIFT-879]]
 - The gate warns for each confirmed requirement whose dedicated member changed since the sidecar while the requirement's own contract hash did not; a requirement whose contract also drifted is skipped, since forward drift already owns it. [[REQ-MEMBERDRIFT-880]]
 - The hash keys on the definition a tag sits in, not the whole file, so a file shared by several requirements is still attributable. [[REQ-MEMBERDRIFT-982]]
 - A tag in the comments right above a Python definition owns that definition, so the code most repositories already tag keeps its drift. [[REQ-MEMBERDRIFT-1134]]
@@ -107,8 +107,9 @@ Every bullet below is binding.
   `_schema` other than the engine's own — degrading to "reverse-drift off this run"
   rather than crashing or mis-comparing.
 - Member hashes are recorded only for keys that belong to ONE requirement (an
-  `implements:`/`generated-from:` member of exactly one id); a key several requirements share
-  is excluded, because a change there cannot be attributed without noise.
+  `implements:`/`generated-from:` member of one id, its parents aside, see
+  [[REQ-MEMBERDRIFT-982]]); a key several requirements share is excluded, because a change
+  there cannot be attributed without noise.
 - Member hashes are computed on line-ending-normalized bytes (CRLF and lone CR folded
   to LF), so a lock generated on a CRLF working tree (Windows `core.autocrlf=true`) matches
   one verified on LF (Linux/CI). Without this every member shows spurious cross-platform
@@ -230,6 +231,7 @@ satisfies: [ARCH-MEMBERDRIFT-027]
 Every bullet below is binding.
 - `compute_member_hashes` returns keys of the form `relfile#definition` when a membership tag sits inside a Python top-level definition, and `relfile` otherwise.
 - A key owned by more than one requirement is dropped, at whatever granularity it was formed. Sharing a file is no longer sharing a key, but sharing a definition still is.
+- A requirement that another owner of the same key names in `satisfies:`, directly or through a chain, does not count as an owner of that key: the change belongs to the child.
 - `_span_sha` normalises line endings exactly as `_file_sha` does, so a CRLF checkout never reads as drift.
 - This requirement reads only Python per definition. C and C++ are [[REQ-MEMBERDRIFT-1140]]'s; every other language keeps the whole-file hash, because a wrong span is a wrong drift signal.
 - `_memberlock.json` declares `_schema: 2`. A lock written by an older engine is rejected as unreadable and rebaselined on the next `sync`, never half-read.
@@ -247,7 +249,7 @@ CASE-2 — drift is attributed
   Then   member drift names the second requirement and its `file#function`, and says nothing about the first
 
 CASE-3 — a shared definition is still ambiguous
-  Given  one function carrying tags for two requirements
+  Given  one function carrying tags for two requirements, neither a parent of the other
   When   the member hashes are computed
   Then   neither requirement records a key for it
 
@@ -265,6 +267,11 @@ CASE-6 — an older lock is refused, then rebaselined
   Given  a `_memberlock.json` that declares `_schema: 1`
   When   `gate` runs, then `sync`, then `gate` again
   Then   the first names the file as unusable, `sync` writes `_schema: 2`, and the last is silent
+
+CASE-7 — a parent beside its child is not a second owner
+  Given  one function tagged by a requirement and by its grandparent through `satisfies:`
+  When   the member hashes are computed
+  Then   the requirement records the key and the grandparent records none
 
 ## Context
 **Notes**
@@ -393,6 +400,9 @@ Every bullet below is binding.
 - The list changes neither the verdict nor the exit code, and is not part of `--json`.
 - When that commit holds no readable `_memberlock.json`, `gate --since REF` says that it cannot
   list them.
+- In a file changed since that commit, code tagged by several requirements, one of them
+  `confirmed`, is named with their ids under `Read by hand`, at most 10 places and then the
+  count of the rest, also when the first list is empty.
 
 ## Cases
 CASE-1 — two syncs hide nothing
@@ -411,6 +421,11 @@ CASE-3 — no baseline at the ref
   When   `gate --since` runs against it
   Then   it prints `No member baseline` and the exit code is the verdict's
 
+CASE-4 — shared code is named, not passed over
+  Given  a branch whose only change is in a function that two confirmed requirements tag
+  When   `gate --since main` runs after a `sync`
+  Then   it names `file#function` with both ids under `Read by hand`, and exits 0
+
 ## Context (non-binding)
 A definition tagged by several requirements has no hash of its own (REQ-MEMBERDRIFT-879), so
-the list cannot hold it; the output says so.
+the output can say where to look, not whether that definition changed.

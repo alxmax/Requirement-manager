@@ -13,6 +13,14 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.9.0` — 2026-12-28
+
+**A change in code a requirement shares with its parent is reported again.**
+
+- Code tagged by a requirement and by its parent has member drift again: the change belongs to the child (ADR-0118, REQ-MEMBERDRIFT-982). Here 224 of 326 confirmed code requirements have a hash, up from 131. The first `sync` after the upgrade records the new hashes and reports no drift for them.
+- `gate --since REF` names the code several requirements tag in the changed files, under `Read by hand`, also when it has nothing else to list. It said nothing when only such code changed (REQ-MEMBERDRIFT-1172).
+- Engine `2026-12-28.5`.
+
 ## plugin `v9.8.2` — 2026-12-28
 
 **Three texts on the page say the right thing.**

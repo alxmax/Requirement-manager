@@ -5,6 +5,7 @@ import hashlib, json, os, re
 
 from . import MAP_ENGINE_VERSION
 from .git import _git
+from .model import _as_list
 from .sections import binding_hash
 from .memberspans import _def_spans, _member_span_key, _span_sha  # noqa: F401
 
@@ -327,7 +328,43 @@ def _file_sha(path):  # implements: ARCH-MEMBERDRIFT-027
     return _span_sha(path, 1, None)
 
 
-def compute_member_hashes(code_root, members):
+def _nearest_owners(rids, reqs):  # implements: REQ-MEMBERDRIFT-982
+    """`rids` without those another of them satisfies, directly or through
+    a chain: a parent tagged beside its child does not make the code shared
+    (ADR-0118)."""
+    above, todo = set(), list(rids) if len(rids) > 1 else []
+    while todo:
+        r = reqs.get(todo.pop())
+        for up in _as_list(r["meta"].get("satisfies")) if r else ():
+            if up not in above:
+                above.add(up)
+                todo.append(up)
+    return rids - above
+
+
+def _member_owners(code_root, members, reqs=None):
+    # implements: REQ-MEMBERDRIFT-982
+    """`(owners, where)`: the requirements each member key belongs to, and
+    the spans it covers (none for a whole file). Without `reqs` no parent
+    is known, so every tag counts as an owner."""
+    owners = {}   # key -> set(rid)
+    where = {}    # key -> {(path, lo, hi)}, empty for whole-file
+    spans_by_file = {}
+    for rid, hits in members.items():
+        for role, fp, ln in hits:
+            if role not in MEMBER_ROLES:
+                continue
+            path = os.path.join(code_root, fp)
+            if fp not in spans_by_file:
+                spans_by_file[fp] = _def_spans(path)
+            key, span = _member_span_key(spans_by_file[fp], fp, ln, path)
+            owners.setdefault(key, set()).add(rid)
+            where.setdefault(key, set()).update([span] if span else ())
+    return {key: _nearest_owners(rids, reqs or {})
+            for key, rids in owners.items()}, where
+
+
+def compute_member_hashes(code_root, members, reqs=None):
     # implements: ARCH-MEMBERDRIFT-027  # implements: REQ-MEMBERDRIFT-879
     """`{rid: {key: sha}}` for the members one requirement owns alone,
     where a key is `relfile#definition` for a tag inside a top-level
@@ -341,26 +378,13 @@ def compute_member_hashes(code_root, members):
     Keyed per definition, each requirement owns the definitions tagged
     with it and the ambiguity is gone; a definition tagged by SEVERAL
     requirements is still ambiguous and still dropped, at that finer
-    granularity.
+    granularity, unless all but one are parents of that one (`reqs`).
 
     Python and C/C++ only, because a wrong span is a wrong drift signal:
     C/C++ is read by a narrow reader that returns nothing on any doubt
     (ADR-0089), and the other brace languages keep the whole-file hash.
     The key says which was used, so the lock is self-describing."""
-    owners = {}   # key -> set(rid);  where -> {(path, lo, hi)}, empty for
-                   # whole-file
-    where = {}
-    spans_by_file = {}
-    for rid, hits in members.items():
-        for role, fp, ln in hits:
-            if role not in MEMBER_ROLES:
-                continue
-            path = os.path.join(code_root, fp)
-            if fp not in spans_by_file:
-                spans_by_file[fp] = _def_spans(path)
-            key, span = _member_span_key(spans_by_file[fp], fp, ln, path)
-            owners.setdefault(key, set()).add(rid)
-            where.setdefault(key, set()).update([span] if span else ())
+    owners, where = _member_owners(code_root, members, reqs)
     out = {}
     for key, rids in owners.items():
         if len(rids) != 1:
@@ -385,12 +409,12 @@ def member_drift(reqs, members, lock, memberlock, code_root, current=None):
     next sync, not nagged.
 
     `current` lets a caller that already computed
-    `compute_member_hashes(code_root, members)` (e.g. to also rebaseline
+    `compute_member_hashes(code_root, members, reqs)` (e.g. to also rebaseline
     `_memberlock.json` from the same member set) pass it in instead of
     paying for a second identical hash pass; omit it to compute it here
     as before."""
     if current is None:
-        current = compute_member_hashes(code_root, members)
+        current = compute_member_hashes(code_root, members, reqs)
     out = []
     for rid, r in reqs.items():
         if r["meta"].get("status") != "confirmed":

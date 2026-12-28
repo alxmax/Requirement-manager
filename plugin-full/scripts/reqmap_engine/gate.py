@@ -288,7 +288,7 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason):
     save_lock(reqs_dir, new_lock)
     save_memberlock(reqs_dir, full_member_hashes
                      if full_member_hashes is not None
-                     else compute_member_hashes(code_root, full_members))
+                     else compute_member_hashes(code_root, full_members, reqs))
     print("lock updated.")
     # An edit can leave a requirement with no clause or no case, which the
     # previous text never had. Nobody re-reads the whole corpus after an edit,
@@ -453,7 +453,7 @@ def cmd_check(ws, update_lock, strict=False, accept_drift=False, mode=None,
     # set — computed once and handed to the member-drift rule instead of
     # hashing twice.
     _reuse_full_hashes = update_lock and members is full_members
-    ctx.full_member_hashes = (compute_member_hashes(code_root, full_members)
+    ctx.full_member_hashes = (compute_member_hashes(code_root, full_members, reqs)
                               if _reuse_full_hashes else None)
     errors, warns = run_gate_rules(ctx, strict=strict)
     errors.extend(Finding("INPUT:requirements", "error", None, message)
