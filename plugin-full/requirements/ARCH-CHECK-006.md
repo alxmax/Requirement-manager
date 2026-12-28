@@ -1,6 +1,6 @@
 ---
 id: ARCH-CHECK-006
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -589,7 +589,7 @@ CASE-4 — a link outside the Description is not checked
 
 ---
 id: REQ-CHECK-1036
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

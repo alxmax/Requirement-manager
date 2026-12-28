@@ -3871,7 +3871,7 @@
       "id": "ARCH-CHECK-006",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "The gate",
       "intent": "Specs rot when the code moves on and nobody updates the file that describes it. This is the guard that catches that: run before every commit, it fails the build when code and requirements no longer match. The whole tool exists so this check can run.",
@@ -4108,12 +4108,7 @@
       "test_exempt": null,
       "milestone": "v1.02",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -4642,7 +4637,7 @@
       "id": "REQ-CHECK-1036",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A bare gate says only what is broken",
       "intent": "A gate that prints advice on every commit teaches its reader to stop reading it. One consumer carried eighteen warnings a commit for three weeks, sixteen of them the same \"confirmed but no tested-by\", and removed the tool. Measured over four corpora, no rule fired on more than half of the confirmed requirements in two of them. The noise was the mix of advice and breakage on one screen, not any single rule firing too often.",
@@ -4696,12 +4691,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -14007,7 +13997,7 @@
       "id": "REQ-MAP-871",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Repo, engine version, todos, and freshness checking",
       "intent": "`repo` and `engine_version` describe the environment the map was built in, not the corpus itself — so both are excluded from the freshness diff, or a plain clone into a different fork, or bumping the vendored engine, would make every committed map falsely look stale. `todos` rides alongside for the same reason a picture needs planned work next to what already exists. `map --check` is the freshness gate that reads all of this: a committed file that no longer matches a fresh render is stale, and the gate surfaces that as a warning so a commit prepared with `gate` alone is never surprised by it later in CI.",
@@ -14100,12 +14090,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -18831,7 +18816,7 @@
       "id": "REQ-PROMOTE-974",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An edited contract loses its confirmation",
       "intent": "A `confirmed` status is a claim that a human read THIS text. Once the text changes, the claim is about something that no longer exists. Before this, `sync` refused to advance the baseline and told the caller to pass `--accept-drift`, which made accepting the edit the easy path and re-reading it the hard one. Now the safe outcome is the default.",
@@ -18892,12 +18877,7 @@
       "test_exempt": null,
       "milestone": "v5.6",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": [
@@ -24417,7 +24397,7 @@
       "id": "ARCH-SELFGATE-039",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "This repo's own gate wiring",
       "intent": "`reqmap.py` ships a gate other repos vendor and run — but until now, none of the files that actually WIRE the gate into this repo (CI, the GitHub Action, the git hooks, the cache-sync script) carried a single tag pointing back at the capability they invoke. \"Tag your own pipeline\" (v2.9 TODO.md) closes that gap.",
@@ -24551,12 +24531,7 @@
       "test_exempt": null,
       "milestone": "v2.17",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": []
@@ -24731,7 +24706,7 @@
       "id": "REQ-SELFGATE-1072",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The cache-sync script refreshes an engine, never seeds one",
       "intent": "A change to the engine reaches this machine's installed plugin and the consumer repos it works on only when someone copies it there. `sync_reqmap.sh` is that copy. It must carry the whole engine, the CLI and its package, and it must never plant an engine in a repo that did not ask for one.",
@@ -24770,12 +24745,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -37102,16 +37072,16 @@
     }
   },
   "health": {
-    "score": 98,
+    "score": 100,
     "total": 451,
     "scored": 411,
-    "healthy": 403,
+    "healthy": 409,
     "exempt": 4,
     "deprecated": 40,
-    "confirmed": 403,
+    "confirmed": 409,
     "implemented": 402,
     "tested": 402,
-    "drafts": 8,
+    "drafts": 2,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -37119,43 +37089,8 @@
     "gate_errors": 0,
     "gate_link_sync_clean": true,
     "reviewed_score": 100,
-    "reviewed_total": 403,
+    "reviewed_total": 409,
     "unhealthy": [
-      {
-        "id": "ARCH-CHECK-006",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-SELFGATE-039",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-CHECK-1036",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-MAP-871",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-PROMOTE-974",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
       {
         "id": "REQ-REVIEWUI-1206",
         "status": "draft",
@@ -37165,13 +37100,6 @@
       },
       {
         "id": "REQ-REVIEWUI-1207",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-SELFGATE-1072",
         "status": "draft",
         "why": [
           "not confirmed"

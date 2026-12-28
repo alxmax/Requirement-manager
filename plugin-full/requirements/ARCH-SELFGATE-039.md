@@ -1,6 +1,6 @@
 ---
 id: ARCH-SELFGATE-039
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -241,7 +241,7 @@ CASE-4 — the code input widens the scan
 
 ---
 id: REQ-SELFGATE-1072
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
