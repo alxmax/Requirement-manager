@@ -142,6 +142,7 @@ function Checked({ r }) {
       <p className="nx-note">{!cases.length ? t("It has no cases.")
         : measured ? t("Cases with a test: {a} of {b}.",
           { a: cases.filter((c) => c.tests.length).length, b: cases.length })
+          : r.covered > 0 ? t("Cases with a test: {a} of {b}.", { a: r.covered, b: r.clauses })
           : tests.length ? t("Tests are tied to the whole requirement, not to single cases.")
             : t("No test is linked to it.")}</p>
       {cases.map((c, i) => <CaseItem key={i} c={c} n={i} on={i === on} measured={measured}
