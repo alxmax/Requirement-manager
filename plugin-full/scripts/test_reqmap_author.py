@@ -2809,6 +2809,17 @@ class CasesAtomicity049(unittest.TestCase):  # tested-by: ARCH-ATOMICITY-049  # 
         self.assertNotIn("statement-size", [f["check"] for f in fs])
 
 
+class FanOutCount(unittest.TestCase):  # tested-by: ARCH-FANOUT-052  # tested-by: REQ-FANOUT-852
+    def test_a_parent_written_twice_counts_the_child_once(self):
+        reqs = {"ARCH-P-001": {"meta": {}, "body": ""},
+                "REQ-A-001": {"meta": {"satisfies": ["ARCH-P-001", "ARCH-P-001"]}, "body": ""}}
+        self.assertEqual(1, R._fanin_and_kids(reqs)[1]["ARCH-P-001"])
+        self.assertEqual(1, R._corpus_shape(reqs)["satisfies_edges"])
+        self.assertEqual([["REQ-A-001", "ARCH-P-001"]],
+                         R._build_map_data(reqs, {})["upstream_edges"])
+        self.assertEqual(["REQ-A-001"], R.model._satisfied_by(reqs)["ARCH-P-001"])
+
+
 class CasesFanout052(unittest.TestCase):  # tested-by: ARCH-FANOUT-052  # tested-by: REQ-FANOUT-852
     CONTRACT = "## WHAT — Contract (normative)"
     ACCEPT = "## HOW — Acceptance (= tests)"
