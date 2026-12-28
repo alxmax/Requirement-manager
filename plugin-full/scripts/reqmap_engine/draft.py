@@ -11,7 +11,7 @@ from .scan import _walk_files, read_source_text
 from .sections import _fence_transition
 from .tags import (
     PROSE_EXTS, TAG_RE, _is_code_file, _is_test_path, classify_prose,
-    tag_comment_for, tag_insert_index, tagged_files
+    description_links, tag_comment_for, tag_insert_index, tagged_files
 )
 
 
@@ -104,45 +104,52 @@ def _write_sys_placeholder(reqs_dir, arch_ids):
     return 1
 
 
-def _write_arch_drafts(reqs_dir, by_dir, id_of):
+# the Description `init` writes for a parent: links alone, up to the next heading
+_LINKS_ONLY_RE = re.compile(r"\n## Description\r?\nEvery bullet below is binding\.(\r?\n)"
+                            r"(?:- \[\[[^\]\n]+\]\]\r?\n)+(?=\r?\n## )")
+
+
+def _list_new_children(r, kids):  # implements: REQ-EXTRACT-1216
+    """Add a link per new draft to a parent nobody wrote in; the number added."""
+    from .pyramid import _apply_frontmatter_edit   # pyramid imports this module
+    kids = [k for k in kids if k not in description_links(r["body"])]
+    if (not kids or r["meta"].get("status") != "draft"
+            or r["meta"].get("level_source") != "auto"):
+        return 0
+    return len(kids) * _apply_frontmatter_edit(r, lambda text: _LINKS_ONLY_RE.subn(
+        lambda m: m[0] + "".join("- [[{}]]{}".format(k, m[1]) for k in kids), text, count=1))
+
+
+def _write_arch_drafts(reqs, reqs_dir, by_dir, id_of):
     # implements: ARCH-EXTRACT-008  # implements: REQ-EXTRACT-981
     """One architecture draft per source directory that produced code drafts.
 
-    Returns the ids written, newest-corpus-first order irrelevant. Each is a
-    proposal:
-    `status: draft`, `owner: auto`, `level_source: auto`, and a title that
-    names the
-    directory rather than pretending to name a capability."""
+    Returns the ids written. Each is a proposal: `status: draft`, `owner: auto`,
+    `level_source: auto`, and a title that names the directory rather than
+    pretending to name a capability. A parent that exists only gets new links."""
     written = []
     for rel_dir in sorted(by_dir):
-        aid = id_of[rel_dir]
+        aid, kids = id_of[rel_dir], sorted(by_dir[rel_dir])
         dest = os.path.join(reqs_dir, aid + ".md")
         if os.path.exists(dest):
+            n = _list_new_children(reqs[aid], kids) if aid in reqs else 0
+            if n:
+                print(f"{aid}: {n} new draft(s) listed in its Description.")
             continue
-        kids = sorted(by_dir[rel_dir])
         with open(dest, "w", encoding="utf-8") as f:
             f.write("---\nid: {aid}\nstatus: draft\nlevel: architecture\n"
                     "layer: feature\nowner: auto\nlevel_source: auto\n"
-                    "satisfies: [{sys}]\n---\n\n"
-                    "# {label}\n\n"
-                    "> PROPOSED grouping, not a capability. The engine had one "
-                    "structural "
-                    "signal — the directory `{rel_dir}` — and a directory is "
-                    "not a "
-                    "capability. Rename this to the thing these {n} behaviour "
-                    "group(s) "
-                    "together let a user do, merge it with a sibling, or "
-                    "delete it and "
+                    "satisfies: [{sys}]\n---\n\n# {label}\n\n"
+                    "> PROPOSED grouping, not a capability. The engine had one structural "
+                    "signal — the directory `{rel_dir}` — and a directory is not a "
+                    "capability. Rename this to the thing these behaviour groups "
+                    "together let a user do, merge it with a sibling, or delete it and "
                     "re-point its children.\n\n"
-                    "## Description\n"
-                    "Every bullet below is binding.\n"
-                    "{bullets}\n\n"
+                    "## Description\nEvery bullet below is binding.\n{bullets}\n\n"
                     "## Cases\n".format(
                         aid=aid, sys=SYS_PLACEHOLDER_ID,
-                        label=rel_dir or "root",
-                        rel_dir=rel_dir or ".", n=len(kids),
-                        bullets="\n".join(
-                            "- [[{}]]".format(k) for k in kids)) + _CASE_HINT)
+                        label=rel_dir or "root", rel_dir=rel_dir or ".",
+                        bullets="\n".join("- [[{}]]".format(k) for k in kids)) + _CASE_HINT)
         written.append(aid)
     return written
 
@@ -353,7 +360,7 @@ def cmd_extract(ws):
               f"{'' if linked else '   (source not tagged)'}")
     # The two rungs above the code level. Written last, so they know
     # their children.
-    arch_ids = _write_arch_drafts(reqs_dir, by_dir, id_of)
+    arch_ids = _write_arch_drafts(ws.reqs, reqs_dir, by_dir, id_of)
     n_sys = (0 if SYS_PLACEHOLDER_ID in ws.reqs   # in any file, not only its own
              else _write_sys_placeholder(reqs_dir, arch_ids))
     if arch_ids:

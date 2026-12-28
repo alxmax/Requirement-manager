@@ -2803,7 +2803,7 @@ class ExtractRungs(unittest.TestCase):  # tested-by: REQ-EXTRACT-981
         self.assertNotIn("note:", out)
 
 
-class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # tested-by: REQ-EXTRACT-850
+class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # tested-by: REQ-EXTRACT-850  # tested-by: REQ-EXTRACT-1216
     """`init` on a repository that already holds its drafts, as it is after code has grown."""
 
     def _init(self, d, files):
@@ -2831,6 +2831,52 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
                              {c["arch_id"] for c in self.plan["candidates"] if c["arch_id"]})
             _rq, reqs = self._init(d, ["web/src/lib/d.py"])
         self.assertEqual(["ARCH-SRC-LIB-003"], reqs["DRAFT-WEB-SRC-LIB-D"]["meta"]["satisfies"])
+
+    @staticmethod
+    def _arch(rq, name="ARCH-SRC-001"):
+        with open(os.path.join(rq, name + ".md"), encoding="utf-8", newline="") as f:
+            return f.read()
+
+    def test_a_new_draft_is_listed_in_its_generated_parent(self):  # verifies: REQ-EXTRACT-1216#CASE-1
+        for eol in ("\n", "\r\n"):
+            with self.subTest(eol=eol), tempfile.TemporaryDirectory() as d:
+                rq, _reqs = self._init(d, ["src/a.py"])
+                before = self._arch(rq).replace("\r\n", "\n").replace("\n", eol)
+                with open(os.path.join(rq, "ARCH-SRC-001.md"), "w", encoding="utf-8",
+                          newline="") as f:
+                    f.write(before)
+                self._init(d, ["src/b.py", "src/c.py"])
+                link = "- [[DRAFT-SRC-{}]]" + eol
+                self.assertEqual(before.replace(link.format("A"), "".join(
+                    link.format(k) for k in "ABC")), self._arch(rq))
+                self.assertIn("ARCH-SRC-001: 2 new draft(s) listed", self.said)
+
+    def test_a_parent_a_person_wrote_in_is_left_alone(self):  # verifies: REQ-EXTRACT-1216#CASE-2
+        link = "- [[DRAFT-SRC-A]]"
+        for old, new in ((link, "- Money is taken once. [[DRAFT-SRC-A]]"),
+                         (link, link + "\n- A refund is a new charge."),
+                         (link, link + "\n\nWritten by hand."),
+                         ("status: draft", "status: confirmed"),
+                         ("level_source: auto\n", "")):
+            with self.subTest(new=new), tempfile.TemporaryDirectory() as d:
+                rq, _reqs = self._init(d, ["src/a.py"])
+                text = self._arch(rq).replace("\r\n", "\n")
+                self.assertIn(old, text)
+                _write(os.path.join(rq, "ARCH-SRC-001.md"), text.replace(old, new))
+                before = self._arch(rq)
+                _rq, reqs = self._init(d, ["src/b.py"])
+                self.assertEqual(before, self._arch(rq))
+                self.assertEqual(["ARCH-SRC-001"], reqs["DRAFT-SRC-B"]["meta"]["satisfies"])
+                self.assertNotIn("listed", self.said)
+
+    def test_a_draft_already_listed_is_not_listed_twice(self):  # verifies: REQ-EXTRACT-1216#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            rq, _reqs = self._init(d, ["src/a.py", "src/b.py"])
+            before = self._arch(rq)
+            os.remove(os.path.join(rq, "DRAFT-SRC-B.md"))
+            self._init(d, ["src/b.py"])                 # written again, without its tag
+            self.assertTrue(os.path.exists(os.path.join(rq, "DRAFT-SRC-B.md")))
+            self.assertEqual(before, self._arch(rq))
 
     def test_a_new_file_whose_id_is_taken_gets_a_draft_of_its_own(self):  # verifies: REQ-EXTRACT-850#CASE-1
         with tempfile.TemporaryDirectory() as d:

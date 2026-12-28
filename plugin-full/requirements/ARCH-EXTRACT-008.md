@@ -599,3 +599,47 @@ CASE-3 — equal literal values
   Given  a dictionary with keys 1 and True on one line
   When   the engine reads its signals
   Then   exactly one question names the overwrite
+
+
+--------------------
+
+
+---
+id: REQ-EXTRACT-1216
+status: draft
+level: code
+layer: feature
+owner: Alex
+milestone: v9.8
+satisfies: [ARCH-EXTRACT-008]
+---
+
+# A new draft is listed in the parent `init` wrote
+
+## Description
+> Code grows after the first `init`. The draft of a new file pointed at its directory's parent,
+> but the parent did not mention it, so its Description was out of date after one more file.
+
+Every bullet below is binding.
+- When `init` drafts a file whose directory already has an architecture draft, it adds one `[[ID]]` bullet for the new draft after the links in that parent's Description.
+- A parent is changed only while it is `status: draft`, carries `level_source: auto`, and has nothing but link bullets under the Description's binding line.
+- Any other parent is left byte-identical.
+- A draft the parent already links is not listed again.
+- The added lines keep the file's line endings, and the rest of the file does not change.
+- `init` prints one line per changed parent, with its id and the number of drafts added.
+
+## Cases
+CASE-1 — two new files in a drafted directory
+  Given  `init` ran on `src/a.py`, then `src/b.py` and `src/c.py` were added
+  When   `init` runs again
+  Then   `ARCH-SRC-001` lists the three drafts, nothing else in it changed, and the output says 2 were listed
+
+CASE-2 — a parent a person wrote in
+  Given  the same parent, with an obligation or a paragraph written by hand, confirmed, or without `level_source: auto`
+  When   a new file is added and `init` runs again
+  Then   the parent is byte-identical and the new draft still satisfies it
+
+CASE-3 — a draft that is written again
+  Given  a parent that lists a draft whose file was deleted
+  When   `init` writes that draft again
+  Then   the parent is byte-identical

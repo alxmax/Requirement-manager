@@ -13,6 +13,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.8.0` — 2026-12-28
+
+**A later `init` lists a new file's draft in the parent it already wrote.**
+
+- A second `init` gave the draft of a new file its `satisfies:` line, but the architecture draft of that directory did not list it. It now gets the missing `[[ID]]` line, and `init` says so (REQ-EXTRACT-1216).
+- Only a parent as `init` wrote it is changed: still `draft`, still `level_source: auto`, with nothing but links in its Description. One a person wrote in is left as it is, and `sync` names the missing link as before.
+- An architecture draft no longer states how many children it has: the number was wrong after the next file.
+- Engine `2026-12-28.3`.
+
 ## plugin `v9.7.2` — 2026-12-28
 
 **What the engine writes and says about levels is right in more cases.**
