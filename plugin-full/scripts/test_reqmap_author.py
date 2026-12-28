@@ -2839,6 +2839,17 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
             self.assertIn("DRAFT-SRC-A-2", reqs)
             self.assertEqual("src/a.js", R.scan_members(d, rq)["DRAFT-SRC-A-2"][0][1])
 
+    def test_a_draft_whose_source_has_no_tag_still_holds_its_id(self):  # verifies: REQ-EXTRACT-850#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            self._init(d, ["src/page.php"])                 # a type `init` cannot tag here
+            for new in (["src/page.js"], []):
+                rq, reqs = self._init(d, new)
+                drafts = {rid: r["body"] for rid, r in reqs.items() if rid.startswith("DRAFT-")}
+                self.assertEqual(["DRAFT-SRC-PAGE", "DRAFT-SRC-PAGE-2"], sorted(drafts))
+                self.assertIn("extracted from src/page.php.", drafts["DRAFT-SRC-PAGE"])
+                self.assertIn("extracted from src/page.js.", drafts["DRAFT-SRC-PAGE-2"])
+                self.assertIn("DRAFT-SRC-PAGE-2", R.scan_members(d, rq))
+
     def test_a_draft_moved_to_another_file_is_not_written_again(self):  # verifies: REQ-EXTRACT-851#CASE-3
         with tempfile.TemporaryDirectory() as d:
             rq, _reqs = self._init(d, ["src/page.php"])     # a type `init` cannot tag here
