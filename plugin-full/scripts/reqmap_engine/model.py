@@ -58,16 +58,18 @@ RISK_ADVICE = {
 }
 
 
-def risk_advice(signal, tested=False, exempt=False):  # implements: REQ-SHOW-1201
-    """The advice for one requirement. A draft whose tests are linked is not
-    told to link them, nor one that says why it has none."""
+def risk_advice(signal, tested=False, meta=None):  # implements: REQ-SHOW-1201
+    """The advice for one requirement. A draft whose tests are linked is not told
+    to link them, nor one that says why it has none or that owes no code."""
     text = RISK_ADVICE[signal]
-    if signal != "unreviewed" or not (tested or exempt):
+    said, free = (meta or {}).get("test_exempt"), _impl_exempt(meta)
+    if signal != "unreviewed" or not (tested or said or free):
         return text
     return text.replace(
         "review the contract, wire its `tested-by` tests, then",
         "review the contract against the code and the tests already linked, then"
-        if tested else "review the contract (`test_exempt` says why it has no test), then")
+        if tested else "review the contract (it needs no test of its own), then"
+        if free else "review the contract (`test_exempt` says why it has no test), then")
 
 
 # ---------- core types: the records every command reads ----------

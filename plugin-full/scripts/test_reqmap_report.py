@@ -4555,6 +4555,17 @@ class ShowSaysWhatIsTested(unittest.TestCase):  # tested-by: REQ-SHOW-1201 @inte
             ws = R.Workspace({"REQ-S-001": {"meta": meta, "body": body, "path": "x"}}, {})
             self.assertEqual(counted, bool(R.show_record(ws, "REQ-S-001")["cases"]), layer)
 
+    def test_a_draft_that_owes_no_code_is_not_told_to_wire_tests(self):
+        body = "## Description\n- `a` holds.\n\n## Cases\nCASE-1\n  Then  c\n"
+        for layer, told in (("need", False), ("aggregate", False), ("feature", True)):
+            reqs = {"REQ-S-001": {"meta": {"status": "draft", "layer": layer},
+                                  "body": body, "path": "x"}}
+            shown = R.show_record(R.Workspace(reqs, {}), "REQ-S-001")["risk"]
+            data = R._build_map_data(reqs, {})
+            self.assertEqual(shown, data["nodes"][0]["risks"], layer)
+            self.assertEqual(told, "wire its" in shown[0]["advice"], layer)
+            self.assertEqual(told, "wire its" in R._build_md_text(data), layer)
+
     def test_the_map_gives_the_same_advice(self):  # verifies: REQ-SHOW-1201#CASE-3
         with tempfile.TemporaryDirectory() as d:
             rd = os.path.join(d, "requirements")
