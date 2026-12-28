@@ -105,8 +105,8 @@ CORE_LOGICAL_BUDGET = 8000
 # Moved to 21,000 by the maintainer's decision, recorded in ADR-0086.
 # Moved to 23,000 by the maintainer's decision, recorded in ADR-0094, and to
 # 23,500 by ADR-0106. Lowered to 21,800 by ADR-0109, with the v9.0.0 cut.
-# Moved to 22,500 by the maintainer's decision, recorded in ADR-0115.
-TOTAL_LINE_CEILING = 22500
+# Moved to 22,500 by ADR-0115, and to 23,000 by the maintainer's decision, recorded in ADR-0117.
+TOTAL_LINE_CEILING = 23000
 
 # Run in a fresh interpreter: argv[1] is the scripts dir, argv[2] the
 # fixture repository. Prints the loaded engine modules as one JSON line.
