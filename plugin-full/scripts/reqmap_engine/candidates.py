@@ -1,11 +1,12 @@
 """`plan`: read-only capability-extraction plan from file facts (Python, JS,
 Markdown)."""
-import ast, json, os, re
+import ast, json, os, re, sys
 
 from . import MAP_ENGINE_VERSION, config as cfg
 from .model import _as_list
+from .orphans import _requirement_source
 from .scan import _walk_files, read_source_text
-from .tags import PROSE_EXTS, _is_code_file, _is_test_path, tagged_files
+from .tags import PROSE_EXTS, _is_code_file, _is_test_path, classify_prose, tagged_files
 
 
 # ---------- candidates (capability extraction plan) ----------
@@ -294,7 +295,7 @@ def _annotate_fanin(cands):
         )
 
 
-def _annotate_pyramid(cands, code_root, held):
+def _annotate_pyramid(cands, ws):
     # implements: ARCH-CANDIDATES-009  # implements: REQ-PLANLEVEL-1006
     # implements: REQ-PLANDRAFTID-1010
     """Mutate cands in place with the rung and architecture parent `init` would
@@ -306,33 +307,23 @@ def _annotate_pyramid(cands, code_root, held):
     every file first. A candidate that is already linked in code is not drafted,
     so it gets no rung — stating one would describe a write that will not
     happen."""
-    dirs, first_of = set(), {}
+    ids = {rel: cap for _fp, rel, cap in _pending_drafts(ws)[0]}
+    id_of = _assign_arch_ids(map(os.path.dirname, ids), ws)
     for c in cands:
-        # `init` drafts no test file (REQ-INITTAG-1008)
-        code = [] if c["existing_req"] else [
-            f for f in c["files"]
-            if not _is_test_path(f, os.path.join(code_root, f))]
-        c["level"] = "code" if code else None
-        first_of[c["suggested_id"]] = code[0] if code else None
-        dirs.update(os.path.dirname(f).replace(os.sep, "/") for f in code)
-    id_of = _assign_arch_ids(dirs, held)
-    for c in cands:
-        first = first_of[c["suggested_id"]]
-        c["arch_id"] = (
-            id_of[os.path.dirname(first).replace(os.sep, "/")]
-            if first else None
-        )
+        first = None if c["existing_req"] else next((f for f in c["files"] if f in ids), None)
+        c["level"] = "code" if first else None
+        c["arch_id"] = id_of[os.path.dirname(first)] if first else None
         # DISCLOSURE, not unification (REQ-PLANDRAFTID-1010): `suggested_id`
         # is the group-level name an author may adopt, `draft_id` is the id
         # the write path will actually mint for this file. They differ on
         # purpose — `DRAFT-` is the marker that a requirement is an
         # unreviewed auto-draft — so the plan states both rather than
         # renaming either.
-        c["draft_id"] = _draft_id(first) if first else None
+        c["draft_id"] = ids.get(first)
     arch = sorted(set(id_of.values()))
     # the apex is written only with an architecture rung to hang under it
     return {"architecture": arch,
-            "system": SYS_PLACEHOLDER_ID if set(arch) - set(held) else None}
+            "system": SYS_PLACEHOLDER_ID if set(arch) - set(ws.reqs) else None}
 
 
 def cmd_candidates(ws):
@@ -364,7 +355,7 @@ def cmd_candidates(ws):
              "test_by_stem": test_by_stem}
     cands = _build_candidates(groups, facts_by_file, index, tagged, code_root)
     _annotate_fanin(cands)
-    pyramid = _annotate_pyramid(cands, code_root, _held_dirs(reqs, members))
+    pyramid = _annotate_pyramid(cands, ws)
 
     authored = sum(1 for c in cands if c["existing_req"])
     plan = {
@@ -423,8 +414,29 @@ def _held_dirs(reqs, members):  # implements: REQ-EXTRACT-981
     return held
 
 
-def _assign_arch_ids(rel_dirs, held):  # implements: REQ-EXTRACT-981
-    """One unique ARCH id per source directory in this run.
+def _drafted_parents(reqs, members):  # implements: REQ-EXTRACT-981
+    """`{directory: the architecture requirements its earlier drafts satisfy}`, whatever
+    their ids. A draft is what still carries the rung `init` wrote: a hand-written
+    requirement says nothing about the directory its code happens to be in."""
+    out = {}
+    for rid, r in reqs.items():
+        meta, src = r["meta"], _drafted_from(r)
+        if meta.get("level_source") != "auto" or meta.get("status") == "deprecated":
+            continue
+        ups = [u for u in _as_list(meta.get("satisfies")) if u in reqs
+               and reqs[u]["meta"].get("level") == "architecture"
+               and reqs[u]["meta"].get("status") != "deprecated"]
+        files = {m[1] for m in members.get(rid, ()) if m[0] != "tested-by"}
+        for f in files or ({src} if src else ()):
+            out.setdefault(os.path.dirname(f), set()).update(ups)
+    return out
+
+
+def _assign_arch_ids(rel_dirs, ws):  # implements: REQ-EXTRACT-981
+    """The architecture requirement each source directory's new drafts satisfy.
+
+    The one its earlier drafts satisfy, so a parent the author renamed, moved or
+    merged keeps its directory. Otherwise a unique id made from the directory.
 
     The directory is the only structural signal a per-file draft has, and
     it is a weak one: on this repo it would name capabilities `scripts`
@@ -437,8 +449,11 @@ def _assign_arch_ids(rel_dirs, held):  # implements: REQ-EXTRACT-981
     not collapse onto one node — the second takes `-002`, `-003`, … so the
     pyramid keeps one ARCH row per directory. An id an earlier run gave to
     another directory of that slug (`held`) is not this one's either."""
-    claimed, out = {rid for rid, dirs in held.items() if dirs is None}, {}
-    for rel_dir in sorted(rel_dirs):
+    rel_dirs, held = set(rel_dirs), _held_dirs(ws.reqs, ws.members)
+    parents = _drafted_parents(ws.reqs, ws.members)
+    out = {d: next(iter(parents[d])) for d in rel_dirs if len(parents.get(d, ())) == 1}
+    claimed = {rid for rid, dirs in held.items() if dirs is None} | set(out.values())
+    for rel_dir in sorted(rel_dirs - set(out)):
         slug = _arch_slug(rel_dir)
         n = 1
         while True:
@@ -450,6 +465,12 @@ def _assign_arch_ids(rel_dirs, held):  # implements: REQ-EXTRACT-981
                 claimed.add(aid)
                 break
             n += 1
+        ups = sorted(parents.get(rel_dir, ()))
+        if ups:
+            print("note: the drafts of `{}` are under {} architecture requirements ({}{}). A new "
+                  "one goes under {}: to move it, edit its `satisfies:`.".format(
+                      rel_dir or ".", len(ups), ", ".join(ups[:3]),
+                      ", ..." * (len(ups) > 3), aid), file=sys.stderr)
     return out
 
 
@@ -462,3 +483,38 @@ def _draft_id(rel):
     slug = re.sub(r"[^A-Z0-9]+", "-",
                  os.path.splitext(rel)[0].upper()).strip("-")
     return "DRAFT-" + (slug or "FILE")
+
+
+def _drafted_from(r):  # implements: REQ-EXTRACT-850
+    """The source requirement `r` still says it was drafted from, or None: a source
+    `init` could not tag holds its id by that line alone."""
+    said = re.search(r"(?m)^> DRAFT extracted from (.+?)(?:\. Describes| \(prose)", r["body"])
+    return said and said.group(1)
+
+
+def _pending_drafts(ws):  # implements: REQ-EXTRACT-850  # implements: REQ-PLANDRAFTID-1010
+    """`([(path, relative path, draft id)], test files left alone)`: what `init` drafts, in
+    the order it writes. The plan reads the same list, so it names the same ids."""
+    # the same definition `plan` reports (REQ-PLANTAGGED-1005)
+    tagged, tests, out = tagged_files(ws.members), 0, []
+    # an id another file's tag carries is taken, by an earlier run or by hand
+    used = {cap for cap, ms in ws.members.items() if any(m[0] != "tested-by" for m in ms)}
+    for fp, rel in _walk_files(
+            ws.code_root, ws.reqs_dir,
+            lambda fn, _r: _is_code_file(fn) or fn.endswith(PROSE_EXTS)):
+        if rel in tagged or (cfg.REQUIREMENT_SOURCES and _requirement_source(fp)):
+            continue                     # a requirement is not untagged code
+        if fp.endswith(PROSE_EXTS) and classify_prose(rel) != "capability":
+            continue                     # bucket 1/2 -> never auto-drafted
+        if _is_test_path(rel, fp):
+            tests += 1
+            continue
+        cap = base = _draft_id(rel)
+        k = 2
+        while cap in used or (cap in ws.reqs                       # `a.py`, `a.js`
+                              and _drafted_from(ws.reqs[cap]) not in (None, rel)):
+            cap = "{}-{}".format(base, k); k += 1
+        used.add(cap)
+        if cap not in ws.reqs and not os.path.exists(os.path.join(ws.reqs_dir, cap + ".md")):
+            out.append((fp, rel, cap))
+    return out, tests
