@@ -146,7 +146,7 @@ def _build_map_data(reqs, members, ac_cover=None):
             if dep in reqs:          # skip dangling targets — no phantom node
                 data["edges"].append([rid, dep])
         # implements: ARCH-TRACE-020
-        for up in _as_list(r["meta"].get("satisfies")):
+        for up in dict.fromkeys(_as_list(r["meta"].get("satisfies"))):
             if up in reqs:
                 data["upstream_edges"].append([rid, up])
     return data

@@ -10,7 +10,7 @@ from .lintrules import (
     LINT_STATUSES, LINT_STRICT_PROMOTE, _acceptance_lint, _graph_lint,
     _sections_lint, _shape_lint
 )
-from .model import Finding, _as_list
+from .model import Finding, _as_list, _satisfied_by
 from .text import _req_file
 
 
@@ -67,11 +67,7 @@ def _fanin_and_kids(reqs):
     requirements depend_on x, kids[x] = how many declare satisfies: x.
     Feeds the layer-mismatch and fan-out lint checks."""
     fanin = {rid: 0 for rid in reqs}
-    kids = {rid: 0 for rid in reqs}
-    for _rid, _r in reqs.items():                # satisfies edges, child side
-        for _up in _as_list(_r["meta"].get("satisfies")):
-            if _up in kids:
-                kids[_up] += 1
+    kids = {rid: len(below) for rid, below in _satisfied_by(reqs).items()}
     for _rid, _r in reqs.items():
         for _dep in _as_list(_r["meta"].get("depends_on")):
             if _dep in fanin:

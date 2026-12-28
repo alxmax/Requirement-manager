@@ -346,7 +346,8 @@ def cmd_extract(ws):
     # The two rungs above the code level. Written last, so they know
     # their children.
     arch_ids = _write_arch_drafts(reqs_dir, by_dir, id_of)
-    n_sys = _write_sys_placeholder(reqs_dir, arch_ids)
+    n_sys = (0 if SYS_PLACEHOLDER_ID in ws.reqs   # in any file, not only its own
+             else _write_sys_placeholder(reqs_dir, arch_ids))
     if arch_ids:
         print(f"\n{len(arch_ids)} architecture draft(s) proposed from "
               f"directory names, and "

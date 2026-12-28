@@ -13,6 +13,18 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.7.2` — 2026-12-28
+
+**What the engine writes and says about levels is right in more cases.**
+
+- `clarify --levels --apply` and `init` no longer write a second `ARCH-…-001` or `SYS-NEEDS-A-NAME-001` when the corpus already defines that id in a file with another name. The copy failed the gate with a duplicate id and hid the requirement a person wrote.
+- The plan `clarify --levels` prints names the system placeholder only when it would point something at it, counts the children a parent already has, and no longer says that every requirement satisfies the rung above it. An empty `satisfies:` or `level:` is filled however it is spelled (`[ ]`, `""`, a comment alone).
+- An `[[ID]]` in a code span is an example in every form: double backticks, or a span that wraps to the next line. `sync`'s missing-link line follows the same rule as `RM036`, so a link written as an example no longer counts as one.
+- `sync`'s lines about half-made moves are quiet where nothing moved: an empty `level:`, a sub-need that names its apex or a sibling, a deprecated requirement. The wrong-rung line names only the parent on the wrong rung.
+- `RM032` says nothing about a deprecated requirement, and a deprecated sub-need no longer makes its parent an apex.
+- A parent written twice in `satisfies:` counts its child once in `fan-out`, the map and the audit.
+- Engine `2026-12-28`.
+
 ## plugin `v9.7.1` — 2026-12-27
 
 **`sync` says plainly that a group of requirements has no description.**
