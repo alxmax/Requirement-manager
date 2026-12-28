@@ -206,7 +206,7 @@ def cmd_lint(ws, strict=False, decompose=False, only=None, quiet=False,
         # legible as a no-op rather than as a clean bill of health.
         print("nothing scaffolded: `--decompose` acts on `statement-size` "
               "findings, and "
-              "{} none.".format(
+              "{} none left.".format(
                   "this requirement has" if only else "the corpus has"))
     if errors == 0 and warns == 0:
         print("All clean — every linted requirement is well-formed and "

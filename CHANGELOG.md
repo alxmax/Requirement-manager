@@ -26,7 +26,7 @@
 - A second `init` drafts every new file: one whose id was taken (`a.js` beside a drafted `a.py`) was skipped in silence. It goes under the architecture draft of its own directory, also when two directories share a name (`src/lib`, `app/src/lib`), and `init --plan` says the same.
 - `init` no longer writes `SYS-NEEDS-A-NAME-001` again after a person named the need, nor a draft that was moved to another file. The draft of the root directory is titled `root`, not `.`.
 - The question `init` writes in a prose draft is no longer listed by the next `sync` as an old question to sort.
-- `clarify --decompose` counts only the cases it copies: a second run said it copied cases while it wrote no child.
+- `clarify --decompose` keeps the text of a case written as a plain bullet: the child got an empty `CASE-1`. A child with no case has an empty section the gate names once confirmed, not `Given <precondition>`. A second run counts only the cases it copies and says no clause is left, and a scaffold no longer asks how to split nor names the removed `lint` command.
 - The guides match the engine: who writes the system placeholder, the `superseded_by` key, what the `need` warning is about, what a draft reads from code, and what `clarify` asks.
 - Engine `2026-12-28.1`.
 

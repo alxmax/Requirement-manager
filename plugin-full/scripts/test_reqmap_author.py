@@ -2454,12 +2454,19 @@ class Decompose(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050  # tested-b
         self._lint(decompose=True, reqs_dir=self.reqs_dir)
         self.assertIn("REQ-AUTH-050.md", self._created())
 
+    def test_a_scaffold_asks_no_question_and_names_a_command_that_exists(self):
+        from reqmap_engine.decompose import DECOMPOSED_TEMPLATE as text
+        self.assertNotIn("Verify intent", text)     # how to split is no question (ADR-0114)
+        self.assertNotIn("`lint", text)             # `lint` is no verb since v8
+        self.assertNotIn("<precondition>", text)    # an empty section, as ADR-0107 has it
+
     def test_rerunning_skips_the_same_clause(self):  # verifies: ARCH-DECOMPOSE-050#CASE-6  # verifies: REQ-DECOMPOSE-839#CASE-4
         self._lint(decompose=True, reqs_dir=self.reqs_dir)
         made = self._created()
         stamp = open(os.path.join(self.reqs_dir, made[0]), "rb").read()
         _, out = self._lint(decompose=True, reqs_dir=self.reqs_dir)
         self.assertIn("skipped", out)
+        self.assertIn("has none left", out)            # not "has none": it was skipped
         self.assertEqual(self._created(), made)        # no second file under a fresh number
         self.assertEqual(open(os.path.join(self.reqs_dir, made[0]), "rb").read(), stamp)
 
@@ -4327,6 +4334,23 @@ CASE-3
                        "- The function reads stdin and returns the parsed value.",
                        "- On empty stdin it exits 2 naming `name`."):
             self.assertIn(needle, child)
+
+    def test_a_case_with_no_label_keeps_its_text(self):  # verifies: REQ-DECOMPOSE-994#CASE-2
+        head = self.PARENT.split("## Cases")[0].split("## HOW")[0].rstrip()
+        _write(os.path.join(self.rd, "TOOL-UTILS.md"), head + "\n\n## Cases\n"
+               "- `is_headless` answers True\n  on a build server.\n")
+        self._run(apply_it=True)
+        with open(os.path.join(self.rd, "TOOL-UTILS-IS-HEADLESS.md"), encoding="utf-8") as f:
+            self.assertIn("CASE-1 — `is_headless` answers True on a build server.\n", f.read())
+
+    def test_a_child_with_no_case_is_named_once_confirmed(self):  # verifies: REQ-LINT-1171#CASE-1
+        """`Given <precondition>` counted as a written case, so nothing said it was scaffold."""
+        self._run(apply_it=True)
+        child = R.load_requirements(self.rd)["TOOL-UTILS-MODULE"]
+        child["meta"]["status"] = "confirmed"
+        said = [f["detail"] for f in R.lint_requirement("TOOL-UTILS-MODULE", child)
+                if f["check"] == "empty-section"]
+        self.assertEqual(["'## Cases' section present but has no criteria"], said)
 
     def test_a_rerun_writes_no_second_set_of_children(self):  # verifies: REQ-DECOMPOSE-994#CASE-1
         self._run(apply_it=True)

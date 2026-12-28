@@ -278,14 +278,13 @@ def _render_group_child(plan_child, parent_id, meta, unassigned):
             lines = list(blk["lines"])
             first = lines[0].strip() if lines else ""
             m = _AC_LABEL_RE.match(first)
-            title = first[m.end():].strip(" —-–:") if m else ""
+            title = first[m.end():].strip(" —-–:") if m else first
             head = "CASE-{}".format(n) + (" — " + title if title else "")
             body_lines = [l for l in lines[1:]]
             parts.append("\n".join([head] + body_lines))
         cases = "\n\n".join(parts)
     else:
-        cases = ("CASE-1\n  Given  <precondition>\n  When   <action>\n"
-                 "  Then   <observable, pass/fail result>")
+        cases = "<!-- One labelled case per behaviour: Given / When / Then. -->"
     members = "\n".join("  - `{}`".format(m) for m in c["members"]) or (
         "  - (none found — search the parent's members for `{}` "
         "yourself)".format(c["subject"]))
