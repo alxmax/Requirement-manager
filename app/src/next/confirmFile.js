@@ -35,6 +35,8 @@ export const canConfirm = (id) => writes() && !!(EVIDENCE[id] || {}).hash;
 
 /* What the engine says about an empty part, for somebody who reads no markdown. */
 const PLAIN = {
+  "no '## Description' section": "It has no rule yet.",
+  "no '## Cases' section": "It has no case yet.",
   "'## Description' section present but has no clauses": "It has no rule yet.",
   "'## Cases' section present but has no criteria": "It has no case yet.",
 };

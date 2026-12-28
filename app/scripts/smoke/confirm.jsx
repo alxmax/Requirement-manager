@@ -90,6 +90,12 @@ export async function confirmChecks() {
   test("confirm: an empty draft is not written, and the page says so without markdown",
     !empty.written.length && empty.refused[0].why === "It has no case yet."
     && files["A.md"] === before["A.md"] && card.includes("It has no case yet.") && !card.includes("##"));
+  adoptMapExport({ evidence: { "X-1": { ...stopped["X-1"],
+    stops: ["no '## Description' section", "no '## Cases' section"] } } });
+  const bareCard = renderToString(<Stops id="X-1" />);
+  test("confirm: a draft without the two sections is told so without markdown",
+    bareCard.includes("It has no rule yet.") && bareCard.includes("It has no case yet.")
+    && !bareCard.includes("##"));
   // verifies: REQ-REVIEWUI-1198#CASE-1
   const asked = "- Who pays?\n  a) the buyer\n  b) the shop";
   const lines = asked.split("\n");
