@@ -271,7 +271,7 @@ CASE-6 — a language with no parser gets no surface
 
 ---
 id: REQ-EXTRACT-981
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
