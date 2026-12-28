@@ -94,6 +94,18 @@ adopt([fresh, edited], { revisions });
     && !counted.includes("No test is tied"));
 }
 {
+  // a parent with no code of its own: what the page says is what the gate says
+  const kid = node("PAY-2", { satisfies: ["PAY-1"] });
+  const says = (more, extra) => {
+    adopt([node("PAY-1", more), kid], extra);
+    return show({ view: "req", id: "PAY-1" });
+  };
+  const asked = "No code points to it, and the gate asks for that.", fine = "No code of its own.";
+  const stops = { evidence: { "PAY-1": { file: "a.md", hash: "h", stops: ["No code points to it."] } } };
+  test("review: a parent whose missing code stops the gate is not told that all is well",
+    says({ risks: [{ signal: "unimplemented", advice: "" }] }).includes(asked)
+    && says({ status: "draft" }, stops).includes(asked)
+    && says({ layer: "need", level: "system" }).includes(fine));
   // the one case of an atomic requirement comes as a single line
   const [one] = casesOf(node("PAY-3", { accept: "",
     acc: ["Scenario: a card pays Given  a card When   it is used Then   the bill, Given or not, is paid"] }));

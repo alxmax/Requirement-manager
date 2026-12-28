@@ -115,6 +115,8 @@ export const NEXT_RO = {
     "Ce face codul",
   "No code of its own. The code is in the requirements under it.":
     "Nu are cod propriu. Codul e la cerințele de sub ea.",
+  "No code points to it, and the gate asks for that. The code is in the requirements under it.":
+    "Niciun cod nu trimite la ea, iar verificarea cere asta. Codul e la cerințele de sub ea.",
   "No code points to it.":
     "Niciun cod nu trimite la ea.",
   "{x}, in {y}":
@@ -580,6 +582,8 @@ export const NEXT_DE = {
     "Was der Code macht",
   "No code of its own. The code is in the requirements under it.":
     "Kein eigener Code. Er liegt bei den Anforderungen darunter.",
+  "No code points to it, and the gate asks for that. The code is in the requirements under it.":
+    "Kein Code verweist darauf, und die Prüfung verlangt das. Er liegt bei den Anforderungen darunter.",
   "No code points to it.":
     "Kein Code verweist darauf.",
   "{x}, in {y}":

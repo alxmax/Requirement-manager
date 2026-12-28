@@ -44,6 +44,10 @@ const PLAIN = {
  * implements: REQ-REVIEWUI-1206 */
 export const stopsOf = (id) => ((EVIDENCE[id] || {}).stops || []).map((x) => PLAIN[x] || x);
 
+/** Whether the gate asks `r` for a code tag of its own that it does not have. */
+export const owesCode = (r) => stopsOf(r.id).includes("No code points to it.")
+  || (r.risks || []).some((x) => x.signal === "unimplemented");
+
 /** Why nothing can be written for `id`, as the tray shows it. `cmd` where
  * opening the page through the engine is the way out. */
 export function whyNot(id) {

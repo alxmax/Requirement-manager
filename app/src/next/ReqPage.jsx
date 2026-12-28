@@ -10,7 +10,7 @@ import { Icon } from "../lib/icons.jsx";
 import { Command } from "./Command.jsx";
 import { Diagram } from "./Diagram.jsx";
 import { Asked, Back, Prose, Stops, Title, useWords } from "./text.jsx";
-import { stopsOf } from "./confirmFile.js";
+import { owesCode, stopsOf } from "./confirmFile.js";
 import { Changes, ChangeLines, Dates, testLabel } from "./Changes.jsx";
 import {
   casesOf, evidenceOf, familyOf, historyState, membersOf, perCase, repeats, versionsOf,
@@ -91,7 +91,9 @@ function Code({ r, made }) {
       {!code.length && hits.length > 0 && !hasEvidence() && <div className="nx-note">
         {t("The page has no code in it. Run this to add it:")} <Command /></div>}
       {hits.length === 0
-        ? <p className="nx-note">{made
+        ? <p className="nx-note">{made && owesCode(r)
+          ? t("No code points to it, and the gate asks for that. The code is in the requirements under it.")
+          : made
           ? t("No code of its own. The code is in the requirements under it.")
           : t("No code points to it.")}</p>
         : <button type="button" className="nx-more" aria-expanded={places}
