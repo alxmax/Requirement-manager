@@ -2,6 +2,7 @@
 """`sync --open`: who may ask the served page's engine, and what it writes."""
 import contextlib
 import http.client
+import importlib.util
 import io
 import json
 import os
@@ -213,6 +214,42 @@ class SortsOldQuestions(_Repo):  # tested-by: REQ-ANSWERS-1199 @unit
         self.assertEqual(self.hook(self.dir), "")
         with tempfile.TemporaryDirectory() as empty:
             self.assertEqual(self.hook(empty), "")
+
+
+@unittest.skipUnless(os.path.exists(SortsOldQuestions.HOOK), "the bundled copy carries no hooks")
+class TheSessionNote(_Repo):  # tested-by: REQ-ANSWERS-1200 @unit
+    """The hook's text, from its own function."""
+
+    def setUp(self):
+        super().setUp()
+        # loading the hook changes both: they go back after the test
+        for name, value in (("path", list(sys.path)), ("dont_write_bytecode", True)):
+            held = mock.patch.object(sys, name, value)
+            held.start()
+            self.addCleanup(held.stop)
+        spec = importlib.util.spec_from_file_location("session_start", SortsOldQuestions.HOOK)
+        self.hook = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.hook)
+
+    def test_it_names_what_waits_and_how_much_to_do(self):
+        # verifies: REQ-ANSWERS-1200#CASE-1
+        self.write(TEXT + OLD)
+        said = self.hook.note(self.dir)
+        self.assertIn("1 question(s)", said)
+        self.assertNotIn("answer(s)", said)
+        for part in (RID, "First do what the user asks", "at most 10 questions",
+                     "Leave the changes uncommitted", "end with the table"):
+            self.assertIn(part, said)
+
+    def test_a_long_list_names_ten_and_counts_the_rest(self):
+        # verifies: REQ-ANSWERS-1200#CASE-1
+        rows = [("R-{}".format(n), "q") for n in range(12)]
+        self.assertTrue(self.hook._ids(rows).endswith("R-9 and 2 more"))
+        self.assertEqual("R-0, R-1", self.hook._ids(rows[:2] + rows[:1]))
+
+    def test_nothing_waiting_is_no_text(self):
+        # verifies: REQ-ANSWERS-1200#CASE-2
+        self.assertEqual("", self.hook.note(self.dir))
 
 
 class FindsTheRepository(unittest.TestCase):  # tested-by: REQ-OPENPAGE-1193 @unit

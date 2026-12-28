@@ -1,7 +1,7 @@
 // tested-by: ARCH-DIAGRAM-084
 // tested-by: REQ-DIAGRAM-1211
 // tested-by: REQ-DIAGRAM-1212
-// tested-by: REQ-DIAGRAM-1213
+// tested-by: REQ-DIAGRAM-1213 @unit
 /* Render smoke test, part: a requirement's diagram. The board itself needs a
  * browser; `smoke_board.mjs` drives it in one. */
 import { renderToString } from "react-dom/server";
