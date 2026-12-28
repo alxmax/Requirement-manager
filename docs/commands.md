@@ -35,7 +35,9 @@ requirement has an `implements:` member, every `depends_on` target exists) then
 requirement readability then committed-map freshness. Exits non-zero on link-sync
 errors only; drift and test-link integrity are warnings. Bare, it runs only the rules
 that say a link, the drift baseline or the committed map is broken, and prints
-readability errors only ([ADR-0049](adr/0049-a-bare-gate-says-only-what-is-broken.md));
+readability errors only ([ADR-0049](adr/0049-a-bare-gate-says-only-what-is-broken.md)), plus a
+warning for a confirmed requirement with no clause. A map git does not track is not compared
+([ADR-0121](adr/0121-the-first-day-asks-for-nothing-twice.md));
 `--full` runs every rule and prints every readability warning. `--strict` promotes
 drift and test-link integrity to errors, `--json` emits one machine-readable document with the same rule, lint and map
 verdict as text output,
@@ -43,6 +45,18 @@ verdict as text output,
 confirmed ones whose code changed, even after a `sync`, then, under `REVIEW`, each changed place
 that several requirements tag, with all their ids, and
 `--no-lint` / `--no-map-check` opt out of the two extras.
+
+`--results <file or folder>` reads the JUnit XML your test run wrote and says, for each case of a
+confirmed requirement, whether the test its `verifies:` tag is on passed, failed, was skipped or is
+not in the report. It runs no test and changes neither the verdict nor the exit code; an unreadable
+report exits 2. Add `--results-commit <sha>` so that results from older code are called old. With
+`--json` the same facts are under `results`. It reads Python tests, GoogleTest, and `test(` / `it(`
+calls in JavaScript and TypeScript.
+
+```bash
+pytest --junitxml=out/tests.xml
+python scripts/reqmap.py gate --results out/tests.xml --results-commit "$(git rev-parse HEAD)"
+```
 
 When a change removes the last implementation tag, `--since` checks the requirement
 against the remaining code. If Git cannot supply the comparison, the full scan runs.

@@ -144,7 +144,7 @@ CASE-6 — a frontmatter that never closes
 
 ---
 id: REQ-PROMOTE-974
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -166,6 +166,8 @@ Every bullet below is binding.
   takes a waiver the caller did not ask for; only `sync --accept-drift` does.
 - **A brand-new requirement is not drift.** A requirement absent from the lock has no
   previous text to have changed, so it is never demoted.
+- **The first text of an empty draft is not drift.** When the lock still holds the text of a
+  draft `init` wrote with no clause and no case, the status stays and the baseline advances.
 - The run **names every demoted requirement**, with its previous status, and states that
   they no longer gate.
 - After demoting, the lock and the member lock advance in the same run. The next run is
@@ -174,7 +176,7 @@ Every bullet below is binding.
   advances, and the run reports no RM018 for a contract it has just accepted. The same holds
   for a contract the run demoted: it was re-baselined in that run, so it is not reported as
   drift either.
-- The one exception is a hash that moved with no edit, in [[REQ-PROMOTE-1205]].
+- The other exception is a hash that moved with no edit, in [[REQ-PROMOTE-1205]].
 - The in-memory status is updated too, so the same run's own summary counts the
   requirement as a draft rather than reporting a status it has just changed.
 - A `sync` that demoted anything ends with one line giving the count and every demoted id,
@@ -207,6 +209,12 @@ CASE-5 — sync ends with what it demoted
   When   `sync` runs, then runs again
   Then   the first run's last line reads `Demoted 1 confirmed -> draft (contract changed):`
          with its id and `--accept-drift`, and the second run prints no such line
+
+CASE-6 — a first confirmation holds
+  Given  a draft `init` wrote, synced while empty, then given a clause, a case and
+         `status: confirmed` in one edit
+  When   `sync` runs, and runs again after another edit of the clause
+  Then   the first run keeps `confirmed` and names no demotion; the second sets it to `draft`
 
 
 --------------------

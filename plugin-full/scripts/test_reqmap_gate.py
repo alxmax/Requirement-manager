@@ -1250,9 +1250,39 @@ class GateMapFreshness(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-
             out = self._gate(d)
             self.assertIn("committed map is stale", out)
             self.assertIn("_map.json", out)
-            self.assertEqual(0, self.rc)                 # a warning, not a failure
+            self.assertEqual(0, self.rc)                 # the rule warns; the map check fails
             with open(os.path.join(d, "_map.json"), encoding="utf-8") as f:
                 self.assertEqual(before, f.read())       # the gate never rewrites it
+
+    def test_only_a_map_git_tracks_is_compared(self):  # verifies: REQ-MAP-871#CASE-6
+        engine = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
+
+        def run(*args):
+            return subprocess.run(list(args), cwd=d, capture_output=True, text=True,
+                                  encoding="utf-8", timeout=300)
+
+        def gate():
+            r = run(sys.executable, "-X", "utf8", engine, "gate")
+            return r.returncode, r.stdout
+        with tempfile.TemporaryDirectory() as d:
+            rd = os.path.join(d, "requirements")
+            self._seed(rd)
+            _write(os.path.join(d, "app.py"), tag("A-FOO-001") + "\n")
+            run("git", "init", "-q")
+            run(sys.executable, "-X", "utf8", engine, "sync")
+            path = os.path.join(rd, "A-FOO-001.md")
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            _write(path, text.replace("layer: bus", "layer: feature"))
+            rc, out = gate()
+            self.assertEqual(0, rc, out)
+            self.assertNotIn("map is stale", out)
+            self.assertIn("no committed map to check", out)
+            run("git", "add", "requirements/_map.json")
+            rc, out = gate()
+            self.assertEqual(1, rc, out)
+            self.assertIn("map is stale: _map.json", out)
+            self.assertNotIn("_map.md", out)
 
     def test_absent_map_is_not_stale(self):
         with tempfile.TemporaryDirectory() as d:
@@ -3870,10 +3900,10 @@ class AskVerbRegistry(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @un
 
     MOVED = {"--search", "--dupes", "--design", "--review", "--top", "--threshold"}
 
-    def test_gate_owns_twelve_flags_and_ask_the_questions(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-1
+    def test_gate_owns_fourteen_flags_and_ask_the_questions(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-1
         gate = {p["flag"] for p in R.COMMANDS["gate"]["params"]}
         ask = {p["flag"] for p in R.COMMANDS["ask"]["params"]}
-        self.assertEqual(12, len(R.COMMANDS["gate"]["params"]))
+        self.assertEqual(14, len(R.COMMANDS["gate"]["params"]))
         self.assertEqual(set(), gate & self.MOVED)
         self.assertLessEqual(self.MOVED, ask)
         self.assertIn("ask", dict(R.COMMAND_GROUPS)["read"])
@@ -3956,6 +3986,19 @@ class QuietGate(unittest.TestCase):  # tested-by: REQ-CHECK-1036
             _write(os.path.join(d, "a.py"), tag("REQ-A-001") + "\ndef f():\n    return 1\n")
             self.assertNotIn("quickly", self._gate(d)[1])
             self.assertIn("quickly", self._gate(d, "--full")[1])
+
+    def test_an_empty_confirmed_requirement_is_named(self):  # verifies: REQ-CHECK-1036#CASE-7
+        with tempfile.TemporaryDirectory() as d:
+            self._corpus(d)
+            path = os.path.join(d, "requirements", "REQ-A-001.md")
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            _write(path, text.replace("- `gate` writes the lock file.\n", ""))
+            for flags in ((), ("--strict",)):
+                rc, out = self._gate(d, *flags)
+                self.assertEqual(0, rc, out)
+                self.assertIn("has no clauses", out)
+                self.assertNotIn("All clean", out)
 
     def test_breakage_still_fails_a_bare_gate(self):  # verifies: REQ-CHECK-1036#CASE-2
         with tempfile.TemporaryDirectory() as d:

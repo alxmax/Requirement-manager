@@ -108,6 +108,16 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     verdict can make it non-zero."""
     if a.cmd == "ask":
         return _dispatch_ask(a, ws)
+    tested = None
+    if a.results or a.results_commit:  # implements: REQ-TESTRESULT-1217
+        from reqmap_engine.results import ReportUnusable, print_results, results_record
+        try:
+            if not a.results or a.mode_audit or a.mode_risk or a.mode_show is not None:
+                raise ReportUnusable("give a report, without --audit, --risk or --show")
+            tested = results_record(ws, a.results, a.results_commit)
+        except ReportUnusable as e:
+            print("gate --results: {}".format(e), file=sys.stderr)
+            return 2
     if a.mode_audit:
         from reqmap_engine.audit import cmd_audit
         from reqmap_engine.nextsteps import workspace_flags
@@ -169,8 +179,10 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
         if a.since and not any(f["rule"] == "RM000" for f in result):
             from reqmap_engine.since import print_code_changed
             print_code_changed(ws, a.since)
+        if tested:
+            print_results(tested)
     if a.as_json:
-        print(json.dumps(result.payload()))
+        print(json.dumps(dict(result.payload(), **({"results": tested} if tested else {}))))
         return result.exit_code
     rc = result.exit_code
     # Last, because a reader takes the last line as the verdict. `cmd_check`
@@ -191,8 +203,11 @@ def _verdict_line(a, rc, reqs, reqs_dir, quiet, dangling=True):
     but no requirement fails, and names where requirements are. The counts say how
     much of the corpus the verdict holds the code to."""
     if not rc and not reqs:
-        return ("gate: nothing checked — no requirements at {}. Check the "
-                "path, or run `reqmap.py init --minimal`.".format(reqs_dir))
+        return ("gate: nothing checked — no requirements at {}. {} `reqmap.py "
+                "init --minimal`.".format(reqs_dir, (
+                    "Write one there as AREA-NAME-NNN.md, or draft from code "
+                    "you added with" if os.path.isdir(reqs_dir) else
+                    "Check the path, or run")))
     if not reqs and not dangling:
         return ("gate: FAIL — no requirement could be read at {}; the errors "
                 "above say why.".format(reqs_dir))
@@ -498,7 +513,7 @@ _LAZY_MODULES = ("review", "mcp", "audit", "design",
                  "testgaps", "init", "levelshape", "todoparse",
                  "draftquestions", "customtrace", "bugs", "bugclose",
                  "bugreqs", "sourcerows", "revisions", "nextsteps", "since",
-                 "evidence", "openpage", "answers", "diagrams")
+                 "evidence", "openpage", "answers", "diagrams", "results")
 
 
 def __getattr__(name):

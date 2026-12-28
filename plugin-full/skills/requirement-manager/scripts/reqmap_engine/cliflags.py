@@ -36,6 +36,8 @@ def _add_query_flags(ap):
                     dest="accept_drift", nargs="?", const=True,
                     default=False, metavar="REASON")
     ap.add_argument("--since", metavar="REF")
+    ap.add_argument("--results", metavar="FILE")
+    ap.add_argument("--results-commit", metavar="REF")
 
 def _add_todo_and_mode_flags(ap):
     # implements: ARCH-CMDREGISTRY-033

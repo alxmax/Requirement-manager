@@ -174,7 +174,7 @@ CASE-6 — a hostile id or title round-trips as inert data
 
 ---
 id: REQ-MAP-871
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -215,8 +215,10 @@ Every bullet below is binding.
   comparison strips from both sides anyway, so the gate never runs the design review.
 - When the gate cannot build the fresh map for that check, it warns that the freshness
   probe failed, naming the error, instead of reporting the map fresh.
-- The gate reports that same staleness as a warning, without failing the commit, and never
-  regenerates the map itself — only `sync` or `map` does that.
+- `gate` runs that check too: a stale map that git tracks fails it, and `--no-map-check` leaves
+  the check out. The gate never regenerates the map itself — only `sync` or `map` does that.
+- A map file on disk that git does not track is not compared. Without a git work tree, every map
+  file on disk is.
 
 - JSON freshness compares content across full and compact formats, still excluding volatile metadata and advisory design.
 
@@ -251,11 +253,11 @@ CASE-5 — map --check fails on a genuinely stale committed map
   Then   it exits non-zero and reports `_map.json` as stale; formatting and advisory design
          alone never make full or compact JSON stale
 
-CASE-6 — the gate warns about a stale map without failing the commit
-  Given  a committed `_map.json` that no longer matches a fresh render
+CASE-6 — the gate fails on a stale map git tracks, and only on that one
+  Given  a `_map.json` that no longer matches a fresh render, first tracked by git, then not
   When   `gate` runs
-  Then   it prints a staleness warning naming `_map.json`, exits 0, leaves the committed file
-         unchanged, and builds its fresh map without ever running the design review
+  Then   the tracked one is named as stale and the gate exits 1; the other is not named and the
+         gate exits 0; neither file is rewritten, and the design review never runs
 
 
 --------------------

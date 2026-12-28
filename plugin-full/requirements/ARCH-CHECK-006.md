@@ -1,6 +1,6 @@
 ---
 id: ARCH-CHECK-006
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -27,7 +27,7 @@ Every bullet below is binding.
 - `sync` writes the map whatever the gate's verdict, with the gate's errors in it, and keeps the gate's exit code. [[REQ-CHECK-1133]] details the behaviour.
 - A changed requirement that `sync` cannot set back to draft keeps its baseline, so its drift stays reported until it is accepted. [[REQ-CHECK-1135]] details the behaviour.
 - `gate` warns on a Description link `[[ID]]` whose target no requirement defines, without affecting the exit code. [[REQ-CHECK-1035]] details the behaviour.
-- A bare `gate` runs only the rules that say a link, the drift baseline or the committed map is broken, and prints readability errors only; `gate --full` runs everything. [[REQ-CHECK-1036]] details the behaviour.
+- A bare `gate` runs only the rules that say a link, the drift baseline or the committed map is broken, and prints readability errors and requirements with no clause only; `gate --full` runs everything. [[REQ-CHECK-1036]] details the behaviour.
 - The shipped pre-commit hook runs `gate` with a Python it has run, not one it only found on `PATH`, and before the gate it names on stderr the tracked files with unstaged changes, generated files under `requirements/` first, without blocking the commit or touching the index.
 
 ## Cases
@@ -590,7 +590,7 @@ CASE-4 — a link outside the Description is not checked
 
 ---
 id: REQ-CHECK-1036
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -611,8 +611,8 @@ Every bullet below is binding.
   warnings that say a link is broken (RM005, RM012, RM023, RM033, RM034, RM036), the
   warnings about the drift baseline (RM016, RM018, RM019, RM020), the committed map
   (RM022, RM027) and plan input the engine cannot use (RM037).
-- A bare `gate` prints a requirement's readability findings only when one is an error;
-  warnings are not printed and not counted.
+- A bare `gate` prints a requirement's readability errors, and one warning: that its Description
+  has no clause. Other warnings are not printed and not counted.
 - `gate --full` and `gate --audit` run every registered rule and print every readability
   finding, exactly as the bare gate did before v8.4.0. `sync` and `init` run every rule.
 - Text and `--json` derive their exit code from one structured result. Both formats execute every enabled stage, honoring explicit opt-outs. JSON includes all effective findings; formatting never disables a check.
@@ -650,6 +650,11 @@ CASE-6 — formatting does not bypass map freshness
   Given  a stale generated map
   When   text and JSON gates run
   Then   both fail and identify the stale map; both honor `--no-map-check`
+
+CASE-7 — an empty confirmed requirement is named
+  Given  a `confirmed` requirement whose Description has no clause
+  When   a bare `gate` runs, also with `--strict`
+  Then   it names the requirement as a warning, does not print `All clean`, and exits 0
 
 --------------------
 

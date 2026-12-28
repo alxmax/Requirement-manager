@@ -103,6 +103,14 @@ COMMANDS = {
              "help": "Scope the gate to requirements whose member files "
                      "changed since this git ref (e.g. 'main', 'HEAD~1'), and "
                      "list the confirmed ones whose code changed."},
+            {"name": "results", "flag": "--results", "consumer": _DOCS, "type": "str",
+             "help": "Read a JUnit XML report, or a folder of them, and say "
+                     "which cases passed, failed or did not run. Runs no "
+                     "test and leaves the verdict as it is."},
+            {"name": "results_commit", "flag": "--results-commit",
+             "consumer": _DOCS, "type": "str",
+             "help": "With --results: the commit the tests ran on, so that "
+                     "old results are told from current ones."},
             {"name": "no_lint", "flag": "--no-lint",
              "consumer": "check/action.yml", "type": "bool",
              "help": "Skip the requirement readability check."},

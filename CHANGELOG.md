@@ -13,6 +13,18 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.11.0` — 2026-12-28
+
+**The gate reads your test results, and a new repository starts without three false stops.**
+
+- `gate --results FILE|FOLDER` reads JUnit XML and says, for each case of a confirmed requirement, whether its test passed, failed, was skipped or did not run. It runs no test and leaves the verdict as it is. `--results-commit REF` names the commit the tests ran on, so old results are told from current ones (ADR-0120, ARCH-TESTRESULT-085).
+- It reads tests in Python, GoogleTest, JavaScript and TypeScript. A tag that is not on a test, or that fits two, is `unclear`. A report that cannot be read exits 2.
+- A stale map that git does not track no longer fails `gate` or the hook. `init` puts the map in `.gitignore`, so the old message asked for a commit nobody could make (ADR-0121).
+- Writing the first clauses of an empty draft and setting `status: confirmed` in one edit now holds. `sync` sent it back to `draft`.
+- The bare `gate` names a confirmed requirement whose Description has no clause. It printed `All clean`.
+- The messages for a repository with no requirement name `init --minimal`, or the file to write.
+- Engine `2026-12-28.8`.
+
 ## plugin `v9.10.0` — 2026-12-28
 
 **A changed function that several requirements tag is one review row with every id.**

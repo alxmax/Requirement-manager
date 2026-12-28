@@ -225,6 +225,11 @@ def _unchanged_since_lock(reqs, reqs_dir, rids):  # implements: REQ-PROMOTE-1205
     return same, sha[:8]
 
 
+# The locked text of a draft `init` wrote and nobody filled: code or prose, and
+# the need placeholder. A test drafts each and compares.
+EMPTY_DRAFTS = ("3f1162acdf29", "d7e6cd70c438")
+
+
 def _advance_lock_and_report(ctx, accept_drift, drift_reason):
     # implements: ARCH-CHECK-006  # implements: ARCH-RULES-059
     # implements: REQ-CHECK-832  # implements: REQ-CHECK-833
@@ -247,9 +252,12 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason):
         print(f"  lock update: {rid} removed from lock")
     # sync drift guard: refuse to silently re-baseline an EDITED
     # confirmed/implemented contract unless the caller explicitly accepts it
-    # (accept_drift). A brand-new requirement (old hash None) is not drift.
+    # (accept_drift). A brand-new requirement (old hash None) is not drift,
+    # nor is the first text of an empty draft (REQ-PROMOTE-974).
+    first = {rid for (rid, old_h, _h) in changed if old_h in EMPTY_DRAFTS}
+    ctx.accepted_drift.update(first)
     confirmed_drift = [rid for (rid, old_h, _h) in changed
-                       if old_h is not None
+                       if old_h is not None and rid not in first
                        and reqs.get(rid, {}).get("meta", {}).get("status")
                        in ("confirmed", "implemented")]
     try:

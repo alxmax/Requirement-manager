@@ -3884,6 +3884,32 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             self.assertNotIn("demoted:", out)
             self.assertEqual(self._status(rq), "status: confirmed")
 
+    def test_a_first_confirmation_holds(self):  # verifies: REQ-PROMOTE-974#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "src", "m.py"), "def f():\n    return 1\n")
+            _write(os.path.join(d, "GUIDE.md"), "# Guide\n\n## Use\n\nRead this first.\n" * 9)
+            rq = os.path.join(d, "requirements")
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                R.cmd_init(rq, d, minimal=True)
+            reqs = R.load_requirements(rq)
+            empty = {R.binding_hash(r["body"]) for r in reqs.values()
+                     if r["meta"].get("level") != "architecture"}
+            self.assertEqual(set(R.gate.EMPTY_DRAFTS), empty)   # a new template moves both
+            path = os.path.join(rq, "DRAFT-SRC-M.md")
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            text = re.sub(r"<!-- Name.*?-->", "- `f` returns 1.", text, flags=re.S)
+            text = re.sub(r"<!-- One.*?-->", "CASE-1\n  Given a\n  When b\n  Then c", text)
+            text = text.replace("status: draft", "status: confirmed")
+            _write(path, text)
+            out = self._sync(d)
+            self.assertNotIn("demoted", out)
+            self.assertNotIn("RM018", out)
+            self.assertEqual("confirmed", R.load_requirements(rq)["DRAFT-SRC-M"]["meta"]["status"])
+            _write(path, text.replace("returns 1", "returns 2"))
+            self.assertIn("demoted: DRAFT-SRC-M", self._sync(d))
+            self.assertEqual("draft", R.load_requirements(rq)["DRAFT-SRC-M"]["meta"]["status"])
+
     def test_accept_drift_keeps_the_status(self):  # verifies: ARCH-PROMOTE-011#CASE-2  # verifies: REQ-PROMOTE-974#CASE-3
         with tempfile.TemporaryDirectory() as d:
             rq = self._seed(d)
