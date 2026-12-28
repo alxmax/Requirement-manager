@@ -3595,6 +3595,14 @@ class DanglingWikiLink(unittest.TestCase):  # tested-by: REQ-CHECK-1035
         self.assertEqual([], self._rm036(["Write `see [[REQ-X-001]]` to point at a child.",
                                           "Each group becomes one [[child]] line."]))
 
+    def test_every_shape_of_code_span_is_an_example(self):  # verifies: REQ-CHECK-1035#CASE-3
+        self.assertEqual([], self._rm036(["Write ``see `[[REQ-X-001]]` `` for a child.",
+                                          "Write `see\n  [[REQ-X-002]]` across two lines."]))
+
+    def test_a_stray_backtick_hides_no_link_of_the_next_clause(self):
+        found = self._rm036(["A stray ` mark.", "See [[REQ-P-GONE]].", "Another ` mark."])
+        self.assertEqual(1, len(found), found)
+
     def test_a_link_outside_the_description_is_not_checked(self):  # verifies: REQ-CHECK-1035#CASE-4
         self.assertEqual([], self._rm036(["`gate` writes the lock."],
                                          tail="\n## Context\n- Replaced [[REQ-P-GONE]].\n"))
