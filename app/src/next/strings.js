@@ -81,6 +81,8 @@ export const NEXT_RO = {
     "Nu are încă nicio regulă.",
   "It has no case yet.":
     "Nu are încă niciun caz.",
+  "Part of its text is not written yet.":
+    "O parte din text nu e scrisă încă.",
   "One question about it is still open.":
     "O întrebare despre ea e încă fără răspuns.",
   "{n} questions about it are still open.":
@@ -548,6 +550,8 @@ export const NEXT_DE = {
     "Sie hat noch keine Regel.",
   "It has no case yet.":
     "Sie hat noch keinen Fall.",
+  "Part of its text is not written yet.":
+    "Ein Teil des Textes ist noch nicht geschrieben.",
   "One question about it is still open.":
     "Eine Frage dazu ist noch offen.",
   "{n} questions about it are still open.":
