@@ -4549,6 +4549,7 @@ class ShowSaysWhatIsTested(unittest.TestCase):  # tested-by: REQ-SHOW-1201 @inte
         self.assertTrue(rec["exempt_yet_tested"])
 
     def test_a_requirement_that_owes_no_code_gets_no_count(self):
+        # tested-by: REQ-SHOW-1201 @unit
         body = "## Description\n- `a` holds.\n\n## Cases\nCASE-1\n  Then  c\n"
         for layer, counted in (("need", False), ("aggregate", False), ("feature", True)):
             meta = {"status": "draft", "layer": layer}
@@ -6386,7 +6387,7 @@ class AuditEchoesTheGate(unittest.TestCase):  # tested-by: REQ-AUDIT-970 @integr
         self.assertEqual([0, 0, 0], self._codes())
 
 
-class AuditCrashIsNotClean(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-AUDIT-970
+class AuditCrashIsNotClean(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-AUDIT-970 @unit
     """Advice that crashes is missing advice; a gate that crashes reached no verdict."""
 
     @staticmethod
@@ -7036,6 +7037,7 @@ class Design(unittest.TestCase):  # tested-by: ARCH-DESIGN-061  # tested-by: REQ
             self.assertNotIn("unparsed", R._design_summary(d))
 
     def test_thresholds_are_configurable(self):  # verifies: REQ-DESIGN-952#CASE-4  # verifies: ARCH-DESIGN-061#CASE-2
+        # tested-by: REQ-DESIGN-952 @unit
         self._set(DESIGN_PARAMS_MAX=R.config.DESIGN_PARAMS_MAX)
         src = "def f(a, b, c): pass\n"
         self.assertEqual(self._kinds(src), [])

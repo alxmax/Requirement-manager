@@ -100,6 +100,7 @@ export async function confirmChecks() {
   test("confirm: a draft without the two sections is told so without markdown",
     bareCard.includes("It has no rule yet.") && bareCard.includes("It has no case yet.")
     && !bareCard.includes("##"));
+  // tested-by: REQ-REVIEWUI-1198 @unit
   // verifies: REQ-REVIEWUI-1198#CASE-1
   const asked = "- Who pays?\n  a) the buyer\n  b) the shop";
   const lines = asked.split("\n");

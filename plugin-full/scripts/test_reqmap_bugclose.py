@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from unittest import mock
@@ -599,6 +600,47 @@ class ManyInOneRun(unittest.TestCase):  # tested-by: REQ-BUGS-1208 @integration
                     redirect_stdout(io.StringIO()):
                 self.assertEqual(0, R.main(), call)
             load.assert_not_called()
+
+
+class ManyInIsolation(unittest.TestCase):  # tested-by: REQ-BUGS-1208 @unit
+    """The rows of a list become calls, with the call itself stubbed."""
+
+    def _from(self, rows, refuse=(), **flags):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "rows.json")
+            _write(path, json.dumps(rows))
+            calls, out = [], io.StringIO()
+
+            def run(a):
+                calls.append(a)
+                return 2 if len(calls) in refuse else 0
+            with redirect_stdout(out):
+                rc = B.cmd_bugs_from(argparse.Namespace(bugs_from=path, **flags), run)
+        return rc, calls, out.getvalue()
+
+    def test_a_row_is_one_call_and_the_command_line_fills_it(self):
+        # verifies: REQ-BUGS-1208#CASE-4
+        rc, calls, _out = self._from(
+            [{"bug": "a"}, {"fix": "Core:B1", "duplicate-of": "Core:B2", "module": "Core"}],
+            module="Accounts")
+        self.assertEqual(0, rc)
+        self.assertEqual([("a", None, "Accounts"), (None, "Core:B1", "Core")],
+                         [(c.mode_bug, c.mode_fix, c.module) for c in calls])
+        self.assertEqual("Core:B2", calls[1].duplicate_of)
+        self.assertEqual([None, None], [c.bugs_from for c in calls])
+
+    def test_a_refused_row_is_counted_and_the_next_still_runs(self):
+        # verifies: REQ-BUGS-1208#CASE-2
+        rc, calls, out = self._from([{"bug": "a"}, {"bug": "b"}, {"bug": "c"}], refuse=(2,))
+        self.assertEqual((2, 3), (rc, len(calls)))
+        self.assertIn("2 of 3 rows written", out)
+
+    def test_one_malformed_row_runs_none(self):
+        # verifies: REQ-BUGS-1208#CASE-3
+        for bad in ({"module": "x"}, {"bug": "a", "fix": "b"}, {"bug": "a", "colour": "red"}):
+            rc, calls, out = self._from([{"bug": "good"}, bad])
+            self.assertEqual((2, []), (rc, calls), bad)
+            self.assertIn("nothing written: row 2", out)
 
 
 class BugCloseInIsolation(unittest.TestCase):

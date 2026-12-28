@@ -4,7 +4,9 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
+from reqmap_engine import revisions
 from reqmap_engine.evidence import evidence_block, gate_stops, text_hash
 from reqmap_engine.revisions import requirement_history
 from test_reqmap_revisions import (
@@ -128,6 +130,34 @@ class LastConfirmed(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1181 @integra
     def test_never_confirmed(self):
         # verifies: REQ-EVIDENCE-1181#CASE-3
         self.assertIsNone(self._history(("A.", "draft"))["confirmed"])
+
+
+class LastConfirmedInIsolation(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1181 @unit
+    """The same answer from commits held in memory, without git."""
+
+    def _confirmed(self, *versions):
+        """`versions`, oldest first, as (text, status), on days 1, 2, 3..."""
+        commits = [("c" + str(n), "2026-12-0" + str(n), "s", "X.md")
+                   for n in range(1, len(versions) + 1)]
+        block = "---\nid: {}\nstatus: {}\n---\n\n# X\n\n## Description\n- {}\n"
+        texts = {"c{}:X.md".format(n): block.format(RID, status, text)
+                 for n, (text, status) in enumerate(versions, 1)}
+        with mock.patch.object(revisions, "_deleted_beside", return_value=[]):
+            return revisions._history_in("top", commits, texts, RID, None)["confirmed"]
+
+    def test_the_newest_confirmed_text_is_named_with_its_commit(self):
+        # verifies: REQ-EVIDENCE-1181#CASE-1
+        self.assertEqual({"rev": 2, "date": "2026-12-02", "commit": "c2"}, self._confirmed(
+            ("A.", "confirmed"), ("B.", "confirmed"), ("C.", "draft")))
+
+    def test_a_later_yes_to_the_same_text_has_its_own_date(self):
+        # verifies: REQ-EVIDENCE-1181#CASE-2
+        self.assertEqual({"rev": 1, "date": "2026-12-02", "commit": "c2"}, self._confirmed(
+            ("A.", "draft"), ("A.", "confirmed"), ("A.", "confirmed")))
+
+    def test_drafts_alone_name_none(self):
+        # verifies: REQ-EVIDENCE-1181#CASE-3
+        self.assertIsNone(self._confirmed(("A.", "draft"), ("B.", "draft")))
 
 
 class WhatTheGateWouldRefuse(unittest.TestCase):  # tested-by: REQ-REVIEWUI-1204 @unit
