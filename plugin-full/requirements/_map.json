@@ -21782,7 +21782,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "app/scripts/smoke/review.jsx:220"
+          "loc": "app/scripts/smoke/review.jsx:231"
         },
         {
           "role": "implements",
@@ -28621,7 +28621,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.de.js:458"
+          "loc": "app/src/lib/i18n.de.js:454"
         },
         {
           "role": "implements",
@@ -28633,7 +28633,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/i18n.ro.js:503"
+          "loc": "app/src/lib/i18n.ro.js:499"
         },
         {
           "role": "implements",
@@ -30283,7 +30283,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/views/ExplorerView.jsx:193"
+          "loc": "app/src/views/ExplorerView.jsx:191"
         },
         {
           "role": "implements",
@@ -35750,7 +35750,7 @@
     },
     {
       "month": "2026-12",
-      "count": 53,
+      "count": 54,
       "first": "2026-12-03",
       "last": "2026-12-28",
       "versions": [
@@ -35806,11 +35806,20 @@
         "v9.7.1",
         "v9.7.2",
         "v9.8.0",
-        "v9.8.1"
+        "v9.8.1",
+        "v9.8.2"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.8.2",
+          "date": "2026-12-28",
+          "headline": "Three texts on the page say the right thing",
+          "body": "**Three texts on the page say the right thing.**\n\n- A draft `need` or `aggregate` is asked \"Is this what you want?\". It was asked whether the code does what the text says, though neither owes any code. The prompt for an assistant asks which requirements under it cover each rule.\n- The classic outline calls the requirements under an architecture requirement children. It called them clauses.\n- \"The gate stops: 1 error.\" has its singular, in the three languages.",
+          "first_commit": "2026-12-28",
+          "last_commit": "2026-12-28"
+        },
         {
           "version": "v9.8.1",
           "date": "2026-12-28",
@@ -36630,15 +36639,15 @@
         "file": "app/src/next/strings.js",
         "line": 1,
         "name": "strings.js",
-        "detail": "956 lines (over 750)"
+        "detail": "969 lines (over 750)"
       },
       {
         "pillar": "standards",
         "kind": "line-too-long",
         "file": "app/src/next/strings.js",
-        "line": 314,
+        "line": 320,
         "name": "strings.js",
-        "detail": "11 line(s) wider than 120 columns, first at line 314"
+        "detail": "11 line(s) wider than 120 columns, first at line 320"
       },
       {
         "pillar": "standards",
@@ -36652,7 +36661,7 @@
         "pillar": "abstraction",
         "kind": "long-function",
         "file": "app/src/views/ExplorerView.jsx",
-        "line": 231,
+        "line": 229,
         "name": "ExplorerView",
         "detail": "`ExplorerView` is 83 lines (over 80)"
       },

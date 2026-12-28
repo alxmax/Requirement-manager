@@ -106,6 +106,17 @@ adopt([fresh, edited], { revisions });
     says({ risks: [{ signal: "unimplemented", advice: "" }] }).includes(asked)
     && says({ status: "draft" }, stops).includes(asked)
     && says({ layer: "need", level: "system" }).includes(fine));
+  // a need or an aggregate owes no code, so its question names none
+  const told = (more, extra) => says({ status: "draft", ...more }, extra);
+  const want = "Is this what you want?", does = "Does the code do what the text says?";
+  test("review: a draft that owes no code is not asked whether the code does it",
+    ["need", "aggregate"].every((layer) => told({ layer }).includes(want) && !told({ layer }).includes(does))
+    && told({ layer: "feature" }).includes(does) && !told({ layer: "feature" }).includes(want));
+  const stopped = (n) => { adopt([node("PAY-1")], { health: { score: 1, gate_errors: n } }); return show({ view: "inbox" }); };
+  test("review: one gate error is one error",
+    stopped(1).includes("The gate stops: 1 error.") && stopped(2).includes("The gate stops: 2 errors.")
+    && stopped(0).includes("0 errors"));
+  adoptMapExport({ health: null });
   // the gate asks for one parent, but the page shows what the files say
   adopt([node("PAY-1"), node("PAY-3"), node("PAY-2", { satisfies: ["PAY-1", "PAY-3"] })]);
   const link = (at, to) => show({ view: "req", id: at }).includes(`href="#/req/${to}"`);

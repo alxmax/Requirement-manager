@@ -136,7 +136,7 @@ export function Inbox({ title: name, g: only, items, done, written, sel, detail,
   const now = items.find((i) => i.key === sel && !done.includes(i.key));
   const errors = gateErrors(), known = historyState();
   const gate = !HEALTH ? "" : errors
-    ? t("The gate stops: {n} errors.", { n: errors })
+    ? t("The gate stops: {x}.", { x: count(errors, "error") })
     : t("The gate passes: {x}, 0 errors.", { x: count(REQUIREMENTS.length, "requirement") });
   return (
     <main className={"nx-page nx-inbox" + (detail ? " is-detail" : "")}>

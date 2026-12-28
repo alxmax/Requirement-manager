@@ -13,6 +13,14 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.8.2` — 2026-12-28
+
+**Three texts on the page say the right thing.**
+
+- A draft `need` or `aggregate` is asked "Is this what you want?". It was asked whether the code does what the text says, though neither owes any code. The prompt for an assistant asks which requirements under it cover each rule.
+- The classic outline calls the requirements under an architecture requirement children. It called them clauses.
+- "The gate stops: 1 error." has its singular, in the three languages.
+
 ## plugin `v9.8.1` — 2026-12-28
 
 **`init` keeps an architecture draft you renamed, and `init --plan` names the ids `init` writes.**

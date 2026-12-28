@@ -470,10 +470,6 @@ export const RO = {  // implements: REQ-VIEWER-943
   "{fixed} fixed, {open} still open.":
     "{fixed} rezolvate, {open} încă deschise.",
   // the coverage strip, the outline's chips, the zoom hint
-  "{n} clause":
-    "{n} clauză",
-  "{n} clauses":
-    "{n} clauze",
   "{n} child":
     "{n} copil",
   "{n} children":

@@ -119,8 +119,8 @@ const explorerChecks = [
   ["explorer: the selected requirement's document renders beside it",
     explorerHtml.includes("ARCH-MAP-007")
       && explorerHtml.includes("Links — traceability")],
-  ["explorer: a collapsed parent advertises its clause count",
-    explorerHtml.includes("clauses")],
+  ["explorer: a collapsed parent says how many children it has, and calls none a clause",
+    />\d+ children</.test(explorerHtml) && !/>\d+ clauses?</.test(explorerHtml)],
   // The id and the title share one wrapping block, so a long id moves the title under
   // it instead of squeezing it to one letter, and the full title is on hover.
   ["explorer: a row's id and title wrap together, the title in full on hover",

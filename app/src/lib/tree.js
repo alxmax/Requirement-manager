@@ -196,7 +196,6 @@ export function flattenTree(h, { expanded, keep }) {
       r: h.byId[id],
       depth,
       childCount: shown.length,
-      codeChildren: shown.filter((c) => levelOf(h.byId[c]) === "code").length,
       hasChildren: shown.length > 0,
       expanded: open,
       fixed: filtering,   // a filter shows every match: no row closes under it

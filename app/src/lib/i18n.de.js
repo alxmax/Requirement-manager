@@ -428,10 +428,6 @@ export const DE = {
   "{fixed} fixed, {open} still open.":
     "{fixed} behoben, {open} noch offen.",
   // the coverage strip, the outline's chips, the zoom hint
-  "{n} clause":
-    "{n} Klausel",
-  "{n} clauses":
-    "{n} Klauseln",
   "{n} child":
     "{n} Kind",
   "{n} children":
