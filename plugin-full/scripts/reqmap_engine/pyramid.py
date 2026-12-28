@@ -36,11 +36,12 @@ reversible: delete the `ARCH-*`/`SYS-*` files and the `satisfies:`
 lines and the corpus reads exactly as before.
 """
 import os
+import re
 from collections import OrderedDict
 
 from . import config as cfg
 from .draft import SYS_PLACEHOLDER_ID, _write_sys_placeholder
-from .model import _as_list
+from .model import _as_list, _satisfied_by
 from .parse import split_requirement_blocks
 
 ARCH_PREFIX = "ARCH"
@@ -57,8 +58,8 @@ def _insert_frontmatter_key(text, key, value,
     of `after` that is present, else after `id:`, else first.
     Returns (text, n), with n=0 when there is no frontmatter to edit or
     the key is already declared, so the caller reports a miss instead of
-    writing a duplicate. A key left empty (`satisfies: []`) declares nothing
-    and is replaced. The new line ends like the opening `---`."""
+    writing a duplicate. A key left empty (`satisfies: []`, a comment alone)
+    declares nothing and is replaced. The new line ends like the opening `---`."""
     lines = text.split("\n")
     if not lines or lines[0].strip() != "---":
         return text, 0
@@ -66,8 +67,8 @@ def _insert_frontmatter_key(text, key, value,
                 if lines[i].strip() == "---"), None)
     if end is None:
         return text, 0
-    fm = [ln for ln in lines[1:end]
-          if ln.rstrip() not in (key + ":", key + ": []")]
+    empty = re.compile(re.escape(key) + r""":\s*(\[\s*\]|""|'')?\s*(\s#.*)?$""")
+    fm = [ln for ln in lines[1:end] if not empty.match(ln)]
     if any(ln.startswith(key + ":") for ln in fm):
         return text, 0
     at = -1
@@ -124,7 +125,7 @@ def _rung_of(rid, r, proposals):  # implements: REQ-LEVELRETROFIT-987
 def plan_edges(reqs, proposals, only=None):  # implements: REQ-LEVELRETROFIT-987
     """The upper rungs and edges `--apply` would write.
 
-    Returns `{"arch": OrderedDict(aid -> {family, members, exists}),
+    Returns `{"arch": OrderedDict(aid -> {family, members, exists, held}),
     "sys": {id, members, exists, needed}}`: the code-rung requirements
     grouped by id prefix into one `ARCH-<FAMILY>-001` per family of at
     least `LEVEL_FAMILY_MIN` (the rest under `ARCH-NEEDS-A-NAME-001`,
@@ -170,9 +171,13 @@ def plan_edges(reqs, proposals, only=None):  # implements: REQ-LEVELRETROFIT-987
                            for a, e in arch.items() if only in e["members"])
         arch_members = [m for m in arch_members if m == only]
     new_arch = [a for a, e in arch.items() if not e["exists"]]
+    held = _satisfied_by(reqs)   # the children a reused parent already has
+    for aid, e in arch.items():
+        e["held"] = len(held.get(aid, ()))
     return {"arch": arch,
             "sys": {"id": SYS_PLACEHOLDER_ID, "members": arch_members,
-                    "exists": SYS_PLACEHOLDER_ID in reqs,
+                    "exists": SYS_PLACEHOLDER_ID in reqs, "new_arch": new_arch,
+                    "held": len(held.get(SYS_PLACEHOLDER_ID, ())),
                     "needed": bool(new_arch) or bool(arch_members)}}
 
 
@@ -259,9 +264,7 @@ def report_edges(plan):
     read-only pass that prints the rung proposals."""
     arch, sys_ = plan["arch"], plan["sys"]
     if plan_is_empty(plan):
-        print("\n  Upper rungs: every requirement already satisfies the "
-              "rung above it —")
-        print("  no placeholder and no `satisfies:` edge to write.")
+        print("\n  Upper rungs: no placeholder and no `satisfies:` edge to write.")
         return
     n_new = sum(1 for e in arch.values() if not e["exists"])
     n_edges = sum(len(e["members"]) for e in arch.values())
@@ -275,14 +278,12 @@ def report_edges(plan):
         print("    {:<26} {:>4} requirement(s)  {}".format(
             aid, len(e["members"]),
             "exists — reused" if e["exists"] else "new, draft"))
-    print("  System rung: {} ({}), satisfied by every placeholder above{}."
-          .format(sys_["id"],
-                  "exists — reused" if sys_["exists"]
+    if sys_["needed"]:
+        print("  System rung: {} ({}), satisfied by {} new placeholder(s) and by {} "
+              "architecture requirement(s) that declare none.".format(
+                  sys_["id"], "exists — reused" if sys_["exists"]
                   else "new, draft — init's own hole",
-                  " and by {} architecture requirement(s) that declare "
-                  "none"
-                  .format(len(sys_["members"])) if sys_["members"]
-                  else ""))
+                  len(sys_["new_arch"]), len(sys_["members"])))
     print("  The family is the id prefix the author typed; `depends_on` "
           "is never read for this.")
     print("  `draft` stubs are skipped — the gate never judges them. "
@@ -291,8 +292,9 @@ def report_edges(plan):
     print("  hole (`NAME THIS …`) for the author to fill, merge or "
           "delete.")
     from .levelshape import note_over_band   # only the commands that write rungs
-    note_over_band({a: len(e["members"]) for a, e in arch.items()}, "architecture")
-    note_over_band({sys_["id"]: len(arch) + len(sys_["members"])}, "system")
+    note_over_band({a: e["held"] + len(e["members"]) for a, e in arch.items()}, "architecture")
+    note_over_band({sys_["id"]: sys_["needed"] and sys_["held"] + len(sys_["new_arch"])
+                    + len(sys_["members"])}, "system")
 
 
 def apply_edges(reqs, reqs_dir, plan):
@@ -301,7 +303,7 @@ def apply_edges(reqs, reqs_dir, plan):
     sys_written, edges)."""
     arch_written = edges = 0
     for aid, e in plan["arch"].items():
-        if _write_arch(reqs_dir, aid, e["family"], e["members"]):
+        if not e["exists"] and _write_arch(reqs_dir, aid, e["family"], e["members"]):
             print("  wrote  {} (capability placeholder, draft)".format(aid))
             arch_written += 1
         for rid in e["members"]:
@@ -310,7 +312,7 @@ def apply_edges(reqs, reqs_dir, plan):
                 edges += 1
     sys_ = plan["sys"]
     sys_written = 0
-    if sys_["needed"]:
+    if sys_["needed"] and not sys_["exists"]:
         sys_written = _write_sys_placeholder(
             reqs_dir, list(plan["arch"]) + sys_["members"])
         if sys_written:

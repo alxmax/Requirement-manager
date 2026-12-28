@@ -1717,6 +1717,77 @@ class LevelRetrofit(unittest.TestCase):  # tested-by: ARCH-LEVELRETROFIT-066  # 
         self.assertNotIn("satisfies", reread["JS-E-005"]["meta"])     # not asked for
         self.assertEqual(set(reread), set(ws.reqs))                   # no placeholder
 
+    def test_a_capability_in_another_file_is_joined_not_written_again(self):
+        # the id is what exists, not a file by its name: a second copy hid the author's
+        sat = "satisfies: [%s]\n" % R.SYS_PLACEHOLDER_ID
+        _d, ws = self._repo({
+            "js.md": self._req("ARCH-JS-001", extra=sat + "level: architecture\n")
+                     + "\n" + self._req("JS-A-001"),
+            "needs.md": self._req(R.SYS_PLACEHOLDER_ID, layer="need"),
+            "ARCH-X-001.md": self._req("ARCH-X-001", extra="level: architecture\n")})
+        _rc, out = self._run(ws, apply_it=True)
+        self.assertEqual(["ARCH-X-001.md", "js.md", "needs.md"], sorted(os.listdir(ws.reqs_dir)))
+        self.assertIn("0 capability placeholder(s) and 0 system placeholder written", out)
+        reread = R.load_requirements(ws.reqs_dir)
+        self.assertEqual(["ARCH-JS-001"], reread["JS-A-001"]["meta"]["satisfies"])
+        self.assertEqual("confirmed", reread["ARCH-JS-001"]["meta"]["status"])
+
+    def test_init_does_not_write_an_apex_the_corpus_already_has(self):
+        d, ws = self._repo({"needs.md": self._req(R.SYS_PLACEHOLDER_ID, layer="need")})
+        _write(os.path.join(d, "src", "a.py"), "def a():\n    return 1\n")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            R.cmd_extract(ws)
+        self.assertNotIn(R.SYS_PLACEHOLDER_ID + ".md", os.listdir(ws.reqs_dir))
+        self.assertIn("0 system placeholder", buf.getvalue())
+
+    def test_the_plan_names_only_the_apex_edges_it_would_write(self):
+        # eleven capabilities already under a need: the plan adds nothing to the apex
+        files = {"SYS-X-001.md": self._req("SYS-X-001", layer="need", extra="level: system\n")}
+        for i in range(11):
+            arch, new = "ARCH-F%d-001" % i, "F%d-A-001" % i
+            files[arch + ".md"] = self._req(
+                arch, extra="level: architecture\nsatisfies: [SYS-X-001]\n")
+            files[new + ".md"] = self._req(new)
+        _d, ws = self._repo(files)
+        _rc, out = self._run(ws)
+        self.assertIn("exists \u2014 reused", out)
+        self.assertNotIn(R.SYS_PLACEHOLDER_ID, out)
+        self.assertNotIn("note:", out)
+
+    def test_children_already_held_count_toward_the_band(self):
+        # verifies: REQ-LEVELRETROFIT-987#CASE-4
+        files = {"ARCH-JS-001.md": self._req(
+            "ARCH-JS-001", extra="level: architecture\nsatisfies: [SYS-X-001]\n")}
+        for i in range(30):
+            rid = "JS-A-%03d" % i
+            files[rid + ".md"] = self._req(rid, extra="level: code\nsatisfies: [ARCH-JS-001]\n")
+        files["JS-B-031.md"] = self._req("JS-B-031")
+        _d, ws = self._repo(files)
+        _rc, out = self._run(ws)
+        self.assertIn("(largest: ARCH-JS-001, 31)", out)
+
+    def test_every_spelling_of_an_empty_key_is_filled(self):
+        spellings = ("satisfies: [ ]", "satisfies: []  # none yet", "satisfies:  # none yet",
+                     'satisfies: ""')
+        files = {"JS-A-00%d.md" % i: self._req("JS-A-00%d" % i, extra=s + "\nlevel:  # which?\n")
+                 for i, s in enumerate(spellings)}
+        _d, ws = self._repo(files)
+        self._run(ws, apply_it=True)
+        reread = R.load_requirements(ws.reqs_dir)
+        for i, spelling in enumerate(spellings):
+            meta = reread["JS-A-00%d" % i]["meta"]
+            self.assertEqual((["ARCH-JS-001"], "code"), (meta["satisfies"], meta["level"]), spelling)
+        self.assertIn("nothing to propose", self._run(R.Workspace(reread, {}, ws.reqs_dir, _d))[1])
+
+    def test_nothing_to_propose_does_not_vouch_for_the_links(self):
+        _d, ws = self._repo({
+            "SYS-X-001.md": self._req("SYS-X-001", layer="need", extra="level: system\n"),
+            "JS-A-001.md": self._req("JS-A-001", extra="level: code\nsatisfies: [SYS-X-001]\n")})
+        _rc, out = self._run(ws)
+        self.assertIn("nothing to propose", out)
+        self.assertNotIn("satisfies the rung above it", " ".join(out.split()))
+
     def test_an_empty_satisfies_is_filled(self):  # verifies: REQ-LEVELRETROFIT-987#CASE-2
         for empty in ("satisfies: []\n", "satisfies:\n"):
             _d, ws = self._repo({"JS-A-001.md": self._req("JS-A-001", extra=empty)})

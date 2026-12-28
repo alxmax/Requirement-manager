@@ -135,10 +135,8 @@ def cmd_levels(ws, apply_it=False, only=None):
     proposals = {rid: p for rid, p in proposals.items() if rid in scope}
     already = sum(1 for r in scope.values() if r["meta"].get("level"))
     if not proposals and plan_is_empty(plan):
-        print("{} of {} requirement(s) already declare a `level:`, and "
-              "every one satisfies "
-              "the rung above it — nothing to propose.".format(
-                  already, len(scope)))
+        print("{} of {} requirement(s) already declare a `level:` — nothing to "
+              "propose. `gate` checks the links (RM032).".format(already, len(scope)))
         return 0
     by_level = {}
     for rid, (lv, _why) in proposals.items():
