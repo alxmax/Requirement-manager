@@ -4331,9 +4331,10 @@ CASE-3
     def test_a_rerun_writes_no_second_set_of_children(self):  # verifies: REQ-DECOMPOSE-994#CASE-1
         self._run(apply_it=True)
         first = self._files()
-        rc, _ = self._run(apply_it=True)
+        rc, out = self._run(apply_it=True)
         self.assertEqual(rc, 0)
         self.assertEqual(self._files(), first)
+        self.assertIn("0 child requirement(s) from 1 parent(s); 0 case(s) copied", out)
 
     def test_a_case_moves_only_when_it_names_exactly_one_subject(self):  # verifies: REQ-DECOMPOSE-994#CASE-2
         rc, out = self._run(apply_it=True)
