@@ -50,8 +50,13 @@ Until v9.11.0 the marketplace had two plugins: `requirement-manager-full`, with 
 
 - **You had `requirement-manager-full`.** Start a new session. The plugin continues as
   `requirement-manager`, and its command is now `/requirement-manager:requirement-manager`. If it is
-  missing, run `/plugin install requirement-manager@requirement-manager`.
-- **You had `requirement-manager`, without the engine.** The update adds a Python engine and a
+  missing, run `claude plugin install requirement-manager@requirement-manager`.
+- **You had it for one project** (`--scope project`). It is missing after the rename. In that project
+  run `claude plugin install requirement-manager@requirement-manager --scope project`.
+- **You had both.** One stays, at its old version without the engine, until you run
+  `claude plugin update requirement-manager@requirement-manager` and start a new session.
+- **You had `requirement-manager`, without the engine.** `claude plugin update
+  requirement-manager@requirement-manager` adds a Python engine and a
   **session-start hook**. At the start of a session the hook runs a script that reads the
   repository's requirements, tells the assistant which questions wait, and writes nothing. With
   auto-update on, this arrives without a question.

@@ -2,8 +2,9 @@
 
 - **Status:** Accepted.
 - **Decided:** 2026-12-28, by the maintainer's decision.
-- **Evidence:** the update was run with Claude Code 2.1.358 in isolated configurations, one run for
-  each kind of install. Nobody counts installs, so how many people have either edition is unknown.
+- **Evidence:** the update was run from GitHub with Claude Code 2.1.358 in isolated configurations,
+  one run for each kind of install. A user-scope `-full` moved by itself. A project-scope one needed an
+  install, and a machine with both needed `claude plugin update`. Nobody counts installs, so how many people have either edition is unknown.
 
 ## Context
 

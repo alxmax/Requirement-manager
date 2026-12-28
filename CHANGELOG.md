@@ -18,7 +18,9 @@
 **One plugin, `requirement-manager`. An install that had only the Markdown skills now gets a Python engine and a session-start hook.**
 
 - **You had `requirement-manager`, the skills as Markdown:** this update adds the engine and a hook. At the start of a session the hook runs a Python script that reads the repository's requirements and tells the assistant which questions wait. It writes nothing. With auto-update on, it arrives without a question. To stay without it, pin v9.11.0 or uninstall: [how](docs/integrations.md#one-plugin-since-v9120).
-- **You had `requirement-manager-full`:** run `/plugin marketplace update requirement-manager` and start a new session. The plugin continues as `requirement-manager`, and its command is `/requirement-manager:requirement-manager`. If it is missing, run `/plugin install requirement-manager@requirement-manager`.
+- **You had `requirement-manager-full`:** run `/plugin marketplace update requirement-manager` and start a new session. The plugin continues as `requirement-manager`, and its command is `/requirement-manager:requirement-manager`. If it is missing, run `claude plugin install requirement-manager@requirement-manager`.
+- **You had it for one project:** it is missing after the rename. Run the same install there with `--scope project`.
+- **You had both:** run `claude plugin update requirement-manager@requirement-manager` too. Until then you keep the old version without the engine.
 - The Markdown-only edition gets no more versions (ADR-0122). A vendored engine and the GitHub Action are not affected.
 - `plugin-full/README.md` named a wrong `apm install` path, one without the engine.
 
