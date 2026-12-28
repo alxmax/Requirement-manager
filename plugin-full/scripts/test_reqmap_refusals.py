@@ -71,6 +71,40 @@ class Refusals(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1169 @unit
             found = json.loads(r.stdout)["findings"]
             self.assertEqual(sum(f["rule"] == "RM001" for f in found), 10)
 
+    def _misplaced(self, d):
+        """A tag at the root, its requirement under pkg/."""
+        os.makedirs(os.path.join(d, "pkg", "requirements"))
+        with open(os.path.join(d, "m.py"), "w", encoding="utf-8") as f:
+            f.write("# implements: AREA-X-001\n")
+        with open(os.path.join(d, "pkg", "requirements", "AREA-X-001.md"), "w",
+                  encoding="utf-8") as f:
+            f.write("---\nid: AREA-X-001\nstatus: draft\nlayer: feature\n---\n\n# X\n")
+
+    def test_the_wrong_folder_gets_no_other_verdict(self):
+        # verifies: REQ-CMDREGISTRY-1169#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            self._misplaced(d)
+            os.makedirs(os.path.join(d, "docs"))
+            with open(os.path.join(d, "docs", "architecture.html"), "w",
+                      encoding="utf-8") as f:
+                f.write("<body><!--##REQMAP:STATS##-->0<!--##/REQMAP:STATS##--></body>")
+            r = _run(d, "gate", "--full")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            for wrong in ("All clean", "map is", "committed map", "readability:"):
+                self.assertNotIn(wrong, r.stdout)
+
+    def test_sync_in_the_wrong_folder_writes_nothing(self):
+        # verifies: REQ-CMDREGISTRY-1169#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            self._misplaced(d)
+            before = sorted(os.listdir(d))
+            r = _run(d, "sync")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("`sync --root pkg --code .`", r.stderr)
+            self.assertEqual(sorted(os.listdir(d)), before)
+            r = _run(d, "sync", "--root", "pkg", "--code", ".")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_an_unreadable_corpus_is_not_called_dangling(self):
         # tested-by: REQ-CMDREGISTRY-1169 @integration
         with tempfile.TemporaryDirectory() as d:

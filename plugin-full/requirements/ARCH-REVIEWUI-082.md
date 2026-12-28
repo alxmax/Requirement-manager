@@ -461,7 +461,7 @@ CASE-3 - a yes to such a draft
 
 ---
 id: REQ-REVIEWUI-1206
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -495,7 +495,7 @@ CASE-2 - in plain words
 
 ---
 id: REQ-REVIEWUI-1207
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

@@ -13,6 +13,13 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.12.1` — 2026-12-28
+
+**`gate` and `sync` say one thing when the requirements are in another folder.**
+
+- `gate` no longer prints `All clean` or calls the map stale when it read no requirement. It gives the command for the folder that has them.
+- `sync` run there writes nothing. It used to leave a `requirements/` folder with an empty map.
+
 ## plugin `v9.12.0` — 2026-12-28
 
 **One plugin, `requirement-manager`. An install that had only the Markdown skills now gets a Python engine and a session-start hook.**
