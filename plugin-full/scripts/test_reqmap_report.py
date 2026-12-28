@@ -6081,6 +6081,24 @@ class DocsAreTrue(unittest.TestCase):  # implements: REQ-SELFGATE-990  # tested-
         self.assertNotRegex(head, r"(?i)\b(twenty|thirty|forty|fourteen|\d+)\s+decisions\b")
 
 
+    def test_the_guides_say_what_the_engine_does(self):
+        """Each sentence below sent an assistant after something the engine does not do."""
+        for edition in ("plugin", "plugin-full"):
+            refs = os.path.join(self.root, edition, "skills", "requirement-manager", "references")
+            with open(os.path.join(refs, "workflow.md"), encoding="utf-8") as f:
+                flow = " ".join(f.read().split())
+            # `clarify --levels --apply` writes the system placeholder too (ADR-0038)
+            self.assertNotIn("Only `init` drafts a system-level", flow, edition)
+            self.assertIn("superseded_by:", R.REQUIREMENT_TEMPLATE)
+            self.assertNotIn("superseded-by", flow, edition)
+            # RM015 is about a need nothing satisfies
+            self.assertNotIn("missing `satisfies:` for a `need`", flow, edition)
+        with open(os.path.join(refs, "releasing-and-legacy.md"), encoding="utf-8") as f:
+            self.assertNotIn("`depends_on` from imports", f.read())     # a draft's is empty
+        # retired by ADR-0075
+        self.assertNotIn("no unit", R.COMMANDS["clarify"]["summary"])
+
+
 class DocsAreTrueInASeededCopy(unittest.TestCase):
     def test_every_check_skips_without_a_repo_root(self):  # verifies: REQ-SELFGATE-990#CASE-5
         module = sys.modules[DocsAreTrue.__module__]
