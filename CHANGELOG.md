@@ -23,7 +23,7 @@
 - Writing the first clauses of an empty draft and setting `status: confirmed` in one edit now holds. `sync` sent it back to `draft`.
 - The bare `gate` names a confirmed requirement whose Description has no clause. It printed `All clean`.
 - The messages for a repository with no requirement name `init --minimal`, or the file to write.
-- Engine `2026-12-28.8`.
+- Engine `2026-12-28.9`.
 
 ## plugin `v9.10.0` — 2026-12-28
 

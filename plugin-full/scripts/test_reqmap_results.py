@@ -91,7 +91,7 @@ class Matching(_Results):  # tested-by: REQ-TESTRESULT-1218 @unit
         self.spec_cases(2)
         self.put("a/test_pay.py", "class T:\n    def test_a(self):  # {0}1\n        pass\n\n\n"
                  "def helper():  # {0}2\n    pass\n".format(V))
-        self.report(case("test_a", "x.test_pay.T"), case("test_a", "y.test_pay.T"))
+        self.report(case("test_a", "x.a.test_pay.T"), case("test_a", "y.a.test_pay.T"))
         self.assertEqual(["unclear", "unclear"], self.statuses())
 
     def test_a_tag_on_a_helper_inside_a_test(self):
@@ -124,8 +124,75 @@ class Matching(_Results):  # tested-by: REQ-TESTRESULT-1218 @unit
         self.spec_cases(1)
         self.put("a.test.mjs", "test(\"one\", () => {{\n  // {}1\n  run();\n}});\n"
                  "test(\"two\", () => {{}});\n".format(V))
-        self.report(case("one", "test", "failed"), case("two", "test"))
+        self.report(*[case(n, "test", end, file="/w/a.test.mjs")
+                      for n, end in (("one", "failed"), ("two", "passed"))])
         self.assertEqual(["failed"], self.statuses())
+
+
+class NoBorrowedPass(_Results):  # tested-by: REQ-TESTRESULT-1218 @unit
+    """A pass that belongs to another test is never given to this one."""
+
+    def test_python_function_method_and_nested_class(self):
+        self.spec_cases(3)
+        self.put("test_pay.py", "def test_a():  # {0}1\n    pass\n\n\nclass T:\n"
+                 "    def test_b(self):  # {0}2\n        pass\n\n"
+                 "    class In:\n        def test_c(self):  # {0}3\n"
+                 "            pass\n".format(V))
+        self.report(case("test_a", "test_pay.Other"), case("test_b", "test_pay.Out.T"),
+                    case("test_c", "test_pay.T.In"))
+        self.assertEqual(["not in the report", "not in the report", "passed"], self.statuses())
+
+    def test_the_same_file_name_in_another_folder(self):
+        self.spec_cases(2)
+        self.put("a/test_pay.py", "def test_a():  # {}1\n    pass\n".format(V))
+        self.put("web/a.test.mjs", "test(\"opens\", () => {{}});  // {}2\n".format(V))
+        self.report(case("test_a", "b.test_pay"), case("opens", "test", file="/w/lib/a.test.mjs"))
+        self.assertEqual(["not in the report"] * 2, self.statuses())
+
+    def test_a_helper_after_a_test_is_no_test(self):
+        self.spec_cases(5)
+        self.put("d_test.cpp", "TEST(Delay, Edge)\n{{\n#ifdef X\n  // {0}1\n#endif\n  go();\n}}\n\n"
+                 "void helper() {{\n  go();  // {0}2\n}}\n".format(V))
+        self.put("a.test.mjs", "test(\"one\", () => {{\n  run();\n}});\n"
+                 "function helper() {{\n  run();  // {0}3\n}}\n"
+                 "test(\"out\", async (t) => {{\n  await t.test(\"in\", () => {{\n    run();\n"
+                 "  }});\n  run();  // {0}4\n}});  // {0}5\n".format(V))
+        self.report(case("Edge", "Delay"), *[case(n, "test", file="/w/a.test.mjs")
+                                             for n in ("one", "out")])
+        self.assertEqual(["passed", "unclear", "unclear", "passed", "passed"], self.statuses())
+
+    def test_every_type_of_a_typed_test_counts(self):
+        self.spec_cases(2)
+        self.put("d_test.cpp", "TYPED_TEST(Delay, Edge) {{  // {0}1\n}}\n\n"
+                 "TYPED_TEST(Delay, Low) {{  // {0}2\n}}\n".format(V))
+        self.report(case("Edge", "Delay/0"), case("Edge", "Delay/1", "failed"),
+                    case("Low", "Delay/0"), case("Low", "Delay/1"))
+        self.assertEqual(["failed", "passed"], self.statuses())
+
+    JS = ("describe(\"door\", () => {{\n  test(\"opens\", () => {{}});  // {0}1\n}});\n"
+          "describe(\"gate\", () => {{\n  test(\"opens\", () => {{}});  // {0}2\n}});\n"
+          "test(\"opens\", () => {{}});  // {0}3\n").format(V)
+
+    def test_two_describe_blocks_with_one_title(self):
+        self.spec_cases(3)
+        self.put("a.test.mjs", self.JS)
+        at = {"file": "/w/a.test.mjs"}
+        for name in ("gate opens", "gate &gt; opens"):      # Jest, Vitest
+            with self.subTest(name):
+                self.report(case(name, "x", **at))
+                self.assertEqual(["unclear", "passed", "unclear"], self.statuses())
+        self.put("out/r.xml", "<testsuites><testsuite name='gate'>" + case("opens", "test", **at)
+                 + "</testsuite><testsuite name='door'>" + case("opens", "test", "failed", **at)
+                 + "</testsuite>" + case("opens", "test", "skipped", **at) + "</testsuites>")
+        self.assertEqual(["failed", "passed", "skipped"], self.statuses())      # node
+
+    def test_javascript_with_no_file_named(self):
+        self.spec_cases(2)
+        self.put("a.test.mjs", "test(\"shuts\", () => {{}});  // {0}1\n"
+                 "describe(\"door\", () => {{\n  test(\"opens\", () => {{}});  // {0}2\n"
+                 "}});\n".format(V))
+        self.report(case("shuts", "x"), case("door opens", "door"))
+        self.assertEqual(["unclear", "passed"], self.statuses())
 
 
 class Reading(_Results):  # tested-by: REQ-TESTRESULT-1217 @unit

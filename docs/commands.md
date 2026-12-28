@@ -51,7 +51,8 @@ confirmed requirement, whether the test its `verifies:` tag is on passed, failed
 not in the report. It runs no test and changes neither the verdict nor the exit code; an unreadable
 report exits 2. Add `--results-commit <sha>` so that results from older code are called old. With
 `--json` the same facts are under `results`. It reads Python tests, GoogleTest, and `test(` / `it(`
-calls in JavaScript and TypeScript.
+calls in JavaScript and TypeScript. When a JavaScript report names no file, or a file has two tests
+of one title, the `describe` titles have to match too; otherwise the case is `unclear`.
 
 ```bash
 pytest --junitxml=out/tests.xml
