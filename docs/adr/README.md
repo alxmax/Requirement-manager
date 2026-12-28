@@ -127,6 +127,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0114](0114-a-question-has-to-earn-its-place.md) | A question has to earn its place | Accepted |
 | [0115](0115-the-line-ceiling-moves-to-22500.md) | The line ceiling moves to 22,500 | Accepted |
 | [0116](0116-a-requirement-can-carry-a-drawing.md) | A requirement can carry a drawing made on the page | Accepted |
+| [0117](0117-the-line-ceiling-moves-to-23000.md) | The line ceiling moves to 23,000 | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

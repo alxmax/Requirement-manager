@@ -28,6 +28,7 @@ Every bullet below is binding.
 - `draft` asks at most one question per file, about the first line where the scan finds a marker, a suppression, a swallowed error, an unnamed number or unreachable code, and lists the other lines as notes. [[REQ-EXTRACT-1099]]
 - A C or C++ file gets the same parsed signals as Python, read inside each definition, and a file the reader cannot follow says so. [[REQ-EXTRACT-1142]]
 - A Python draft asks which value is meant when one dictionary repeats a key. [[REQ-EXTRACT-1165]]
+- A later `init` lists the draft of a new file in its directory's architecture draft, while that parent's Description holds nothing but links. [[REQ-EXTRACT-1216]]
 
 ## Cases
 CASE-1
@@ -606,7 +607,7 @@ CASE-3 — equal literal values
 
 ---
 id: REQ-EXTRACT-1216
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
