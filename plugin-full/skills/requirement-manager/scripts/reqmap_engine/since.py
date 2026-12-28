@@ -6,7 +6,7 @@ import os
 import re
 
 from .git import _commit, _git
-from .locks import compute_member_hashes, memberlock_records
+from .locks import _member_owners, compute_member_hashes, memberlock_records
 from .memberspans import _py_spans_text
 from .revisions import _blob_texts
 from .tags import _is_test_path
@@ -35,7 +35,7 @@ def code_changed_since(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
         before = {}
     if not before:
         return None
-    now = compute_member_hashes(ws.code_root, ws.members)
+    now = compute_member_hashes(ws.code_root, ws.members, ws.reqs)
     out = []
     for rid, old in before.items():
         if rid in ws.reqs and ws.reqs[rid]["meta"].get("status") == "confirmed":
@@ -46,8 +46,44 @@ def code_changed_since(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
     return sorted(out, key=lambda row: (-len(row[1]), row[0]))
 
 
+def shared_code_since(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
+    """[(member key, [rids])] for code several requirements tag, at least one
+    of them confirmed, in the files that differ from where the branch left
+    `ref`, uncommitted edits included. Such code has no hash, so this names
+    where to look, never what changed."""
+    base = _base(ref, ws.code_root)
+    diff = _git(["diff", "--relative", "--no-renames", "--name-only", "-z",
+                 base, "--", "."], cwd=ws.code_root) if base else None
+    changed = set((diff or "").split("\0"))
+    owners = _member_owners(ws.code_root, ws.members, ws.reqs)[0]
+    return sorted(
+        (key, sorted(rids)) for key, rids in owners.items()
+        if len(rids) > 1 and key.split("#")[0].replace(os.sep, "/") in changed
+        and any(ws.reqs[r]["meta"].get("status") == "confirmed"
+                for r in rids if r in ws.reqs))
+
+
+def _print_shared(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
+    rows = shared_code_since(ws, ref)
+    if not rows:
+        return
+    print("\nRead by hand: {} place(s) in files changed since {} are tagged by "
+          "several requirements, so the gate cannot say whether they "
+          "changed".format(len(rows), ref))
+    for key, rids in rows[:SINCE_MAX]:
+        print("  {}  {}".format(key, ", ".join(rids)))
+    if len(rows) > SINCE_MAX:
+        print("  ... {} more".format(len(rows) - SINCE_MAX))
+
+
 def print_code_changed(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
-    """The review list under `gate --since`; silent when nothing changed."""
+    """The review list under `gate --since`, then the shared code it cannot
+    hold; silent when neither has a row."""
+    _print_changed(ws, ref)
+    _print_shared(ws, ref)
+
+
+def _print_changed(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
     rows = code_changed_since(ws, ref)
     if rows is None:
         print("\nNo member baseline at {}: cannot list the requirements whose "
@@ -61,7 +97,6 @@ def print_code_changed(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
         print("  {}  {}{}".format(rid, ", ".join(keys[:3]), more))
     if len(rows) > SINCE_MAX:
         print("  ... {} more".format(len(rows) - SINCE_MAX))
-    print("  (code tagged by several requirements is not in this list)")
 
 
 def _unmentioned(ws):  # implements: REQ-COVERAGE-1173

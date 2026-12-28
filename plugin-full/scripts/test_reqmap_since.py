@@ -100,6 +100,32 @@ class CodeChanged(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
         self.assertIn("No member baseline at empty", r.stdout)
 
 
+class SharedCode(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
+    def test_shared_code_is_named_when_nothing_else_changed(self):  # verifies: REQ-MEMBERDRIFT-1172#CASE-4
+        """The baseline holds `ready` alone, so the first list is empty."""
+        def code(op):
+            self.put("delay.py", IMPL + "PAY-A-001\n" + IMPL + "PAY-B-001\ndef opened(ms):\n"
+                     "    return ms " + op + " 100\n\n\n"
+                     + IMPL + "PAY-C-001\ndef ready():\n    return 1\n")
+        self.git("init", "-q", "-b", "main")
+        for rid in ("PAY-A-001", "PAY-B-001", "PAY-C-001"):
+            self.spec(rid, "confirmed", "opened")
+        code(">=")
+        self.assertEqual(0, _run(self.d, "sync").returncode)
+        self.commit()
+        self.assertNotIn("Read by hand", _run(self.d, "gate", "--since", "main").stdout)
+        self.git("checkout", "-qb", "work")
+        code(">")
+        self.assertIn("Read by hand", _run(self.d, "gate", "--since", "main").stdout)
+        _run(self.d, "sync")
+        self.commit()
+        r = _run(self.d, "gate", "--since", "main")
+        self.assertEqual(0, r.returncode, r.stdout)
+        self.assertNotIn("Read again", r.stdout)
+        self.assertIn("Read by hand: 1 place(s)", r.stdout)
+        self.assertIn("  delay.py#opened  PAY-A-001, PAY-B-001\n", r.stdout)
+
+
 class CodeChangedList(_Repo):
     """Which requirements the review list holds, in which order, and how many."""
 

@@ -55,5 +55,6 @@ def _rebaseline_page(a, ws, page):
     rel = os.path.relpath(page, ws.code_root or ".").replace(os.sep, "/")
     if any(fp == rel for hits in ws.members.values() for _role, fp, _ln in hits):
         ws.members = scan_all(ws.code_root, ws.reqs_dir)[0]
-        save_memberlock(ws.reqs_dir, compute_member_hashes(ws.code_root, ws.members))
+        save_memberlock(ws.reqs_dir, compute_member_hashes(
+            ws.code_root, ws.members, ws.reqs))
         cmd_map(ws, ws.code_root, history=getattr(a, "history", False))

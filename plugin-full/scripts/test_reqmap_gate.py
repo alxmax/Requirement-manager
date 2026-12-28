@@ -3117,6 +3117,25 @@ class MemberHashPerDefinition(unittest.TestCase):  # tested-by: REQ-MEMBERDRIFT-
             h, _ = self._hashes(d, src)
         self.assertEqual(h, {})
 
+    def test_a_parent_beside_its_child_is_not_a_second_owner(self):  # verifies: REQ-MEMBERDRIFT-982#CASE-7
+        src = ('def f():\n    # implements: ARCH-P-001\n    # implements: REQ-A-001\n'
+               '    return 1\n')
+
+        def req(*up):
+            return {"meta": {"satisfies": list(up)}, "body": ""}
+        with tempfile.TemporaryDirectory() as d:
+            _, members = self._hashes(d, src)
+            chain = {"ARCH-P-001": req(), "MID-M-001": req("ARCH-P-001"),
+                     "REQ-A-001": req("MID-M-001")}
+            h = R.compute_member_hashes(d, members, chain)
+            unrelated = R.compute_member_hashes(
+                d, members, {"ARCH-P-001": req(), "REQ-A-001": req()})
+            cycle = R.compute_member_hashes(
+                d, members, {"ARCH-P-001": req("REQ-A-001"), "REQ-A-001": req("ARCH-P-001")})
+        self.assertEqual({k: list(v) for k, v in h.items()}, {"REQ-A-001": ["src/mod.py#f"]})
+        self.assertEqual(unrelated, {})
+        self.assertEqual(cycle, {})
+
     def test_a_non_python_member_keeps_the_plain_path(self):  # verifies: REQ-MEMBERDRIFT-982#CASE-4
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "notes.md"), "# doc\n\n<!-- implements: REQ-A-001 -->\n")
