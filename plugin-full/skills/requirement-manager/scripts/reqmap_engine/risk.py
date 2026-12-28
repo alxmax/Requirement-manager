@@ -136,8 +136,8 @@ def _next_pending(reqs, members, code_root, reqs_dir):
     from a clean one."""
     total = len(reqs)
     if total == 0:   # distinguish "nothing set up yet" from "all clean"
-        print("No requirements yet. Run `reqmap.py init` to bootstrap "
-              "from existing "
+        print("No requirements yet. Run `reqmap.py init --minimal` to "
+              "bootstrap from existing "
               "code, or write requirements/AREA-NAME-NNN.md to author one.")
         return None
     confirmed = sum(1 for r in reqs.values()
@@ -219,7 +219,7 @@ def _print_untagged_bucket(untagged, show_all, top_n):
     if not show_all and len(untagged) > top_n:
         print("  ... {} more — run `reqmap.py gate --risk --all`"
               .format(len(untagged) - top_n))
-    print("  -> Run `reqmap.py init` to auto-extract requirements, "
+    print("  -> Run `reqmap.py init --minimal` to draft requirements, "
           "or add to .reqmapignore to silence.\n")
 
 

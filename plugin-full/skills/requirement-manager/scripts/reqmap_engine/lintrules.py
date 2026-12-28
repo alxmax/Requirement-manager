@@ -99,7 +99,7 @@ def _sections_lint(body):
     if (_has_any(body, CONTRACT_LABELS)
             and not _from_any(_bullets, body, CONTRACT_LABELS)):
         findings.append({
-            "severity": "warn", "check": "empty-section",
+            "severity": "warn", "check": "empty-section", "bare": True,
             "detail": "'## Description' section present but has no clauses"})
     if _has_any(body, ACCEPTANCE_LABELS) and _count_ac(body) == 0:
         findings.append({

@@ -1,8 +1,8 @@
 ---
-engine: 2026-12-28.6
-nodes: 447
-edges: 142
-design pass-rate: 88% (163/185 source files without a design candidate)
+engine: 2026-12-28.9
+nodes: 451
+edges: 144
+design pass-rate: 88% (164/186 source files without a design candidate)
 ---
 
 # Requirement Map
@@ -83,6 +83,7 @@ graph LR
     ARCH_STALEENGINE_043["Stale vendored engine, reported in CI<br><small>ARCH-STALEENGINE-043</small>"]
     ARCH_SUGGESTVERIFIES_047["Suggest per-criterion 'verifies:' tags<br><small>ARCH-SUGGESTVERIFIES-047</small>"]
     ARCH_TESTLINK_018["Test-link integrity check<br><small>ARCH-TESTLINK-018</small>"]
+    ARCH_TESTRESULT_085["The last test run is read case by case<br><small>ARCH-TESTRESULT-085</small>"]
     ARCH_TRACE_020["Upstream traceability<br><small>ARCH-TRACE-020</small>"]
     ARCH_TRACKED_042["Untracked members reported<br><small>ARCH-TRACKED-042</small>"]
     ARCH_TRANSLATE_044["Reading a cached requirement translation into the map<br><small>ARCH-TRANSLATE-044</small>"]
@@ -407,6 +408,9 @@ graph LR
     REQ_TESTLINK_932["Recognizing Rust, shell, and stdlib-style test entry points<br><small>REQ-TESTLINK-932</small>"]
     REQ_TESTLINK_933["Reporting a broken link as a warning, never an error<br><small>REQ-TESTLINK-933</small>"]
     REQ_TESTLINK_1166["Recognizing Kotlin, Java, C#, Swift and Scala tests<br><small>REQ-TESTLINK-1166</small>"]
+    REQ_TESTRESULT_1217["A report is read or refused<br><small>REQ-TESTRESULT-1217</small>"]
+    REQ_TESTRESULT_1218["A case gets the result of its own tests<br><small>REQ-TESTRESULT-1218</small>"]
+    REQ_TESTRESULT_1219["Old results are called old<br><small>REQ-TESTRESULT-1219</small>"]
     REQ_TRACE_934["Declaring and checking a satisfies: link<br><small>REQ-TRACE-934</small>"]
     REQ_TRACE_935["How need and aggregate layers are exempt from code checks<br><small>REQ-TRACE-935</small>"]
     REQ_TRACKED_936["Warning when a member is not tracked by git<br><small>REQ-TRACKED-936</small>"]
@@ -513,6 +517,7 @@ graph LR
   ARCH_SITE_026 --> ARCH_VIEWER_007
   ARCH_STALEENGINE_043 --> ARCH_SELFGATE_039
   ARCH_SUGGESTVERIFIES_047 --> ARCH_ACVERIFY_019
+  ARCH_TESTRESULT_085 --> ARCH_ACVERIFY_019
   ARCH_TRANSLATE_044 --> ARCH_VIEWER_007
   REQ_VRUNGS_054 --> ARCH_LEVEL_051
   style ARCH_CONFIG_060 stroke-width:3px
@@ -608,14 +613,14 @@ graph LR
   ARCH_CHECK_006["The gate<br><small>ARCH-CHECK-006</small>"]
   f_plugin_full_hooks_pre_commit_2["plugin-full/hooks/pre-commit:2"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_hooks_pre_commit_2
-  f_plugin_full_scripts_test_reqmap_gate_py_46_3742["plugin-full/scripts/test_reqmap_gate.py:46-3742"]
-  ARCH_CHECK_006 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_46_3742
+  f_plugin_full_scripts_test_reqmap_gate_py_46_3772["plugin-full/scripts/test_reqmap_gate.py:46-3772"]
+  ARCH_CHECK_006 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_46_3772
   f_plugin_full_scripts_test_reqmap_report_py_936["plugin-full/scripts/test_reqmap_report.py:936"]
   ARCH_CHECK_006 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_936
   f_plugin_full_scripts_reqmap_engine___init___py_12["plugin-full/scripts/reqmap_engine/__init__.py:12"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine___init___py_12
-  f_plugin_full_scripts_reqmap_engine_gate_py_28_416["plugin-full/scripts/reqmap_engine/gate.py:28-416"]
-  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_28_416
+  f_plugin_full_scripts_reqmap_engine_gate_py_28_424["plugin-full/scripts/reqmap_engine/gate.py:28-424"]
+  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_28_424
   f_plugin_full_scripts_reqmap_engine_locks_py_296_471["plugin-full/scripts/reqmap_engine/locks.py:296-471"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_296_471
   f_plugin_full_scripts_reqmap_engine_mapjson_py_10["plugin-full/scripts/reqmap_engine/mapjson.py:10"]
@@ -629,8 +634,8 @@ graph LR
   f_scripts_test_hooks_release_py_9["scripts/test_hooks_release.py:9"]
   ARCH_CHECK_006 -->|tested-by| f_scripts_test_hooks_release_py_9
   ARCH_CLARIFY_062["Questions a requirement has not answered<br><small>ARCH-CLARIFY-062</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_3476_4398["plugin-full/scripts/test_reqmap_author.py:3476-4398"]
-  ARCH_CLARIFY_062 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_3476_4398
+  f_plugin_full_scripts_test_reqmap_author_py_3476_4424["plugin-full/scripts/test_reqmap_author.py:3476-4424"]
+  ARCH_CLARIFY_062 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_3476_4424
   f_plugin_full_scripts_reqmap_engine_clarify_py_57_391["plugin-full/scripts/reqmap_engine/clarify.py:57-391"]
   ARCH_CLARIFY_062 -->|implements| f_plugin_full_scripts_reqmap_engine_clarify_py_57_391
   ARCH_CMDREGISTRY_033["CLI command registry + generated integration artifacts<br><small>ARCH-CMDREGISTRY-033</small>"]
@@ -638,15 +643,15 @@ graph LR
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_py_92
   f_plugin_full_scripts_test_reqmap_report_py_2189_7551["plugin-full/scripts/test_reqmap_report.py:2189-7551"]
   ARCH_CMDREGISTRY_033 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_2189_7551
-  f_plugin_full_scripts_reqmap_engine_cliflags_py_18_41["plugin-full/scripts/reqmap_engine/cliflags.py:18-41"]
-  ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_cliflags_py_18_41
+  f_plugin_full_scripts_reqmap_engine_cliflags_py_18_43["plugin-full/scripts/reqmap_engine/cliflags.py:18-43"]
+  ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_cliflags_py_18_43
   f_plugin_full_scripts_reqmap_engine_commands_py_20["plugin-full/scripts/reqmap_engine/commands.py:20"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_commands_py_20
   f_plugin_full_scripts_reqmap_engine_registry_py_15_50["plugin-full/scripts/reqmap_engine/registry.py:15-50"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_registry_py_15_50
   ARCH_CONFIG_060["Per-repo configuration file<br><small>ARCH-CONFIG-060</small>"]
-  f_plugin_full_scripts_reqmap_py_391["plugin-full/scripts/reqmap.py:391"]
-  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_391
+  f_plugin_full_scripts_reqmap_py_406["plugin-full/scripts/reqmap.py:406"]
+  ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_406
   f_plugin_full_scripts_test_reqmap_report_py_3693_6843["plugin-full/scripts/test_reqmap_report.py:3693-6843"]
   ARCH_CONFIG_060 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3693_6843
   f_plugin_full_scripts_reqmap_engine_config_py_303_411["plugin-full/scripts/reqmap_engine/config.py:303-411"]
@@ -673,8 +678,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_sourcerows_py_4["plugin-full/scripts/reqmap_engine/sourcerows.py:4"]
   ARCH_CUSTOMTRACE_077 -->|implements| f_plugin_full_scripts_reqmap_engine_sourcerows_py_4
   ARCH_DECOMPOSE_050["Clause decomposition scaffold<br><small>ARCH-DECOMPOSE-050</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_2389_4436["plugin-full/scripts/test_reqmap_author.py:2389-4436"]
-  ARCH_DECOMPOSE_050 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_2389_4436
+  f_plugin_full_scripts_test_reqmap_author_py_2389_4462["plugin-full/scripts/test_reqmap_author.py:2389-4462"]
+  ARCH_DECOMPOSE_050 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_2389_4462
   f_plugin_full_scripts_test_reqmap_report_py_6283["plugin-full/scripts/test_reqmap_report.py:6283"]
   ARCH_DECOMPOSE_050 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_6283
   f_plugin_full_scripts_reqmap_engine_decompose_py_47_107["plugin-full/scripts/reqmap_engine/decompose.py:47-107"]
@@ -711,15 +716,15 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_110["plugin-full/scripts/reqmap_engine/rulesrepo.py:110"]
   ARCH_DOCBUNDLE_026 -->|implements| f_plugin_full_scripts_reqmap_engine_rulesrepo_py_110
   ARCH_DOCCLAIMS_071["Corpus counts a document states about itself<br><small>ARCH-DOCCLAIMS-071</small>"]
-  f_plugin_full_scripts_test_reqmap_gate_py_3647["plugin-full/scripts/test_reqmap_gate.py:3647"]
-  ARCH_DOCCLAIMS_071 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_3647
+  f_plugin_full_scripts_test_reqmap_gate_py_3677["plugin-full/scripts/test_reqmap_gate.py:3677"]
+  ARCH_DOCCLAIMS_071 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_3677
   f_plugin_full_scripts_reqmap_engine_docclaims_py_78["plugin-full/scripts/reqmap_engine/docclaims.py:78"]
   ARCH_DOCCLAIMS_071 -->|implements| f_plugin_full_scripts_reqmap_engine_docclaims_py_78
   ARCH_DRIFT_003["Contract hashing & lock<br><small>ARCH-DRIFT-003</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_4007["plugin-full/scripts/test_reqmap_author.py:4007"]
-  ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4007
-  f_plugin_full_scripts_test_reqmap_gate_py_56_3342["plugin-full/scripts/test_reqmap_gate.py:56-3342"]
-  ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_56_3342
+  f_plugin_full_scripts_test_reqmap_author_py_4033["plugin-full/scripts/test_reqmap_author.py:4033"]
+  ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4033
+  f_plugin_full_scripts_test_reqmap_gate_py_56_3372["plugin-full/scripts/test_reqmap_gate.py:56-3372"]
+  ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_56_3372
   f_plugin_full_scripts_test_reqmap_scan_py_1594["plugin-full/scripts/test_reqmap_scan.py:1594"]
   ARCH_DRIFT_003 -->|tested-by| f_plugin_full_scripts_test_reqmap_scan_py_1594
   f_plugin_full_scripts_reqmap_engine_locks_py_14_242["plugin-full/scripts/reqmap_engine/locks.py:14-242"]
@@ -771,8 +776,8 @@ graph LR
   ARCH_FINDINGS_010 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_188_4808
   f_plugin_full_scripts_reqmap_engine_findings_py_15_172["plugin-full/scripts/reqmap_engine/findings.py:15-172"]
   ARCH_FINDINGS_010 -->|implements| f_plugin_full_scripts_reqmap_engine_findings_py_15_172
-  f_plugin_full_scripts_reqmap_engine_mapcmd_py_77_287["plugin-full/scripts/reqmap_engine/mapcmd.py:77-287"]
-  ARCH_FINDINGS_010 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_77_287
+  f_plugin_full_scripts_reqmap_engine_mapcmd_py_77_295["plugin-full/scripts/reqmap_engine/mapcmd.py:77-295"]
+  ARCH_FINDINGS_010 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_77_295
   f_plugin_full_scripts_reqmap_engine_text_py_220_227["plugin-full/scripts/reqmap_engine/text.py:220-227"]
   ARCH_FINDINGS_010 -->|implements| f_plugin_full_scripts_reqmap_engine_text_py_220_227
   ARCH_GITRUN_067["Talking to git<br><small>ARCH-GITRUN-067</small>"]
@@ -797,8 +802,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_init_py_175_417["plugin-full/scripts/reqmap_engine/init.py:175-417"]
   ARCH_INIT_012 -->|implements| f_plugin_full_scripts_reqmap_engine_init_py_175_417
   ARCH_LEVEL_051["Specification level<br><small>ARCH-LEVEL-051</small>"]
-  f_plugin_full_scripts_test_reqmap_gate_py_2865_3247["plugin-full/scripts/test_reqmap_gate.py:2865-3247"]
-  ARCH_LEVEL_051 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2865_3247
+  f_plugin_full_scripts_test_reqmap_gate_py_2895_3277["plugin-full/scripts/test_reqmap_gate.py:2895-3277"]
+  ARCH_LEVEL_051 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2895_3277
   f_plugin_full_scripts_reqmap_engine_mapdata_py_53["plugin-full/scripts/reqmap_engine/mapdata.py:53"]
   ARCH_LEVEL_051 -->|implements| f_plugin_full_scripts_reqmap_engine_mapdata_py_53
   f_plugin_full_scripts_reqmap_engine_model_py_26["plugin-full/scripts/reqmap_engine/model.py:26"]
@@ -817,8 +822,8 @@ graph LR
   ARCH_LINT_014["Requirement readability linter<br><small>ARCH-LINT-014</small>"]
   f_plugin_full_scripts_test_reqmap_author_py_986["plugin-full/scripts/test_reqmap_author.py:986"]
   ARCH_LINT_014 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_986
-  f_plugin_full_scripts_test_reqmap_gate_py_3776["plugin-full/scripts/test_reqmap_gate.py:3776"]
-  ARCH_LINT_014 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_3776
+  f_plugin_full_scripts_test_reqmap_gate_py_3806["plugin-full/scripts/test_reqmap_gate.py:3806"]
+  ARCH_LINT_014 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_3806
   f_plugin_full_scripts_reqmap_engine_lint_py_18_146["plugin-full/scripts/reqmap_engine/lint.py:18-146"]
   ARCH_LINT_014 -->|implements| f_plugin_full_scripts_reqmap_engine_lint_py_18_146
   f_plugin_full_scripts_reqmap_engine_lintprose_py_58_118["plugin-full/scripts/reqmap_engine/lintprose.py:58-118"]
@@ -837,8 +842,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_lintrules_py_84_278["plugin-full/scripts/reqmap_engine/lintrules.py:84-278"]
   ARCH_LINTCHECKS_025 -->|implements| f_plugin_full_scripts_reqmap_engine_lintrules_py_84_278
   ARCH_MAP_007["Requirement graph (_map.json)<br><small>ARCH-MAP-007</small>"]
-  f_plugin_full_scripts_test_reqmap_gate_py_1198_4222["plugin-full/scripts/test_reqmap_gate.py:1198-4222"]
-  ARCH_MAP_007 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_1198_4222
+  f_plugin_full_scripts_test_reqmap_gate_py_1198_4265["plugin-full/scripts/test_reqmap_gate.py:1198-4265"]
+  ARCH_MAP_007 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_1198_4265
   f_plugin_full_scripts_test_reqmap_report_py_450_6283["plugin-full/scripts/test_reqmap_report.py:450-6283"]
   ARCH_MAP_007 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_450_6283
   f_plugin_full_scripts_test_reqmap_scan_py_624["plugin-full/scripts/test_reqmap_scan.py:624"]
@@ -847,8 +852,8 @@ graph LR
   ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_acceptance_py_97
   f_plugin_full_scripts_reqmap_engine_git_py_75["plugin-full/scripts/reqmap_engine/git.py:75"]
   ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_git_py_75
-  f_plugin_full_scripts_reqmap_engine_mapcmd_py_30_309["plugin-full/scripts/reqmap_engine/mapcmd.py:30-309"]
-  ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_30_309
+  f_plugin_full_scripts_reqmap_engine_mapcmd_py_30_317["plugin-full/scripts/reqmap_engine/mapcmd.py:30-317"]
+  ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_30_317
   f_plugin_full_scripts_reqmap_engine_mapdata_py_43_118["plugin-full/scripts/reqmap_engine/mapdata.py:43-118"]
   ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_mapdata_py_43_118
   f_plugin_full_scripts_reqmap_engine_mapjson_py_84_157["plugin-full/scripts/reqmap_engine/mapjson.py:84-157"]
@@ -878,8 +883,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_mapjson_py_139["plugin-full/scripts/reqmap_engine/mapjson.py:139"]
   ARCH_MAPSTAMP_079 -->|implements| f_plugin_full_scripts_reqmap_engine_mapjson_py_139
   ARCH_MCP_073["Serving the engine over MCP<br><small>ARCH-MCP-073</small>"]
-  f_plugin_full_scripts_test_reqmap_gate_py_4329["plugin-full/scripts/test_reqmap_gate.py:4329"]
-  ARCH_MCP_073 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_4329
+  f_plugin_full_scripts_test_reqmap_gate_py_4372["plugin-full/scripts/test_reqmap_gate.py:4372"]
+  ARCH_MCP_073 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_4372
   f_plugin_full_scripts_test_reqmap_report_py_5917["plugin-full/scripts/test_reqmap_report.py:5917"]
   ARCH_MCP_073 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_5917
   f_plugin_full_scripts_reqmap_engine_mcp_py_10_410["plugin-full/scripts/reqmap_engine/mcp.py:10-410"]
@@ -915,15 +920,15 @@ graph LR
   ARCH_OPENPAGE_083["One command opens the review, and a yes is written by the engine<br><small>ARCH-OPENPAGE-083</small>"]
   f_plugin_full_hooks_session_start_py_5["plugin-full/hooks/session_start.py:5"]
   ARCH_OPENPAGE_083 -->|implements| f_plugin_full_hooks_session_start_py_5
-  f_plugin_full_scripts_reqmap_py_318["plugin-full/scripts/reqmap.py:318"]
-  ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_py_318
+  f_plugin_full_scripts_reqmap_py_333["plugin-full/scripts/reqmap.py:333"]
+  ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_py_333
   f_plugin_full_scripts_test_reqmap_openpage_py_1["plugin-full/scripts/test_reqmap_openpage.py:1"]
   ARCH_OPENPAGE_083 -->|tested-by| f_plugin_full_scripts_test_reqmap_openpage_py_1
   f_plugin_full_scripts_reqmap_engine_openpage_py_239["plugin-full/scripts/reqmap_engine/openpage.py:239"]
   ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_engine_openpage_py_239
   ARCH_ORPHANCODE_034["Orphan-code warning<br><small>ARCH-ORPHANCODE-034</small>"]
-  f_plugin_full_scripts_test_reqmap_gate_py_443_3295["plugin-full/scripts/test_reqmap_gate.py:443-3295"]
-  ARCH_ORPHANCODE_034 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_443_3295
+  f_plugin_full_scripts_test_reqmap_gate_py_443_3325["plugin-full/scripts/test_reqmap_gate.py:443-3325"]
+  ARCH_ORPHANCODE_034 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_443_3325
   f_plugin_full_scripts_reqmap_engine_orphans_py_227["plugin-full/scripts/reqmap_engine/orphans.py:227"]
   ARCH_ORPHANCODE_034 -->|implements| f_plugin_full_scripts_reqmap_engine_orphans_py_227
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_160["plugin-full/scripts/reqmap_engine/rulesrepo.py:160"]
@@ -940,10 +945,10 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_parse_py_9_138["plugin-full/scripts/reqmap_engine/parse.py:9-138"]
   ARCH_PARSE_001 -->|implements| f_plugin_full_scripts_reqmap_engine_parse_py_9_138
   ARCH_PIPE_046["A closed output pipe ends a command quietly<br><small>ARCH-PIPE-046</small>"]
-  f_plugin_full_scripts_reqmap_py_435_456["plugin-full/scripts/reqmap.py:435-456"]
-  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_435_456
-  f_plugin_full_scripts_test_reqmap_gate_py_2827["plugin-full/scripts/test_reqmap_gate.py:2827"]
-  ARCH_PIPE_046 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2827
+  f_plugin_full_scripts_reqmap_py_450_471["plugin-full/scripts/reqmap.py:450-471"]
+  ARCH_PIPE_046 -->|implements| f_plugin_full_scripts_reqmap_py_450_471
+  f_plugin_full_scripts_test_reqmap_gate_py_2857["plugin-full/scripts/test_reqmap_gate.py:2857"]
+  ARCH_PIPE_046 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2857
   ARCH_PLANDRIFT_069["Plan items whose code has moved on without them<br><small>ARCH-PLANDRIFT-069</small>"]
   f_plugin_full_scripts_test_reqmap_report_py_3352["plugin-full/scripts/test_reqmap_report.py:3352"]
   ARCH_PLANDRIFT_069 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3352
@@ -972,16 +977,16 @@ graph LR
   ARCH_PYFLOOR_040 -->|implements| f__github_workflows_ci_yml_3
   f_plugin_full_scripts_reqmap_py_62["plugin-full/scripts/reqmap.py:62"]
   ARCH_PYFLOOR_040 -->|implements| f_plugin_full_scripts_reqmap_py_62
-  f_plugin_full_scripts_test_reqmap_gate_py_2256_3261["plugin-full/scripts/test_reqmap_gate.py:2256-3261"]
-  ARCH_PYFLOOR_040 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2256_3261
+  f_plugin_full_scripts_test_reqmap_gate_py_2286_3291["plugin-full/scripts/test_reqmap_gate.py:2286-3291"]
+  ARCH_PYFLOOR_040 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2286_3291
   ARCH_REGISTRYLAG_035["Registry-lag signal — commits since the requirements dir was last touched<br><small>ARCH-REGISTRYLAG-035</small>"]
   f_plugin_full_scripts_test_reqmap_report_py_1901["plugin-full/scripts/test_reqmap_report.py:1901"]
   ARCH_REGISTRYLAG_035 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_1901
   f_plugin_full_scripts_reqmap_engine_health_py_130_326["plugin-full/scripts/reqmap_engine/health.py:130-326"]
   ARCH_REGISTRYLAG_035 -->|implements| f_plugin_full_scripts_reqmap_engine_health_py_130_326
   ARCH_RELEASE_072["Releasing from the plan<br><small>ARCH-RELEASE-072</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_5625["plugin-full/scripts/test_reqmap_author.py:5625"]
-  ARCH_RELEASE_072 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_5625
+  f_plugin_full_scripts_test_reqmap_author_py_5651["plugin-full/scripts/test_reqmap_author.py:5651"]
+  ARCH_RELEASE_072 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_5651
   f_plugin_full_scripts_reqmap_engine_plandrift_py_384_450["plugin-full/scripts/reqmap_engine/plandrift.py:384-450"]
   ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_plandrift_py_384_450
   f_plugin_full_scripts_reqmap_engine_release_py_1_428["plugin-full/scripts/reqmap_engine/release.py:1-428"]
@@ -1055,10 +1060,10 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_versions_py_184_234["plugin-full/scripts/reqmap_engine/versions.py:184-234"]
   ARCH_ROADMAP_038 -->|implements| f_plugin_full_scripts_reqmap_engine_versions_py_184_234
   ARCH_RULES_059["The gate rule registry<br><small>ARCH-RULES-059</small>"]
-  f_plugin_full_scripts_test_reqmap_gate_py_2986_4118["plugin-full/scripts/test_reqmap_gate.py:2986-4118"]
-  ARCH_RULES_059 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_2986_4118
-  f_plugin_full_scripts_reqmap_engine_gate_py_57_416["plugin-full/scripts/reqmap_engine/gate.py:57-416"]
-  ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_57_416
+  f_plugin_full_scripts_test_reqmap_gate_py_3016_4161["plugin-full/scripts/test_reqmap_gate.py:3016-4161"]
+  ARCH_RULES_059 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_3016_4161
+  f_plugin_full_scripts_reqmap_engine_gate_py_57_424["plugin-full/scripts/reqmap_engine/gate.py:57-424"]
+  ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_57_424
   f_plugin_full_scripts_reqmap_engine_model_py_138_183["plugin-full/scripts/reqmap_engine/model.py:138-183"]
   ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_model_py_138_183
   f_plugin_full_scripts_reqmap_engine_specvalues_py_13["plugin-full/scripts/reqmap_engine/specvalues.py:13"]
@@ -1155,14 +1160,14 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_text_py_93["plugin-full/scripts/reqmap_engine/text.py:93"]
   ARCH_SIMILAR_016 -->|implements| f_plugin_full_scripts_reqmap_engine_text_py_93
   ARCH_SITE_026["Generate & maintain a project presentation page<br><small>ARCH-SITE-026</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_5856["plugin-full/scripts/test_reqmap_author.py:5856"]
-  ARCH_SITE_026 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_5856
+  f_plugin_full_scripts_test_reqmap_author_py_5882["plugin-full/scripts/test_reqmap_author.py:5882"]
+  ARCH_SITE_026 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_5882
   f_plugin_full_scripts_reqmap_engine_git_py_101_120["plugin-full/scripts/reqmap_engine/git.py:101-120"]
   ARCH_SITE_026 -->|implements| f_plugin_full_scripts_reqmap_engine_git_py_101_120
   f_plugin_full_scripts_reqmap_engine_init_py_360["plugin-full/scripts/reqmap_engine/init.py:360"]
   ARCH_SITE_026 -->|implements| f_plugin_full_scripts_reqmap_engine_init_py_360
-  f_plugin_full_scripts_reqmap_engine_mapcmd_py_302["plugin-full/scripts/reqmap_engine/mapcmd.py:302"]
-  ARCH_SITE_026 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_302
+  f_plugin_full_scripts_reqmap_engine_mapcmd_py_310["plugin-full/scripts/reqmap_engine/mapcmd.py:310"]
+  ARCH_SITE_026 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_310
   f_plugin_full_scripts_reqmap_engine_site_py_15_185["plugin-full/scripts/reqmap_engine/site.py:15-185"]
   ARCH_SITE_026 -->|implements| f_plugin_full_scripts_reqmap_engine_site_py_15_185
   f_plugin_full_scripts_reqmap_engine_site_template_py_9["plugin-full/scripts/reqmap_engine/site_template.py:9"]
@@ -1179,15 +1184,18 @@ graph LR
   ARCH_SUGGESTVERIFIES_047["Suggest per-criterion 'verifies:' tags<br><small>ARCH-SUGGESTVERIFIES-047</small>"]
   style ARCH_SUGGESTVERIFIES_047 fill:#eee,stroke:#bbb,color:#888
   ARCH_TESTLINK_018["Test-link integrity check<br><small>ARCH-TESTLINK-018</small>"]
-  f_plugin_full_scripts_test_reqmap_gate_py_721_3211["plugin-full/scripts/test_reqmap_gate.py:721-3211"]
-  ARCH_TESTLINK_018 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_721_3211
+  f_plugin_full_scripts_test_reqmap_gate_py_721_3241["plugin-full/scripts/test_reqmap_gate.py:721-3241"]
+  ARCH_TESTLINK_018 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_721_3241
   f_plugin_full_scripts_reqmap_engine_rules_py_190["plugin-full/scripts/reqmap_engine/rules.py:190"]
   ARCH_TESTLINK_018 -->|implements| f_plugin_full_scripts_reqmap_engine_rules_py_190
   f_plugin_full_scripts_reqmap_engine_workspace_py_84_108["plugin-full/scripts/reqmap_engine/workspace.py:84-108"]
   ARCH_TESTLINK_018 -->|implements| f_plugin_full_scripts_reqmap_engine_workspace_py_84_108
+  ARCH_TESTRESULT_085["The last test run is read case by case<br><small>ARCH-TESTRESULT-085</small>"]
+  f_plugin_full_scripts_reqmap_engine_results_py_6_238["plugin-full/scripts/reqmap_engine/results.py:6-238"]
+  ARCH_TESTRESULT_085 -->|implements| f_plugin_full_scripts_reqmap_engine_results_py_6_238
   ARCH_TRACE_020["Upstream traceability<br><small>ARCH-TRACE-020</small>"]
-  f_plugin_full_scripts_test_reqmap_gate_py_940_1430["plugin-full/scripts/test_reqmap_gate.py:940-1430"]
-  ARCH_TRACE_020 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_940_1430
+  f_plugin_full_scripts_test_reqmap_gate_py_940_1460["plugin-full/scripts/test_reqmap_gate.py:940-1460"]
+  ARCH_TRACE_020 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_940_1460
   f_plugin_full_scripts_reqmap_engine_axis_py_16_64["plugin-full/scripts/reqmap_engine/axis.py:16-64"]
   ARCH_TRACE_020 -->|implements| f_plugin_full_scripts_reqmap_engine_axis_py_16_64
   f_plugin_full_scripts_reqmap_engine_levelshape_py_17["plugin-full/scripts/reqmap_engine/levelshape.py:17"]
@@ -1389,8 +1397,8 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 
 ```mermaid
 graph LR
-  a_ARCH["ARCH<br><small>77 caps</small>"]
-  a_REQ["REQ<br><small>360 caps</small>"]
+  a_ARCH["ARCH<br><small>78 caps</small>"]
+  a_REQ["REQ<br><small>363 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1404,17 +1412,34 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
+  subgraph sg_ARCH["ARCH"]
+    ARCH_CHECK_006["The gate<br><small>ARCH-CHECK-006</small><br>unreviewed"]
+    ARCH_TESTRESULT_085["The last test run is read case by case<br><small>ARCH-TESTRESULT-085</small><br>untested"]
+  end
   subgraph sg_REQ["REQ"]
+    REQ_CHECK_1036["A bare gate says only what is broken<br><small>REQ-CHECK-1036</small><br>unreviewed"]
+    REQ_MAP_871["Repo, engine version, todos, and freshness checking<br><small>REQ-MAP-871</small><br>unreviewed"]
+    REQ_PROMOTE_974["An edited contract loses its confirmation<br><small>REQ-PROMOTE-974</small><br>unreviewed"]
     REQ_REVIEWUI_1206["An empty draft cannot be confirmed<br><small>REQ-REVIEWUI-1206</small><br>unreviewed"]
     REQ_REVIEWUI_1207["An open question is shown before the yes<br><small>REQ-REVIEWUI-1207</small><br>unreviewed"]
   end
+  style ARCH_CHECK_006 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_CHECK_1036 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_MAP_871 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_PROMOTE_974 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1206 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1207 fill:#fff3cd,stroke:#a66,color:#630
+  style ARCH_TESTRESULT_085 fill:#fff9c4,stroke:#aa0,color:#550
 ```
 
 ### Risk Table
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
+| ARCH-CHECK-006 | draft | 39 | 21 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-CHECK-1036 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-MAP-871 | draft | 14 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-PROMOTE-974 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1206 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1207 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-TESTRESULT-085 | confirmed | 2 | 0 | untested | Implemented but no `tested-by` member: write an acceptance test and tag it `# tested-by: <ID>`, or set `test_exempt: <reason>` in the frontmatter to acknowledge it intentionally and silence this signal. |

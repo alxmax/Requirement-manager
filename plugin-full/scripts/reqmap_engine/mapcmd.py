@@ -259,6 +259,15 @@ def _absent_tracked_artifacts(reqs_dir, root="."):
     return absent
 
 
+def _compared_maps(reqs_dir):  # implements: REQ-MAP-871
+    """The map files on disk that git tracks; with no git, all of them. A map
+    git ignores is rebuilt by every `sync` and can never be committed."""
+    tracked = _git(["ls-files", "--", *_MAP_ARTIFACTS], cwd=reqs_dir)
+    return [name for name in _MAP_ARTIFACTS
+            if os.path.exists(os.path.join(reqs_dir, name))
+            and (tracked is None or name in tracked.split())]
+
+
 def _stale_artifacts(data, ws, root="."):
     # implements: ARCH-MAP-007  # implements: REQ-FINDINGS-856
     # implements: REQ-MAP-871
@@ -270,13 +279,12 @@ def _stale_artifacts(data, ws, root="."):
     and, when it carries them, the requirements the findings report
     is rendered from."""
     reqs, reqs_dir = ws.reqs, ws.reqs_dir
-    stale = []
+    stale, compared = [], _compared_maps(reqs_dir)
     for name, fresh in (("_map.md", _build_md_text(data)),
                         ("_map.json", _build_json_text(data))):
-        path = os.path.join(reqs_dir, name)
-        if not os.path.exists(path):
+        if name not in compared:
             continue   # nothing committed to be stale against
-        with open(path, encoding="utf-8") as f:
+        with open(os.path.join(reqs_dir, name), encoding="utf-8") as f:
             on_disk = f.read()
         if _strip_generated(on_disk) != _strip_generated(fresh):
             stale.append(name)
@@ -311,7 +319,7 @@ def _map_check(data, ws, root=".", findings=None):
     files. Stale (committed != freshly-built) -> exit 1 so a
     code/requirement edit that shifts the map can't be committed
     without regenerating it. A map that was never generated (file
-    absent) is NOT stale — consumers who don't track maps pass.
+    absent) or that git does not track is NOT stale.
     The `generated:` timestamp is ignored so an unchanged map never
     trips on time.
     A file git TRACKS but that is missing fails instead, and a run
@@ -329,7 +337,6 @@ def _map_check(data, ws, root=".", findings=None):
             findings.append(Finding("MAP:" + kind, "error", None, message))
         print("FAIL  " + message)
         return 1
-    print("OK  map is fresh." if any(
-        os.path.exists(os.path.join(reqs_dir, n)) for n in _MAP_ARTIFACTS)
-        else "OK  no committed map to check.")
+    print("OK  map is fresh." if _compared_maps(reqs_dir)
+          else "OK  no committed map to check.")
     return 0

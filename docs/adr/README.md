@@ -130,6 +130,8 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0117](0117-the-line-ceiling-moves-to-23000.md) | The line ceiling moves to 23,000 | Accepted |
 | [0118](0118-a-parent-does-not-share-its-childs-code.md) | A parent does not share its child's code | Accepted |
 | [0119](0119-changed-shared-code-is-one-review-row.md) | Changed shared code is one review row | Accepted |
+| [0120](0120-test-results-are-read-not-run.md) | Test results are read, not run | Accepted |
+| [0121](0121-the-first-day-asks-for-nothing-twice.md) | The first day asks for nothing twice | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is
