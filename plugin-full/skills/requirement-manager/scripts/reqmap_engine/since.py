@@ -1,15 +1,19 @@
 """What a branch changed that a person or an assistant should read before it
 merges: confirmed requirements whose code changed, and new public functions no
 requirement mentions. Both compare with a git ref and only report."""
+import fnmatch
 import json
 import os
 import re
+import tempfile
 
 from .git import _commit, _git
-from .locks import _member_owners, compute_member_hashes, memberlock_records
+from .locks import (_key_sha, _member_owners, _nearest_owners,
+                    compute_member_hashes, memberlock_records)
 from .memberspans import _py_spans_text
-from .revisions import _blob_texts
-from .tags import _is_test_path
+from .revisions import _blob_bytes, _blob_texts
+from .scan import load_ignore, read_source_lines
+from .tags import _is_code_file, _is_test_path, _scan_file_tags
 
 SINCE_MAX = 10
 
@@ -46,39 +50,90 @@ def code_changed_since(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
     return sorted(out, key=lambda row: (-len(row[1]), row[0]))
 
 
+def _changed_blobs(ws, base):  # implements: REQ-MEMBERDRIFT-1172
+    """{path: bytes, or None when git cannot give them} at `base` for each
+    scanned file that differs from it now, uncommitted edits included. A file
+    the branch added is left out. None when git cannot compare."""
+    diff = _git(["diff", "--relative", "--no-renames", "--diff-filter=a",
+                 "--name-only", "-z", base, "--", "."], cwd=ws.code_root)
+    if diff is None:
+        return None
+    ignore = load_ignore(ws.code_root, ws.reqs_dir)
+    rels = [rel for rel in diff.split("\0")
+            if _is_code_file(rel.rsplit("/", 1)[-1])
+            and not any(fnmatch.fnmatchcase(rel, pat) for pat in ignore)]
+    specs = {rel: "{}:./{}".format(base, rel) for rel in rels if "\n" not in rel}
+    blobs = _blob_bytes(ws.code_root, list(specs.values()))
+    return {rel: blobs.get(specs.get(rel)) for rel in rels}
+
+
+def _shared_before(ws, blobs):  # implements: REQ-MEMBERDRIFT-1172
+    """({key: rids}, {key: sha}) as the old bytes had them. They are written
+    to a scratch folder, so the readers of today's files read them too."""
+    with tempfile.TemporaryDirectory() as tmp:
+        members, root = {}, os.path.abspath(tmp) + os.sep
+        for rel, raw in blobs.items():
+            path = os.path.abspath(os.path.join(tmp, rel))
+            if raw is None or not path.startswith(root):
+                continue
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(raw)
+            lines = read_source_lines(path)[0] or []
+            for role, rid, ln in _scan_file_tags(path, lines, rel) or []:
+                members.setdefault(rid, []).append((role, rel, ln))
+        owners, spans = _member_owners(tmp, members, ws.reqs)
+        return owners, {key: _key_sha(tmp, key, spans[key]) for key in owners}
+
+
 def shared_code_since(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
-    """[(member key, [rids])] for code several requirements tag, at least one
-    of them confirmed, in the files that differ from where the branch left
-    `ref`, uncommitted edits included. Such code has no hash, so this names
-    where to look, never what changed."""
+    """[(member key, [rids], note)] for code several requirements tag, now or
+    where the branch left `ref`, at least one of them confirmed, that differs
+    from that commit. One row per place, however many requirements it names.
+    The commit's own files are read, so no recorded hash is needed. None when
+    git cannot compare."""
     base = _base(ref, ws.code_root)
-    diff = _git(["diff", "--relative", "--no-renames", "--name-only", "-z",
-                 base, "--", "."], cwd=ws.code_root) if base else None
-    changed = set((diff or "").split("\0"))
-    owners = _member_owners(ws.code_root, ws.members, ws.reqs)[0]
-    return sorted(
-        (key, sorted(rids)) for key, rids in owners.items()
-        if len(rids) > 1 and key.split("#")[0].replace(os.sep, "/") in changed
-        and any(ws.reqs[r]["meta"].get("status") == "confirmed"
-                for r in rids if r in ws.reqs))
+    blobs = _changed_blobs(ws, base) if base else None
+    if blobs is None:
+        return None
+    was, before = _shared_before(ws, blobs)
+    now, spans = _member_owners(ws.code_root, ws.members, ws.reqs)
+    unread = {key for key in now if blobs.get(key.split("#")[0], b"") is None}
+    out = []
+    for key in set(was) | unread:
+        rids = _nearest_owners(was.get(key, set()) | now.get(key, set()), ws.reqs)
+        if len(rids) < 2 or not any(
+                ws.reqs[r]["meta"].get("status") == "confirmed"
+                for r in rids if r in ws.reqs):
+            continue
+        note = ("git cannot read the earlier version" if key in unread else
+                "" if key in now else "removed, renamed or no longer tagged")
+        if note or _key_sha(ws.code_root, key, spans[key]) != before[key]:
+            out.append((key, sorted(rids), note))
+    return sorted(out, key=lambda row: ("#" not in row[0], row[0]))
 
 
 def _print_shared(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
     rows = shared_code_since(ws, ref)
+    if rows is None:
+        print("\nREVIEW: git cannot compare with {}, so changes in code several "
+              "requirements tag are not listed.".format(ref))
     if not rows:
         return
-    print("\nRead by hand: {} place(s) in files changed since {} are tagged by "
-          "several requirements, so the gate cannot say whether they "
-          "changed".format(len(rows), ref))
-    for key, rids in rows[:SINCE_MAX]:
-        print("  {}  {}".format(key, ", ".join(rids)))
+    print("\nREVIEW: {} place(s) that several requirements tag changed since "
+          "{}. Read each one against every requirement it names".format(
+              len(rows), ref))
+    for key, rids, note in rows[:SINCE_MAX]:
+        print("  {}{}  {}{}".format(
+            key, "" if "#" in key else " (whole file)", ", ".join(rids),
+            "  ({})".format(note) if note else ""))
     if len(rows) > SINCE_MAX:
         print("  ... {} more".format(len(rows) - SINCE_MAX))
 
 
 def print_code_changed(ws, ref):  # implements: REQ-MEMBERDRIFT-1172
-    """The review list under `gate --since`, then the shared code it cannot
-    hold; silent when neither has a row."""
+    """The review list under `gate --since`, then one row per changed
+    place several requirements share; silent when neither has a row."""
     _print_changed(ws, ref)
     _print_shared(ws, ref)
 

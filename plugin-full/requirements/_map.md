@@ -1,5 +1,5 @@
 ---
-engine: 2026-12-28.5
+engine: 2026-12-28.6
 nodes: 447
 edges: 142
 design pass-rate: 88% (163/185 source files without a design candidate)
@@ -616,8 +616,8 @@ graph LR
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine___init___py_12
   f_plugin_full_scripts_reqmap_engine_gate_py_28_416["plugin-full/scripts/reqmap_engine/gate.py:28-416"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_28_416
-  f_plugin_full_scripts_reqmap_engine_locks_py_296_466["plugin-full/scripts/reqmap_engine/locks.py:296-466"]
-  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_296_466
+  f_plugin_full_scripts_reqmap_engine_locks_py_296_471["plugin-full/scripts/reqmap_engine/locks.py:296-471"]
+  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_296_471
   f_plugin_full_scripts_reqmap_engine_mapjson_py_10["plugin-full/scripts/reqmap_engine/mapjson.py:10"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_mapjson_py_10
   f_plugin_full_scripts_reqmap_engine_model_py_249["plugin-full/scripts/reqmap_engine/model.py:249"]
@@ -891,8 +891,8 @@ graph LR
   ARCH_MEMBERDRIFT_027 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_333
   f_plugin_full_scripts_reqmap_engine_bracedefs_py_16["plugin-full/scripts/reqmap_engine/bracedefs.py:16"]
   ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_bracedefs_py_16
-  f_plugin_full_scripts_reqmap_engine_locks_py_133_402["plugin-full/scripts/reqmap_engine/locks.py:133-402"]
-  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_133_402
+  f_plugin_full_scripts_reqmap_engine_locks_py_133_407["plugin-full/scripts/reqmap_engine/locks.py:133-407"]
+  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_133_407
   f_plugin_full_scripts_reqmap_engine_memberspans_py_5_70["plugin-full/scripts/reqmap_engine/memberspans.py:5-70"]
   ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_memberspans_py_5_70
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_89["plugin-full/scripts/reqmap_engine/rulesrepo.py:89"]
@@ -1143,8 +1143,8 @@ graph LR
   ARCH_SHOW_015 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_1395_4650
   f_plugin_full_scripts_test_reqmap_revisions_py_68["plugin-full/scripts/test_reqmap_revisions.py:68"]
   ARCH_SHOW_015 -->|tested-by| f_plugin_full_scripts_test_reqmap_revisions_py_68
-  f_plugin_full_scripts_reqmap_engine_revisions_py_159["plugin-full/scripts/reqmap_engine/revisions.py:159"]
-  ARCH_SHOW_015 -->|implements| f_plugin_full_scripts_reqmap_engine_revisions_py_159
+  f_plugin_full_scripts_reqmap_engine_revisions_py_164["plugin-full/scripts/reqmap_engine/revisions.py:164"]
+  ARCH_SHOW_015 -->|implements| f_plugin_full_scripts_reqmap_engine_revisions_py_164
   f_plugin_full_scripts_reqmap_engine_show_py_28_147["plugin-full/scripts/reqmap_engine/show.py:28-147"]
   ARCH_SHOW_015 -->|implements| f_plugin_full_scripts_reqmap_engine_show_py_28_147
   ARCH_SIMILAR_016["Duplicate-capability detector<br><small>ARCH-SIMILAR-016</small>"]

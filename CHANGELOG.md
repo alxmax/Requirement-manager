@@ -13,6 +13,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v9.10.0` — 2026-12-28
+
+**A changed function that several requirements tag is one review row with every id.**
+
+- `gate --since REF` compares code that several requirements tag with the commit where the branch left REF. Each changed place is one row under `REVIEW`, with all its requirements, however many times `sync` ran (ADR-0119, REQ-MEMBERDRIFT-1172). It replaces `Read by hand`, which named every shared place in a changed file, changed or not.
+- Shared code that was removed, renamed or left without a tag is a row that says so, and so is code whose earlier version git cannot read.
+- The rows ask for a reading. They change neither the verdict nor the exit code, also with `--strict`.
+- Engine `2026-12-28.6`.
+
 ## plugin `v9.9.0` — 2026-12-28
 
 **A change in code a requirement shares with its parent is reported again.**

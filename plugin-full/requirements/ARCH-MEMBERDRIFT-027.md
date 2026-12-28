@@ -400,9 +400,11 @@ Every bullet below is binding.
 - The list changes neither the verdict nor the exit code, and is not part of `--json`.
 - When that commit holds no readable `_memberlock.json`, `gate --since REF` says that it cannot
   list them.
-- In a file changed since that commit, code tagged by several requirements, one of them
-  `confirmed`, is named with their ids under `Read by hand`, at most 10 places and then the
-  count of the rest, also when the first list is empty.
+- Code that several requirements tag, one of them `confirmed`, and that differs from the same code
+  at that commit is one row under `REVIEW`, with all their ids: at most 10 rows and then the count
+  of the rest, also when the first list is empty or cannot be made.
+- Shared code that is no longer at its place, and shared code whose earlier version git cannot read,
+  is a row that says so.
 
 ## Cases
 CASE-1 — two syncs hide nothing
@@ -421,11 +423,29 @@ CASE-3 — no baseline at the ref
   When   `gate --since` runs against it
   Then   it prints `No member baseline` and the exit code is the verdict's
 
-CASE-4 — shared code is named, not passed over
+CASE-4 — changed shared code is one row with every id
   Given  a branch whose only change is in a function that two confirmed requirements tag
-  When   `gate --since main` runs after a `sync`
-  Then   it names `file#function` with both ids under `Read by hand`, and exits 0
+  When   `gate --strict --since main` runs after a `sync`
+  Then   `REVIEW` holds one row, `file#function` with both ids, and it exits 0
+
+CASE-5 — unchanged shared code is not listed
+  Given  a file with two functions, each tagged by two confirmed requirements, and a branch that
+         changes one of them
+  When   `gate --since main` runs
+  Then   the other function is not under `REVIEW`
+
+CASE-6 — renamed shared code is listed
+  Given  a branch that renames a function two confirmed requirements tag
+  When   `gate --since main` runs
+  Then   the old `file#function` is under `REVIEW` with both ids and `removed, renamed or no longer
+         tagged`
+
+CASE-7 — an earlier version git cannot read
+  Given  a changed file with shared code whose earlier version git cannot read
+  When   `gate --since main` runs
+  Then   that code is under `REVIEW` with its ids and `git cannot read the earlier version`
 
 ## Context (non-binding)
-A definition tagged by several requirements has no hash of its own (REQ-MEMBERDRIFT-879), so
-the output can say where to look, not whether that definition changed.
+A definition tagged by several requirements has no recorded hash (REQ-MEMBERDRIFT-879), so
+`gate` alone says nothing about it. Here the code at the commit is read instead (ADR-0119). A row
+asks for a reading; it does not say that a requirement is broken.

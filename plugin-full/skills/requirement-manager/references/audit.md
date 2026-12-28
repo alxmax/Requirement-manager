@@ -25,8 +25,8 @@ records it, so a later `gate`, even with `--strict`, says nothing about it. Befo
    changed on this branch, however many times `sync` ran.
 2. Review the first 5 with the prompt below, and run the code on the edge of each changed clause:
    an input it names, and one it covers without naming. Say how many were left unread.
-3. Read the code under `Read by hand` yourself: several requirements tag it, so the gate names
-   the place and cannot say whether it changed.
+3. Read each place under `REVIEW` against every requirement it names: that code changed and
+   several requirements tag it, so the gate cannot say which one it affects.
 4. Report the findings and leave the decision and the merge to the person. A test run is still
    needed; this is a reading.
 

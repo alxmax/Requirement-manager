@@ -364,6 +364,14 @@ def _member_owners(code_root, members, reqs=None):
             for key, rids in owners.items()}, where
 
 
+def _key_sha(code_root, key, spans):  # implements: REQ-MEMBERDRIFT-879
+    """One hash for a member key: its spans, or the whole file without any."""
+    shas = [_span_sha(*span) for span in sorted(spans)]
+    if len(shas) > 1 and None not in shas:
+        shas = [hashlib.sha256("\n".join(shas).encode()).hexdigest()]
+    return shas[0] if shas else _file_sha(os.path.join(code_root, key))
+
+
 def compute_member_hashes(code_root, members, reqs=None):
     # implements: ARCH-MEMBERDRIFT-027  # implements: REQ-MEMBERDRIFT-879
     """`{rid: {key: sha}}` for the members one requirement owns alone,
@@ -389,10 +397,7 @@ def compute_member_hashes(code_root, members, reqs=None):
     for key, rids in owners.items():
         if len(rids) != 1:
             continue          # shared: a change here names no single contract
-        shas = [_span_sha(*span) for span in sorted(where[key])]
-        if len(shas) > 1 and None not in shas:
-            shas = [hashlib.sha256("\n".join(shas).encode()).hexdigest()]
-        sha = shas[0] if shas else _file_sha(os.path.join(code_root, key))
+        sha = _key_sha(code_root, key, where[key])
         if sha is not None:
             out.setdefault(next(iter(rids)), {})[key] = sha
     return out
