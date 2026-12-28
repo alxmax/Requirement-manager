@@ -40,8 +40,8 @@ readability errors only ([ADR-0049](adr/0049-a-bare-gate-says-only-what-is-broke
 drift and test-link integrity to errors, `--json` emits one machine-readable document with the same rule, lint and map
 verdict as text output,
 `--since <ref>` scopes it to requirements whose members changed since a git ref and lists the
-confirmed ones whose code changed, even after a `sync`, then the code several requirements
-tag in the changed files, which you read yourself, and
+confirmed ones whose code changed, even after a `sync`, then, under `REVIEW`, each changed place
+that several requirements tag, with all their ids, and
 `--no-lint` / `--no-map-check` opt out of the two extras.
 
 When a change removes the last implementation tag, `--since` checks the requirement

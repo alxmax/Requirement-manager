@@ -105,7 +105,14 @@ def _unavailable(reason):
 
 
 def _blob_texts(top, specs):  # implements: REQ-REVISION-1159
-    """{"sha:path": text} for every spec, from one `git cat-file --batch`
+    """`_blob_bytes`, decoded: UTF-16 as the scan reads it, else UTF-8."""
+    return {spec: raw.decode("utf-16" if raw[:2] in _UTF16_BOMS else "utf-8",
+                             "replace")
+            for spec, raw in _blob_bytes(top, specs).items()}
+
+
+def _blob_bytes(top, specs):  # implements: REQ-REVISION-1159
+    """{"sha:path": bytes} for every spec, from one `git cat-file --batch`
     process: a `git show` per commit cost ~50 ms each on Windows, a minute
     for this corpus. A spec git cannot read, or a git that cannot run, is
     left out, so its commit reads as a file without the id."""
@@ -115,7 +122,7 @@ def _blob_texts(top, specs):  # implements: REQ-REVISION-1159
                stdin="\n".join(specs) + "\n")
     if out is None:
         return {}
-    texts, pos = {}, 0
+    blobs, pos = {}, 0
     for spec in specs:
         end = out.find(b"\n", pos)
         if end < 0:
@@ -125,11 +132,9 @@ def _blob_texts(top, specs):  # implements: REQ-REVISION-1159
         if line.endswith(b" missing"):   # "<spec> missing"; a spec may hold spaces
             continue
         size = int(line.split()[-1])
-        raw = out[pos:pos + size]     # UTF-16 as the scan reads it
-        wide = raw[:2] in _UTF16_BOMS
-        texts[spec] = raw.decode("utf-16" if wide else "utf-8", "replace")
+        blobs[spec] = out[pos:pos + size]
         pos += size + 1
-    return texts
+    return blobs
 
 
 def _file_trail(path):  # implements: REQ-REVISION-1157

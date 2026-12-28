@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-28.5",
+  "engine_version": "2026-12-28.6",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -4072,11 +4072,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:458"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:463"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:466"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:471"
         },
         {
           "role": "implements",
@@ -5994,7 +5994,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_since.py:48"
+          "loc": "plugin-full/scripts/test_reqmap_since.py:52"
         }
       ],
       "test_exempt": null,
@@ -6544,15 +6544,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_since.py:163"
+          "loc": "plugin-full/scripts/test_reqmap_since.py:228"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/since.py:102"
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:157"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/since.py:132"
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:187"
         }
       ],
       "test_exempt": null,
@@ -9699,7 +9699,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:222"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:227"
         }
       ],
       "test_exempt": null,
@@ -15569,11 +15569,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:368"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:376"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:402"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:407"
         },
         {
           "role": "implements",
@@ -15651,7 +15651,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:368"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:367"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:376"
         },
         {
           "role": "implements",
@@ -15709,7 +15713,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/locks.py:402"
+          "loc": "plugin-full/scripts/reqmap_engine/locks.py:407"
         },
         {
           "role": "implements",
@@ -15924,12 +15928,13 @@
         "The list holds at most 10 requirements, most changed members first, then the count of the rest.",
         "The list changes neither the verdict nor the exit code, and is not part of `--json`.",
         "When that commit holds no readable `_memberlock.json`, `gate --since REF` says that it cannot list them.",
-        "In a file changed since that commit, code tagged by several requirements, one of them `confirmed`, is named with their ids under `Read by hand`, at most 10 places and then the count of the rest, also when the first list is empty."
+        "Code that several requirements tag, one of them `confirmed`, and that differs from the same code at that commit is one row under `REVIEW`, with all their ids: at most 10 rows and then the count of the rest, also when the first list is empty or cannot be made.",
+        "Shared code that is no longer at its place, and shared code whose earlier version git cannot read, is a row that says so."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — two syncs hide nothing\n  Given  a committed baseline, then a commit on a branch that changes a confirmed requirement's\n         function, with `sync` run twice before it\n  When   `gate --strict --since main` runs\n  Then   it exits 0 and lists that requirement with `file#function`\n\nCASE-2 — unchanged code is not listed\n  Given  the same branch and a second confirmed requirement whose code did not change\n  When   `gate --since main` runs\n  Then   the second requirement is not in the list\n\nCASE-3 — no baseline at the ref\n  Given  a ref whose commit has no `_memberlock.json`\n  When   `gate --since` runs against it\n  Then   it prints `No member baseline` and the exit code is the verdict's\n\nCASE-4 — shared code is named, not passed over\n  Given  a branch whose only change is in a function that two confirmed requirements tag\n  When   `gate --since main` runs after a `sync`\n  Then   it names `file#function` with both ids under `Read by hand`, and exits 0",
+      "accept": "CASE-1 — two syncs hide nothing\n  Given  a committed baseline, then a commit on a branch that changes a confirmed requirement's\n         function, with `sync` run twice before it\n  When   `gate --strict --since main` runs\n  Then   it exits 0 and lists that requirement with `file#function`\n\nCASE-2 — unchanged code is not listed\n  Given  the same branch and a second confirmed requirement whose code did not change\n  When   `gate --since main` runs\n  Then   the second requirement is not in the list\n\nCASE-3 — no baseline at the ref\n  Given  a ref whose commit has no `_memberlock.json`\n  When   `gate --since` runs against it\n  Then   it prints `No member baseline` and the exit code is the verdict's\n\nCASE-4 — changed shared code is one row with every id\n  Given  a branch whose only change is in a function that two confirmed requirements tag\n  When   `gate --strict --since main` runs after a `sync`\n  Then   `REVIEW` holds one row, `file#function` with both ids, and it exits 0\n\nCASE-5 — unchanged shared code is not listed\n  Given  a file with two functions, each tagged by two confirmed requirements, and a branch that\n         changes one of them\n  When   `gate --since main` runs\n  Then   the other function is not under `REVIEW`\n\nCASE-6 — renamed shared code is listed\n  Given  a branch that renames a function two confirmed requirements tag\n  When   `gate --since main` runs\n  Then   the old `file#function` is under `REVIEW` with both ids and `removed, renamed or no longer\n         tagged`\n\nCASE-7 — an earlier version git cannot read\n  Given  a changed file with shared code whose earlier version git cannot read\n  When   `gate --since main` runs\n  Then   that code is under `REVIEW` with its ids and `git cannot read the earlier version`",
       "input": "",
       "output": "",
       "desc": "",
@@ -15942,50 +15947,48 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_since.py:69"
+          "loc": "plugin-full/scripts/test_reqmap_since.py:73"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_since.py:103"
+          "loc": "plugin-full/scripts/test_reqmap_since.py:107"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/since.py:24"
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:28"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/since.py:49"
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:53"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/since.py:66"
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:70"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/since.py:79"
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:89"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/since.py:86"
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:116"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:134"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/since.py:141"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 4,
-      "covered": 4,
-      "clarify": [
-        {
-          "rule": "clause-without-case",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "There are 6 clauses and 4 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
-          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
-        }
-      ]
+      "clauses": 7,
+      "covered": 7,
+      "clarify": []
     },
     {
       "id": "ARCH-MUTATION-080",
@@ -25019,7 +25022,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:159"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:164"
         },
         {
           "role": "implements",
@@ -25250,15 +25253,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:135"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:140"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:159"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:164"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:196"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:201"
         }
       ],
       "test_exempt": null,
@@ -25331,19 +25334,19 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:160"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:165"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:196"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:201"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:242"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:247"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:279"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:284"
         }
       ],
       "test_exempt": null,
@@ -25434,7 +25437,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:170"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:114"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:175"
         }
       ],
       "test_exempt": null,
@@ -35795,7 +35802,7 @@
     },
     {
       "month": "2026-12",
-      "count": 55,
+      "count": 56,
       "first": "2026-12-03",
       "last": "2026-12-28",
       "versions": [
@@ -35853,11 +35860,20 @@
         "v9.8.0",
         "v9.8.1",
         "v9.8.2",
-        "v9.9.0"
+        "v9.9.0",
+        "v9.10.0"
       ],
       "landmark": "v9.0.0",
       "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
       "entries": [
+        {
+          "version": "v9.10.0",
+          "date": "2026-12-28",
+          "headline": "A changed function that several requirements tag is one review row with every id",
+          "body": "**A changed function that several requirements tag is one review row with every id.**\n\n- `gate --since REF` compares code that several requirements tag with the commit where the branch left REF. Each changed place is one row under `REVIEW`, with all its requirements, however many times `sync` ran (ADR-0119, REQ-MEMBERDRIFT-1172). It replaces `Read by hand`, which named every shared place in a changed file, changed or not.\n- Shared code that was removed, renamed or left without a tag is a row that says so, and so is code whose earlier version git cannot read.\n- The rows ask for a reading. They change neither the verdict nor the exit code, also with `--strict`.\n- Engine `2026-12-28.6`.",
+          "first_commit": "2026-12-28",
+          "last_commit": "2026-12-28"
+        },
         {
           "version": "v9.9.0",
           "date": "2026-12-28",

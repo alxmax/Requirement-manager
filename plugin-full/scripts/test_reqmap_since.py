@@ -4,13 +4,17 @@ Part of the `test_reqmap` suite — run it through the aggregator
 (`python scripts/test_reqmap.py`), or on its own with
 `python -m unittest test_reqmap_since`.
 """
+import io
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reqmap as R
 from test_reqmap_refusals import _run
 
 IMPL = "# " + "implements: "
@@ -101,29 +105,90 @@ class CodeChanged(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
 
 
 class SharedCode(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
-    def test_shared_code_is_named_when_nothing_else_changed(self):  # verifies: REQ-MEMBERDRIFT-1172#CASE-4
-        """The baseline holds `ready` alone, so the first list is empty."""
-        def code(op):
-            self.put("delay.py", IMPL + "PAY-A-001\n" + IMPL + "PAY-B-001\ndef opened(ms):\n"
-                     "    return ms " + op + " 100\n\n\n"
-                     + IMPL + "PAY-C-001\ndef ready():\n    return 1\n")
+    """`opened` and `closed` have two owners each, `ready` has one."""
+    TAGS = IMPL + "PAY-A-001\n" + IMPL + "PAY-B-001\n"
+
+    def setUp(self):
+        super().setUp()
         self.git("init", "-q", "-b", "main")
         for rid in ("PAY-A-001", "PAY-B-001", "PAY-C-001"):
             self.spec(rid, "confirmed", "opened")
-        code(">=")
+        self.code()
         self.assertEqual(0, _run(self.d, "sync").returncode)
         self.commit()
-        self.assertNotIn("Read by hand", _run(self.d, "gate", "--since", "main").stdout)
         self.git("checkout", "-qb", "work")
-        code(">")
-        self.assertIn("Read by hand", _run(self.d, "gate", "--since", "main").stdout)
+
+    def code(self, op=">=", name="opened", tags=TAGS):
+        self.put("delay.py", tags + "def " + name + "(ms):\n    return ms " + op + " 100\n\n\n"
+                 + self.TAGS + "def closed(ms):\n    return ms < 5\n\n\n"
+                 + IMPL + "PAY-C-001\ndef ready():\n    return 1\n")
+
+    def review(self, *flags):
+        r = _run(self.d, "gate", "--no-map-check", "--since", "main", *flags)
+        self.assertEqual(0, r.returncode, r.stdout + r.stderr)
+        return r.stdout
+
+    def test_one_row_with_every_id_after_a_sync(self):  # verifies: REQ-MEMBERDRIFT-1172#CASE-4
+        self.code(">")
+        self.assertIn("  delay.py#opened  PAY-A-001, PAY-B-001\n", self.review())   # uncommitted
         _run(self.d, "sync")
         self.commit()
-        r = _run(self.d, "gate", "--since", "main")
-        self.assertEqual(0, r.returncode, r.stdout)
-        self.assertNotIn("Read again", r.stdout)
-        self.assertIn("Read by hand: 1 place(s)", r.stdout)
-        self.assertIn("  delay.py#opened  PAY-A-001, PAY-B-001\n", r.stdout)
+        out = self.review("--strict")
+        self.assertNotIn("Read again", out)
+        self.assertIn("REVIEW: 1 place(s)", out)
+        self.assertEqual(1, out.count("delay.py#opened"))
+        self.assertNotIn("delay.py#closed", out)  # verifies: REQ-MEMBERDRIFT-1172#CASE-5
+
+    def test_only_a_comment_above_changed(self):
+        self.code(tags="# why\n" + self.TAGS)
+        self.assertNotIn("REVIEW", self.review())
+
+    def test_a_renamed_function(self):  # verifies: REQ-MEMBERDRIFT-1172#CASE-6
+        self.code(name="is_open")
+        self.assertIn("  delay.py#opened  PAY-A-001, PAY-B-001  (removed, renamed or no longer "
+                      "tagged)\n", self.review())
+
+    def test_the_last_tag_and_the_file_removed(self):
+        self.code(tags="")
+        self.assertIn("  delay.py#opened  PAY-A-001, PAY-B-001  (removed", self.review("--no-lint"))
+        self.put("other.py", self.TAGS + IMPL + "PAY-C-001\ndef kept():\n    return 1\n")
+        os.remove(os.path.join(self.d, "delay.py"))
+        out = self.review("--no-lint")
+        self.assertIn("REVIEW: 2 place(s)", out)
+        self.assertNotIn("other.py", out.split("REVIEW")[1])
+
+    def test_one_owner_left_still_names_both(self):
+        self.code(">", tags=IMPL + "PAY-A-001\n")
+        self.assertIn("  delay.py#opened  PAY-A-001, PAY-B-001\n", self.review())
+
+    def test_a_shared_file_comes_last_and_says_so(self):
+        self.git("checkout", "-q", "main")
+        self.put("a.js", self.TAGS.replace("#", "//") + "let x = 1\n")
+        self.commit()
+        self.git("checkout", "-qB", "work")
+        self.put("a.js", self.TAGS.replace("#", "//") + "let x = 2\n")
+        self.code(">")
+        self.assertIn("  delay.py#opened  PAY-A-001, PAY-B-001\n"
+                      "  a.js (whole file)  PAY-A-001, PAY-B-001\n", self.review())
+
+    def test_no_baseline_is_needed(self):
+        self.git("checkout", "-q", "main")
+        self.git("rm", "-q", "requirements/_memberlock.json")
+        self.commit()
+        self.git("checkout", "-qB", "work")
+        self.code(">")
+        out = self.review()
+        self.assertIn("No member baseline at main", out)
+        self.assertIn("  delay.py#opened  PAY-A-001, PAY-B-001\n", out)
+
+    def test_an_earlier_version_git_cannot_read(self):  # verifies: REQ-MEMBERDRIFT-1172#CASE-7
+        self.code(">")
+        ws = R.Workspace.load(os.path.join(self.d, "requirements"), self.d)
+        out = io.StringIO()
+        with mock.patch.object(R.since, "_blob_bytes", return_value={}), redirect_stdout(out):
+            R.since._print_shared(ws, "main")
+        self.assertIn("  delay.py#opened  PAY-A-001, PAY-B-001  (git cannot read the earlier "
+                      "version)\n", out.getvalue())
 
 
 class CodeChangedList(_Repo):
