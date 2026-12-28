@@ -8,6 +8,8 @@
 // tested-by: REQ-REVIEWUI-1188
 // tested-by: REQ-REVIEWUI-1197
 /* Render smoke test, part: the review UI. Swaps the dataset and puts it back. */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { renderToString } from "react-dom/server";
 import { adoptMapExport, REQUIREMENTS, REQ_BY_ID } from "../../src/lib/data.js";
 import { adaptNode } from "../../src/lib/loadData.js";
@@ -83,6 +85,13 @@ adopt([fresh, edited], { revisions });
   const page = show({ view: "req", id: "PAY-1" });
   test("review: a page without evidence names the command and accuses no case",
     page.includes("sync --open") && !page.includes("No test is tied"));
+}
+{
+  // a title is somebody's text, and may hold a word longer than the screen
+  const css = readFileSync(resolve(process.cwd(), "src/next/next.css"), "utf8");
+  test("review: a long word in a title breaks in the links and in the area list",
+    [".nx a.nx-link", ".nx-area-h .nx-h3"].every((s) => css.split(s + " {").slice(1)
+      .some((x) => x.split("}")[0].includes("overflow-wrap: anywhere"))));
 }
 {
   const both = (rule, kase) => history({ rev: 1, date: "2026-12-01", commit: "c1" },
