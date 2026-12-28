@@ -33,9 +33,7 @@ function Row({ row, selected, tabStop, onSelect, onToggle }) {
   const cls = ["ex-row", selected ? "sel" : "", row.context ? "ctx" : ""]
     .join(" ").trim();
   const n = row.childCount;
-  const chip = row.codeChildren === n
-    ? t(n === 1 ? "{n} clause" : "{n} clauses", { n })
-    : t(n === 1 ? "{n} child" : "{n} children", { n });
+  const chip = t(n === 1 ? "{n} child" : "{n} children", { n });
   return (
     <div className={cls} data-req-row={r.id}
       role="treeitem" aria-level={row.depth + 1} aria-selected={selected}

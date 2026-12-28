@@ -228,10 +228,13 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy, as
   const family = familyOf(r);
   const change = item && item.g === "edited" ? item.change : null;
   const moved = change ? change.rules.length + change.cases.length : 0;
+  // the gate asks no code of these two, so neither does the question
+  const codeless = r.layer === "need" || r.layer === "aggregate";
   const ask = () => {
     copy(`Read ${evidenceOf(r.id).file || "the requirements folder"}, requirement ${r.id}. `
-      + "For each rule, say whether the code and tests linked to it do what it says, with "
-      + "file and line. Do not change the status.");
+      + (codeless ? "For each rule, say which requirements under it cover it, and what is missing. "
+        : "For each rule, say whether the code and tests linked to it do what it says, with "
+          + "file and line. ") + "Do not change the status.");
     setAsked(true);
   };
   return (
@@ -244,11 +247,14 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy, as
       </div>
       {item && !mine && <section className="nx-review">
         <p>{change
-          ? t("{x} changed on {d}. Does the code still do what the text says?",
-            { x: count(moved, "change"), d: day(item.date) })
+          ? t(codeless ? "{x} changed on {d}. Is this still what you want?"
+            : "{x} changed on {d}. Does the code still do what the text says?",
+          { x: count(moved, "change"), d: day(item.date) })
           : historyState() !== "ok"
-            ? t("This is a draft. Does the code do what the text says?")
-            : t("Nobody has confirmed this one yet. Does the code do what the text says?")}</p>
+            ? t(codeless ? "This is a draft. Is this what you want?"
+              : "This is a draft. Does the code do what the text says?")
+            : t(codeless ? "Nobody has confirmed this one yet. Is this what you want?"
+              : "Nobody has confirmed this one yet. Does the code do what the text says?")}</p>
         <div className="nx-actions">
           <button type="button" className="nx-btn nx-primary" onClick={agree}
             disabled={stopsOf(r.id).length > 0}>

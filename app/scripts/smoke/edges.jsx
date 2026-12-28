@@ -158,7 +158,7 @@ test("commands: no language says clarify always ends with 0 or only reads",
   const all = (loc) => ["S-1", "S-2", "S-3", "S-4"].map((id) => page(loc, id))
     .join("");
   const english = ["criteria verified", "no acceptance test linked",
-    "acceptance test linked · no", "no code of its own", ">1 clause<",
+    "acceptance test linked · no", "no code of its own", ">1 child<",
     "ctrl + scroll"];
   // verifies: REQ-VIEWER-943#CASE-2
   test("i18n: the coverage strip, the outline's chips and the zoom hint follow it",

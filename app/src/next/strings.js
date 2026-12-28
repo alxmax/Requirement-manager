@@ -101,8 +101,12 @@ export const NEXT_RO = {
     "Nu mai ai nimic de făcut",
   "{x} changed on {d}. Does the code still do what the text says?":
     "Text schimbat pe {d} ({x}). Codul mai face ce scrie în text?",
+  "{x} changed on {d}. Is this still what you want?":
+    "Text schimbat pe {d} ({x}). Mai e ce vrei?",
   "Nobody has confirmed this one yet. Does the code do what the text says?":
     "Nu a confirmat-o nimeni încă. Codul face ce scrie în text?",
+  "Nobody has confirmed this one yet. Is this what you want?":
+    "Nu a confirmat-o nimeni încă. Asta vrei?",
   "Have an assistant check it":
     "Verifică cu un asistent AI",
   "Prompt copied":
@@ -159,8 +163,8 @@ export const NEXT_RO = {
     "Arată toate cele {n}",
   "Show fewer":
     "Arată mai puține",
-  "The gate stops: {n} errors.":
-    "Poarta e oprită: {n} erori.",
+  "The gate stops: {x}.":
+    "Poarta e oprită: {x}.",
   "Map from {d}":
     "Hartă din {d}",
   "What changed since {d}, when you confirmed it":
@@ -175,6 +179,8 @@ export const NEXT_RO = {
     "Git nu dă istoricul aici ({why}), deci pagina nu poate spune ce s-a schimbat. La un clone shallow, rulează întâi:",
   "This is a draft. Does the code do what the text says?":
     "E o schiță. Codul face ce scrie în text?",
+  "This is a draft. Is this what you want?":
+    "E o schiță. Asta vrei?",
   "Everything waiting":
     "Tot ce așteaptă",
   "Blocked":
@@ -570,8 +576,12 @@ export const NEXT_DE = {
     "Nichts mehr zu tun",
   "{x} changed on {d}. Does the code still do what the text says?":
     "Text geändert am {d} ({x}). Macht der Code noch, was dort steht?",
+  "{x} changed on {d}. Is this still what you want?":
+    "Text geändert am {d} ({x}). Ist es noch das, was du willst?",
   "Nobody has confirmed this one yet. Does the code do what the text says?":
     "Noch von niemandem bestätigt. Macht der Code, was im Text steht?",
+  "Nobody has confirmed this one yet. Is this what you want?":
+    "Noch von niemandem bestätigt. Ist es das, was du willst?",
   "Have an assistant check it":
     "Von einem Assistenten prüfen lassen",
   "Prompt copied":
@@ -628,8 +638,8 @@ export const NEXT_DE = {
     "Alle {n} zeigen",
   "Show fewer":
     "Weniger zeigen",
-  "The gate stops: {n} errors.":
-    "Das Gate stoppt: {n} Fehler.",
+  "The gate stops: {x}.":
+    "Das Gate stoppt: {x}.",
   "Map from {d}":
     "Karte vom {d}",
   "What changed since {d}, when you confirmed it":
@@ -644,6 +654,8 @@ export const NEXT_DE = {
     "Git liefert hier keine Historie ({why}), daher weiß die Seite nicht, was sich geändert hat. Bei einem Shallow Clone zuerst ausführen:",
   "This is a draft. Does the code do what the text says?":
     "Das ist ein Entwurf. Macht der Code, was im Text steht?",
+  "This is a draft. Is this what you want?":
+    "Das ist ein Entwurf. Ist es das, was du willst?",
   "Everything waiting":
     "Alles Offene",
   "Blocked":
@@ -952,5 +964,6 @@ export const WORDS = {
   "requirement": {"en": ["requirement", "requirements"], "ro": ["cerință", "cerințe"], "de": ["Anforderung", "Anforderungen"]},
   "hint": {"en": ["wording hint", "wording hints"], "ro": ["sugestie de formulare", "sugestii de formulare"], "de": ["Formulierungshinweis", "Formulierungshinweise"]},
   "line": {"en": ["line", "lines"], "ro": ["rând", "rânduri"], "de": ["Zeile", "Zeilen"]},
+  "error": {"en": ["error", "errors"], "ro": ["eroare", "erori"], "de": ["Fehler", "Fehler"]},
   "change": {"en": ["change", "changes"], "ro": ["modificare", "modificări"], "de": ["Änderung", "Änderungen"]},
 };
