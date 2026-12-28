@@ -5,10 +5,9 @@ Silent on a corpus that declares no `level:`: every detector is scoped to one th
 """
 from collections import Counter
 
-from .axis import _parent_gap
+from .axis import _RUNG_ABOVE
 from .model import _as_list, _satisfied_by
-from .sections import CONTRACT_LABELS, _section_lines
-from .tags import _ID_RE
+from .tags import _ID_RE, description_links
 
 
 def _file_convention_residue(reqs):
@@ -20,7 +19,7 @@ def _file_convention_residue(reqs):
     out = []
     for parent_id, kids in children.items():
         parent = reqs.get(parent_id)
-        if not parent or parent["meta"].get("level") is None:
+        if not parent or not parent["meta"].get("level"):
             continue
         kid_reqs = [(k, reqs[k]) for k in kids if k in reqs]
         if len(kid_reqs) < 2:
@@ -63,10 +62,8 @@ def _missing_obligation_residue(reqs):
             and reqs[k]["meta"].get("status") != "deprecated")
         if not code_kids:
             continue
-        section_text = "\n".join(
-            _section_lines(parent["body"], CONTRACT_LABELS))
-        missing = [
-            k for k in code_kids if "[[{}]]".format(k) not in section_text]
+        linked = description_links(parent["body"])
+        missing = [k for k in code_kids if k not in linked]
         if missing:
             out.append({"parent": parent_id, "missing_children": missing,
                         "bare": len(missing) == len(code_kids)})
@@ -87,15 +84,18 @@ def _stale_sys_mention_residue(reqs):
     """A `level: system` requirement whose body still mentions (`[[ID]]` or
     `` `ID` ``, the same id-token grammar `tags.py` uses everywhere else) an id
     whose own `satisfies:` list no longer names this system — prose that
-    outlived the edge it once described."""
+    outlived the edge it once described. A sub-need names its apex and its
+    siblings freely: needs nest one deep, so none of them ever satisfied it."""
     out = []
     for rid, r in reqs.items():
         if r["meta"].get("level") != "system":
             continue
+        sub_need = any(u in reqs for u in _as_list(r["meta"].get("satisfies")))
         mentioned = sorted(set(_ID_RE.findall(r["body"])) - {rid})
         stale = [
             mid for mid in mentioned
             if mid in reqs
+            and not (sub_need and reqs[mid]["meta"].get("level") == "system")
             and rid not in _as_list(reqs[mid]["meta"].get("satisfies"))]
         if stale:
             out.append({"id": rid, "stale_mentions": stale})
@@ -110,7 +110,7 @@ def _redundant_depends_on_residue(reqs):
     promotion left the old `depends_on:` entry behind."""
     out = []
     for rid, r in reqs.items():
-        if r["meta"].get("level") is None:
+        if not r["meta"].get("level") or r["meta"].get("status") == "deprecated":
             continue
         redundant = sorted(set(_as_list(r["meta"].get("satisfies")))
                           & set(_as_list(r["meta"].get("depends_on"))))
@@ -119,33 +119,21 @@ def _redundant_depends_on_residue(reqs):
     return out
 
 
-class _RungCtx(object):
-    """The minimal duck-typed context `axis._parent_gap` needs (`.reqs` only) —
-    not `workspace.GateContext`, which `relevel.py` may not import (it sits
-    before `workspace`/`rules`/`gate` on the bus)."""
-    __slots__ = ("reqs",)
-
-    def __init__(self, reqs):
-        self.reqs = reqs
-
-
 def _wrong_rung_residue(reqs):
     # implements: ARCH-AUDIT-065  # implements: REQ-RELEVEL-997
-    """RM032's own adjacency check (`axis._parent_gap`): a requirement whose
-    `satisfies:` target declares a level that is not one rung up. One that
-    satisfies nothing is RM032's own finding and is not repeated here."""
-    ctx = _RungCtx(reqs)
+    """RM032's own adjacency check (`axis._parent_gap`): the `satisfies:` targets
+    that declare a level which is not one rung up. One that satisfies nothing is
+    RM032's own finding and is not repeated here."""
     out = []
     for rid, r in reqs.items():
         meta = r["meta"]
         level = meta.get("level")
-        if level not in ("architecture", "code"):
+        if level not in _RUNG_ABOVE or meta.get("status") == "deprecated":
             continue
-        ups = _as_list(meta.get("satisfies"))
-        if not ups:
-            continue
-        if _parent_gap(ctx, rid, level, meta):
-            out.append({"id": rid, "level": level, "satisfies": sorted(ups)})
+        wrong = {u for u in _as_list(meta.get("satisfies")) if u in reqs
+                 and (reqs[u]["meta"].get("level") or _RUNG_ABOVE[level]) != _RUNG_ABOVE[level]}
+        if wrong:
+            out.append({"id": rid, "level": level, "satisfies": sorted(wrong)})
     return out
 
 

@@ -4292,6 +4292,47 @@ class Relevel(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ
         self.assertEqual(R.relevel_residue_lines(reqs), [])
 
 
+    def test_a_link_written_as_an_example_is_not_a_link(self):
+        # verifies: REQ-RELEVEL-997#CASE-2
+        body = "# T\n\n## Description\n- A [[REQ-A-001]].\n- Write `[[REQ-B-002]]`.\n"
+        reqs = {"ARCH-P-001": self._req(level="architecture", body=body)}
+        for rid in ("REQ-A-001", "REQ-B-002"):
+            reqs[rid] = self._req(level="code", satisfies=["ARCH-P-001"])
+        self.assertIn("ARCH-P-001 misses REQ-B-002", "\n".join(R.relevel_residue_lines(reqs)))
+
+    def test_an_empty_level_declares_none(self):  # verifies: REQ-RELEVEL-997#CASE-6
+        reqs = {"REQ-P-001": self._req(path="p.md"),
+                "REQ-A-001": self._req(satisfies=["REQ-P-001"], depends_on=["REQ-P-001"], path="p.md"),
+                "REQ-B-002": self._req(satisfies=["REQ-P-001"], path="b.md")}
+        for r in reqs.values():
+            r["meta"]["level"] = ""
+        self.assertEqual([], R.relevel_residue_lines(reqs))
+
+    def test_only_the_parent_on_the_wrong_rung_is_named(self):  # verifies: REQ-RELEVEL-997#CASE-5
+        body = "# T\n\n## Description\n- A [[REQ-A-001]].\n"
+        reqs = {"SYS-X-001": self._req(level="system"),
+                "ARCH-P-001": self._req(level="architecture", satisfies=["SYS-X-001"], body=body),
+                "REQ-A-001": self._req(level="code", satisfies=["ARCH-P-001", "SYS-X-001"])}
+        lines = R.relevel_residue_lines(reqs)
+        self.assertEqual(1, len(lines), lines)
+        self.assertIn("REQ-A-001 satisfies SYS-X-001 at another rung", lines[0])
+
+    def test_a_sub_need_may_name_its_apex_and_its_siblings(self):
+        # neither ever satisfied it: needs nest one deep
+        body = "# T\n\n## Description\n- Part of [[SYS-X-001]], beside [[SYS-C-003]].\n"
+        reqs = {"SYS-X-001": self._req(level="system"),
+                "SYS-B-002": self._req(level="system", satisfies=["SYS-X-001"], body=body),
+                "SYS-C-003": self._req(level="system", satisfies=["SYS-X-001"])}
+        self.assertEqual([], R.relevel_residue_lines(reqs))
+
+    def test_a_retired_requirement_has_no_move_to_finish(self):
+        reqs = {"SYS-X-001": self._req(level="system"),
+                "REQ-A-001": self._req(level="code", satisfies=["SYS-X-001"],
+                                       depends_on=["SYS-X-001"])}
+        reqs["REQ-A-001"]["meta"]["status"] = "deprecated"
+        self.assertEqual([], R.relevel_residue_lines(reqs))
+
+
 class BareParent(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-RELEVEL-1215
     """A parent that links to none of its children gets a line a reader can act on."""
     def _lines(self, kids, linked, kid_status="draft"):

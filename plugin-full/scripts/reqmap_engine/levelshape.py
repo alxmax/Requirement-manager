@@ -32,8 +32,9 @@ def shape_gap(ctx, rid, level, meta):
                                  for u in _as_list(up_meta.get("satisfies"))):
         return (f"{rid}: level: system under the sub-need {ups[0]} — needs "
                 f"nest one deep: an apex, then its sub-needs")
-    if level == "architecture" and any(_level_of(ctx, k) == "system"
-                                       for k in kids):
+    if level == "architecture" and any(
+            _level_of(ctx, k) == "system"
+            and ctx.reqs[k]["meta"].get("status") != "deprecated" for k in kids):
         return (f"{rid}: satisfies {ups[0]}, an apex with sub-needs — point "
                 f"it at the sub-need it serves")
     return None
