@@ -158,8 +158,8 @@ def _write_prose_draft(dest, cap, rel, fn, src, arch_id):
     hint = "\n".join("  - {}".format(h) for h in headings) \
         or "  - (no section headings detected)"
     ask = ("## Verify intent (open questions for the human)\n"
-           "- Which of the {} sections of `{}` are binding, and which only "
-           "illustrate?\n\n".format(len(headings), rel)
+           "- Observed in `{}`: {} sections. Which are binding, and which "
+           "only illustrate?\n\n".format(rel, len(headings))
            if len(headings) > 1 else "")
     # str.format (not f-string): the template embeds literal {cap}/{rel}
     # inside backticked instructions

@@ -2861,6 +2861,13 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
             _rq, reqs = self._init(d, ["a.py"])
         self.assertIn("# root\n", reqs["ARCH-ROOT-001"]["body"])
 
+    def test_the_question_of_a_prose_draft_is_no_old_question(self):  # verifies: REQ-EXTRACT-850#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "prompts", "one.md"), "# One\n\n## A\n\n## B\n")
+            _rq, reqs = self._init(d, [])
+        self.assertIn("2 sections", R._verify_bullets(reqs["DRAFT-PROMPTS-ONE"]["body"])[0])
+        self.assertEqual([], R.unsorted_questions(reqs))
+
 
 class CasesAtomicity049(unittest.TestCase):  # tested-by: ARCH-ATOMICITY-049  # tested-by: REQ-ATOMICITY-824  # tested-by: REQ-ATOMICITY-825
     def test_default_statement_size_threshold_is_150(self):  # verifies: REQ-ATOMICITY-824#CASE-3
