@@ -201,7 +201,7 @@ CASE-3 — accept-drift keeps the status
 
 CASE-4 — init demotes an edited contract and records no waiver
   Given  a `confirmed` requirement, synced once, whose contract is then edited
-  When   `init --minimal` runs over it
+  When   `init` runs over it
   Then   it is demoted to `draft` and no `_driftlog.json` is written
 
 CASE-5 — sync ends with what it demoted

@@ -35,8 +35,26 @@ before; never ask the user to restart the server with writes just to save a comm
 decisions stay with a person whichever path runs them: flipping `status: confirmed`, the
 reason passed as `accept_drift`, and `status: deprecated`, which the server does not offer at all.
 
-**Setup.** `init` writes `.mcp.json` (Claude Code) and `.vscode/mcp.json` (VS Code with
-Copilot) when absent, pointing at the vendored `scripts/reqmap.py`, and never edits an
-existing one. Claude Code asks the user once to approve the project server. Each call runs
-the CLI in a fresh process and rescans the tree, so batch questions instead of calling a
-tool in a tight loop.
+**Setup.** When a person asks for the server, write the config of the client they use. Never edit
+one that exists: say which entry is missing. The engine must be inside the repository, or a clone
+could not start it. On macOS and Linux the command is `python3`.
+
+`.mcp.json`, read by Claude Code and Copilot. Its paths are relative, because the clients that
+read it share no variable:
+
+```json
+{"mcpServers": {"reqmap": {"type": "stdio", "command": "python",
+  "args": ["./scripts/reqmap.py", "mcp", "--root", ".",
+           "--reqs", "./requirements", "--code", "."]}}}
+```
+
+`.vscode/mcp.json`, read by VS Code:
+
+```json
+{"servers": {"reqmap": {"type": "stdio", "command": "python",
+  "args": ["${workspaceFolder}/scripts/reqmap.py", "mcp", "--root", "${workspaceFolder}",
+           "--reqs", "${workspaceFolder}/requirements", "--code", "${workspaceFolder}"]}}}
+```
+
+Claude Code asks the user once to approve the project server. Each call runs the CLI in a fresh
+process and rescans the tree, so batch questions instead of calling a tool in a tight loop.

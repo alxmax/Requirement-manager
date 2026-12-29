@@ -24,7 +24,7 @@ def _add_workspace_flags(ap):
 def _add_query_flags(ap):
     # implements: ARCH-CMDREGISTRY-033
     for flag in ("--strict", "--no-lint", "--full", "--no-map-check", "--untagged",
-                 "--plan", "--force", "--decompose", "--levels", "--wipe", "--dry-run",
+                 "--force", "--decompose", "--levels",
                  "--cache", "--minimal", "--no-site", "--allow-writes", "--history",
                  "--evidence"):
         ap.add_argument(flag, action="store_true")

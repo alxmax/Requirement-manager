@@ -59,7 +59,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0046](0046-the-engine-has-a-line-budget.md) | The engine has a line budget, checked when a release is cut | Accepted (metric superseded by 0053) |
 | [0047](0047-design-review-site-and-i18n-detector-leave-the-engine.md) | The design review, the site generator and the i18n detector leave the engine | Accepted (design review superseded by 0051) |
 | [0048](0048-the-engines-floor-is-what-it-must-keep.md) | The engine's floor is what it must keep, measured by capability | Accepted (amended by 0053) |
-| [0049](0049-a-bare-gate-says-only-what-is-broken.md) | A bare `gate` says only what is broken | Accepted |
+| [0049](0049-a-bare-gate-says-only-what-is-broken.md) | A bare `gate` says only what is broken | Superseded by 0125 |
 | [0050](0050-the-viewer-artifact-and-what-it-renders-are-two-capabilities.md) | The viewer artifact and what it renders are two capabilities | Accepted |
 | [0051](0051-the-oop-design-review-returns-to-the-engine.md) | The OOP design review returns to the engine, with two writing rules | Accepted |
 | [0052](0052-the-line-budget-moves-to-the-measured-size.md) | The line budget moves once, to the measured size | Superseded by 0053 |
@@ -111,7 +111,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0098](0098-a-requirement-history-is-read-from-git.md) | A requirement's history is read from git, counted in contract revisions, and never stored | Accepted |
 | [0099](0099-the-map-shows-the-history-when-asked.md) | The map shows a requirement's history when `sync --history` asks, in `_map.html` only | Accepted |
 | [0100](0100-requirement-linked-mutation-testing-is-a-report-on-ask.md) | Requirement-linked mutation testing is a report on `ask` | Superseded by 0109 |
-| [0101](0101-a-wipe-is-previewed-before-it-runs.md) | A wipe can be previewed, and a wipe that fails stops before drafting | Accepted (point 5 superseded by 0109) |
+| [0101](0101-a-wipe-is-previewed-before-it-runs.md) | A wipe can be previewed, and a wipe that fails stops before drafting | Superseded by 0124 (point 5 by 0109) |
 | [0102](0102-a-call-with-no-verb-says-what-to-run-next.md) | A call with no verb says what to run next, and help shows the everyday flags first | Accepted |
 | [0103](0103-the-core-budget-moves-to-8000.md) | The core budget moves to 8,000 | Accepted |
 | [0104](0104-no-native-backend.md) | The engine gets no native backend, and a test holds it to the standard library | Rejected |
@@ -133,6 +133,9 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0120](0120-test-results-are-read-not-run.md) | Test results are read, not run | Accepted |
 | [0121](0121-the-first-day-asks-for-nothing-twice.md) | The first day asks for nothing twice | Accepted |
 | [0122](0122-one-plugin.md) | One plugin, `requirement-manager` | Accepted |
+| [0123](0123-the-first-init-confirms-what-is-clear.md) | The first `init` confirms what is clear | Proposed |
+| [0124](0124-init-has-one-form.md) | `init` has one form | Accepted |
+| [0125](0125-gate-has-one-form.md) | `gate` has one form | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

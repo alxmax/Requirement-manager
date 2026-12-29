@@ -5,7 +5,7 @@ level: architecture
 layer: feature
 owner: Alex
 milestone: v7.21.0
-depends_on: [ARCH-ROADMAP-038, ARCH-INIT-012, ARCH-MAP-007]
+depends_on: [ARCH-ROADMAP-038, ARCH-MAP-007]
 satisfies: [SYS-SHIP-108]
 ---
 
@@ -16,17 +16,17 @@ satisfies: [SYS-SHIP-108]
 > version file says what the repository is. Keeping the three in step used to be three hand
 > edits, and they drifted: the plan scheduled a shipped version three times. This capability
 > reads all three in one form, reports where they disagree, and cuts the next planned
-> release in one step, so a repository set up by `init` can release without a script of its own.
+> release in one step, so a repository can release without a script of its own.
 
 Every bullet below is binding.
 - The engine reads the version a repository declares from the usual version files, or from the files `_config.json` names. [[REQ-VERSIONFILES-1014]]
-- A CHANGELOG is read in the dated heading forms its ecosystem uses, and `init` seeds one when the repository has none. [[REQ-CHANGELOGFORMS-1015]]
+- A CHANGELOG is read in the dated heading forms its ecosystem uses. [[REQ-CHANGELOGFORMS-1015]]
 - `sync`, `gate --audit` and `gate --risk --json` report where the version files, the CHANGELOG and the tags disagree. [[REQ-VERSIONALIGN-1016]]
 - A disagreement between the version sources never fails a command. [[REQ-VERSIONALIGN-1016]]
 - The next release's number is the lowest planned milestone above the highest version already declared. [[REQ-NEXTVERSION-1017]]
 - `sync --release` prints the release it would cut and writes the version files and the CHANGELOG entry only with `--apply`. [[REQ-RELEASECMD-1018]]
 - A planned milestone that is not ready is not released unless its version is named. [[REQ-RELEASEREADY-1176]]
-- `init` gives a GitHub repository a workflow that tags and releases the declared version once. [[REQ-RELEASEWORKFLOW-1019]]
+- The skill ships a GitHub workflow that tags and releases the declared version once. [[REQ-RELEASEWORKFLOW-1019]]
 - Releasing a version removes its milestone and bars from the plan, so the plan never describes the past. [[REQ-PLANADVANCE-1020]]
 - `sync` suggests a new date for a bar whose work finished on another day, or ran past its end. [[REQ-PLANDATES-1022]]
 - A release names the ROADMAP items its bars carry out, for the author to tick. [[REQ-RELEASEROADMAP-1023]]
@@ -75,7 +75,6 @@ Every bullet below is binding.
 - Rewriting a version changes only the version text; every other byte of the file is kept.
   A marketplace's every version field that holds the old version moves with it; a field
   naming another version, another plugin's, does not.
-- `init` prints which files the version is read from, or that none was found.
 
 ## Cases
 CASE-1 — the usual files are found and a dependency pin is not
@@ -125,8 +124,6 @@ Every bullet below is binding.
 - A heading without a date, such as `## [Unreleased]`, is not a release.
 - A new entry is written in the heading form the file already uses, and in the Keep a
   Changelog form when it has none.
-- `init` seeds a `CHANGELOG.md` holding an `Unreleased` heading when the repository has
-  none, never overwrites one, and lists it in the seeded `.reqmapignore`.
 
 ## Cases
 CASE-1 — every form is read, and Unreleased is not
@@ -138,11 +135,6 @@ CASE-2 — a new entry follows the form the file uses
   Given  a Keep a Changelog file, a file in this repository's form, and an empty file
   When   a heading is written for each
   Then   each heading takes the file's own form, and the empty file's is Keep a Changelog
-
-CASE-3 — init seeds a CHANGELOG once and does not scan it
-  Given  a repository without a CHANGELOG
-  When   `init` runs, the file is edited, and `init` runs again
-  Then   the first run creates it, the second leaves the edit, and `.reqmapignore` lists it
 
 ---
 id: REQ-VERSIONALIGN-1016
@@ -320,53 +312,34 @@ satisfies: [ARCH-RELEASE-072]
 Every bullet below is binding.
 - `sync --release --json` carries `declared`, `tag_exists` and `notes`: the declared version
   as `vX.Y.Z`, whether that tag exists, and that version's CHANGELOG entry.
-- `init` writes `.github/workflows/reqmap-release.yml` when the repository has a `.github`
-  directory or a github.com remote, and never over an existing file.
+- The skill ships the workflow as `references/reqmap-release.yml`, with a placeholder for the
+  default branch and one for the version file. The engine never writes it.
 - The workflow runs the engine vendored in the checkout and creates the tag and GitHub release
-  only when the declared version has no tag and the CHANGELOG has an entry for it; with no
-  engine inside the repository, `init` writes no workflow and says why.
-- When the code root is a subdirectory of its git repository, GitHub never runs a workflow
-  written there, so `init` writes none and says why.
+  only when the declared version has no tag and the CHANGELOG has an entry for it.
 - The workflow runs on a push that touches a version file or the CHANGELOG, and can be started
-  by hand; its shell line continuations reach the written file as written.
+  by hand; its shell line continuations are kept.
 - `sync --release` notes a GitHub repository with no release workflow, because nothing may
   tag the release, and never writes the workflow itself.
 
 ## Cases
-CASE-1 — init seeds the workflow on a GitHub repository
-  Given  a repository with a `.github` directory and no release workflow
-  When   `init` runs
-  Then   `.github/workflows/reqmap-release.yml` is written
+CASE-1 — the workflow runs the vendored engine and releases once
+  Given  the shipped workflow
+  When   its text is read
+  Then   it runs `scripts/reqmap.py sync --release --json`, skips an existing tag, and creates the
+         release
 
-CASE-2 — an existing workflow is never overwritten
-  Given  a repository whose release workflow already exists
-  When   the release files are seeded
-  Then   the workflow is unchanged and not reported as created
+CASE-2 — it runs only when a release can happen, and never without notes
+  Given  the shipped workflow
+  When   its text is read
+  Then   it triggers on the version file and the CHANGELOG, offers a manual run, keeps each `\`
+         line continuation, and exits before `gh release create` when the notes are empty
 
-CASE-3 — a repository GitHub would not run it for gets no workflow
-  Given  a repository with no `.github` directory and no remote, and separately a code root below
-         the git root that holds a `.github` directory
-  When   `init` runs, or the release files are seeded
-  Then   no workflow is written; the first gains no `.github` directory and the second a note
-         saying why
-
-CASE-4 — the workflow runs the vendored engine and releases once
-  Given  the engine inside the checkout, and a checkout without it
-  When   the workflow text is built for each
-  Then   the first runs that engine with `sync --release --json` and skips an existing tag, and the second has no workflow
-
-CASE-5 — the JSON carries what CI needs
+CASE-3 — the JSON carries what CI needs
   Given  a declared 1.5.0 with a CHANGELOG entry and no tag
   When   `sync --release --json` runs
   Then   it reports `v1.5.0`, no tag, and the entry's text
 
-CASE-7 — the workflow runs only when a release can happen, and never without notes
-  Given  the engine inside a checkout that declares its version in a version file
-  When   the workflow text is built
-  Then   it triggers on that file and the CHANGELOG, offers a manual run, keeps each `\`
-         line continuation, and exits before `gh release create` when the notes are empty
-
-CASE-6 — a missing workflow is named and never written
+CASE-4 — a missing workflow is named and never written
   Given  a repository with a `.github` directory and no release workflow
   When   `sync --release --apply` runs, then runs again once the workflow exists
   Then   the first run notes the missing workflow without writing it, and the second is silent

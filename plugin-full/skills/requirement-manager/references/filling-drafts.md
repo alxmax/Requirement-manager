@@ -5,6 +5,8 @@ Part of the `requirement-manager` skill; [SKILL.md](../SKILL.md) links here.
 `init` names the code and leaves the Description and the Cases empty: the engine cannot read
 meaning. After it, the assistant fills each draft from what the repository already says, and a
 person confirms or corrects it. Work through at most 5 drafts, then show them before going on.
+[The first `init`](first-run.md) differs in two ways: it fills every draft, and it confirms those
+with no possible bug and no question.
 
 ## For each draft
 
@@ -37,7 +39,8 @@ are guesses, and the questions.
 
 ## Rules
 
-- The status stays `draft`. Only a person sets `status: confirmed`.
+- The status stays `draft`, except in [the first `init`](first-run.md). After it, only a person
+  sets `status: confirmed`.
 - A clause that repeats the code line by line says nothing: write what must stay true if the code
   is rewritten, or leave the clause out.
 - Never change the code to fit a draft.

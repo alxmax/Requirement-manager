@@ -19,7 +19,7 @@ Before merging a feature branch, bump the semver **on that branch** so the versi
 ## Legacy / brownfield (draft mode)
 
 `init` walks the untagged code and proposes `draft` requirements (one per file, its
-docstring and signatures as a hint; `init --plan` also reads the imports). It **cannot** recover
+docstring and signatures as a hint). It **cannot** recover
 intent — it only captures observed behavior, so:
 - Everything it emits is `draft`/`baseline`, never `confirmed`. It never canonizes a
   bug as correct.

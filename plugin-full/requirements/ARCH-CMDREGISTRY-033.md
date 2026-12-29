@@ -234,8 +234,8 @@ CASE-4 — the MCP tools ask `ask`
 
 CASE-5 — every verb refuses a flag it does not own
   Given  a corpus
-  When   `gate --wipe`, `sync --wipe`, `gate --plan`, `init --strict`, `clarify --risk` or
-         `sync --search` runs
+  When   `gate --no-site`, `sync --levels`, `gate --release`, `init --strict`,
+         `clarify --risk` or `sync --search` runs
   Then   each exits 2, stderr names the verb that owns the flag, and nothing is written
 
 CASE-6 — a flag v9.0.0 removed is refused
@@ -334,7 +334,7 @@ distinct_from: [REQ-SELFGATE-1011]
 
 Every bullet below is binding.
 - `reqmap.py --help` prints the six verbs grouped as the registry groups them, one headline
-  each, marks `ask` and `mcp` as for assistants, names `init --minimal`, `gate`,
+  each, marks `ask` and `mcp` as for assistants, names `init`, `gate`,
   `gate --risk` and `sync` as where to start, and exits 0.
 - `reqmap.py <verb> --help` prints that verb's summary, the flags `EVERYDAY` names for it,
   a line counting the rest and naming `--help --all`, and the workspace flags
@@ -366,7 +366,7 @@ CASE-2 — a verb's help lists its everyday flags, and --all every flag of its o
 CASE-3 — a bare call points to where to start and still fails
   Given  an empty directory
   When   `reqmap.py` runs with no arguments
-  Then   it exits 2, stderr names the six verbs, `gate --risk` and `init --minimal`, stdout is
+  Then   it exits 2, stderr names the six verbs, `gate --risk` and `init`, stdout is
          empty and no file is written
 
 CASE-4 — help is written once

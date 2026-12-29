@@ -83,10 +83,10 @@ its bars from `_planning.json`, and names the `ROADMAP.md` items to tick by hand
 A repository with neither a version file nor a tag cannot release: `--apply` refuses and
 asks for a `VERSION` file, because CI tags only a version a file declares. With tags and no
 version file, the release goes through and says to tag it by hand. A GitHub repository with
-no release workflow is told so; the workflow is written only by `init`.
+no release workflow is told so; the engine never writes one.
 
-**Tagging stays in CI.** On a GitHub repo `init` writes `.github/workflows/reqmap-release.yml`:
-on a push to the default branch that touches a version file or the CHANGELOG, or when
+**Tagging stays in CI.** Ask your assistant for the release workflow: the skill ships a
+template of `.github/workflows/reqmap-release.yml`. On a push to the default branch that touches a version file or the CHANGELOG, or when
 started by hand, it reads `sync --release --json` and, only when the
 declared version has no tag yet, creates the tag and a GitHub release whose notes are that
 version's CHANGELOG entry. Commit the release, push, and the tag follows.
@@ -119,9 +119,9 @@ it with a marker, and its items belong to no version:
 ## How the work is split <!-- reqmap: not-milestone -->
 ```
 
-**The plan, and the note under it.** `init` seeds a `ROADMAP.md` and a
-`requirements/_planning.json` on a fresh repo, because a plan file a repo does not have
-is a plan nobody writes. The first holds horizons — `Now` / `Next` / `Later`, an item
+**The plan, and the note under it.** Two files hold a plan, `ROADMAP.md`
+and `requirements/_planning.json`; `init` writes neither, and the skill has a template of
+each. The first holds horizons — `Now` / `Next` / `Later`, an item
 per line with `| req: ID`; **the lines you indent under an item are its note**, and the
 Plan shows them when that item's bar is selected. A `### ` heading inside a horizon names
 the category of the items under it; it is never read as the note of the item above. The second holds the bars, the lanes

@@ -1,4 +1,4 @@
-"""Drafting requirements from untagged code (`init`'s draft step, `plan`)."""
+"""Drafting requirements from untagged code (`init`'s draft step)."""
 import os, re
 
 from .candidates import SYS_PLACEHOLDER_ID, _assign_arch_ids, _file_facts, _pending_drafts
@@ -241,8 +241,7 @@ def _tag_the_source(fp, rel, cap):
     produced had zero members. A consumer deleted eleven such orphans by
     hand before anyone noticed the loop.
 
-    Reversible by `init --wipe`, which strips exactly the markers
-    `tag_comment_for` writes. Skipped, never forced, when the file type
+    Skipped, never forced, when the file type
     has no comment form, when it is already tagged, or when it cannot be
     read as text — a file the scan cannot decode must not be rewritten
     from a half-decoding."""
@@ -336,8 +335,7 @@ def cmd_extract(ws):
           f"ones before promoting.")
     if proposed:
         print(f"{tagged_n} of {proposed} source file(s) were linked to "
-              f"their draft in place "
-              f"(`init --wipe` removes those tags). The rest have no "
+              f"their draft in place. The rest have no "
               f"comment form the "
               f"engine writes, or were already linked — tag them by "
               f"hand or they stay in "

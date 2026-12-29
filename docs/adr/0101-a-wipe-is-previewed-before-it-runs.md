@@ -1,6 +1,7 @@
 # ADR-0101 — A wipe can be previewed, and a wipe that fails stops before drafting
 
-- **Status:** Accepted. Extends [ADR-0021](0021-corpus-grows-only-by-design.md), which names
+- **Status:** Superseded by [ADR-0124](0124-init-has-one-form.md) (2026-12-29), which removes the
+  wipe. Was: Accepted. Extends [ADR-0021](0021-corpus-grows-only-by-design.md), which names
   `init --wipe` as the engine's one path that removes requirement files.
 - **Decided:** 2026-12-14, accepted by the maintainer.
 - **Evidence:** `plugin-full/scripts/reqmap_engine/init.py`, `_wipe` before this change:

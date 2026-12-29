@@ -166,7 +166,7 @@ def _orphan_code_rule(ctx):  # implements: ARCH-ORPHANCODE-034
         yield None, (
             f"{rel}: {cfg.ORPHAN_CODE_MIN_LOC}+-line code file has no "
             "membership tag — link it (`# implements: <ID>`), draft a "
-            "requirement for it (`reqmap.py init --minimal`), or add it to "
+            "requirement for it (`reqmap.py init`), or add it to "
             ".reqmapignore")
 
 

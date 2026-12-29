@@ -1,0 +1,47 @@
+# Copy to .github/workflows/reqmap-release.yml, only on a GitHub repository that keeps the engine
+# in it, and fill in <BRANCH> (the default branch) and <VERSION FILE> (such as package.json).
+# On a push that touches the version or the CHANGELOG it releases the version this repository
+# declares, once: when tag vX.Y.Z does not exist yet and the CHANGELOG has its entry, the tag is
+# created, with a GitHub release whose notes are that entry. Choosing and bumping the version is
+# `reqmap.py sync --release --apply`, run before the push. A failed run is re-run from the
+# Actions tab.
+name: release
+on:
+  push:
+    branches: [<BRANCH>]
+    paths: ["<VERSION FILE>", "CHANGELOG.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Release the declared version once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/reqmap.py sync --release --json --reqs requirements --code . \
+            > release.json
+          python - <<'PY' > release.env
+          import json
+          d = json.load(open("release.json"))
+          open("notes.md", "w").write(d["notes"] or "")
+          print("version=" + (d["declared"] or ""))
+          print("exists=" + str(d["tag_exists"]).lower())
+          PY
+          . ./release.env
+          if [ -z "$version" ] || [ "$exists" = "true" ]; then
+            echo "nothing to release"; exit 0
+          fi
+          if [ ! -s notes.md ]; then
+            echo "no CHANGELOG entry for $version: nothing to release"; exit 0
+          fi
+          gh release create "$version" --target "$GITHUB_SHA" \
+            --title "$version" --notes-file notes.md

@@ -7,7 +7,7 @@ measured. The budget no longer covers every file `wc -l` counts:
 
 - CORE is the modules the engine's own routine actually loads. One
   subprocess builds a throwaway repository (one requirement, one tagged
-  code file, a CHANGELOG), runs `sync` and `gate --full` against it
+  code file, a CHANGELOG), runs `sync` and `gate` against it
   in-process, and reads `reqmap_engine.*` back out of `sys.modules`.
   `reqmap.py`, the command line, is always counted. The list is derived
   on every run, never written down, so a module the routine stops
@@ -99,14 +99,16 @@ PACKAGE = "reqmap_engine"
 # Moved to 7,500 by the maintainer's decision (ADR-0095), leaving room
 # above the measured core.
 # Moved to 8,000 by the maintainer's decision (ADR-0103): the core was 7,402.
-CORE_LOGICAL_BUDGET = 8000
+# Lowered to 7,800 by ADR-0124: `init` has one form, and the core is 7,754.
+CORE_LOGICAL_BUDGET = 7800
 # An alarm, not a target (ADR-0053): the maintainer's line in the sand for
 # the whole vendored engine, in physical lines. It moves only by decision.
 # Moved to 21,000 by the maintainer's decision, recorded in ADR-0086.
 # Moved to 23,000 by the maintainer's decision, recorded in ADR-0094, and to
 # 23,500 by ADR-0106. Lowered to 21,800 by ADR-0109, with the v9.0.0 cut.
 # Moved to 22,500 by ADR-0115, and to 23,000 by the maintainer's decision, recorded in ADR-0117.
-TOTAL_LINE_CEILING = 23000
+# Lowered to 22,100 by ADR-0124, with the cut of the plan, the wipe and the seeds.
+TOTAL_LINE_CEILING = 22100
 
 # Run in a fresh interpreter: argv[1] is the scripts dir, argv[2] the
 # fixture repository. Prints the loaded engine modules as one JSON line.
@@ -116,7 +118,7 @@ scripts, root = sys.argv[1:3]
 sys.path.insert(0, scripts)
 import reqmap
 rcs = []
-for verb in (["sync"], ["gate", "--full"]):
+for verb in (["sync"], ["gate"]):
     sys.argv = ["reqmap.py"] + verb + ["--root", root]
     with contextlib.redirect_stdout(io.StringIO()):
         rcs.append(reqmap.main())
@@ -148,7 +150,7 @@ def _write_fixture(root):
 
 @functools.lru_cache(maxsize=None)
 def core_modules(scripts_dir=ENGINE_DIR):
-    """The engine modules `sync` + `gate --full` load, sorted: derived by
+    """The engine modules `sync` + `gate` load, sorted: derived by
     running both in one subprocess against a fixture repository."""
     with tempfile.TemporaryDirectory() as d:
         # One level inside the temp dir: the engine reads TODO.md from the

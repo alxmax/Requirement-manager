@@ -1,6 +1,7 @@
 # ADR-0049 — A bare `gate` says only what is broken
 
-- **Status:** Accepted. Narrows what the bare `gate` verb runs. It supersedes no severity:
+- **Status:** Superseded by [ADR-0125](0125-gate-has-one-form.md) (2026-12-29), which keeps
+  its split between breakage and advice. Was: Accepted. Narrows what the bare `gate` verb runs. It supersedes no severity:
   every rule keeps the severity [ADR-0026](0026-gate-rule-registry-and-config-file.md) and the
   records before it gave it. What changes is which rules a bare run executes and which
   readability findings it prints.

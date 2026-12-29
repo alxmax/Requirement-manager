@@ -2435,12 +2435,6 @@ class IntentVerbDispatch(unittest.TestCase):  # tested-by: ARCH-CHECK-006
             for args in (("ask", "--dupes"), ("ask", "--design")):
                 r = self._run(*args, "--root", d, cwd=d)
                 self.assertEqual(r.returncode, 0, f"{args}: {r.stderr}")
-            # `draft --plan` (cmd_candidates) always prints its extraction plan to
-            # stdout — a non-empty stdout proves the branch is wired, not falling through
-            # the dispatch chain to a no-op return (which would print nothing).
-            r = self._run("init", "--plan", "--root", d, cwd=d)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertTrue(r.stdout.strip(), "plan produced no output — branch not wired")
 
     def test_old_verbs_are_unknown(self):
         with tempfile.TemporaryDirectory() as d:
@@ -2510,7 +2504,7 @@ class RegistryHelp(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1085
         for verb in R.COMMANDS:
             self.assertIn(verb, r.stderr)
         self.assertIn("gate --risk", r.stderr)
-        self.assertIn("1. reqmap.py init --minimal", r.stderr)
+        self.assertIn("1. reqmap.py init", r.stderr)
 
     def test_help_is_written_once(self):
         # verifies: REQ-CMDREGISTRY-1085#CASE-4
@@ -2640,8 +2634,8 @@ class NextSteps(unittest.TestCase):  # tested-by: REQ-NEXT-1163 @unit
                     redirect_stderr(err), redirect_stdout(io.StringIO()):
                 rc = R.usage.intercept(["--root", d])
         self.assertEqual(2, empty.returncode)
-        self.assertIn("1. reqmap.py init --minimal", empty.stderr)
-        self.assertIn("1. reqmap.py init --minimal", risk.stdout)
+        self.assertIn("1. reqmap.py init", empty.stderr)
+        self.assertIn("1. reqmap.py init", risk.stdout)
         self.assertEqual(0, risk.returncode)
         self.assertEqual(2, rc)
         self.assertNotIn("Next:", err.getvalue())
@@ -3872,8 +3866,8 @@ class AskVerb(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @integratio
     def test_every_verb_refuses_a_flag_another_verb_owns(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-5
         with tempfile.TemporaryDirectory() as d:
             self._seed(d)
-            for verb, flag, owner in (("gate", "--wipe", "init"), ("sync", "--wipe", "init"),
-                                      ("gate", "--plan", "init"), ("init", "--strict", "gate"),
+            for verb, flag, owner in (("gate", "--no-site", "init"), ("sync", "--levels", "clarify"),
+                                      ("gate", "--release", "sync"), ("init", "--strict", "gate"),
                                       ("clarify", "--risk", "gate"), ("sync", "--search", "ask")):
                 r = self._run(verb, flag, cwd=d)
                 self.assertEqual(2, r.returncode, (verb, flag, r.stdout, r.stderr))
@@ -3950,7 +3944,7 @@ class NewIsGone(unittest.TestCase):  # tested-by: REQ-NEWGONE-1034 @integration
         self.assertEqual([], [t for t in R.mcp.MCP_TOOLS if t["argv"][0] == "new"])
 
 class QuietGate(unittest.TestCase):  # tested-by: REQ-CHECK-1036
-    """ADR-0049: a bare gate runs DEFAULT_RULES and prints readability errors only."""
+    """ADR-0125: `gate` runs every rule, prints what is broken and counts the advice."""
 
     def _gate(self, d, *flags):
         old = sys.argv
@@ -3978,14 +3972,14 @@ class QuietGate(unittest.TestCase):  # tested-by: REQ-CHECK-1036
         errors = {r.id for r in R.GATE_RULES if r.severity == "error"}
         self.assertLessEqual(errors, R.gate.DEFAULT_RULES)
 
-    def test_a_readability_warning_waits_for_full(self):
+    def test_a_readability_warning_is_counted(self):
         # tested-by: REQ-CHECK-1036 @unit
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "requirements", "REQ-A-001.md"),
                    _spec("REQ-A-001", ["The lock is written quickly."]))
             _write(os.path.join(d, "a.py"), tag("REQ-A-001") + "\ndef f():\n    return 1\n")
             self.assertNotIn("quickly", self._gate(d)[1])
-            self.assertIn("quickly", self._gate(d, "--full")[1])
+            self.assertIn("quickly", self._gate(d, "--audit")[1])
 
     def test_an_empty_confirmed_requirement_is_named(self):  # verifies: REQ-CHECK-1036#CASE-7
         with tempfile.TemporaryDirectory() as d:
@@ -4007,15 +4001,84 @@ class QuietGate(unittest.TestCase):  # tested-by: REQ-CHECK-1036
         self.assertEqual(1, rc, out)
         self.assertIn("RM003", out)
 
-    def test_advice_is_hidden_by_default_and_shown_by_full(self):  # verifies: REQ-CHECK-1036#CASE-3
+    def test_advice_is_counted_not_printed(self):  # verifies: REQ-CHECK-1036#CASE-3
         with tempfile.TemporaryDirectory() as d:
             self._corpus(d)
             rc, bare = self._gate(d)
             _, full = self._gate(d, "--full")
+            _, machine = self._gate(d, "--json")
         self.assertEqual(0, rc, bare)
+        self.assertEqual(bare, full)
         self.assertNotIn("RM007", bare)
-        self.assertIn("gate --full", bare)
-        self.assertIn("RM007", full)
+        count = json.loads(machine)["advice"]
+        self.assertGreater(count, 0)
+        self.assertTrue(bare.rstrip().endswith("({} advice: `gate --risk`).".format(count)), bare)
+
+    def test_the_config_and_the_flag_give_one_verdict(self):  # verifies: REQ-RULES-989#CASE-6
+        with tempfile.TemporaryDirectory() as d:
+            self._corpus(d)
+            _write(os.path.join(d, "test_a.py"), tb_tag("REQ-A-001") + "\nx = 1\n")
+            saved = R.DRIFT_SEVERITY
+            try:
+                plain, strict = self._gate(d), self._gate(d, "--strict")
+                _write(os.path.join(d, "requirements", "_config.json"),
+                       '{"DRIFT_SEVERITY": "error"}')
+                config = self._gate(d)
+            finally:
+                R.config.DRIFT_SEVERITY = saved
+        self.assertEqual((0, 1), (plain[0], strict[0]), plain[1])
+        self.assertIn("ERROR RM012", strict[1])
+        self.assertEqual(strict, config)
+
+
+class AdviceBucket(unittest.TestCase):  # tested-by: REQ-NEXT-1220 @unit
+    """`gate --risk` lists what `gate` counts."""
+
+    _gate = QuietGate._gate
+    CASES = tuple("CASE-%d — c\n  Given x\n  When y\n  Then z" % i for i in (1, 2, 3))
+
+    def _run(self, d, *flags):
+        rc, out = self._gate(d, "--risk", *flags)
+        self.assertEqual(0, rc)
+        return out.split("\nAdvice (", 1)[1] if "\nAdvice (" in out else ""
+
+    def test_the_two_counts_agree(self):  # verifies: REQ-NEXT-1220#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "REQ-A-001.md"),
+                   _spec("REQ-A-001", ["The lock is written quickly."]))
+            _write(os.path.join(d, "a.py"), tag("REQ-A-001") + "\nx = 1\n")
+            count = json.loads(self._gate(d, "--json")[1])["advice"]
+            self.assertIn("({} advice: `gate --risk`)".format(count), self._gate(d)[1])
+            bucket = self._run(d, "--all")
+        self.assertTrue(bucket.startswith("{})\n".format(count)), bucket)
+        for name in ("RM007 (1)", "LINT:vague-term (1)", "REQ-A-001: "):
+            self.assertIn(name, bucket)
+
+    def test_cut_then_expanded(self):  # verifies: REQ-NEXT-1220#CASE-2
+        with tempfile.TemporaryDirectory() as d:
+            for rid in ("REQ-A-001", "REQ-B-002"):
+                _write(os.path.join(d, "requirements", rid + ".md"),
+                       _spec(rid, ["The lock of {} must be written quickly.".format(rid)]))
+                _write(os.path.join(d, rid[4] + ".py"), tag(rid) + "\nx = 1\n")
+            count = json.loads(self._gate(d, "--json")[1])["advice"]
+            cut, whole = self._run(d), self._run(d, "--all")
+        self.assertEqual(3, len(re.findall(r"^    \S", cut, re.M)), cut)
+        self.assertIn("gate --risk --all", cut)
+        self.assertEqual(count, len(re.findall(r"^    \S", whole, re.M)), whole)
+
+    def test_nothing_to_advise(self):  # verifies: REQ-NEXT-1220#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "REQ-A-001.md"),
+                   _spec("REQ-A-001", ["`gate` writes the lock file."], self.CASES, extra="owner: Ana\n")
+                   .replace("level: code\n", ""))
+            _write(os.path.join(d, "a.py"), tag("REQ-A-001") + "\nx = 1\n")
+            _write(os.path.join(d, "test_a.py"), "".join(
+                "def test_{0}():  {1}\n    assert {0}\n".format(
+                    i, "# verifies: " + "REQ-A-001#CASE-{}".format(i)) for i in (1, 2, 3))
+                + tb_tag("REQ-A-001") + "\n")
+            self.assertEqual("", self._run(d, "--all"))
+            self.assertEqual(0, json.loads(self._gate(d, "--json")[1])["advice"])
+            self.assertEqual("", self._run(d))
 
 
 

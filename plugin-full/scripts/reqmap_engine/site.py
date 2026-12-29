@@ -1,15 +1,13 @@
 """The project site: engine-owned regions injected into a presentation page.
 
-`sync` refreshes the `nav` and `stats` regions of `docs/architecture.html`;
-`init` scaffolds that page (plus a Pages signal) when it does not exist yet.
+`sync` refreshes the `nav` and `stats` regions of `docs/architecture.html`.
 Everything outside the paired markers is authored prose and is never touched.
 """
 import os, re
 
 from . import MAP_ENGINE_VERSION
-from .git import _git_remote_web_url, _repo_name
+from .git import _git_remote_web_url
 from .mapdata import _build_map_data
-from .site_template import SITE_TEMPLATE
 
 
 # implements: ARCH-SITE-026
@@ -113,30 +111,6 @@ def _render_region(name, ctx):
     return ""
 
 
-_INDEX_REDIRECT = (
-    '<!doctype html><meta charset="utf-8">'
-    '<meta http-equiv="refresh" content="0; url=./architecture.html">'
-    '<link rel="canonical" href="./architecture.html">'
-    '<title>Project site</title>'
-    '<p>Redirecting to <a href="./architecture.html">the project site</a>'
-    '…</p>\n')
-
-
-def _site_pages_bootstrap(docs_dir):
-    # implements: ARCH-SITE-026  # implements: REQ-SITE-924
-    """Give docs/ a GitHub Pages signal so the page is servable: write
-    .nojekyll and an index.html redirect when absent. Idempotent: an existing
-    index.html (a hand-written landing page) is never overwritten."""
-    os.makedirs(docs_dir, exist_ok=True)
-    nojekyll = os.path.join(docs_dir, ".nojekyll")
-    if not os.path.exists(nojekyll):
-        open(nojekyll, "w").close()
-    index = os.path.join(docs_dir, "index.html")
-    if not os.path.exists(index):
-        with open(index, "w", encoding="utf-8") as f:
-            f.write(_INDEX_REDIRECT)
-
-
 def _site_default_target(root):  # implements: ARCH-SITE-026
     """docs/architecture.html under the scanned root (`--code`), or None when
     there is no docs/ there. Not the git root: a demo or fixture repo nested
@@ -181,42 +155,24 @@ def _strip_engine_stat(html):  # implements: ARCH-SITE-026
     return _ENGINE_STAT_RE.sub("", html)
 
 
-def cmd_site(ws, root, attach, regions=None, refresh_only=False):
+def cmd_site(ws, root, page):
     # implements: ARCH-SITE-026  # implements: REQ-SITE-924
-    """Inject engine-owned regions into `attach`, or scaffold a default page
-    there when it does not exist. With `refresh_only`, an existing page that
-    carries no engine region is left alone: another tool may own it.
-    Deterministic and headless-safe: never prompts, never raises on a
-    missing git or remote."""
-    regions = regions or ["nav"]
-    data = _build_map_data(ws.reqs, ws.members)
-    repo_url = _git_remote_web_url(root)
-    page_dir = os.path.dirname(attach) or "."
-    map_ok = os.path.isfile(os.path.join(page_dir, "map.html"))
-    ctx = _site_context_from_data(data, repo_url=repo_url, map_ok=map_ok)
-    if os.path.isfile(attach):
-        try:
-            with open(attach, encoding="utf-8", newline="") as f:
-                html = f.read()
-        except UnicodeDecodeError:
-            if not refresh_only:
-                print("site: {} is not UTF-8, left unchanged".format(attach))
-            return 0
-        if refresh_only and "<!--##REQMAP:" not in html:
-            return 0
-        mode = "refreshed"
-    else:
-        os.makedirs(page_dir, exist_ok=True)
-        # escaped: a repo name or remote URL with < > " & would otherwise
-        # break out of the template's title and href sinks
-        name = _html_escape(_repo_name(root) or "this project")
-        html = (SITE_TEMPLATE.replace("%%REPO_NAME%%", name)
-                .replace("%%REPO_URL%%", _html_escape(repo_url or "#")))
-        mode = "scaffolded"
-    for name in regions:
-        if name in SITE_REGIONS:
-            html = _inject_region(html, name, _render_region(name, ctx))
-    with open(attach, "w", encoding="utf-8", newline="") as f:
+    """Rewrite the engine-owned regions of `page`. A page that carries none
+    is left alone: another tool may own it. Deterministic and headless-safe:
+    never prompts, never raises on a missing git or remote."""
+    try:
+        with open(page, encoding="utf-8", newline="") as f:
+            html = f.read()
+    except UnicodeDecodeError:
+        return 0
+    if "<!--##REQMAP:" not in html:
+        return 0
+    map_ok = os.path.isfile(os.path.join(os.path.dirname(page) or ".", "map.html"))
+    ctx = _site_context_from_data(_build_map_data(ws.reqs, ws.members),
+                                  repo_url=_git_remote_web_url(root), map_ok=map_ok)
+    for name in SITE_REGIONS:
+        html = _inject_region(html, name, _render_region(name, ctx))
+    with open(page, "w", encoding="utf-8", newline="") as f:
         f.write(html)
-    print("{} {} (regions: {})".format(mode, attach, ",".join(regions)))
+    print("refreshed {} (regions: {})".format(page, ",".join(SITE_REGIONS)))
     return 0

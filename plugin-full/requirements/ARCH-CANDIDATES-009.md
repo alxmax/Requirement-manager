@@ -9,84 +9,44 @@ depends_on: [ARCH-SCAN-002]
 satisfies: [SYS-READ-103]
 ---
 
-# Capability candidates (extraction plan)
+# What `init` reads before it drafts
 
 ## Description
-> When you point this tool at an old codebase that has no requirements written down yet,
-> this is the first, look-but-don't-touch step. It reads the code and produces a tidy
-> machine-readable plan that guesses what each capability is — which files belong together,
-> what they depend on, how central each one is — without writing or changing a single
-> requirement file. An author (or an AI assistant) then uses that plan to decide what to
-> actually write up. Without it, you would face a wall of untagged code with no starting map.
+> A codebase with no requirements has no starting map. `init` writes one draft for each file that
+> needs one, so it has to know three things first: which files a requirement already covers, which
+> are tests, and what a file says about itself. A file read wrongly here becomes a draft somebody
+> has to delete.
 
 Every bullet below is binding.
-- `draft --plan` emits a single JSON object to stdout, shaped `{engine_version, bus[], candidates[]}`, and writes no `.md` files. [[REQ-CANDIDATES-826]]
-- Each candidate carries `{suggested_id, suggested_layer, files[], docstrings{}, signatures[], imports[], depends_on[], tested_by[], importer_count, existing_req, loc, split_candidate, is_test}`. [[REQ-CANDIDATES-827]]
-- The plan and the write path read ONE definition of an already-covered file, so a file the write path would skip is never reported as new. [[REQ-PLANTAGGED-1005]]
-- The plan states the rung of every candidate it would draft and the upper rungs the same run would mint, so the pyramid is visible before anything is written. [[REQ-PLANLEVEL-1006]]
-- Each candidate the write path would draft also states the id that write path will mint for it, without either id being renamed. [[REQ-PLANDRAFTID-1010]]
+- `init` reads a source file's docstrings, signatures and size, and a file it cannot parse still gets a draft. [[REQ-CANDIDATES-826]]
+- A test is known by its path or its name. [[REQ-CANDIDATES-827]]
+- A file that carries a membership tag of any role is already covered and gets no draft. [[REQ-PLANTAGGED-1005]]
 - A C or C++ test is known by GoogleTest's file names or by the unit-test framework it includes, and is paired with the code it tests. [[REQ-CANDIDATES-1141]]
 
 ## Cases
 CASE-1
-  Given  any corpus
-  When   `draft --plan` runs
-  Then   it writes zero `.md` files and emits valid JSON
+  Given  two source files, one of them listed in `requirements/.reqmapignore`
+  When   `init` drafts
+  Then   only the other one gets a draft
 
 CASE-2
-  Given  a file listed in `.reqmapignore` (including one placed in `requirements/`)
-  When   `draft --plan` runs
-  Then   that file is absent from every candidate's `files`
+  Given  one file with an `implements:` tag and one with a `tested-by:` tag
+  When   `init` drafts
+  Then   neither gets a draft
 
 CASE-3
-  Given  an import of a local module
-  When   `draft --plan` runs
-  Then   a `depends_on` edge points at that module's candidate
-
-CASE-4
-  Given  a `requirements/_capmap.json` grouping two files under one id
-  When   `draft --plan` runs
-  Then   they appear as a single candidate carrying both files with the declared layer
-
-CASE-5
-  Given  a file already carrying an `implements:` tag
-  When   `draft --plan` runs
-  Then   it is reported via `existing_req`
-
-CASE-6
-  Given  a module imported by `BUS_FANIN_THRESHOLD` or more candidates
-  When   `draft --plan` runs
-  Then   it is suggested as `bus`
-
-CASE-7
-  Given  a `.go` file and a `tests/test_x.py` file, and no `_capmap.json`
-  When   `draft --plan` runs
-  Then   both are candidates; the `.go` one carries empty signatures and the test one carries `is_test: true`
+  Given  a `.go` file, a Python file with a syntax error, and `tests/test_x.py`
+  When   `init` drafts
+  Then   the first two get a draft and the test gets none
 
 ## Context
-**Terms**
-- a candidate    one proposed capability in the plan: a guess that these files
-- belong together and deserve one requirement.
-- per-file facts what `draft --plan` reads out of a file without interpreting it —
-- docstrings, signatures, imports, size.
-- the SSOT dir   the `requirements/` directory itself.
-- noise dirs     `.git`, `node_modules`, `__pycache__`.
+**Current implementation**
+- `_file_facts`, `_py_facts` and `_js_facts` in `candidates.py`; `tagged_files` and
+  `_is_test_path` in `tags.py`.
 
 **Notes**
-- Read-only by design — merge/split judgment is left to the Stage-2 authoring agent.
-- Import→candidate resolution matches on file stem, so a stdlib-shadowing or same-basename
-  import can produce a false `depends_on` edge for the author to prune.
-
-**Example**
-<!-- Plain-language story; the Contract + Acceptance above are the precise version. -->
-- Ana inherits a large untagged service and runs the `draft --plan` command. It prints a JSON
-  plan listing each file as a proposed capability, with a suggested id, the functions it
-  defines, and which other proposed capabilities it depends on. The shared `db.py` is
-  imported by many files, so it is suggested as a `bus` capability — giving Ana a ranked
-  starting point to author real requirements, and not one `.md` file was created.
-
-**Current implementation**
-- `cmd_candidates` and the `_py_facts`/`_js_facts`/`_file_facts`/`_load_capmap`/`_collect_files` helpers in `reqmap.py`.
+- Until v10.0.0 this capability also printed an extraction plan as JSON (`init --plan`). See
+  [ADR-0124](../../docs/adr/0124-init-has-one-form.md).
 
 
 --------------------
@@ -102,69 +62,44 @@ milestone: v3.2
 satisfies: [ARCH-CANDIDATES-009]
 ---
 
-# The plan's JSON shape and read-only scanning
+# What is read out of a source file
 
 ## Description
-> Everything else in the pipeline — `draft`, `review`, `confirm` — writes files. `draft --plan`
-> deliberately does not: it is the look-before-you-leap step for an untagged codebase, so a
-> wrong or half-formed plan can be thrown away with zero cleanup. It walks the code with the
-> same exclusions as scanning, so it never lists a file a real scan would skip.
+> A draft that only names its file tells its author nothing. The docstring and the signatures are
+> the cheapest hint of what the file does, and one broken file must not stop the other drafts.
 
 Every bullet below is binding.
-- `draft --plan` emits a single JSON object to stdout, shaped
-  `{engine_version, bus[], candidates[]}`.
-- `draft --plan` writes NO `.md` files. It cannot repeat `draft`'s empty-stub failure.
-- `draft --plan` walks the code with the same exclusions as scanning: noise dirs, the SSOT dir,
-  and `.reqmapignore` resolved in `requirements/` first.
-- `draft --plan` gathers per-file facts: module and symbol docstrings, top-level signatures,
-  import targets, and line count.
-- `draft --plan` lists every scannable code file as a candidate, the same set `draft` walks.
-  A file in a language `draft --plan` cannot parse is still a candidate, with empty facts.
-- `draft --plan` reads top-level signatures from Python via `ast` — functions, classes and the
-  public methods of each class. JS/TS has no parser: a pattern reads the names of
-  `function` declarations and of `const`/`let`/`var` bindings anywhere in the file, nested
-  ones included, and the leading block comment as the module doc; imports are not read.
-- An unparseable file yields empty facts. It never aborts the plan.
+- The facts of a file are its docstrings, its top-level signatures and its line count.
+- Python signatures come from `ast`: functions, classes and the public methods of each class.
+- JS/TS has no parser: a pattern reads the names of `function` declarations and of
+  `const`/`let`/`var` bindings anywhere in the file, nested ones included, and the leading
+  block comment as the module doc.
+- A Python file that cannot be parsed yields no docstring and no signature, and never stops the
+  run. A file in a language with no parser does the same.
 
 ## Cases
-CASE-1 — plan emits one JSON object with the documented shape
-  Given  a small codebase
-  When   `draft --plan` runs
-  Then   stdout parses as one JSON object carrying `engine_version`, `bus` and `candidates`
+CASE-1 — docstring, signature and size
+  Given  a four-line Python file with a module docstring and one function
+  When   its facts are read
+  Then   they hold the docstring's first line, `def f(a)` and 4 lines
 
-CASE-2 — plan writes zero .md files
-  Given  an untagged codebase
-  When   `draft --plan` runs
-  Then   no `.md` file appears anywhere in the requirements directory
+CASE-2 — Python signatures come from ast, JS names from a pattern
+  Given  a Python class with one public and one `_private` method, and a JS file opening with a
+         block comment, exporting `function foo` with a nested `function inner`, and binding
+         `const bar`
+  When   their facts are read
+  Then   the public method is in the Python signatures and the private one is not; the JS module
+         doc is the comment's first line and its signatures are `foo`, `inner` and `bar`
 
-CASE-3 — plan skips the same paths scanning skips
-  Given  a file listed in `.reqmapignore` and a file inside `node_modules`
-  When   `draft --plan` runs
-  Then   neither file appears in any candidate's `files`
+CASE-3 — a broken file yields empty facts
+  Given  a Python source with a syntax error
+  When   its facts are read
+  Then   both signatures and docstrings are empty, and nothing is raised
 
-CASE-4 — per-file facts capture docstrings, signatures, imports and size
-  Given  a Python file with a module docstring, one function, and one import
-  When   `draft --plan` runs
-  Then   that file's candidate carries the docstring, the function signature, the import, and a line count
-
-CASE-5 — an unparseable file still becomes a candidate
-  Given  a `.go` file among the scanned files
-  When   `draft --plan` runs
-  Then   that file appears as a candidate with empty facts, not omitted
-
-CASE-6 — Python signatures come from ast, JS/TS names from a pattern
-  Given  a Python file defining a class with one public and one `_private` method, and a JS
-         file opening with a block comment, exporting `function foo` with a nested
-         `function inner`, and binding `const bar`
-  When   `draft --plan` reads their facts
-  Then   the public method appears in the Python `signatures` and the private one does not;
-         the JS module doc is the comment's first line, its signatures hold `foo`, `inner`
-         and `bar`, and no import is listed
-
-CASE-7 — an unparseable file never aborts the run
-  Given  a codebase containing one syntactically broken Python file among valid ones
-  When   `draft --plan` runs
-  Then   it completes and emits candidates for the valid files, with empty facts for the broken one
+CASE-4 — a language with no parser yields its size only
+  Given  a two-line `.go` file
+  When   its facts are read
+  Then   signatures and docstrings are empty and the line count is 2
 
 --------------------
 
@@ -179,64 +114,29 @@ milestone: v3.2
 satisfies: [ARCH-CANDIDATES-009]
 ---
 
-# Fields a candidate carries
+# A test file is known by its path or its name
 
 ## Description
-> A candidate's fields are the raw material a human or an AI author turns into a real
-> requirement: what files it groups, what it imports, how central it is, and whether someone
-> already tagged it. `is_test`, `existing_req` and `importer_count` exist so the author does
-> not have to re-derive them by hand from the files themselves.
+> A requirement whose only member is a test can never be confirmed, so a draft for a test is a file
+> to delete. The path says it is a test before anything opens the file.
 
 Every bullet below is binding.
-- Each candidate carries `{suggested_id, suggested_layer, files[], docstrings{},
-  signatures[], imports[], depends_on[], tested_by[], importer_count, existing_req, loc,
-  split_candidate, is_test}`.
-- `is_test` is true when every file of the candidate is test code by convention: a
-  `tests/`-style directory segment (`smoke/` among them), a `test_*` basename, or a
-  `*_test`/`*.spec` suffix.
-- `depends_on` is derived from imports resolved to other candidates.
-- `suggested_layer` is `bus` when `importer_count ≥ BUS_FANIN_THRESHOLD`, else `feature`.
-- A file already carrying an `implements:` tag is reported via `existing_req`.
-- `draft --plan` groups files by `requirements/_capmap.json` when that file is present, and
-  treats it as authoritative.
-- Absent `_capmap.json`, `draft --plan` falls back to one candidate per file.
+- A file is a test when a directory above it has a test name (`tests/`, `__tests__/`, `smoke/`
+  among them), when its name starts with `test_`, or when it ends in a test suffix such as
+  `_test.go` or `.spec.ts`.
+- A name that only contains the word is not a test: `attest.py` is code.
 
 ## Cases
-CASE-1 — every candidate carries the full documented field set
-  Given  any file scanned by `draft --plan`
-  When   its candidate is built
-  Then   the candidate dict carries all of `suggested_id`, `suggested_layer`, `files`, `docstrings`, `signatures`, `imports`, `depends_on`, `tested_by`, `importer_count`, `existing_req`, `loc`, `split_candidate` and `is_test`
+CASE-1 — the conventions mark a test
+  Given  `tests/x.py`, `src/__tests__/a.ts`, `pkg/foo_test.go`, `web/app.spec.ts`, `test_core.py`
+         and `scripts/smoke/views.js`
+  When   each path is classified
+  Then   all six are tests
 
-CASE-2 — is_test follows test-file convention, not content
-  Given  a file at `tests/test_foo.py` and one under `scripts/smoke/`, alongside an ordinary
-         module
-  When   `draft --plan` runs
-  Then   both test files' candidates carry `is_test: true` and the ordinary module's does not
-
-CASE-3 — an import edge becomes a depends_on edge
-  Given  file `a.py` importing local module `b.py`
-  When   `draft --plan` runs
-  Then   `a.py`'s candidate lists `b.py`'s candidate in `depends_on`
-
-CASE-4 — high fan-in earns a bus suggestion
-  Given  a module imported by at least `BUS_FANIN_THRESHOLD` other candidates
-  When   `draft --plan` runs
-  Then   that module's candidate carries `suggested_layer: "bus"`
-
-CASE-5 — an already-tagged file reports its existing requirement
-  Given  a file carrying `# implements: ARCH-EXAMPLE-001`
-  When   `draft --plan` runs
-  Then   that file's candidate carries `existing_req: "ARCH-EXAMPLE-001"`
-
-CASE-6 — _capmap.json groups files into one candidate
-  Given  a `requirements/_capmap.json` grouping two files under one id
-  When   `draft --plan` runs
-  Then   both files appear together as one candidate carrying the declared layer
-
-CASE-7 — no capmap means one candidate per file
-  Given  a codebase with no `requirements/_capmap.json`
-  When   `draft --plan` runs
-  Then   every file becomes its own separate candidate
+CASE-2 — a similar name does not
+  Given  `src/core.py`, `lib/testing_utils_guide.md` and `attest.py`
+  When   each path is classified
+  Then   none is a test
 
 
 --------------------
@@ -255,43 +155,29 @@ satisfies: [ARCH-CANDIDATES-009]
 # One definition of "this file is already accounted for"
 
 ## Description
-> The plan and the write path each decided for themselves which files already carry a
-> requirement, and they disagreed: the plan counted only `implements:`, the write path
-> counted every role. A test file linked by `tested-by:` therefore appeared in the plan as
-> a NEW draft that `init` would never write. On a 96%-tagged consumer corpus that was 123
-> reported candidates of which about 120 were tests — a plan nobody could act on, for a
-> command whose whole purpose is to say what the write will do.
+> A test file linked by `tested-by:` needs no requirement of its own. Counting only `implements:`
+> once reported 123 files as uncovered in a repository where about 120 of them were tests.
 
 Every bullet below is binding.
 - `tagged_files` returns `{file: requirement_id}` for every file carrying a membership tag
   of any role, first tag winning per file in scan order.
-- `plan` and the write path both derive their notion of an already-covered file from that
-  one function, so a file the write path would skip is never reported as a new candidate.
-- A file linked only by `tested-by:` counts as covered, and its candidate carries that
-  requirement as `existing_req`.
+- `init` writes no draft for a file in that map.
 
 ## Cases
-CASE-1 — a tested-by link is coverage
-  Given  a test file whose only tag is `# tested-by: ARCH-FOO-001`
-  When   `init --plan` runs
-  Then   its candidate carries `existing_req: "ARCH-FOO-001"` and is not reported as new
+CASE-1 — any role is coverage
+  Given  one file with an `implements:` tag and one with only a `tested-by:` tag
+  When   `init` drafts
+  Then   neither gets a draft
 
-CASE-2 — the plan predicts the write
-  Given  a repository where every source file already carries some membership tag
-  When   `init --plan` runs and then `init` writes
-  Then   the plan reports no new candidate and the write path creates no `DRAFT-*` file
+CASE-2 — an untagged file beside a tagged one is drafted
+  Given  one tagged file and one file with no tag
+  When   `init` drafts
+  Then   exactly one draft is written, for the untagged file
 
-CASE-3 — an untagged file is still reported
-  Given  a repository holding one tagged file and one file with no tag at all
-  When   `init --plan` runs
-  Then   only the untagged file is reported as a new candidate, and `init` writes a draft
-         for exactly that file
-
-## Context
-**Notes**
-- The helper returns a mapping rather than a set because the two callers want different
-  halves of the same fact: the write path asks "is this file covered", the plan also wants
-  the id to report as the idempotency hint. One function answers both.
+CASE-3 — the first tag names the requirement
+  Given  a file tagged to `A-1` and then to `B-2`
+  When   `tagged_files` is asked
+  Then   it answers `A-1` for that file
 
 
 --------------------
@@ -299,7 +185,7 @@ CASE-3 — an untagged file is still reported
 
 ---
 id: REQ-PLANLEVEL-1006
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -310,6 +196,8 @@ satisfies: [ARCH-CANDIDATES-009]
 # The plan carries the pyramid it would write
 
 ## Description
+> Removed in v10.0.0, with `init --plan`: see [ADR-0124](../../docs/adr/0124-init-has-one-form.md).
+>
 > `init` writes three rungs (ADR-0030/0036) and the plan named none of them: `plan.json`
 > held zero `level` keys. The only way to see what pyramid a run would produce was to let
 > it write every file first and read the result — which defeats a dry run. The plan now
@@ -360,7 +248,7 @@ CASE-3 — nothing to draft means no pyramid
 
 ---
 id: REQ-PLANDRAFTID-1010
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -371,6 +259,8 @@ satisfies: [ARCH-CANDIDATES-009]
 # The plan states the id the writer will mint
 
 ## Description
+> Removed in v10.0.0, with `init --plan`: see [ADR-0124](../../docs/adr/0124-init-has-one-form.md).
+>
 > The plan proposed `CORE-ENGINE-001` and the write path minted `DRAFT-CORE-ENGINE`, so a
 > reader who ran `init --plan`, then `init`, and diffed the corpus found different ids
 > everywhere. The repair is disclosure, not unification: the two ids are different things.

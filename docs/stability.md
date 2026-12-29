@@ -24,6 +24,6 @@ writes `_map.md` and `_map.json`.
 
 ## What the first day looks like
 
-`init --minimal` drafts requirements from the code that is there, and `gate` checks them.
+`init` drafts requirements from the code that is there, and `gate` checks them.
 Set `status: confirmed` only after a person has read the file. The assistant does not
 confirm it.

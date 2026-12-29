@@ -83,14 +83,14 @@ class CiWorkflow(unittest.TestCase):  # tested-by: REQ-SELFGATE-916 @unit
         steps = _ci_steps("gate-and-tests")
         gate = steps[_find(steps, "reqmap.py gate")]
         self.assertIn("working-directory: plugin-full\n", gate)
-        self.assertIn("scripts/reqmap.py gate --full --code ..", gate)
+        self.assertIn("scripts/reqmap.py gate --code ..", gate)
 
     def test_checks_precede_gate(self):  # verifies: REQ-SELFGATE-916#CASE-2
         steps = _ci_steps("gate-and-tests")
         order = [_find(steps, "run: python scripts/check_versions.py"),
                  _find(steps, "check_engine_bump.py --base HEAD~1"),
                  _find(steps, "run: python -X utf8 scripts/check_retired_"),
-                 _find(steps, "reqmap.py gate --full")]
+                 _find(steps, "reqmap.py gate")]
         self.assertEqual(order, sorted(order))
         self.assertEqual(len(set(order)), 4)
 
@@ -146,20 +146,20 @@ class CiWorkflow(unittest.TestCase):  # tested-by: REQ-SELFGATE-916 @unit
 
 class DevHooks(unittest.TestCase):  # tested-by: REQ-SELFGATE-1070 @unit
     CHECKS = ("check_versions.py", "check_engine_bump.py",
-              "check_retired_verbs.py", "reqmap.py gate --full")
+              "check_retired_verbs.py", "reqmap.py gate")
 
     def test_ci_order(self):  # verifies: REQ-SELFGATE-1070#CASE-1
         hook = _read(PRE_COMMIT)
         at = _positions(hook, ('"$PY" scripts/check_versions.py',
                                "check_engine_bump.py --staged",
                                "scripts/check_retired_verbs.py",
-                               "reqmap.py gate --full --root plugin-full"))
+                               "reqmap.py gate --root plugin-full"))
         self.assertEqual(at, sorted(at))
         steps = _ci_steps("gate-and-tests")
         ci = [_find(steps, "run: python scripts/check_versions.py"),
               _find(steps, "run: python scripts/check_engine_bump.py"),
               _find(steps, "run: python -X utf8 scripts/check_retired_"),
-              _find(steps, "reqmap.py gate --full")]
+              _find(steps, "reqmap.py gate")]
         self.assertEqual(ci, sorted(ci))
 
     def test_fail_stops(self):  # verifies: REQ-SELFGATE-1070#CASE-2

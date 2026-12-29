@@ -416,14 +416,8 @@ def tagged_files(members):
     # implements: ARCH-CANDIDATES-009  # implements: REQ-PLANTAGGED-1005
     """`{rel_path: requirement_id}` for every file that already carries a
     membership tag — the one definition of "this file is already accounted for".
-    
-    `plan` and the write path used to disagree about it: `plan` counted only
-    `implements:`, so a test file linked by `tested-by:` was reported as a NEW
-    draft, while `init` skipped that same file because it counted every role. On
-    a 96%-tagged consumer corpus `--plan` listed 123 NEW candidates of which
-    ~120 were tests that would never have been written. `--plan` exists to say
-    what the write path will do, so the two read one function.
-    
+    Any role counts: a file linked only by `tested-by:` needs no draft.
+
     First tag wins per file, in `members` order, so the hint is stable across
     runs."""
     out = {}
@@ -433,9 +427,7 @@ def tagged_files(members):
     return out
 
 
-# How a membership tag is spelled in each file type. `_strip_line_tag` already
-# knows how to REMOVE a tag behind any of these markers (`init --wipe`); this is
-# the other direction, and the two must agree or a wipe would not undo a write.
+# How a membership tag is spelled in each file type.
 _HASH, _SLASH, _HTML, _BLOCK, _DASH = "#", "//", "<!--", "/*", "--"
 _TAG_COMMENT = {_HTML: "<!-- {} -->", _BLOCK: "/* {} */"}
 _MARKER_BY_EXT = {

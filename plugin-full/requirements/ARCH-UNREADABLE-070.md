@@ -71,7 +71,7 @@ CASE-3
 **Example**
 A consumer's `mt4/indicator.mq4` is UTF-16 LE from MetaEditor. Before this requirement its
 `# implements:` tag was invisible, `gate --risk` listed it as untagged forever, and
-`init --plan` reported it at 4089 lines instead of 2041. Now the tag is read, the count is
+the extraction plan reported it at 4089 lines instead of 2041. Now the tag is read, the count is
 right, and a BOM-less sibling is named by one WARN instead of failing silently.
 
 **Current implementation**

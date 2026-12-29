@@ -98,7 +98,7 @@ def _weight(version):  # implements: REQ-HISTORY-1003
     return (rank, parts)
 
 
-def parse_changelog(text):  # implements: REQ-HISTORY-1003
+def parse_changelog(text):  # implements: REQ-HISTORY-1003  # implements: REQ-CHANGELOGFORMS-1015
     """[{version, date, headline, body}] newest first. Pure.
 
     `body` is the entry exactly as written under its heading, so a reader
@@ -125,7 +125,7 @@ def parse_changelog(text):  # implements: REQ-HISTORY-1003
     return out
 
 
-def changelog_style(text):  # implements: REQ-RELEASECMD-1018
+def changelog_style(text):  # implements: REQ-RELEASECMD-1018  # implements: REQ-CHANGELOGFORMS-1015
     """The heading form a CHANGELOG already uses — "plugin", "keep" or
     "bare" — so a new entry is written the way the file's author writes
     them. Keep a Changelog when empty."""

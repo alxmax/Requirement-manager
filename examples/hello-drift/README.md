@@ -19,11 +19,12 @@ WARN  RM018 HELLO-GREET-001: DRIFT — contract changed since lock; re-check 1 m
 
 1 requirements (1 confirmed, 0 legacy-schema), 1 members, 0 errors, 1 warnings.
 ...
-gate: PASS — link sync + drift + test links, readability, map freshness; 1 confirmed, 0 draft (text not enforced) (advice: `gate --full`).
+gate: PASS — link sync + drift + test links, readability, map freshness; 1 confirmed, 0 draft (text not enforced) (2 advice: `gate --risk`).
 ```
 
 The spec moved ahead of the code, and the gate names the file to re-check. Drift is a
-warning (`--strict` makes it an error). To accept it, make `hello.py` match the new clause
+warning (`DRIFT_SEVERITY: "error"` in
+`requirements/_config.json` makes it an error). To accept it, make `hello.py` match the new clause
 and run `python ../../plugin-full/scripts/reqmap.py sync --accept-drift "why"`. To see it again
 from scratch, `git checkout .` in this directory.
 

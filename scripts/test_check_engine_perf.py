@@ -103,7 +103,7 @@ class EnginePerf(unittest.TestCase):
                        "ImageOS=ubuntu24", "corpus: ",
                        str(self.root / "plugin-full"), "commit: abc1234",
                        "n: 3 runs", "median 0.500 s", "sd 0.000 s",
-                       "gate --full --code ..", "gate --code ..",
+                       "gate --risk --code ..", "gate --code ..",
                        "import reqmap"):
             self.assertIn(needle, out)
 
@@ -136,9 +136,9 @@ class EnginePerf(unittest.TestCase):
 
     def test_failing_command_is_reported(self):
         rc, out = self._main("--runs", "2",
-                             runner=FakeRunner(fail="--full"))
+                             runner=FakeRunner(fail="--risk"))
         self.assertEqual(0, rc)
-        full = [ln for ln in out.splitlines() if "gate --full" in ln][0]
+        full = [ln for ln in out.splitlines() if "gate --risk" in ln][0]
         self.assertIn("FAILED exit 1: ERROR  RM001 boom", full)
         # A run that reached its verdict is still a timing.
         self.assertIn("median 0.500 s  sd 0.000 s", full)
@@ -148,9 +148,9 @@ class EnginePerf(unittest.TestCase):
         target = self.root / "summary.md"
         env = dict(self.env, GITHUB_STEP_SUMMARY=str(target))
         self._main("--runs", "2", "--summary", env=env,
-                   runner=FakeRunner(fail="--full"))
+                   runner=FakeRunner(fail="--risk"))
         text = target.read_text(encoding="utf-8")
-        self.assertIn("| `gate --full --code ..` | 0.500 | 0.000 | "
+        self.assertIn("| `gate --risk --code ..` | 0.500 | 0.000 | "
                       "failed: exit 1: ERROR  RM001 boom |", text)
 
     def test_raising_command_is_reported(self):

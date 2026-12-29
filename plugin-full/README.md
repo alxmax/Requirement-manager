@@ -61,10 +61,10 @@ four environment variables. None holds a secret, and the engine reads no other:
 - On first use the skill copies `reqmap.py`, `reqmap_engine/` and `_map_viewer.html` into
   the repository's `scripts/` directory.
 - `init` creates `requirements/` and `.reqmapignore` and adds `requirements/_map.html` to
-  `.gitignore`. Without `--minimal` it also writes `ROADMAP.md`,
-  `requirements/_planning.json`, `CHANGELOG.md`, `docs/architecture.html`, the MCP client
-  configs `.mcp.json` and `.vscode/mcp.json`, and on a GitHub repository
-  `.github/workflows/reqmap-release.yml`. It never overwrites a file that exists.
+  `.gitignore`. It also drafts
+  one requirement per source file and writes a one-line tag comment at the top of that file.
+  It never overwrites a file that exists. A plan, a release workflow, an MCP config or a
+  project page is written by your assistant, and only when you ask for it.
 - `sync` rewrites the files it derives: the drift lock, `requirements/_map.md`,
   `requirements/_map.json` and `requirements/_findings.md`. `sync --release` writes only
   with `--apply`, and tagging is left to CI.
@@ -76,8 +76,8 @@ skills draft; they do not confirm.
 
 ## Two files a scanner may flag
 
-- `scripts/reqmap_engine/release.py` (and the skill's copy of the engine) holds the text of
-  a GitHub Actions workflow that `init` can write into your repository. That text names
+- `skills/requirement-manager/references/reqmap-release.yml` is a template of a GitHub
+  Actions workflow, copied into your repository only when you ask for it. It names
   `github.token`, the token GitHub Actions itself provides to the job. The plugin reads no
   credential from your machine.
 - `scripts/_map_viewer.html` is the built single-file requirement-map viewer. Its source is

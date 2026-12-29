@@ -21,7 +21,7 @@ ASSISTANT_VERBS = ("ask", "mcp")
 
 START = (
     "Start here:",
-    "  reqmap.py init --minimal   set up requirements/ in a new repo",
+    "  reqmap.py init             set up requirements/ in a new repo",
     "  reqmap.py gate             the verdict: do code and specs still agree?",
     "  reqmap.py gate --risk      what to do next, most important first",
     "  reqmap.py sync             rebuild the lock and the map after a change",
@@ -130,7 +130,7 @@ def _next_block(argv):  # implements: REQ-NEXT-1163
         reqs_dir = args.get("--reqs") or os.path.join(root, "requirements")
         flags = workspace_flags(argv)
         if not os.path.isdir(reqs_dir):
-            return render([("init --minimal" + flags, "no requirements/ here yet")])
+            return render([("init" + flags, "no requirements/ here yet")])
         from .config import apply_config, load_config
         from .workspace import Workspace
         with redirect_stdout(io.StringIO()):
