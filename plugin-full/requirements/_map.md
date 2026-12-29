@@ -1399,52 +1399,5 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  subgraph sg_ARCH["ARCH"]
-    ARCH_CHECK_006["The gate<br><small>ARCH-CHECK-006</small><br>unreviewed"]
-    ARCH_NEXT_013["What-should-I-do-next report<br><small>ARCH-NEXT-013</small><br>unreviewed"]
-    ARCH_RULES_059["The gate rule registry<br><small>ARCH-RULES-059</small><br>unreviewed"]
-  end
-  subgraph sg_REQ["REQ"]
-    REQ_CHECK_1036["A bare gate says only what is broken<br><small>REQ-CHECK-1036</small><br>unreviewed"]
-    REQ_INIT_860["Scaffolding the requirements folder and a starter .reqmapignore<br><small>REQ-INIT-860</small><br>unreviewed"]
-    REQ_INIT_861["Running draft, lock, and map in a fixed order<br><small>REQ-INIT-861</small><br>unreviewed"]
-    REQ_INIT_1132["An assistant without the skill still learns the gate<br><small>REQ-INIT-1132</small><br>unreviewed"]
-    REQ_TESTGAPS_1146["The worklist names the tagged tests that cannot fail<br><small>REQ-TESTGAPS-1146</small><br>unreviewed"]
-    REQ_NEXT_1220["The worklist lists the advice the gate only counts<br><small>REQ-NEXT-1220</small><br>unreviewed"]
-    REQ_RULES_989["Drift severity is a repo's own call<br><small>REQ-RULES-989</small><br>unreviewed"]
-    REQ_RULES_1143["A value a requirement gives a constant is checked against its code<br><small>REQ-RULES-1143</small><br>unreviewed"]
-    REQ_SELFGATE_916["The CI workflow runs the one verdict and moves the Action's alias<br><small>REQ-SELFGATE-916</small><br>unreviewed"]
-    REQ_SELFGATE_1070["The dev git hooks run CI's checks before a commit and guard 'main'<br><small>REQ-SELFGATE-1070</small><br>unreviewed"]
-  end
-  style ARCH_CHECK_006 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_CHECK_1036 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_INIT_860 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_INIT_861 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_INIT_1132 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_NEXT_013 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_TESTGAPS_1146 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_NEXT_1220 fill:#fff3cd,stroke:#a66,color:#630
-  style ARCH_RULES_059 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_RULES_989 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_RULES_1143 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_SELFGATE_916 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_SELFGATE_1070 fill:#fff3cd,stroke:#a66,color:#630
+  ok["No risk signals detected"]
 ```
-
-### Risk Table
-
-| ID | status | members | dependents | risks | recommendation |
-| --- | --- | --- | --- | --- | --- |
-| ARCH-CHECK-006 | draft | 39 | 21 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-CHECK-1036 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-INIT-860 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-INIT-861 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-INIT-1132 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-NEXT-013 | draft | 24 | 3 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-TESTGAPS-1146 | draft | 8 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-NEXT-1220 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| ARCH-RULES-059 | draft | 16 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-RULES-989 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-RULES-1143 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-SELFGATE-916 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-SELFGATE-1070 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

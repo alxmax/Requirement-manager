@@ -1,6 +1,6 @@
 ---
 id: ARCH-NEXT-013
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -575,7 +575,7 @@ CASE-4 — a test gap alone is not "nothing pending"
 
 ---
 id: REQ-TESTGAPS-1146
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -796,7 +796,7 @@ CASE-1 - exempt with a test, and exempt without
 
 ---
 id: REQ-NEXT-1220
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
