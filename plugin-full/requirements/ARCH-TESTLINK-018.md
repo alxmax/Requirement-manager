@@ -304,7 +304,7 @@ CASE-4 — a valid tested-by link produces no test-link warning
 
 ---
 id: REQ-TESTLINK-1166
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -326,7 +326,11 @@ Every bullet below is binding.
 - In a `.cs` file, a `[Fact]`, `[Theory]`, `[Test]`, `[TestCase]`, `[TestCaseSource]`,
   `[TestMethod]` or `[DataTestMethod]` attribute counts.
 - In a `.swift` file, a `func test...()` with no parameters or a `@Test` attribute counts.
+- In a `.kt` or `.kts` file, a Kotest or Spek spec class counts when a block opened by a quoted
+  name follows it.
 - In a `.scala` file, a `test(`, `it(` or `property(` call or a `@Test` annotation counts.
+- In a `.scala` file, a quoted sentence followed by `in` counts, with or without a subject and
+  `should`, `must` or `can` before it.
 - A marker counts only where it opens a line, after nothing but other annotations, attributes or
   Swift modifiers.
 - A marker in a file with any other extension does not count.
@@ -366,3 +370,14 @@ CASE-7 — the gate is silent on a tagged JUnit file
   Given  a confirmed requirement whose `tested-by` file is a `.kt` file with a `@Test` function
   When   the gate runs
   Then   its output has no "contains no test function" warning
+
+CASE-8 — a Kotest or Spek spec passes the check, an empty one does not
+  Given  a `.kt` file whose `StringSpec` class holds `"an empty cart is free" { }`, and another
+         whose `StringSpec` class holds nothing
+  When   `_test_link_problem` runs on each file
+  Then   the first returns "" and the second a string containing "no test function"
+
+CASE-9 — a ScalaTest sentence passes the check
+  Given  a `.scala` file containing `"A cart" should "be empty" in { }`
+  When   `_test_link_problem` runs on that file
+  Then   it returns ""

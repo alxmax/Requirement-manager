@@ -23,6 +23,23 @@ yet. Whenever you run `sync` and the list is there, apply each one, without bein
    yourself: it comes back under "To confirm again", where the person sees what you wrote.
 5. Run `sync` again. The list is empty when every answer is applied.
 
+**Preparing drafts for a person to confirm (assistant step, not the engine).** The person says
+yes; this is the reading before it. For each draft:
+
+1. Check every sentence against the code, and every case against a test tagged for it.
+2. Read it a second time to refute it, with a fresh reader when you have one: a first reading lets
+   through a missing exception or a switch that is off. Do not propose a draft with a false
+   sentence, an untested case, an open bug or question, or a defect written as a rule.
+3. When the check finds a defect, prove it in the code, look for it with `ask --bugs`, then add it
+   as [bugs](bugs.md) says, with the requirement's id in `--source`. Many go in one
+   `sync --bugs-from`.
+4. Ask who the `owner:` is while it still says `auto`: a person's name says that person read it.
+5. Keep the text and the yes apart: correct the texts and run `sync`, then set the statuses the
+   person agreed to and run `sync` again. A single `sync` over both reads an edited confirmed
+   contract, and sends it back to `draft`.
+
+Group the edits: each commit costs one `sync` and one `gate`, whatever its size.
+
 **Sorting old questions (assistant step, not the engine).** `sync` lists the open questions that
 do not say what stays in force until somebody answers: they were written before
 [workflow rule 7](workflow.md) asked for it, mostly by turning `clarify` output into questions.

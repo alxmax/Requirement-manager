@@ -78,7 +78,7 @@ CASE-6
 
 ---
 id: REQ-ACVERIFY-821
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -99,6 +99,8 @@ Every bullet below is binding.
   criterion it covers. This is the per-criterion half of behaviour-sync.
 - The gate recognises a `verifies` tag only with an `#AC-N` suffix, so a plain requirement
   reference is never mistaken for a per-criterion one.
+- One tag may list several cases separated by commas, each written in full as `<id>#AC-N`,
+  and every case in the list counts as tagged.
 - For a confirmed requirement that labels its criteria and carries at least one `verifies`
   tag, the gate warns once, naming every labelled criterion that has no tag.
 - That single warning also states how many labelled criteria are tagged, so partial adoption
@@ -125,6 +127,12 @@ CASE-4 — the warning states the tagged-of-total count
   Given  a confirmed requirement with AC-1 and AC-2 labelled, only AC-1 tagged
   When   `gate` runs
   Then   its output contains "1/2 automatable criteria"
+
+CASE-5 — one tag lists cases of two requirements
+  Given  a test file with one `verifies:` tag that names CASE-3 of one requirement and, after a
+         comma, CASE-4 of another
+  When   `scan_ac_verifies` scans it
+  Then   both cases are mapped, each to its own requirement
 
 
 --------------------

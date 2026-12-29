@@ -6,7 +6,7 @@ import fnmatch, hashlib, io, json, os
 from . import MAP_ENGINE_VERSION
 from . import config as cfg
 from .tags import (
-    AC_VERIFY_RE, TEST_LEVEL_RE, _BACKTICK_RE, _ID_RE, _is_code_file,
+    TEST_LEVEL_RE, _BACKTICK_RE, _ID_RE, _is_code_file, _verified_cases,
     _scan_file_tags, _visible_lines
 )
 
@@ -270,7 +270,7 @@ def _extract_coverage(fp, rel, lines, ac_out, level_out, visible=None):
     if visible is None:
         visible = _visible_lines(fp, lines)
     for i, s in visible:
-        for cap, ac in AC_VERIFY_RE.findall(s):
+        for cap, ac in _verified_cases(s):
             ac_out.setdefault(cap, {}).setdefault(ac, []).append((rel, i))
         for idlist, level in TEST_LEVEL_RE.findall(_BACKTICK_RE.sub("", s)):
             for cap in _ID_RE.findall(idlist):
@@ -385,7 +385,7 @@ def scan_ac_verifies(code_root, reqs_dir=None):
     .git/node_modules). Empty when no `verifies:` tag exists anywhere."""
     cover = {}  # cap_id -> {ac_label -> [(file, line)]}
     for rel, i, line in _walk_code_lines(code_root, reqs_dir):
-        for cap, ac in AC_VERIFY_RE.findall(line):
+        for cap, ac in _verified_cases(line):
             cover.setdefault(cap, {}).setdefault(ac, []).append((rel, i))
     return cover
 

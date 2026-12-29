@@ -7,6 +7,7 @@
 // tested-by: REQ-REVIEWUI-1187
 // tested-by: REQ-REVIEWUI-1188
 // tested-by: REQ-REVIEWUI-1197
+// tested-by: REQ-REVIEWUI-1221
 /* Render smoke test, part: the review UI. Swaps the dataset and puts it back. */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -18,6 +19,7 @@ import { areasOf, casesOf, changesSince, inboxItems } from "../../src/next/model
 import { clauseChanges, foldCases, stepsOf } from "../../src/next/diff.js";
 import { answerText, readQuestion } from "../../src/next/questions.js";
 import { Prose } from "../../src/next/text.jsx";
+import { requestFor } from "../../src/next/assistant.js";
 import { json, test } from "./harness.jsx";
 
 const rev = (n, status, added, removed = []) => ({ rev: n, commit: "c" + n,
@@ -28,6 +30,29 @@ const node = (id, more = {}) => adaptNode({ id, title: "Title of " + id, status:
   contract: ["It `pays` once."], accept: "", members: [], ...more });
 const adopt = (nodes, more = {}) => adoptMapExport({ nodes, ...more });
 const show = (route) => renderToString(<NextApp initialRoute={route} />);
+
+{
+  const kids = (n) => Array.from({ length: n }, (_, i) => ({ id: "PAY-1" + i }));
+  const ask = (made, codeless = false) =>
+    requestFor(node("PAY-1"), { file: "requirements/PAY.md", made, codeless });
+  // verifies: REQ-REVIEWUI-1221#CASE-1
+  test("review: the request for an assistant says what to report for each rule",
+    ["requirements/PAY.md, requirement PAY-1.", "yes, partly or no", "line of the code",
+      'or "no test"', "any setting"].every((s) => ask([]).includes(s))
+    && !ask([]).includes("under it"));
+  // verifies: REQ-REVIEWUI-1221#CASE-3
+  test("review: the request counts the requirements under one, and names a short list",
+    ask(kids(2)).includes("under it: 2") && ask(kids(2)).includes("(PAY-10, PAY-11)")
+    && ask(kids(13)).includes("under it: 13") && !ask(kids(13)).includes("PAY-10"));
+  // verifies: REQ-REVIEWUI-1221#CASE-4
+  test("review: the request for a need asks what covers it, and for no code",
+    ask(kids(2), true).includes("under it cover it") && !/line|Code/.test(ask(kids(2), true)));
+  // verifies: REQ-REVIEWUI-1221#CASE-2
+  adopt([node("PAY-1", { status: "draft" }),
+    node("PAY-2", { status: "draft", contract: ["TODO: one obligation this capability owes"] })]);
+  const offers = (id) => show({ view: "req", id }).includes("Have an assistant check it");
+  test("review: a draft with only a TODO rule offers no check", offers("PAY-1") && !offers("PAY-2"));
+}
 
 const OLD = "A discount above 50 percent is refused.";
 const NEW = "A discount above 30 percent is refused.";

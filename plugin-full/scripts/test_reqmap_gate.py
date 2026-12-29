@@ -828,6 +828,15 @@ class AcVerify(unittest.TestCase):  # tested-by: ARCH-ACVERIFY-019  # tested-by:
             _write(os.path.join(d, "t.py"), "# {}: REQ-X-001\n".format(_VERIFY_ROLE))  # no #AC
             self.assertEqual(R.scan_ac_verifies(d, d), {})
 
+    def test_one_tag_may_list_several_cases(self):  # verifies: REQ-ACVERIFY-821#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "t.py"),
+                   v_tag("REQ-X-001", "CASE-3") + ", REQ-Y-002#CASE-4 , REQ-X-001#AC-5, note\n")
+            cover = R.scan_ac_verifies(d, d)
+            self.assertEqual({k: sorted(v) for k, v in cover.items()},
+                             {"REQ-X-001": ["AC-5", "CASE-3"], "REQ-Y-002": ["CASE-4"]})
+            self.assertEqual(R.scan_all(d, d)[1], cover)
+
     def test_labeled_acs_extracts_labels(self):
         body = _ac_body(acceptance="AC-1\n  Given a\nAC-2\n  Given b")
         self.assertEqual(R._labeled_acs(body), ["AC-1", "AC-2"])
@@ -1095,6 +1104,30 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
                       "  property(\"sum\") = forAll { (n: Int) => n == n }\n",
                       "  @Test\n  def emptyCart(): Unit = ()\n")
 
+    def test_kotlin_spec_classes(self):  # verifies: REQ-TESTLINK-1166#CASE-8
+        self._accepts("CartSpec.kt", *(
+            "class CartSpec : " + spec for spec in (
+                'StringSpec({\n    "an empty cart is free" {\n    }\n})\n',
+                'StringSpec({ "an empty cart is free" { } })\n',
+                'FunSpec({\n    test("empty").config(enabled = true) {\n    }\n})\n',
+                'DescribeSpec({\n    describe("cart") {\n        it("is empty") { }\n    }\n})\n',
+                'BehaviorSpec({\n    given("a cart") {\n        then("it is empty") { }\n    }\n})\n',
+                'FreeSpec({\n    "cart" - {\n        "is empty" { }\n    }\n})\n',
+                'WordSpec({\n    "cart" should {\n        "be empty" { }\n    }\n})\n',
+                'ShouldSpec() {\n    init {\n        should("be empty") { }\n    }\n}\n')),
+            'object CartSpec : Spek({\r\n    describe("cart") {\r\n        it("is empty") { }\r\n    }\r\n})\r\n',
+            'class CartSpec(\n    val db: Db,\n) : io.kotest.core.spec.style.FunSpec({\n    test("a") { }\n})\n')
+        self._refuses("CartSpec.kt", "class CartSpec : StringSpec({\n})\n",
+                      'class Page {\n    fun show() {\n        "div" { }\n    }\n}\n',
+                      '// class A : StringSpec({\nclass Page {\n    "div" { }\n}\n')
+
+    def test_scala_sentences(self):  # verifies: REQ-TESTLINK-1166#CASE-9
+        self._accepts("CartSpec.scala", *("class CartSpec {\n  " + line + "\n}\n" for line in (
+            '"A cart" should "be empty" in { }', 'it should "be empty" in { }',
+            '"A cart" must "be empty" taggedAs(Slow) in { }', '"be empty" in { }')))
+        self._refuses("Cart.scala", 'class Cart {\n  // it should "be empty" in { }\n}\n',
+                      'class Cart {\n  "A cart" should "be empty" ignore { }\n}\n')
+
     def test_a_marker_after_other_attributes_on_its_line(self):
         # verifies: REQ-TESTLINK-1166#CASE-1  # verifies: REQ-TESTLINK-1166#CASE-2
         # verifies: REQ-TESTLINK-1166#CASE-3  # verifies: REQ-TESTLINK-1166#CASE-4
@@ -1135,7 +1168,9 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
 
     def test_a_long_file_without_a_test_is_read_quickly(self):
         bodies = {"a.kt": "@A " * 60000, "b.cs": "[A, " * 50000 + "\n" + "[" + "a.b, " * 40000,
-                  "c.swift": "word " * 40000 + "\n" * 40000, "d.scala": " " * 200000}
+                  "c.swift": "word " * 40000 + "\n" * 40000, "d.scala": " " * 200000,
+                  "e.kt": "class A : FunSpec({\n" * 2000, "f.kt": "a: " * 40000,
+                  "g.scala": '"a" should ' * 20000}
         start = time.perf_counter()
         for name, body in bodies.items():
             self._refuses(name, body)

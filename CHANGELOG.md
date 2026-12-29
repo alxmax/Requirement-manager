@@ -13,6 +13,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v10.0.1` — 2026-12-29
+
+**One `verifies:` tag can name several cases, and Kotest, Spek and ScalaTest specs count as tests.**
+
+- A `verifies:` tag with a comma-separated list of cases counts all of them. Only the first was read, and the second was reported as having no test.
+- A `tested-by:` file that holds a Kotest or Spek spec class, or a ScalaTest sentence such as `"x" should "y" in`, no longer gets "contains no test function" (RM012).
+- The page's "Have an assistant check it" button is gone when a requirement has only a `TODO` rule. The text it copies names the requirements under a grouping, and asks for the code line, the test line and any setting that makes a rule false.
+- The assistant's steps say how to prepare many drafts for a person to confirm: a second reading that tries to refute each one, a bug row for each defect found, and a `sync` between the text and the status.
+
 ## plugin `v10.0.0` — 2026-12-29
 
 **`init` and `gate` each have one form, and the first `init` with an assistant confirms the rules that are clear.**
