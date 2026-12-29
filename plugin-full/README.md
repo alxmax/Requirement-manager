@@ -6,13 +6,15 @@ back to it with a one-line comment (`# implements: AUTH-LOGIN-001`). When the co
 the code moves without the other, the gate says so, and a map shows how the requirements
 connect. It keeps an AI agent, or two of them, from re-deciding what you already settled.
 
-This plugin ships two skills and the engine they drive:
+This plugin ships three skills and the engine:
 
 - **`requirement-manager`**: set up, draft, sync, confirm, update-engine and triage
   requirements, and run the drift gate before a commit.
 - **`requirement-quality-review`**: an advisory review of whether each requirement is
   testable and says why. It never gates anything and its suggestions are never applied
   automatically.
+- **`design-review`**: an advisory look at the shape of the code: long functions, deep nesting,
+  duplicated methods. It runs on its own, without the engine.
 
 ## Install
 

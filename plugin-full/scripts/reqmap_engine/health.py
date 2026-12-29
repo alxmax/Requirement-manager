@@ -236,8 +236,8 @@ def _health_record(reqs, members, reqs_dir, with_rows=False):
 
     Depends only on the requirements, their members and the lock, so it is as
     deterministic as the rest of `_map.json` and can be checked for freshness.
-    Everything that needs a code root (untagged files, registry lag, the design
-    score) stays in `cmd_health`, which layers it on top of this record.
+    Everything that needs a code root (untagged files, registry lag)
+    stays in `cmd_health`, which layers it on top of this record.
 
     `with_rows` adds `unhealthy` and `exempt_ids` for the map's viewer.
     It is off by default so `health --json`, a badge payload, stays one
@@ -308,8 +308,7 @@ def _health_gather_signals(reqs, code_root, reqs_dir, data):
     # implements: ARCH-HEALTH-017  # implements: REQ-HEALTH-857
     # implements: REQ-HEALTH-858  # implements: REQ-HEALTH-859
     """Layer the code-root-dependent signals (untagged files, registry lag,
-    design score, roadmap drift) onto `data`.
-    Returns (data, untagged, lag, design)."""
+    roadmap drift) onto `data`. Returns (data, untagged, lag)."""
     # Untagged-code coverage signal (read-only): count of scannable code files
     # carrying no membership tag — code traced to no requirement. Reuses
     # _scan_untagged (ARCH-NEXT-013). Informational only: it counts FILES, not
@@ -332,12 +331,6 @@ def _health_gather_signals(reqs, code_root, reqs_dir, data):
     # and does every section heading actually parse as a milestone. Absent
     # (not empty) when the repo has no TODO.md, so a repo that does not
     # keep one sees nothing. implements: ARCH-ROADMAP-038
-    # implements: REQ-DESIGN-954
-    from .design_report import _design_summary
-    design = _design_summary(code_root, reqs_dir) if code_root else None
-    if design is not None:
-        data["design_score"] = design["score"]
-        data["design_files"] = design["files"]
     roadmap = _roadmap_signals(code_root) if code_root else None
     if roadmap is not None:
         behind, newest_req, unmapped = _roadmap_behind(reqs, roadmap)
@@ -367,10 +360,10 @@ def _health_gather_signals(reqs, code_root, reqs_dir, data):
                  if reqs_dir else [])
     if misaligned:  # implements: REQ-VERSIONALIGN-1016
         data["version_alignment"] = misaligned
-    return data, untagged, lag, design
+    return data, untagged, lag
 
 
-def _print_health_report(data, design, untagged, lag, headline_only):
+def _print_health_report(data, untagged, lag, headline_only):
     # implements: ARCH-HEALTH-017  # implements: REQ-HEALTH-857
     # implements: REQ-HEALTH-858  # implements: REQ-HEALTH-859
     """Print the human-readable health report built from an already-assembled
@@ -390,12 +383,6 @@ def _print_health_report(data, design, untagged, lag, headline_only):
         # `next` opens with the score and then lists what to do about it;
         # the component breakdown below would push the actionable part
         # off the first screen.
-        # The design score rides along: the other half of "how is this repo
-        # doing".
-        if design is not None:
-            print("Design pass-rate:   {}%  ({}/{} source files with no "
-                  "candidate)".format(design["score"], design["clean_files"],
-                                      design["files"]))
         return
     # Say what the headline cannot: a draft caps `score` by construction,
     # so a low reading over a draft-heavy corpus means "not reviewed yet",
@@ -424,10 +411,6 @@ def _print_health_report(data, design, untagged, lag, headline_only):
             len(untagged)))
     if lag:
         print("  commits since requirements touched:{}".format(lag))
-    if design is not None:
-        print("  design pass-rate (files w/o candidate): {}%  ({}/{}) — "
-              "run `reqmap.py ask --design`".format(
-                  design["score"], design["clean_files"], design["files"]))
     if total == 0:
         print("  (no requirements yet — run `reqmap.py init`, or write "
               "requirements/AREA-NAME-NNN.md)")
@@ -456,10 +439,10 @@ def cmd_health(ws, as_json=False, headline_only=False):
     reqs = ws.reqs
     members, reqs_dir, code_root = ws.members, ws.reqs_dir, ws.code_root
     data = _health_record(reqs, members, reqs_dir)
-    data, untagged, lag, design = _health_gather_signals(
+    data, untagged, lag = _health_gather_signals(
         reqs, code_root, reqs_dir, data)
     if as_json:
         print(json.dumps(data, indent=2))
         return 0
-    _print_health_report(data, design, untagged, lag, headline_only)
+    _print_health_report(data, untagged, lag, headline_only)
     return 0

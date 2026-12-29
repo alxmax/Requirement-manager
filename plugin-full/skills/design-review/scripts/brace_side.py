@@ -1,9 +1,9 @@
-"""`ask --design`, brace-language side: masking and heuristics for
+"""The design review, brace-language side: masking and heuristics for
 JS/TS/Java/C-family sources.
 """
 import re
 
-from .design import chain_findings, shape_findings
+from shapes import chain_findings, shape_findings
 
 _BRACE_KEYWORDS = frozenset((
     "if", "for", "while", "switch", "catch", "else", "return", "do", "try",

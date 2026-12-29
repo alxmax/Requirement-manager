@@ -345,7 +345,7 @@ class TraceBlock(unittest.TestCase):  # tested-by: REQ-MAP-1144 @unit
         self.assertTrue({"coverage", "suggestions", "hygiene"} <= set(trace))
         boom = mock.Mock(side_effect=AssertionError("trace ran"))
         with mock.patch.object(R.tracecover, "trace_block", boom):
-            fresh = R.Workspace.load(rd, d).map_data(d, with_design=False)
+            fresh = R.Workspace.load(rd, d).map_data(d, with_advice=False)
         self.assertNotIn("trace", fresh)
         self.assertEqual(0, boom.call_count)
         changed = json.loads(written)

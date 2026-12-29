@@ -1,15 +1,19 @@
-"""`ask --design`: per-file dispatch, the summary record and the
-grouped report."""
-import json
+"""Design review: shapes in the code worth a look, grouped by pillar.
 
-from .design import (
-    DESIGN_BRACE_EXTS, DESIGN_EXTS, DESIGN_PILLARS, _DESIGN_ADVICE,
-    writing_standards
-)
-from .design_brace import _design_brace
-from .design_python import _python_findings
-from .scan import _walk_code
-from .tags import _is_test_path
+    python design_review.py [FOLDER] [--json]
+
+Reads only, and always exits 0 on a folder it can open. Standard library only.
+"""
+import argparse
+import json
+import os
+import sys
+
+import thresholds
+from brace_side import _design_brace
+from python_side import _python_findings
+from shapes import DESIGN_BRACE_EXTS, DESIGN_PILLARS, _DESIGN_ADVICE, writing_standards
+from sources import program_files
 
 
 def _design_file(rel, src):
@@ -38,19 +42,11 @@ def _design_file(rel, src):
     return out
 
 
-def _design_findings(code_root, reqs_dir=None):  # implements: REQ-DESIGN-952
-    """(file count, findings, unparsed paths) over every non-test
-    program-logic file the scanner would walk. A file that does not parse
-    is named, and left out of the count."""
+def _design_findings(root):  # implements: REQ-DESIGN-952
+    """(file count, findings, unparsed paths) over the program files of `root`.
+    A file that does not parse is named, and left out of the count."""
     n_files, findings, unparsed = 0, [], []
-    for fp, rel in _walk_code(code_root, reqs_dir):
-        if not rel.lower().endswith(DESIGN_EXTS) or _is_test_path(rel, fp):
-            continue
-        try:
-            with open(fp, encoding="utf-8-sig", errors="ignore") as f:
-                src = f.read()
-        except OSError:
-            continue
+    for rel, src in program_files(root):
         found = _design_file(rel, src)
         if found is None:
             unparsed.append(rel)
@@ -60,41 +56,11 @@ def _design_findings(code_root, reqs_dir=None):  # implements: REQ-DESIGN-952
     return n_files, findings, unparsed
 
 
-def _design_summary(code_root, reqs_dir=None, with_findings=False):
-    # implements: ARCH-DESIGN-061  # implements: REQ-DESIGN-954
-    # implements: REQ-DESIGN-976
-    """The design health of the code as one small record, or None when the
-    tree holds no non-test program-logic file: `files`, `clean_files` (no
-    candidate at all), `score` (clean files as a percentage) and
-    `candidates` (count per pillar).
-
-    `with_findings` adds the rows and the advice once per kind, for `map`,
-    whose viewer lists them. It is off by default so `health --json`, a
-    badge payload, stays one small object."""
-    files, found, unparsed = _design_findings(code_root, reqs_dir)
-    if not files:
-        return None
-    clean = files - len({f["file"] for f in found})
-    per = {p: 0 for p in DESIGN_PILLARS}
-    for f in found:
-        per[f["pillar"]] += 1
-    out = {"files": files, "clean_files": clean,
-           "score": round(100 * clean / files), "candidates": per}
-    if unparsed:     # absent otherwise, so a badge payload keeps its shape
-        out["unparsed"] = unparsed
-    if with_findings:
-        keys = ("pillar", "kind", "file", "line", "name", "detail")
-        out["findings"] = [{k: f[k] for k in keys} for f in found]
-        out["advice"] = {k: _DESIGN_ADVICE[k]
-                         for k in sorted({f["kind"] for f in found})}
-    return out
-
-
-def cmd_design(code_root, reqs_dir=None, as_json=False):
+def review(root, as_json=False):
     # implements: ARCH-DESIGN-061  # implements: REQ-DESIGN-952
     """Print (or emit as JSON) the design candidates, grouped by pillar.
     Read-only, always exit 0: advice a reader weighs, never a gate."""
-    n_files, findings, unparsed = _design_findings(code_root, reqs_dir)
+    n_files, findings, unparsed = _design_findings(root)
     if as_json:
         print(json.dumps({"files": n_files, "unparsed": unparsed,
                           "findings": findings}, indent=2, ensure_ascii=False))
@@ -118,6 +84,24 @@ def cmd_design(code_root, reqs_dir=None, as_json=False):
         print("  -> " + "; ".join(advice))
         print("")
     print("{} candidate(s) in {} source file(s). Advisory only: a candidate "
-          "is a shape worth a look, never a defect, and this never enters "
-          "the gate.".format(len(findings), n_files))
+          "is a shape worth a look, never a defect."
+          .format(len(findings), n_files))
     return 0
+
+
+def main(argv=None):  # implements: REQ-DESIGN-952
+    ap = argparse.ArgumentParser(description="Design review of the code in a folder.")
+    ap.add_argument("folder", nargs="?", default=".")
+    ap.add_argument("--json", action="store_true", dest="as_json")
+    args = ap.parse_args(argv)
+    if not os.path.isdir(args.folder):
+        ap.error("no such folder: " + args.folder)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    for key in thresholds.load(args.folder):
+        print("ignored {}: expected a whole number above 0".format(key), file=sys.stderr)
+    return review(args.folder, args.as_json)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

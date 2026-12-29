@@ -1,12 +1,11 @@
 ---
 id: ARCH-DESIGN-061
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
 priority: could-have
 milestone: v3.4
-depends_on: [ARCH-SCAN-002, ARCH-CONFIG-060, ARCH-CMDREGISTRY-033]
 satisfies: [SYS-READ-103]
 ---
 
@@ -15,7 +14,7 @@ satisfies: [SYS-READ-103]
 ## Description
 > Code written in a long AI session drifts toward procedural sprawl: state in module
 > globals, eight-parameter functions, `isinstance` chains that dispatch by hand, files that
-> never stop growing, lines too wide to read in a diff. `ask --design` reads the repo's
+> never stop growing, lines too wide to read in a diff. The `design-review` skill reads the repo's
 > code (Python through `ast`, the brace languages through masked-text heuristics) and
 > names the shapes the four OOP pillars would fix, plus two writing rules — a file of at
 > most 750 lines, split past 1000, a line of at most 120 columns — so the reader who came to understand a
@@ -26,10 +25,8 @@ Every bullet below is binding.
 - `design` reports inheritance and polymorphism candidates: unrelated classes sharing method names or bodies, `isinstance` chains, equality switches on one value. [[REQ-DESIGN-951]]
 - `design` prints the candidates grouped by pillar with one advice line each, emits JSON on request, skips test files, always exits 0, never enters the gate. [[REQ-DESIGN-952]]
 - `design` reports two writing standards per file: more than 750 lines (more than 1000 says split it), and lines wider than 120 columns. [[REQ-DESIGN-953]]
-- The same analysis folds into one design score that rides in `_map.json`, the `_map.md` header (as `design pass-rate:`), `health` and `gate --audit`. [[REQ-DESIGN-954]]
 - JS/TS, C/C++, Java, C#, Go, Rust, Kotlin, Swift, Scala, Dart and PHP are read through brace-matching heuristics that feed the same shape checks. [[REQ-DESIGN-955]]
-- The candidates themselves ride in `_map.json` beside their score, so the viewer lists them instead of only counting them. [[REQ-DESIGN-976]]
-- The design payload is excluded from every freshness comparison, so advisory data can never fail the gate. [[REQ-DESIGN-991]]
+- The engine writes no design data, and a design block an older map carries never makes that map stale. [[REQ-DESIGN-991]]
 
 ## Cases
 CASE-1
@@ -44,7 +41,7 @@ CASE-2
 
 CASE-3
   Given  the gate rule registry and a repo with one module writing a global
-  When   `reqmap.py ask --design` runs and the registry is inspected
+  When   the skill's `design_review.py` runs and the registry is inspected
   Then   it exits 0 naming `global-state`, and no gate rule invokes the review
 
 CASE-4
@@ -56,7 +53,8 @@ CASE-4
 **Notes**
 - Python is the only language read through a real parser (`ast`); the brace languages go through heuristics, so a candidate there is a stronger invitation to look than a fact.
 - A candidate is a shape worth a look, never a defect.
-- "Advisory" is a property of the whole path, not of the printer. The review is printed by `ask --design` and its summary is written into `_map.json`, `_map.md`, `health` and `audit`, where the viewer draws its design ring and Design tab. The committed map is freshness-checked, and before v8.2.0 the design rows in it could fail the gate (issue #243). [[REQ-DESIGN-991]] keeps the design payload out of every freshness comparison, so the data is written but never gated.
+- The review is a skill of its own since ADR-0126: a script with no import from the engine, so a
+  repository that never runs it carries none of it. `design` below names that script.
 - Retired with ADR-0047 and not restored by ADR-0051: the `metrics` pillar (RFC), the docstring and definitions-per-file standards, and the `reqmap_design` MCP tool. Their requirements stay `deprecated`.
 
 --------------------
@@ -175,7 +173,7 @@ CASE-4 — short chains are silent
 
 ---
 id: REQ-DESIGN-952
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -191,44 +189,70 @@ satisfies: [ARCH-DESIGN-061]
 > files out (a long test is not a design smell), and never changes an exit code.
 
 Every bullet below is binding.
-- `design` walks `code_root` with the scanner's walk (`.reqmapignore` honoured), reads the program-logic files (`DESIGN_EXTS`) and skips test paths (`_is_test_path`).
+- `design` reads the program-logic files of one folder (`EXTS`), the current one by default. In a
+  git work tree it reads what git lists, so an ignored file is left out; elsewhere it walks the folder.
+- It leaves out test code (`is_test`), the paths `.reqmapignore` names, `node_modules`, and a copied
+  requirement engine.
+- `design` imports nothing from the engine and runs from any folder it is copied to.
 - `design` prints one block per group in the order `DESIGN_PILLARS` declares — encapsulation, abstraction, inheritance, polymorphism, standards — each line as `file:line  kind  detail`, followed by the distinct advice sentences of that block.
 - `design --json` emits `{"files": N, "unparsed": [...], "findings": [...]}` with every candidate record and nothing on stdout besides the JSON.
 - With no candidate, `design` prints one line saying so and the file count.
 - A Python file that does not parse yields no candidate, standards included, and no error.
-- Such a file is not clean either. It is left out of `files` and of the score, `design` names it on one line, and the summary record lists it under `unparsed`, a key present only when one exists.
-- `design` exits 0 in every case and no gate rule reads it; the thresholds are `CONFIG_KEYS` entries.
+- Such a file is not clean either. It is left out of `files`, `design` names it on one line, and `--json` lists it under `unparsed`.
+- `design` exits 0 on any folder it can open, and 2 with one line on a folder that does not exist. No gate rule reads it.
+- The twelve limits (`NAMES` in `thresholds.py`) have defaults, and `requirements/_config.json` in the folder overrides them.
+  A value that is not a whole number above 0 is named on stderr and skipped; a missing or broken file changes nothing.
 
 ## Cases
 CASE-1 — grouped report, tests skipped, exit 0
   Given  a module and a test file both writing a global
-  When   `cmd_design` runs
+  When   `design` runs
   Then   it returns 0, prints `Encapsulation (1)` with the module's line and the `global-state` advice,
          omits the test file and ends with the advisory note; with `--json` the findings are that one record
 
 CASE-2 — JSON and the clean case
   Given  a repo with one clean module
-  When   `cmd_design` runs with and without `--json`
+  When   `design` runs with and without `--json`
   Then   the JSON reads `files 1, findings []` and the text run says no candidates were found
          in 1 source file
 
 CASE-3 — a syntax error is neither a finding nor clean
   Given  a repo with one clean module and one Python file that does not parse
-  When   `cmd_design` runs with and without `--json`, and the summary is built
+  When   `design` runs with and without `--json`
   Then   the JSON reads `files 1, unparsed [bad.py], findings []`, the text names
-         `bad.py` as not parsed, the score is 100 over one file with `unparsed` set,
-         and without that file the summary carries no `unparsed` key
+         `bad.py` as not parsed, and without that file nothing is listed as unparsed
 
 CASE-4 — thresholds come from the config
-  Given  `DESIGN_PARAMS_MAX` set to 2 through `apply_config`
+  Given  `DESIGN_PARAMS_MAX` set to 2 through `thresholds.apply`
   When   `_design_file` reads a three-parameter function
-  Then   it reports `long-parameter-list`, and every `DESIGN_*` threshold is a `CONFIG_KEYS` entry
+  Then   it reports `long-parameter-list`, and `NAMES` holds the twelve limits
 
 CASE-5 — ignored and non-logic files are not read
   Given  a clean module, a module writing a global listed in `.reqmapignore`, and a
          stylesheet and a Markdown file each with a 200-column line
-  When   `cmd_design` runs with `--json`
+  When   `design` runs with `--json`
   Then   it reads `files 1, findings []`
+
+CASE-6 — a limit is read from the config file
+  Given  a three-parameter function and a `requirements/_config.json` setting `DESIGN_PARAMS_MAX`
+         to 2, then to the text "2", then holding broken JSON
+  When   `design` runs with `--json` each time
+  Then   it exits 0 with one finding, then none and the key named on stderr, then none
+
+CASE-7 — a copied engine and dependencies are not read
+  Given  a module, a `tools/reqmap.py` with its `reqmap_engine/`, and a file under `node_modules`
+  When   `design` runs with `--json`
+  Then   it reads `files 1`
+
+CASE-8 — a missing folder is refused
+  Given  a path that does not exist
+  When   `design` runs on it
+  Then   it exits 2 and says there is no such folder
+
+CASE-9 — the skill runs without the engine
+  Given  the skill's scripts copied to a folder with no engine near it
+  When   `design` runs on a module writing a global
+  Then   it exits 0 and names `global-state`
 
 --------------------
 
@@ -290,7 +314,7 @@ CASE-5 — past the split limit the file is told to split
 
 ---
 id: REQ-DESIGN-954
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -410,7 +434,7 @@ CASE-6 — every type and equality test form
 
 ---
 id: REQ-DESIGN-976
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -625,7 +649,7 @@ CASE-3 — the dropped kinds are gone
 
 ---
 id: REQ-DESIGN-991
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -636,34 +660,26 @@ satisfies: [ARCH-DESIGN-061]
 # Advisory data cannot inherit a verdict
 
 ## Description
-> `_map.json` is one freshness-gated artifact carrying three classes of data with three
-> different severities: the requirement graph is normative, `health` is derived, and `design`
-> is advisory by its own contract. The freshness comparison was all-or-nothing, so anything
-> that landed in that document acquired ERROR severity by construction, whatever its own
-> contract said about itself. One blank line inserted into a file no requirement claims moved
-> a `line:` in `design.findings`, which made the committed map stale, which failed `gate` with
-> zero requirement errors and zero lint errors.
+> `_map.json` is freshness-gated, and until ADR-0126 it also carried the design review's rows.
+> One blank line in a file no requirement claims moved a `line:` there, which made the committed
+> map stale and failed `gate` with zero requirement errors (issue #243). The engine writes no such
+> rows now, but a map committed by an older engine still has them until its next `sync`.
 
 Every bullet below is binding.
-- The design payload is excluded from every freshness comparison: the `design` block of
-  `_map.json` and `_map.md`'s one-line design summary.
-- The data itself stays in the artifacts. The viewer renders those rows in its Design tab, so
-  removing them would delete a feature to fix a severity mistake.
+- The engine writes no design data into `_map.json` or `_map.md`.
+- A design block an older `_map.json` carries, and the design line of an older `_map.md`, are left
+  out of every freshness comparison, so updating the engine alone never makes a committed map stale.
 - Determinism is not the test for what may be gated. A freshness-checked payload stays
   stable under edits that change nothing it describes, and per-line findings do not.
-- Excluding it is the same exclusion `"repo":` already carries, for the same reason: a value
-  that legitimately differs without the corpus having changed is not a verdict.
-- The accepted cost is that committed design rows may lag the code until the next `sync`. That
-  is the correct trade for advice nobody should be blocked by.
 
 ## Cases
-CASE-1 — a moved advisory line number is not staleness
-  Given  a committed map and a design finding whose `line` has changed
+CASE-1 — an older map's design rows are not staleness
+  Given  a map committed by an older engine, with a design finding whose `line` has changed
   When   the freshness check runs
   Then   no artifact is reported stale
 
-CASE-2 — a changed design score is not staleness
-  Given  a committed map and a different design score
+CASE-2 — an older map's design score is not staleness
+  Given  a map committed by an older engine, with a different design score
   When   the freshness check runs
   Then   no artifact is reported stale
 
@@ -678,7 +694,7 @@ CASE-4 — a changed health number still is
   Then   `_map.json` is reported stale, because health is derived from the corpus and not
          from line numbers in files no requirement claims
 
-CASE-5 — a blank line in an untagged file does not fail the gate
-  Given  a source file carrying no membership tag
-  When   a blank line is inserted at its top and `gate` runs
-  Then   it exits 0 and reports no stale artifact
+CASE-5 — the engine writes no design block
+  Given  a repository with one program file
+  When   the map is built and written
+  Then   `_map.json` has no `design` key

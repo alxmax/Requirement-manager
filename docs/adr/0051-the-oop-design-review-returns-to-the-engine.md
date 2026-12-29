@@ -1,6 +1,7 @@
 # ADR-0051 — The OOP design review returns to the engine, with two writing rules
 
-- **Status:** Accepted. Supersedes [ADR-0047](0047-design-review-site-and-i18n-detector-leave-the-engine.md)
+- **Status:** Superseded by [ADR-0126](0126-the-design-review-is-a-skill-of-its-own.md)
+  (2026-12-29) for the design review; the rest stands. Superseded [ADR-0047](0047-design-review-site-and-i18n-detector-leave-the-engine.md)
   for the design review and, on the same day at the same direction, for the site
   generator (`docs/architecture.html`, `docs/index.html`); the i18n detector stays out. It
   conflicts with [ADR-0046](0046-the-engine-has-a-line-budget.md)'s budget. How that is

@@ -40,6 +40,7 @@ from test_reqmap_refusals import *    # noqa: F401,F403
 from test_reqmap_since import *       # noqa: F401,F403
 from test_reqmap_results import *     # noqa: F401,F403
 from test_reqmap_regressions import * # noqa: F401,F403
+from test_reqmap_design import *      # noqa: F401,F403
 
 
 

@@ -100,7 +100,8 @@ PACKAGE = "reqmap_engine"
 # above the measured core.
 # Moved to 8,000 by the maintainer's decision (ADR-0103): the core was 7,402.
 # Lowered to 7,800 by ADR-0124: `init` has one form, and the core is 7,754.
-CORE_LOGICAL_BUDGET = 7800
+# Lowered to 7,400 by ADR-0126: the design review left, and the core is 7,341.
+CORE_LOGICAL_BUDGET = 7400
 # An alarm, not a target (ADR-0053): the maintainer's line in the sand for
 # the whole vendored engine, in physical lines. It moves only by decision.
 # Moved to 21,000 by the maintainer's decision, recorded in ADR-0086.
@@ -108,7 +109,8 @@ CORE_LOGICAL_BUDGET = 7800
 # 23,500 by ADR-0106. Lowered to 21,800 by ADR-0109, with the v9.0.0 cut.
 # Moved to 22,500 by ADR-0115, and to 23,000 by the maintainer's decision, recorded in ADR-0117.
 # Lowered to 22,100 by ADR-0124, with the cut of the plan, the wipe and the seeds.
-TOTAL_LINE_CEILING = 22100
+# Lowered to 21,400 by ADR-0126, with the design review that left.
+TOTAL_LINE_CEILING = 21400
 
 # Run in a fresh interpreter: argv[1] is the scripts dir, argv[2] the
 # fixture repository. Prints the loaded engine modules as one JSON line.

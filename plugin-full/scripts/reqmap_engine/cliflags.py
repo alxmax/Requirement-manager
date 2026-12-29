@@ -3,7 +3,7 @@ built.
 
 Lifted out of `reqmap.py` because it is not the command line's shape, only its
 surface: mechanical `add_argument` calls that pushed the CLI module past the
-500-line bar `ask --design` holds every engine file to. `reqmap.py` keeps what
+500-line bar the design review holds every engine file to. `reqmap.py` keeps what
 reads as the command line — the floor check, the parser assembly, dispatch.
 No flag carries help text here: `commands.py` holds it and `usage.py` renders
 it, so the two cannot drift apart.
@@ -47,7 +47,7 @@ def _add_todo_and_mode_flags(ap):
     # keeps the verdict and the reports on it, `ask` every other question
     # (ADR-0044), `sync` every write.
     # `--bugs` is REQ-BUGS-1120's.
-    for flag in ("--audit", "--risk", "--open", "--dupes", "--design", "--bugs"):
+    for flag in ("--audit", "--risk", "--open", "--dupes", "--bugs"):
         ap.add_argument(flag, dest="mode_" + flag[2:], action="store_true")
     for flag, value in (("--show", "ID"), ("--search", "QUERY"), ("--review", "ID")):
         ap.add_argument(flag, dest="mode_" + flag[2:], metavar=value,

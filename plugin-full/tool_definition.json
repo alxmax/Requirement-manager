@@ -101,7 +101,7 @@
     "type": "function",
     "function": {
       "name": "reqmap_ask",
-      "description": "Ask the corpus a question without running the verdict. Never writes to the working tree, and its exit code is the question's, never the gate's: --search ranks requirements by relevance, --dupes ranks overlapping contracts, --design reviews the code against the OOP pillars, --review emits the machine-readable review plan, --bugs lists the known bugs by module. Exactly one mode per call. Since v8.0.0, `gate` refuses these flags and names `ask`. ",
+      "description": "Ask the corpus a question without running the verdict. Never writes to the working tree, and its exit code is the question's, never the gate's: --search ranks requirements by relevance, --dupes ranks overlapping contracts, --review emits the machine-readable review plan, --bugs lists the known bugs by module. Exactly one mode per call. Since v8.0.0, `gate` refuses these flags and names `ask`. ",
       "parameters": {
         "type": "object",
         "properties": {
@@ -116,10 +116,6 @@
           "mode_dupes": {
             "type": "boolean",
             "description": "Rank requirement pairs whose contracts overlap, most similar first."
-          },
-          "mode_design": {
-            "type": "boolean",
-            "description": "Advisory design review of the code: encapsulation, abstraction, inheritance and polymorphism candidates plus file length and line width, grouped by pillar. Read-only, exit 0, never the gate."
           },
           "mode_review": {
             "type": "string",

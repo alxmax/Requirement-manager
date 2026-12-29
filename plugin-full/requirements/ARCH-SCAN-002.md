@@ -333,7 +333,7 @@ CASE-7 — inline code and a list-item fence hide no later tag
 
 ---
 id: REQ-SCAN-1136
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -352,9 +352,10 @@ satisfies: [ARCH-SCAN-002]
 Every bullet below is binding.
 - In a directory that holds `reqmap.py` beside a `reqmap_engine/` directory, the scan skips
   `reqmap_engine/`, `reqmap.py` and `_map_viewer.html`, whatever `.reqmapignore` says.
-- Every other file in that directory is scanned as before.
-- The engine's own repository, recognised by its plugin manifest and viewer source, scans its
-  engine.
+- In a directory that holds `design_review.py` beside `brace_side.py`, the `design-review` skill's
+  scripts, it skips the Python files.
+- Every other file in such a directory is scanned as before.
+- The engine's own repository, recognised by its plugin manifest and viewer source, scans both.
 
 ## Cases
 CASE-1 — a skill copied where assistants read it adds no member
@@ -372,4 +373,9 @@ CASE-3 — the source repository still scans its engine
   Given  the engine's own repository and another one
   When   each is asked whether it is the source
   Then   only the engine's own repository is
+
+CASE-4 — a copied design review adds no member
+  Given  the `design-review` skill copied into `.claude/skills`
+  When   members are scanned
+  Then   none comes from the copy
 

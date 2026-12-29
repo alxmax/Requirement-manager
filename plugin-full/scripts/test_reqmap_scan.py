@@ -2127,6 +2127,14 @@ class VendoredEngineIsNotScanned(unittest.TestCase):  # tested-by: REQ-SCAN-1136
         self.assertEqual([], self._dangling(d))
         self.assertIn("scripts/build.py", {fp for _r, fp, _l in members["APP-X-001"]})
 
+    def test_a_copied_design_review_adds_no_member(self):  # verifies: REQ-SCAN-1136#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "..", "skills", "design-review")
+            shutil.copytree(src, os.path.join(d, ".claude", "skills", "design-review"),
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            self.assertEqual({}, R.scan_members(d, os.path.join(d, "requirements")))
+
     def test_the_source_repository_still_scans_its_engine(self):  # verifies: REQ-SCAN-1136#CASE-3
         root = os.path.dirname(os.path.dirname(self.ENGINE))
         self.assertTrue(R.scan._is_source_repo(root))

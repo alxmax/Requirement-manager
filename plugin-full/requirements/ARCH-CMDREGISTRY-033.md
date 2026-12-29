@@ -183,7 +183,7 @@ CASE-3 — each command is placed in a group
 
 ---
 id: REQ-CMDREGISTRY-1031
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -202,7 +202,7 @@ Every bullet below is binding.
 - The command registry gives `gate` exactly fourteen flags: `--audit`, `--risk`, `--show`,
   `--history`, `--all`, `--untagged`, `--strict`, `--json`, `--since`, `--results`,
   `--results-commit`, `--no-lint`, `--no-map-check` and `--full`.
-- `ask` owns `--search`, `--dupes`, `--design`, `--review`, `--top`, `--threshold` and
+- `ask` owns `--search`, `--dupes`, `--review`, `--top`, `--threshold` and
   `--json`. `ask --review` with no id plans the whole corpus.
 - Since v9.0.0 a flag ADR-0109 removes is an unknown flag: the call exits 2 and runs nothing.
 - Since v8.0.0, `gate` given one of `ask`'s flags exits 2 with one stderr line naming `ask`, and

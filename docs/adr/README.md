@@ -61,7 +61,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0048](0048-the-engines-floor-is-what-it-must-keep.md) | The engine's floor is what it must keep, measured by capability | Accepted (amended by 0053) |
 | [0049](0049-a-bare-gate-says-only-what-is-broken.md) | A bare `gate` says only what is broken | Superseded by 0125 |
 | [0050](0050-the-viewer-artifact-and-what-it-renders-are-two-capabilities.md) | The viewer artifact and what it renders are two capabilities | Accepted |
-| [0051](0051-the-oop-design-review-returns-to-the-engine.md) | The OOP design review returns to the engine, with two writing rules | Accepted |
+| [0051](0051-the-oop-design-review-returns-to-the-engine.md) | The OOP design review returns to the engine, with two writing rules | Superseded by 0126 for the design review |
 | [0052](0052-the-line-budget-moves-to-the-measured-size.md) | The line budget moves once, to the measured size | Superseded by 0053 |
 | [0053](0053-the-budget-measures-the-core-in-logical-lines.md) | The budget measures the core in logical lines, under a total-lines ceiling | Accepted (budget amended by 0060) |
 | [0054](0054-invalid-input-cannot-produce-a-passing-verdict.md) | Invalid input cannot produce a passing verdict | Accepted |
@@ -136,6 +136,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0123](0123-the-first-init-confirms-what-is-clear.md) | The first `init` confirms what is clear | Accepted |
 | [0124](0124-init-has-one-form.md) | `init` has one form | Accepted |
 | [0125](0125-gate-has-one-form.md) | `gate` has one form | Accepted |
+| [0126](0126-the-design-review-is-a-skill-of-its-own.md) | The design review is a skill of its own | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

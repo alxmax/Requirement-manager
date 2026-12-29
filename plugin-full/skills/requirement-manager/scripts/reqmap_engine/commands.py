@@ -113,8 +113,7 @@ COMMANDS = {
             "writes to the working tree, and its exit code is the question's, "
             "never the "
             "gate's: --search ranks requirements by relevance, --dupes ranks "
-            "overlapping contracts, --design reviews the code against the OOP "
-            "pillars, --review emits the machine-readable review plan, --bugs "
+            "overlapping contracts, --review emits the machine-readable review plan, --bugs "
             "lists the known bugs by module. Exactly one mode per call. Since v8.0.0, "
             "`gate` refuses "
             "these flags and names `ask`. "
@@ -129,13 +128,6 @@ COMMANDS = {
             {"name": "mode_dupes", "flag": "--dupes", "consumer": [_SKILL, _MCP], "type": "bool",
              "help": "Rank requirement pairs whose contracts overlap, most "
                      "similar first."},
-            {"name": "mode_design", "flag": "--design",
-             "consumer": ["plugin-full/skills/requirement-manager/SKILL.universal.md"],
-             "type": "bool",
-             "help": "Advisory design review of the code: encapsulation, "
-                     "abstraction, inheritance and polymorphism candidates "
-                     "plus file length and line width, grouped by pillar. "
-                     "Read-only, exit 0, never the gate."},
             {"name": "mode_review", "flag": "--review",
              "consumer": ["plugin-full/skills/requirement-quality-review/SKILL.md", _MCP],
              "type": "str",

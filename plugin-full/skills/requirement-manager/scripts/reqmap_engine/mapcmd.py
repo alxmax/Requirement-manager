@@ -37,9 +37,9 @@ def cmd_map(ws, root=".", check=False, findings=None, history=False,
     One rendered viewer, and it never leaves `requirements/`. A published
     copy is built where it is published (ADR-0034)."""
     reqs, reqs_dir = ws.reqs, ws.reqs_dir
-    # a check compares with the design record stripped, so it never
-    # computes one; a write needs it
-    data = ws.map_data(root, with_design=not check)
+    # a check compares with the advisory trace block stripped, so it
+    # never computes one; a write needs it
+    data = ws.map_data(root, with_advice=not check)
 
     if check:
         return _map_check(data, ws, root, findings)
@@ -99,16 +99,16 @@ def _note_large_tracked_map(paths, root):
 
 
 def _assemble_map_data(reqs, members, reqs_dir, root=".", ac_cover=None,
-                       with_design=True):
+                       with_advice=True):
     # implements: ARCH-MAP-007  # implements: REQ-MAP-870
     """The graph plus the three fields every rendered surface needs on
     top of it (repo, todos, translations). One assembler, so `map`,
     `export` and the gate's freshness probe cannot build three subtly
     different documents and disagree about which one is stale.
 
-    `with_design=False` leaves out the advisory design record: the
-    freshness comparison strips it anyway (REQ-DESIGN-991), so the
-    gate never pays for a review whose result it discards."""
+    `with_advice=False` leaves out the advisory trace block: the
+    freshness comparison strips it anyway, so the gate never pays
+    for a result it discards."""
     if ac_cover is None:
         # `init` and any embedding caller pass none; computing it here
         # (instead of emitting a coverage-less map) keeps every writer
@@ -136,12 +136,6 @@ def _assemble_map_data(reqs, members, reqs_dir, root=".", ac_cover=None,
     # disagree about what a month held.
     # implements: REQ-HISTORY-1003
     data["history"] = by_month(release_spans(read_history(root), root))
-    if with_design:
-        # implements: REQ-DESIGN-954  # implements: REQ-DESIGN-976
-        from .design_report import _design_summary
-        design = _design_summary(root, reqs_dir, with_findings=True)
-        if design is not None:
-            data["design"] = design
     # The same record `next` prints its headline from, so the viewer
     # reads the score rather than defining a second one.
     # implements: REQ-HEALTH-968
@@ -157,9 +151,9 @@ def _assemble_map_data(reqs, members, reqs_dir, root=".", ac_cover=None,
         data["bugs_fixed"] = fixed_block(reqs_dir)
         data["forge"] = forge_of(root)
         data["bug_format"] = format_block()
-    if with_design:
+    if with_advice:
         # implements: REQ-MAP-1144 - trace coverage, test suggestions and
-        # hygiene: advice like the design record, so the freshness check
+        # hygiene: advice, so the freshness check
         # neither computes nor compares it
         from .tracecover import trace_block
         data["trace"] = trace_block(root, reqs_dir, reqs, members, ac_cover)
@@ -167,7 +161,7 @@ def _assemble_map_data(reqs, members, reqs_dir, root=".", ac_cover=None,
     return data
 
 
-# The top-level `"design"` key of `_map.json`, as `json.dumps(indent=2)`
+# The `"design"` key a `_map.json` from before v11 carries, as `json.dumps(indent=2)`
 # writes it. Every line inside is nested deeper, so the first line that is
 # exactly `  },` or `  }` closes it.
 _DESIGN_BLOCK_OPEN = '  "design": {'
@@ -184,7 +178,7 @@ def _strip_generated(text):
     clones — comparing them would make `map --check`
     spuriously fail on a fork.
 
-    The advisory design payload goes too: the `"design"` block of
+    The advisory design payload an older engine wrote goes too: the `"design"` block of
     `_map.json` and the `design pass-rate:` line of `_map.md`. Its
     rows move with any edit to any file (a blank line shifts a
     `line:`), so comparing them gave advice ERROR severity: the gate
@@ -202,7 +196,7 @@ def _strip_generated(text):
     except ValueError:
         payload = None
     if isinstance(payload, dict) and "nodes" in payload:
-        for key in ("engine_version", "repo", "branch", "design", "trace"):
+        for key in ("engine_version", "commands", "repo", "branch", "design", "trace"):
             payload.pop(key, None)
         months = payload.get("history")
         for month in months if isinstance(months, list) else []:

@@ -1,6 +1,6 @@
 """Everything the engine prints or renders: the map and its diagrams, the viewer,
-the published site, health, risk, findings, search, duplicates, the audit, the design
-review and the command registry.
+the published site, health, risk, findings, search, duplicates, the audit and the
+command registry.
 
 Part of the `test_reqmap` suite — run it through the aggregator (`python
 scripts/test_reqmap.py`), or on its own with `python -m unittest test_reqmap_report`."""
@@ -4117,7 +4117,7 @@ class Audit(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-A
         reqs = {"REQ-A-001": self._req(level="code")}
         buf = io.StringIO()
         with tempfile.TemporaryDirectory() as d, redirect_stdout(buf):
-            R._audit_summary(reqs, {}, d, d)   # empty tree: no design, no untagged, no TODO
+            R._audit_summary(reqs, {}, d, d)   # empty tree: no untagged, no TODO
         self.assertEqual(buf.getvalue(), "")
 
     def _tail(self, reqs):
@@ -4152,7 +4152,7 @@ class Audit(unittest.TestCase):  # tested-by: ARCH-AUDIT-065  # tested-by: REQ-A
         self.assertEqual(0, self._gate_rc(reqs, members))          # the gate is clean
         rc, out = self._run(reqs, members)
         self.assertEqual(0, rc)
-        for section in ("Gate", "Risk", "Duplicates", "Design", "Tag coverage",
+        for section in ("Gate", "Risk", "Duplicates", "Tag coverage",
                         "Exemptions in force", "Corpus shape"):
             self.assertIn(section, out)
 
@@ -6767,513 +6767,23 @@ class RemovedInV820(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033  # te
                                          "AUDIT_BANDS": {"stop_after": 9},
                                          "DESIGN_DOCSTRING_PUBLIC": 0,
                                          "DESIGN_FILE_MAX_FUNCS": 9,
+                                         "DESIGN_PARAMS_MAX": 5, "DESIGN_LINE_MAX": 90,
                                          "NOT_A_KEY": 1}, out=err)
         self.assertEqual([], applied)
-        for key in ("DESIGN_RFC_MAX", "DESIGN_DOCSTRING_PUBLIC", "DESIGN_FILE_MAX_FUNCS"):
+        for key in ("DESIGN_RFC_MAX", "DESIGN_DOCSTRING_PUBLIC", "DESIGN_FILE_MAX_FUNCS",
+                    "DESIGN_PARAMS_MAX", "DESIGN_LINE_MAX"):
             self.assertNotIn(key, err.getvalue())
         self.assertNotIn("LANGUAGE", err.getvalue())
         self.assertNotIn("AUDIT_BANDS", err.getvalue())
         self.assertIn("NOT_A_KEY", err.getvalue())
 
 
-class Design(unittest.TestCase):  # tested-by: ARCH-DESIGN-061  # tested-by: REQ-DESIGN-950  # tested-by: REQ-DESIGN-951  # tested-by: REQ-DESIGN-952  # tested-by: REQ-DESIGN-953  # tested-by: REQ-DESIGN-955
-    """`ask --design`: advisory candidates against the four pillars plus two
-    writing rules, never the gate (ADR-0051)."""
-
-    def _kinds(self, src):
-        return [f["kind"] for f in R._design_file("m.py", src) if f["pillar"] != "standards"]
-
-    def _set(self, **kw):
-        for k, v in kw.items():
-            self.addCleanup(setattr, R.config, k, getattr(R.config, k))
-            setattr(R.config, k, v)
-
-    _CASE1 = ("COUNT = 0\n"
-              "def bump():\n    global COUNT\n    COUNT += 1\n"
-              "def wide(a, b, c, d, e, f, g, h):\n    return a\n"
-              "class K:\n    def seven(self, a, b, c, d, e, f, g):\n        return a\n")
-
-    def test_global_state_and_long_parameter_list(self):  # verifies: REQ-DESIGN-950#CASE-1
-        f = R._design_file("m.py", self._CASE1)
-        glob = [x for x in f if x["kind"] == "global-state"]
-        self.assertEqual(len(glob), 1)
-        self.assertIn("COUNT", glob[0]["detail"])
-        self.assertEqual([x["name"] for x in f if x["kind"] == "long-parameter-list"],
-                         ["wide"])
-
-    def test_every_candidate_is_a_full_record(self):  # verifies: REQ-DESIGN-950#CASE-5
-        f = R._design_file("m.py", self._CASE1)
-        self.assertTrue(f)
-        for x in f:
-            self.assertEqual(sorted(x), ["advice", "detail", "file", "kind", "line",
-                                         "name", "pillar"])
-            self.assertEqual(x["advice"], R._DESIGN_ADVICE[x["kind"]])
-            self.assertEqual(x["file"], "m.py")
-
-    def test_data_clump_needs_three_carriers(self):  # verifies: REQ-DESIGN-950#CASE-2
-        two = "def f(host, port, user): pass\ndef g(host, port, user): pass\n"
-        self.assertNotIn("data-clump", self._kinds(two))
-        three = two + "def h(host, port, user, x): pass\n"
-        f = [x for x in R._design_file("m.py", three) if x["kind"] == "data-clump"]
-        self.assertEqual(len(f), 1)
-        self.assertIn("host, port, user", f[0]["detail"])
-        self.assertEqual(f[0]["pillar"], "encapsulation")
-        self.assertEqual((f[0]["name"], f[0]["line"]), ("f", 1))
-
-    def test_long_function_and_deep_nesting(self):  # verifies: REQ-DESIGN-950#CASE-3
-        for lines, longer in ((80, False), (81, True)):
-            src = "def big():\n" + "    x = 1\n" * (lines - 1)
-            self.assertEqual(longer, "long-function" in self._kinds(src), lines)
-        deep = ("def deep(a):\n    if a:\n        for i in a:\n            while i:\n"
-                "                with a:\n                    if i:\n"
-                "                        try:\n                            pass\n"
-                "                        finally:\n                            pass\n")
-        self.assertIn("deep-nesting", self._kinds(deep))
-        self.assertNotIn("deep-nesting", self._kinds("def ok(a):\n    if a:\n        return 1\n"))
-
-    def test_prefix_family(self):  # verifies: REQ-DESIGN-950#CASE-4
-        src = "".join("def _scan_{}(): pass\n".format(i) for i in range(6))
-        f = [x for x in R._design_file("m.py", src) if x["kind"] == "prefix-family"]
-        self.assertEqual([(x["name"], x["pillar"]) for x in f], [("scan", "abstraction")])
-
-    def test_shared_methods_and_duplicate_method(self):  # verifies: REQ-DESIGN-951#CASE-1
-        src = ("class A:\n    def __init__(self): pass\n"
-               "    def load(self): return 1\n    def save(self): return 2\n"
-               "    def close(self): pass\n"
-               "class B:\n    def __init__(self): pass\n"
-               "    def load(self): return 3\n    def save(self): return 2\n"
-               "    def close(self): pass\n")
-        f = R._design_file("m.py", src)
-        shared = [x for x in f if x["kind"] == "shared-methods"]
-        self.assertEqual(len(shared), 1)
-        self.assertIn("share 3 method names", shared[0]["detail"])
-        self.assertNotIn("__init__", shared[0]["detail"])
-        dup = [x for x in f if x["kind"] == "duplicate-method"]
-        self.assertEqual(sorted(x["name"] for x in dup), ["B.close", "B.save"])
-        self.assertEqual({x["pillar"] for x in dup}, {"inheritance"})
-        self.assertEqual({x["line"] for x in dup}, {6})
-
-    def test_related_classes_are_not_reported(self):  # verifies: REQ-DESIGN-951#CASE-2
-        methods = ("    def load(self): pass\n    def save(self): pass\n"
-                   "    def close(self): pass\n")
-        src = "class Base:\n    pass\nclass A(Base):\n" + methods + "class B(Base):\n" + methods
-        self.assertNotIn("shared-methods", self._kinds(src))
-        derived = "class A:\n" + methods + "class B(A):\n" + methods
-        self.assertNotIn("shared-methods", self._kinds(derived))
-        self.assertIn("shared-methods", self._kinds(derived.replace("B(A)", "B")))
-
-    def test_isinstance_chain_and_type_switch(self):  # verifies: REQ-DESIGN-951#CASE-3
-        src = ("def f(x, kind):\n"
-               "    if isinstance(x, int):\n        pass\n"
-               "    elif isinstance(x, str):\n        pass\n"
-               "    elif isinstance(x, list):\n        pass\n"
-               "    if kind == 'a':\n        pass\n    elif kind == 'b':\n        pass\n"
-               "    elif kind == 'c':\n        pass\n    elif kind == 'd':\n        pass\n")
-        f = [x for x in R._design_file("m.py", src) if x["pillar"] != "standards"]
-        self.assertEqual([x["kind"] for x in f], ["isinstance-chain", "type-switch"])
-        self.assertEqual([x["name"] for x in f], ["x", "kind"])
-        self.assertTrue(all(x["pillar"] == "polymorphism" for x in f))
-        four = ("def g(x):\n" + "".join(
-            "    {} isinstance(x, {}):\n        pass\n".format(kw, t)
-            for kw, t in (("if", "int"), ("elif", "str"), ("elif", "list"),
-                          ("elif", "dict"))))
-        self.assertEqual(self._kinds(four), ["isinstance-chain"])
-
-    def test_short_chains_are_silent(self):  # verifies: REQ-DESIGN-951#CASE-4
-        src = ("def f(x, kind):\n    if isinstance(x, int):\n        pass\n"
-               "    elif isinstance(x, str):\n        pass\n"
-               "    if kind == 'a':\n        pass\n    elif kind == 'b':\n        pass\n"
-               "    elif kind == 'c':\n        pass\n")
-        self.assertEqual(self._kinds(src), [])
-
-    def test_report_groups_by_pillar_and_exits_zero(self):  # verifies: REQ-DESIGN-952#CASE-1  # verifies: ARCH-DESIGN-061#CASE-1
-        src = "COUNT = 0\ndef bump():\n    global COUNT\n    COUNT += 1\n"
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "m.py"), src)
-            _write(os.path.join(d, "tests", "test_m.py"), src)
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                code = R.cmd_design(d)
-            out = buf.getvalue()
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                R.cmd_design(d, as_json=True)
-            data = json.loads(buf.getvalue())
-        self.assertEqual(code, 0)
-        self.assertIn("Encapsulation (1)", out)
-        self.assertIn("m.py:2  global-state", out)
-        self.assertIn("  -> " + R._DESIGN_ADVICE["global-state"], out)
-        self.assertNotIn("test_m.py", out)
-        self.assertIn("Advisory only", out)
-        self.assertEqual([(x["file"], x["kind"], x["line"]) for x in data["findings"]],
-                         [("m.py", "global-state", 2)])
-
-    def test_json_output_and_clean_tree(self):  # verifies: REQ-DESIGN-952#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "m.py"), "def ok():\n    return 1\n")
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                code = R.cmd_design(d, as_json=True)
-            data = json.loads(buf.getvalue())
-            self.assertEqual((code, data["files"], data["findings"]), (0, 1, []))
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                R.cmd_design(d)
-            self.assertIn("No design candidates in 1 source file(s)", buf.getvalue())
-
-    def test_syntax_error_leaves_the_score_and_is_named(self):  # verifies: REQ-DESIGN-952#CASE-3
-        self.assertIsNone(R._design_file("m.py", "def (:\n" + "x" * 200 + "\n"))
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "ok.py"), "def go():\n    return 1\n")
-            _write(os.path.join(d, "bad.py"), "def (:\n    pass\n")
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                R.cmd_design(d, as_json=True)
-            data = json.loads(buf.getvalue())
-            self.assertEqual((data["files"], data["unparsed"], data["findings"]),
-                             (1, ["bad.py"], []))
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                R.cmd_design(d)
-            self.assertIn("did not parse as Python and are left out: bad.py",
-                          buf.getvalue())
-            summary = R._design_summary(d)
-            self.assertEqual((summary["files"], summary["score"], summary["unparsed"]),
-                             (1, 100, ["bad.py"]))
-            os.remove(os.path.join(d, "bad.py"))
-            self.assertNotIn("unparsed", R._design_summary(d))
-
-    def test_thresholds_are_configurable(self):  # verifies: REQ-DESIGN-952#CASE-4  # verifies: ARCH-DESIGN-061#CASE-2
-        # tested-by: REQ-DESIGN-952 @unit
-        self._set(DESIGN_PARAMS_MAX=R.config.DESIGN_PARAMS_MAX)
-        src = "def f(a, b, c): pass\n"
-        self.assertEqual(self._kinds(src), [])
-        R.apply_config({"DESIGN_PARAMS_MAX": 2}, out=io.StringIO())
-        self.assertIn("long-parameter-list", self._kinds(src))
-        thresholds = [k for k in dir(R.config) if k.startswith("DESIGN_")
-                      and isinstance(getattr(R.config, k), int)]
-        self.assertEqual(len(thresholds), 12)
-        for key in thresholds:
-            self.assertIn(key, R.config.CONFIG_KEYS)
-
-    def test_ignored_and_non_logic_files_are_not_read(self):  # verifies: REQ-DESIGN-952#CASE-5
-        wide = "x" * 200 + "\n"
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "ok.py"), "def go():\n    return 1\n")
-            _write(os.path.join(d, "skip.py"), "def bump():\n    global C\n    C = 1\n")
-            _write(os.path.join(d, ".reqmapignore"), "skip.py\n")
-            _write(os.path.join(d, "site.css"), wide)
-            _write(os.path.join(d, "notes.md"), wide)
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                R.cmd_design(d, as_json=True)
-            data = json.loads(buf.getvalue())
-        self.assertEqual((data["files"], data["findings"]), (1, []))
-
-    def test_file_length_and_line_width(self):  # verifies: REQ-DESIGN-953#CASE-1
-        src = ("".join("x{} = 1\n".format(i) for i in range(750))
-               + "y = '" + "z" * 120 + "'\n")
-        f = {x["kind"]: x for x in R._design_file("m.py", src)}
-        self.assertIn("file-too-long", f)
-        self.assertEqual(f["line-too-long"]["line"], 751)
-        self.assertIn("1 line(s) wider than 120", f["line-too-long"]["detail"])
-        self.assertEqual({x["pillar"] for x in f.values()}, {"standards"})
-
-    def test_the_defaults_are_750_lines_and_120_columns(self):  # verifies: REQ-DESIGN-953#CASE-2
-        self.assertEqual((R.config.DESIGN_FILE_MAX_LINES, R.config.DESIGN_FILE_SPLIT_LINES,
-                          R.config.DESIGN_LINE_MAX), (750, 1000, 120))
-        ok = "".join("x = '{}'\n".format("y" * 114) for _ in range(750))
-        self.assertEqual(R._design_file("m.py", ok), [])
-
-    def test_past_the_split_limit_the_file_is_told_to_split(self):  # verifies: REQ-DESIGN-953#CASE-5
-        def kinds(n):
-            src = "".join("x{} = 1\n".format(i) for i in range(n))
-            return [(x["kind"], x["detail"]) for x in R._design_file("m.py", src)]
-        self.assertEqual(kinds(1001), [("file-must-split", "1001 lines (over 1000)")])
-        self.assertEqual(kinds(1000), [("file-too-long", "1000 lines (over 750)")])
-
-    def test_the_writing_rules_are_configurable(self):  # verifies: REQ-DESIGN-953#CASE-3
-        self._set(DESIGN_FILE_MAX_LINES=500, DESIGN_LINE_MAX=120)
-        src = "x = '" + "y" * 130 + "'\n"
-        self.assertEqual([f["kind"] for f in R._design_file("m.py", src)],
-                         ["line-too-long"])
-        R.apply_config({"DESIGN_LINE_MAX": 160}, out=io.StringIO())
-        self.assertEqual(R._design_file("m.py", src), [])
-
-    def test_standards_print_last(self):  # verifies: REQ-DESIGN-953#CASE-4
-        src = ("COUNT = 0\ndef bump():\n    global COUNT\n"
-               "    COUNT += 1  # " + "c" * 120 + "\n")
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "m.py"), src)
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                R.cmd_design(d)
-            out = buf.getvalue()
-        self.assertLess(out.index("Encapsulation (1)"), out.index("Standards (1)"))
-
-    def test_javascript_functions_classes_and_switch(self):  # verifies: REQ-DESIGN-955#CASE-1  # verifies: ARCH-DESIGN-061#CASE-4
-        src = (
-            "// comment with { brace and 'quote\n"
-            "function wide(a, b, c, d, e, f, g, h) { return a; }\n"
-            "const arrow = (x, y) => { return x + y; };\n"
-            "class Store { load() { return 1; } save() { return 2; } close() { } }\n"
-            "class Cache { load() { return 3; } save() { return 2; } close() { } }\n"
-            "function pick(kind, v) {\n"
-            "  switch (kind) { case 'a': return 1; case 'b': return 2;\n"
-            "    case 'c': return 3; case 'd': return 4; }\n"
-            "  if (v instanceof Foo) { } else if (v instanceof Bar) { }\n"
-            "  else if (v instanceof Baz) { }\n"
-            "}\n")
-        f = R._design_file("m.js", src)
-        kinds = {x["kind"] for x in f}
-        for k in ("long-parameter-list", "shared-methods", "duplicate-method",
-                  "type-switch", "isinstance-chain"):
-            self.assertIn(k, kinds)
-        self.assertEqual([x["name"] for x in f if x["kind"] == "type-switch"], ["kind"])
-        self.assertEqual([x["name"] for x in f if x["kind"] == "isinstance-chain"], ["v"])
-        self.assertIn("Cache.save",
-                      [x["name"] for x in f if x["kind"] == "duplicate-method"])
-
-    def test_cpp_long_function_and_dynamic_cast_chain(self):  # verifies: REQ-DESIGN-955#CASE-2
-        body = "".join("    x += {};\n".format(i) for i in range(90))
-        src = ("#include <x>\n"
-               "int compute(const std::string& name, int n) {\n" + body
-               + "    return x;\n}\n"
-               "void handle(Shape* s) {\n"
-               "    if (dynamic_cast<Circle*>(s)) { }\n"
-               "    else if (dynamic_cast<Square*>(s)) { }\n"
-               "    else if (dynamic_cast<Tri*>(s)) { }\n}\n")
-        f = R._design_file("shapes.cpp", src)
-        self.assertEqual([x["name"] for x in f if x["kind"] == "long-function"], ["compute"])
-        self.assertIn("isinstance-chain", [x["kind"] for x in f])
-
-    def test_masking_hides_braces_in_strings_and_comments(self):  # verifies: REQ-DESIGN-955#CASE-3
-        src = ('function f() { const s = "{{{"; /* } */ return s; } // {\n'
-               "function g() { return 1; }\n")
-        f = R._design_file("m.js", src)
-        self.assertEqual([x for x in f if x["kind"] in ("long-function", "deep-nesting")], [])
-        masked = R._design_mask(src)
-        self.assertNotIn('"{{{"', masked)
-        self.assertEqual(masked.count("\n"), src.count("\n"))
-        text = ("let a = '{'; // { line\n"
-                "/* { block } */ let t = `{\n}`;\n"
-                "f();\n")
-        masked = R._design_mask(text)
-        self.assertEqual(len(masked), len(text))
-        self.assertEqual(masked.count("\n"), text.count("\n"))
-        self.assertEqual((masked.count("{"), masked.count("}")), (0, 0))
-        self.assertIn("f();", masked)
-
-    def test_other_languages_get_standards_only(self):  # verifies: REQ-DESIGN-955#CASE-4
-        src = "def a\n  1\nend\n" + "x = '" + "y" * 120 + "'\n"
-        self.assertEqual([x["kind"] for x in R._design_file("m.rb", src)], ["line-too-long"])
-        self.assertEqual(R._design_file("m.rb", "def a\n  1\nend\n"), [])
-
-    def test_brace_nesting_bases_and_control_keywords(self):  # verifies: REQ-DESIGN-955#CASE-5
-        methods = " load() { return 1; } save() { return 2; } close() { } }\n"
-        src = ("function deep(a) {\n"
-               "  if (a) { for (;;) { while (a) { if (a) { if (a) { if (a) { a(); } } } } } }\n"
-               "}\n"
-               "if (ready) { go(); }\n"
-               "class A {" + methods + "class B extends A {" + methods)
-        f = R._design_file("m.js", src)
-        self.assertEqual([x["name"] for x in f if x["kind"] == "deep-nesting"], ["deep"])
-        self.assertNotIn("if", [x["name"] for x in R._brace_fns(R._design_mask(src))])
-        self.assertNotIn("shared-methods", [x["kind"] for x in f])
-        unrelated = src.replace("class B extends A", "class B")
-        self.assertIn("shared-methods", [x["kind"] for x in R._design_file("m.js", unrelated)])
-
-    def test_brace_type_and_equality_test_forms(self):  # verifies: REQ-DESIGN-955#CASE-6
-        def chain(test):
-            return ("  if ({}) {{ }}\n".format(test.format(1))
-                    + "".join("  else if ({}) {{ }}\n".format(test.format(i))
-                              for i in range(2, 4)))
-        js = ("function f(v) {\n" + chain("typeof v === 't{}'") + "}\n"
-              "function g(w) {\n" + chain("w instanceof T{}") + "}\n"
-              "function h(n) {\n" + chain("n == {}") + "  else if (n == 4) { }\n}\n")
-        cs = "void k(object o) {\n" + chain("o is T{}") + "}\n"
-        f = R._design_file("m.js", js) + R._design_file("m.cs", cs)
-        self.assertEqual(sorted(x["name"] for x in f if x["kind"] == "isinstance-chain"),
-                         ["o", "v", "w"])
-        self.assertEqual([x["name"] for x in f if x["kind"] == "type-switch"], ["n"])
-
-    def test_ask_design_runs_and_is_not_a_gate_rule(self):  # verifies: ARCH-DESIGN-061#CASE-3
-        self.assertFalse(any("design" in (r.fn.__name__ or "") for r in R.GATE_RULES))
-        with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "requirements"))
-            _write(os.path.join(d, "m.py"), "def bump():\n    global C\n    C = 1\n")
-            old, sys.argv = sys.argv, ["reqmap", "ask", "--design", "--root", d]
-            try:
-                with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
-                    rc = R.main()
-            finally:
-                sys.argv = old
-        self.assertEqual(rc, 0)
-        self.assertIn("global-state", out.getvalue())
-
-    def test_the_requirement_names_every_pillar(self):
-        """REQ-DESIGN-952's print-order clause enumerates the pillars; a pillar
-        added without editing it would go stale with no DRIFT."""
-        here = os.path.dirname(os.path.abspath(__file__))
-        doc = os.path.join(here, "..", "requirements", "ARCH-DESIGN-061.md")
-        with open(doc, encoding="utf-8") as f:
-            clause = [ln for ln in f.read().splitlines()
-                      if "prints one block per group in the order" in ln]
-        self.assertEqual(len(clause), 1)
-        named = [p for p in R.DESIGN_PILLARS if p in clause[0]]
-        self.assertEqual(named, list(R.DESIGN_PILLARS))
-
-
-
-def _one_req(rq):
-    _write(os.path.join(rq, "AREA-A-001.md"),
-           REQ.format(id="AREA-A-001", status="baseline", layer="feature",
-                      extra="", title="T"))
-
-
-def _health_json(reqs, rq, d):
-    buf = io.StringIO()
-    with redirect_stdout(buf):
-        R.cmd_health(R.Workspace(reqs, {}, rq, d), as_json=True)
-    return buf.getvalue()
-
-
-class DesignSummary(unittest.TestCase):
-    # tested-by: ARCH-DESIGN-061  # tested-by: REQ-DESIGN-954
-    # tested-by: REQ-DESIGN-976
-    """The design record in `_map.json`, `_map.md`, `health` and `audit`."""
-
-    def _dirty_repo(self, d):
-        """One clean file and one carrying a candidate, so the record has a
-        score below 100."""
-        _write(os.path.join(d, "clean.py"), "def a():\n    return 1\n")
-        _write(os.path.join(d, "dirty.py"),
-               "COUNT = 0\ndef bump():\n    global COUNT\n    COUNT += 1\n")
-
-    def test_design_summary_scores_clean_files(self):
-        # verifies: REQ-DESIGN-954#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            self.assertIsNone(R._design_summary(d))
-            self._dirty_repo(d)
-            _write(os.path.join(d, "tests", "test_x.py"),
-                   "def bump():\n    global COUNT\n")
-            s = R._design_summary(d)
-        self.assertEqual((s["files"], s["clean_files"], s["score"]),
-                         (2, 1, 50))
-        self.assertEqual(s["candidates"]["encapsulation"], 1)
-        self.assertEqual(s["candidates"]["standards"], 0)
-        self.assertEqual(list(s["candidates"]), list(R.DESIGN_PILLARS))
-        self.assertNotIn("metrics", s["candidates"])
-
-    def test_map_and_health_carry_the_design_score(self):
-        # verifies: REQ-DESIGN-954#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            rq = os.path.join(d, "requirements")
-            _one_req(rq)
-            _write(os.path.join(d, "m.py"), "def a():\n    return 1\n")
-            reqs = R.load_requirements(rq)
-            data = R._assemble_map_data(reqs, {}, rq, d)
-            self.assertEqual(data["design"]["score"], 100)
-            md = R._build_md_text(dict(data, todos=[]))
-            self.assertIn("design pass-rate: 100% (1/1 source files", md)
-            self.assertIn('"design": {', R._build_json_text(data))
-            out = json.loads(_health_json(reqs, rq, d))
-        self.assertEqual((out["design_score"], out["design_files"]), (100, 1))
-
-    def test_no_program_logic_means_no_design_key(self):
-        # verifies: REQ-DESIGN-954#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            rq = os.path.join(d, "requirements")
-            _one_req(rq)
-            _write(os.path.join(d, "site.css"), "body { margin: 0 }\n")
-            reqs = R.load_requirements(rq)
-            data = R._assemble_map_data(reqs, {}, rq, d)
-            out = json.loads(_health_json(reqs, rq, d))
-        self.assertNotIn("design", data)
-        self.assertNotIn("design pass-rate", R._build_md_text(data))
-        self.assertNotIn("design_score", out)
-
-    def test_health_text_and_audit_carry_the_line(self):
-        # verifies: REQ-DESIGN-954#CASE-4
-        with tempfile.TemporaryDirectory() as d:
-            rq = os.path.join(d, "requirements")
-            _one_req(rq)
-            self._dirty_repo(d)
-            ws = R.Workspace(R.load_requirements(rq), {}, rq, d)
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                R.cmd_health(ws)
-            line = R.audittail._design_candidate_line(d, rq)
-            audit, audit_json = io.StringIO(), io.StringIO()
-            with redirect_stdout(audit), redirect_stderr(io.StringIO()):
-                R.cmd_audit(ws)
-            with redirect_stdout(audit_json), redirect_stderr(io.StringIO()):
-                R.cmd_audit(ws, as_json=True)
-            record = R._design_summary(d, rq)
-        self.assertIn("design pass-rate (files w/o candidate): 50%",
-                      buf.getvalue())
-        row = [ln for ln in audit.getvalue().splitlines()
-               if ln.lstrip().startswith("Design pass-rate")]
-        self.assertEqual(len(row), 1)
-        self.assertIn("50% (1/2 files with no candidate)", row[0])
-        self.assertEqual(json.loads(audit_json.getvalue())["design"], record)
-        self.assertEqual(line, "design pass-rate 50% - 1 of 2 source "
-                               "files carry a candidate")
-
-    def test_design_summary_omits_findings_by_default(self):
-        # verifies: REQ-DESIGN-976#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            self._dirty_repo(d)
-            s = R._design_summary(d)
-        self.assertEqual(sorted(s),
-                         ["candidates", "clean_files", "files", "score"])
-
-    def test_design_summary_with_findings_lists_every_candidate(self):
-        # verifies: REQ-DESIGN-976#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            self._dirty_repo(d)
-            s = R._design_summary(d, with_findings=True)
-        self.assertEqual(len(s["findings"]), sum(s["candidates"].values()))
-        one = s["findings"][0]
-        self.assertEqual(sorted(one), ["detail", "file", "kind", "line",
-                                       "name", "pillar"])
-        # advice belongs to the rule: once per kind, never per row
-        self.assertEqual(sorted(s["advice"]),
-                         sorted({f["kind"] for f in s["findings"]}))
-
-    def test_map_carries_the_candidates_and_health_does_not(self):
-        # verifies: REQ-DESIGN-976#CASE-2  # verifies: REQ-DESIGN-976#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            rq = os.path.join(d, "requirements")
-            _one_req(rq)
-            self._dirty_repo(d)
-            reqs = R.load_requirements(rq)
-            data = R._assemble_map_data(reqs, {}, rq, d)
-            out = _health_json(reqs, rq, d)
-        design = data["design"]
-        self.assertEqual(len(design["findings"]),
-                         sum(design["candidates"].values()))
-        self.assertGreater(len(design["findings"]), 0)
-        self.assertNotIn("findings", out)
-
-    def test_design_block_is_byte_stable_across_runs(self):
-        # verifies: REQ-DESIGN-976#CASE-4
-        with tempfile.TemporaryDirectory() as d:
-            rq = os.path.join(d, "requirements")
-            _one_req(rq)
-            self._dirty_repo(d)
-            reqs = R.load_requirements(rq)
-            first = R._assemble_map_data(reqs, {}, rq, d)["design"]
-            second = R._assemble_map_data(reqs, {}, rq, d)["design"]
-        self.assertEqual(json.dumps(first, sort_keys=True),
-                         json.dumps(second, sort_keys=True))
-
-
 class AdvisoryDataCarriesNoVerdict(unittest.TestCase):
     # tested-by: ARCH-DESIGN-061  # tested-by: REQ-DESIGN-991
     """Issue #243: one blank line in a file no requirement claims moved a
     `line:` in `design.findings`, made the committed map stale, and failed
-    `gate` with zero requirement errors."""
+    `gate` with zero requirement errors. The engine writes no design block since
+    ADR-0126, and a map an older one wrote must still not read as stale."""
 
     def _repo(self, d):
         rd = os.path.join(d, "requirements")
@@ -7291,8 +6801,17 @@ class AdvisoryDataCarriesNoVerdict(unittest.TestCase):
             "advice": {"long-function": "shorten it"}}
         data["health"] = {"score": 90, "total": 1}
         R.render_json(data, rd)
+        self._as_an_older_engine(rd, data["design"])
         R.render_md(data, rd)
         return rd, data
+
+    def _as_an_older_engine(self, rd, design):
+        path = os.path.join(rd, "_map.json")
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        doc["design"] = design
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(doc, f, indent=2)
 
     def _stale(self, rd, data, root):
         return R._stale_artifacts(data, R.Workspace(None, None, rd), root)
@@ -7331,16 +6850,6 @@ class AdvisoryDataCarriesNoVerdict(unittest.TestCase):
             data["health"]["score"] = 12
             self.assertIn("_map.json", self._stale(rd, data, d))
 
-    def test_the_design_rows_stay_in_the_artifact(self):
-        # Excluded from the comparison, not from the file: the viewer's
-        # Design tab renders them.
-        with tempfile.TemporaryDirectory() as d:
-            rd, _data = self._repo(d)
-            with open(os.path.join(rd, "_map.json"), encoding="utf-8") as f:
-                doc = json.load(f)
-        self.assertEqual(1, len(doc["design"]["findings"]))
-        self.assertEqual(12, doc["design"]["findings"][0]["line"])
-
     def test_the_stripper_drops_the_block_and_keeps_what_follows(self):
         text = "\n".join([
             '{', '  "nodes": [],', '  "design": {', '    "score": 50,',
@@ -7353,39 +6862,14 @@ class AdvisoryDataCarriesNoVerdict(unittest.TestCase):
         self.assertIn('"score": 90', out)
         self.assertIn('"nodes": []', out)
 
-    def test_a_blank_line_in_an_untagged_file_does_not_fail_the_gate(self):
-        # verifies: REQ-DESIGN-991#CASE-5
+    def test_the_engine_writes_no_design_block(self):  # verifies: REQ-DESIGN-991#CASE-5
         with tempfile.TemporaryDirectory() as d:
-            rd = os.path.join(d, "requirements")
-            _write(os.path.join(rd, "A-M-001.md"),
-                   _spec("A-M-001", ["`gate` writes the lock."]))
-            _write(os.path.join(d, "impl.py"), "x = 1  " + tag("A-M-001"))
-            n = R.config.DESIGN_FUNC_MAX_LINES + 10
-            long_fn = ("def sprawling():\n"
-                       + "".join("    v{} = {}\n".format(i, i)
-                                 for i in range(n))
-                       + "    return v0\n")
-            untagged = os.path.join(d, "untagged.py")
-            _write(untagged, long_fn)
-            ws = R.Workspace.load(rd, d)
-            data = ws.map_data(d)
-            R.render_json(data, rd)
-            R.render_md(data, rd)
-            self.assertTrue(data.get("design", {}).get("findings"),
-                            "fixture produced no design finding to move")
-            with redirect_stdout(io.StringIO()):
-                self.assertEqual(0, R.cmd_map(R.Workspace.load(rd, d), d,
-                                              True))
-            _write(untagged, "\n" + long_fn)      # one blank line at the top
-            ws2 = R.Workspace.load(rd, d)
-            moved = ws2.map_data(d)["design"]["findings"][0]["line"]
-            self.assertEqual(data["design"]["findings"][0]["line"] + 1, moved,
-                             "the advisory line did not move")
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                rc = R.cmd_map(ws2, d, True)
-        self.assertEqual(0, rc, buf.getvalue())
-        self.assertNotIn("stale", buf.getvalue())
+            rd, _data = self._repo(d)
+            data = R.Workspace.load(rd, d).map_data(d)
+            self.assertNotIn("design", data)
+            R.render_json(dict(data, design={"score": 1}), rd)
+            with open(os.path.join(rd, "_map.json"), encoding="utf-8") as f:
+                self.assertNotIn("design", json.load(f))
 
     def test_the_md_design_summary_line_is_dropped(self):
         text = "\n".join(["---", "generated: 2026-01-01", "nodes: 3",

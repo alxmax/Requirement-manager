@@ -174,7 +174,7 @@ CASE-6 — a hostile id or title round-trips as inert data
 
 ---
 id: REQ-MAP-871
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -202,7 +202,8 @@ Every bullet below is binding.
   therefore excluded from the `map --check` freshness diff.
 - Resolving `repo` never raises and never blocks map generation, because git may be
   absent or the tree may not be a checkout.
-- `engine_version` is likewise excluded from the `map --check` freshness diff. Updating the
+- `engine_version` and the engine's own `commands` list are likewise excluded from the
+  `map --check` freshness diff. Updating the
   vendored engine alone never makes a committed map stale; the next `sync` refreshes it.
 - A release's `first_commit` and `last_commit` in `_map.json`'s `history` are excluded from
   the freshness diff too: they are read from git tags, which a release adds without a commit.
@@ -211,8 +212,8 @@ Every bullet below is binding.
   requirements.
 - `map --check` fails and names the stale file when a committed generated file differs from a
   fresh render.
-- The gate's check builds the fresh map without the advisory design record, which the
-  comparison strips from both sides anyway, so the gate never runs the design review.
+- The gate's check builds the fresh map without the advisory `trace` block, which the
+  comparison strips from both sides anyway, so the gate never computes it.
 - When the gate cannot build the fresh map for that check, it warns that the freshness
   probe failed, naming the error, instead of reporting the map fresh.
 - `gate` runs that check too: a stale map that git tracks fails it, and `--no-map-check` leaves
@@ -220,7 +221,7 @@ Every bullet below is binding.
 - A map file on disk that git does not track is not compared. Without a git work tree, every map
   file on disk is.
 
-- JSON freshness compares content across full and compact formats, still excluding volatile metadata and advisory design.
+- JSON freshness compares content across full and compact formats, still excluding volatile metadata and advisory data.
 
 ## Cases
 CASE-1 — a changed repo field never trips map --check
@@ -238,6 +239,7 @@ CASE-2 — repo is resolved in a fixed order, and no remote never fails map
 
 CASE-3 — a changed engine_version or release span never trips map --check
   Given  a committed `_map.json` and a fresh render whose only difference is `engine_version`,
+         `commands`,
          or a release's `first_commit` and `last_commit`
   When   `map --check` runs
   Then   it reports no staleness
@@ -250,14 +252,14 @@ CASE-4 — map derives the todos array from TODO.md
 CASE-5 — map --check fails on a genuinely stale committed map
   Given  a committed `_map.json` generated from one requirement title, then that title changed
   When   `map --check` runs
-  Then   it exits non-zero and reports `_map.json` as stale; formatting and advisory design
+  Then   it exits non-zero and reports `_map.json` as stale; formatting and advisory data
          alone never make full or compact JSON stale
 
 CASE-6 — the gate fails on a stale map git tracks, and only on that one
   Given  a `_map.json` that no longer matches a fresh render, first tracked by git, then not
   When   `gate` runs
   Then   the tracked one is named as stale and the gate exits 1; the other is not named and the
-         gate exits 0; neither file is rewritten, and the design review never runs
+         gate exits 0; neither file is rewritten, and the `trace` block is never built
 
 
 --------------------
