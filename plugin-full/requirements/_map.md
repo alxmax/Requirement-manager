@@ -1,5 +1,5 @@
 ---
-engine: 2026-12-29
+engine: 2026-12-29.1
 nodes: 452
 edges: 142
 design pass-rate: 89% (162/183 source files without a design candidate)
@@ -640,8 +640,8 @@ graph LR
   ARCH_CMDREGISTRY_033["CLI command registry + generated integration artifacts<br><small>ARCH-CMDREGISTRY-033</small>"]
   f_plugin_full_scripts_reqmap_py_91["plugin-full/scripts/reqmap.py:91"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_py_91
-  f_plugin_full_scripts_test_reqmap_report_py_2189_7447["plugin-full/scripts/test_reqmap_report.py:2189-7447"]
-  ARCH_CMDREGISTRY_033 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_2189_7447
+  f_plugin_full_scripts_test_reqmap_report_py_2189_7458["plugin-full/scripts/test_reqmap_report.py:2189-7458"]
+  ARCH_CMDREGISTRY_033 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_2189_7458
   f_plugin_full_scripts_reqmap_engine_cliflags_py_18_43["plugin-full/scripts/reqmap_engine/cliflags.py:18-43"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_cliflags_py_18_43
   f_plugin_full_scripts_reqmap_engine_commands_py_20["plugin-full/scripts/reqmap_engine/commands.py:20"]
@@ -651,8 +651,8 @@ graph LR
   ARCH_CONFIG_060["Per-repo configuration file<br><small>ARCH-CONFIG-060</small>"]
   f_plugin_full_scripts_reqmap_py_422["plugin-full/scripts/reqmap.py:422"]
   ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_422
-  f_plugin_full_scripts_test_reqmap_report_py_3654_6739["plugin-full/scripts/test_reqmap_report.py:3654-6739"]
-  ARCH_CONFIG_060 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3654_6739
+  f_plugin_full_scripts_test_reqmap_report_py_3654_6750["plugin-full/scripts/test_reqmap_report.py:3654-6750"]
+  ARCH_CONFIG_060 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3654_6750
   f_plugin_full_scripts_reqmap_engine_config_py_301_409["plugin-full/scripts/reqmap_engine/config.py:301-409"]
   ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_engine_config_py_301_409
   ARCH_CONTEXT_048["Consolidated Context section<br><small>ARCH-CONTEXT-048</small>"]
@@ -690,8 +690,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_lintrules_py_18["plugin-full/scripts/reqmap_engine/lintrules.py:18"]
   ARCH_DECOMPOSE_050 -->|implements| f_plugin_full_scripts_reqmap_engine_lintrules_py_18
   ARCH_DESIGN_061["Advisory design review<br><small>ARCH-DESIGN-061</small>"]
-  f_plugin_full_scripts_test_reqmap_report_py_6768_7262["plugin-full/scripts/test_reqmap_report.py:6768-7262"]
-  ARCH_DESIGN_061 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_6768_7262
+  f_plugin_full_scripts_test_reqmap_report_py_6779_7273["plugin-full/scripts/test_reqmap_report.py:6779-7273"]
+  ARCH_DESIGN_061 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_6779_7273
   f_plugin_full_scripts_reqmap_engine_design_py_61["plugin-full/scripts/reqmap_engine/design.py:61"]
   ARCH_DESIGN_061 -->|implements| f_plugin_full_scripts_reqmap_engine_design_py_61
   f_plugin_full_scripts_reqmap_engine_design_report_py_16_94["plugin-full/scripts/reqmap_engine/design_report.py:16-94"]
@@ -982,8 +982,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_health_py_130_326["plugin-full/scripts/reqmap_engine/health.py:130-326"]
   ARCH_REGISTRYLAG_035 -->|implements| f_plugin_full_scripts_reqmap_engine_health_py_130_326
   ARCH_RELEASE_072["Releasing from the plan<br><small>ARCH-RELEASE-072</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_4956["plugin-full/scripts/test_reqmap_author.py:4956"]
-  ARCH_RELEASE_072 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4956
+  f_plugin_full_scripts_test_reqmap_author_py_4964["plugin-full/scripts/test_reqmap_author.py:4964"]
+  ARCH_RELEASE_072 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_4964
   f_plugin_full_scripts_reqmap_engine_plandrift_py_384_450["plugin-full/scripts/reqmap_engine/plandrift.py:384-450"]
   ARCH_RELEASE_072 -->|implements| f_plugin_full_scripts_reqmap_engine_plandrift_py_384_450
   f_plugin_full_scripts_reqmap_engine_release_py_1_306["plugin-full/scripts/reqmap_engine/release.py:1-306"]
@@ -1149,8 +1149,8 @@ graph LR
   f_plugin_full_scripts_reqmap_engine_text_py_93["plugin-full/scripts/reqmap_engine/text.py:93"]
   ARCH_SIMILAR_016 -->|implements| f_plugin_full_scripts_reqmap_engine_text_py_93
   ARCH_SITE_026["Generate & maintain a project presentation page<br><small>ARCH-SITE-026</small>"]
-  f_plugin_full_scripts_test_reqmap_author_py_5185["plugin-full/scripts/test_reqmap_author.py:5185"]
-  ARCH_SITE_026 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_5185
+  f_plugin_full_scripts_test_reqmap_author_py_5193["plugin-full/scripts/test_reqmap_author.py:5193"]
+  ARCH_SITE_026 -->|tested-by| f_plugin_full_scripts_test_reqmap_author_py_5193
   f_plugin_full_scripts_reqmap_engine_git_py_101_120["plugin-full/scripts/reqmap_engine/git.py:101-120"]
   ARCH_SITE_026 -->|implements| f_plugin_full_scripts_reqmap_engine_git_py_101_120
   f_plugin_full_scripts_reqmap_engine_mapcmd_py_310["plugin-full/scripts/reqmap_engine/mapcmd.py:310"]
@@ -1409,6 +1409,7 @@ graph LR
     REQ_INIT_860["Scaffolding the requirements folder and a starter .reqmapignore<br><small>REQ-INIT-860</small><br>unreviewed"]
     REQ_INIT_861["Running draft, lock, and map in a fixed order<br><small>REQ-INIT-861</small><br>unreviewed"]
     REQ_INIT_1132["An assistant without the skill still learns the gate<br><small>REQ-INIT-1132</small><br>unreviewed"]
+    REQ_TESTGAPS_1146["The worklist names the tagged tests that cannot fail<br><small>REQ-TESTGAPS-1146</small><br>unreviewed"]
     REQ_NEXT_1220["The worklist lists the advice the gate only counts<br><small>REQ-NEXT-1220</small><br>unreviewed"]
     REQ_RULES_989["Drift severity is a repo's own call<br><small>REQ-RULES-989</small><br>unreviewed"]
     REQ_RULES_1143["A value a requirement gives a constant is checked against its code<br><small>REQ-RULES-1143</small><br>unreviewed"]
@@ -1421,6 +1422,7 @@ graph LR
   style REQ_INIT_861 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_INIT_1132 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_NEXT_013 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_TESTGAPS_1146 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_NEXT_1220 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_RULES_059 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RULES_989 fill:#fff3cd,stroke:#a66,color:#630
@@ -1439,6 +1441,7 @@ graph LR
 | REQ-INIT-861 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-INIT-1132 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-NEXT-013 | draft | 24 | 3 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-TESTGAPS-1146 | draft | 8 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-NEXT-1220 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-RULES-059 | draft | 16 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RULES-989 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

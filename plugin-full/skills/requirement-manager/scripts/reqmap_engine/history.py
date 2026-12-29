@@ -46,8 +46,9 @@ HEADLINE_MAX = 1000
 
 def unfenced(text):  # implements: REQ-HISTORY-1003
     """`text` with every fenced block blanked, each offset kept: a heading
-    in there is an example, not a release."""
-    return re.sub(r"^(```|~~~)[^`\n]*\n.*?^\1",
+    in there is an example, not a release. A fence closes on a bare run of its
+    own character at least as long as the opening one."""
+    return re.sub(r"^(?:(`{3,})[^`\n]*|(~{3,})(?!~)[^\n]*)\n.*?^(?:\1`*|\2~*)[ \t\r]*$",
                   lambda m: re.sub(r"[^\n]", " ", m.group()), text, flags=re.M | re.S)
 
 

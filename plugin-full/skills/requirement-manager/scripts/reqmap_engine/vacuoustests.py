@@ -30,12 +30,14 @@ def _assertions(fn, helpers):
 
 
 def _constant(node):
-    """True when the assertion's outcome is fixed before any code runs."""
+    """True when the assertion passes whatever the code does. `assert False`
+    is no such case: it fails the test that reaches it."""
     if isinstance(node, ast.Assert):
-        return isinstance(node.test, ast.Constant)
-    args = node.args
-    return (_name(node) in ("assertTrue", "assertFalse") and bool(args)
-            and isinstance(args[0], ast.Constant))
+        return isinstance(node.test, ast.Constant) and bool(node.test.value)
+    name, args = _name(node), node.args
+    return (name in ("assertTrue", "assertFalse") and bool(args)
+            and isinstance(args[0], ast.Constant)
+            and bool(args[0].value) == (name == "assertTrue"))
 
 
 def _self_equal(node):

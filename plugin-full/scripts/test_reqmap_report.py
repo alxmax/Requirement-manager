@@ -6683,6 +6683,17 @@ class TestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1146
                           ("test_self", "compares a value with itself")],
                          [(v["test"], v["kind"]) for v in found])
 
+    def test_a_constant_that_fails_when_reached_is_not_named(self):
+        # verifies: REQ-TESTGAPS-1146#CASE-2
+        src = "".join(
+            "def test_%s():  %sREQ-A-001#CASE-1\n    try:\n        run()\n        %s\n"
+            "    except ValueError:\n        pass\n" % (name, self.TAG, line)
+            for name, line in (("a", "assert False, 'no error'"), ("b", "assert 0"),
+                               ("c", "self.assertTrue(False)"), ("d", "self.assertFalse(True)"),
+                               ("e", "assert 1"), ("f", "self.assertFalse(None)")))
+        found, _ = self._read({"test_a.py": src})
+        self.assertEqual(["test_e", "test_f"], [v["test"] for v in found])
+
     def test_what_cannot_be_read_is_not_judged(self):  # verifies: REQ-TESTGAPS-1146#CASE-3
         py = ("def _expect_three(x):\n"
               "    assert x == 3\n"

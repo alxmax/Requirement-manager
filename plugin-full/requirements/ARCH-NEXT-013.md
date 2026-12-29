@@ -575,7 +575,7 @@ CASE-4 — a test gap alone is not "nothing pending"
 
 ---
 id: REQ-TESTGAPS-1146
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -593,7 +593,7 @@ satisfies: [ARCH-NEXT-013]
 Every bullet below is binding.
 - `next` prints a `Tests that cannot fail` bucket naming each Python function whose name
   starts with `test`, that a `# verifies:` tag sits in or directly above, and whose body
-  makes no assertion, makes only assertions on a constant, or makes only
+  makes no assertion, makes only assertions on a constant that passes, or makes only
   `assertEqual`/`assertIs` calls whose two arguments are the same expression; each row gives
   the file, the line, the test, which of the three it is and the cases it closes.
 - An assertion is an `assert` statement, a call whose name starts with `assert`, `fail`,
