@@ -11,6 +11,7 @@ import { Command } from "./Command.jsx";
 import { Diagram } from "./Diagram.jsx";
 import { Asked, Back, Prose, Stops, Title, useWords } from "./text.jsx";
 import { owesCode, stopsOf } from "./confirmFile.js";
+import { hasRule, requestFor } from "./assistant.js";
 import { Changes, ChangeLines, Dates, testLabel } from "./Changes.jsx";
 import {
   casesOf, evidenceOf, familyOf, historyState, membersOf, perCase, repeats, versionsOf,
@@ -231,10 +232,7 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy, as
   // the gate asks no code of these two, so neither does the question
   const codeless = r.layer === "need" || r.layer === "aggregate";
   const ask = () => {
-    copy(`Read ${evidenceOf(r.id).file || "the requirements folder"}, requirement ${r.id}. `
-      + (codeless ? "For each rule, say which requirements under it cover it, and what is missing. "
-        : "For each rule, say whether the code and tests linked to it do what it says, with "
-          + "file and line. ") + "Do not change the status.");
+    copy(requestFor(r, { file: evidenceOf(r.id).file, made: family.made, codeless }));
     setAsked(true);
   };
   return (
@@ -259,8 +257,8 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy, as
           <button type="button" className="nx-btn nx-primary" onClick={agree}
             disabled={stopsOf(r.id).length > 0}>
             {t("I agree, confirm it")}</button>
-          <button type="button" className="nx-btn" onClick={ask}>
-            {asked ? t("Prompt copied") : t("Have an assistant check it")}</button>
+          {hasRule(r) && <button type="button" className="nx-btn" onClick={ask}>
+            {asked ? t("Prompt copied") : t("Have an assistant check it")}</button>}
         </div>
       </section>}
       {item && !mine && <Stops id={r.id} />}

@@ -68,6 +68,12 @@ _ANNOTATED = r'(?m)^[ \t]*(?:@[\w.]+(?:\((?:"[^"\n]*"|[^")\n])*\))?[ \t]+)*'
 _JVM_TEST_RE = re.compile(
     _ANNOTATED + r"@(?:[\w.]+\.)?"
     r"(?:Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b")
+# Kotest and Spek: a spec class, then a block opened by a quoted name.
+_KT_SPEC_RE = re.compile(
+    r'(?m)^[^/*"\n]*:[ \t]*(?:\w+\.)*(?:Spek|(?:String|Fun|Should|Describe|'
+    r'Behavior|Free|Word|Feature|Expect)Spec)[ \t]*\(')
+_KT_BLOCK_RE = re.compile(
+    r'[\n{][ \t]*(?:\w+[ \t]*\([ \t]*"[^"\n]*"[ \t]*\)|"[^"\n]*")(?:\.config\([^\n]*\))?[ \t]*\{')
 _LANG_TEST_RE = {  # implements: REQ-TESTLINK-1166
     ".kt": _JVM_TEST_RE, ".kts": _JVM_TEST_RE, ".java": _JVM_TEST_RE,
     ".cs": re.compile(
@@ -76,7 +82,9 @@ _LANG_TEST_RE = {  # implements: REQ-TESTLINK-1166
         r"(?:Fact|Theory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)\b"),
     ".swift": re.compile(_ANNOTATED + r"(?:@Test\b|(?:\w+[ \t]+(?:@?\w+[ \t]+)*)?"
                          r"func[ \t]+test\w*[ \t]*\(\s*\))"),
-    ".scala": re.compile(_ANNOTATED + r"(?:@Test\b|(?:test|it|property)[ \t]*\()"),
+    ".scala": re.compile(
+        _ANNOTATED + r'(?:@Test\b|(?:test|it|property)[ \t]*\(|(?:(?:"[^"\n]*"|it|they)[ \t]+'
+        r'(?:should|must|can)[ \t]+)?"[^"\n]*"[ \t]+(?:taggedAs[ \t]*\([^)\n]*\)[ \t]*)?in\b)'),
 }
 
 
@@ -110,12 +118,13 @@ def _test_link_problem(path):
         if _SH_TEST_NAME_RE.search(stem) or _SH_TEST_RE.search(src):
             return ""
     marker = _LANG_TEST_RE.get(os.path.splitext(path)[1].lower())
-    if marker and marker.search(src):
+    spec = marker is _JVM_TEST_RE and _KT_SPEC_RE.search(src)
+    if marker and marker.search(src) or spec and _KT_BLOCK_RE.search(src, spec.end()):
         return ""
     return ("contains no test function "
             "(def test.../func TestX.../#[test]/it()/TEST()/bash test_x()/"
-            "py run|main under __main__/Kotlin, Java @Test/C# [Fact], [Test]/"
-            "Swift func testX()/Scala test())")
+            "py run|main under __main__/Kotlin, Java @Test/Kotest spec/C# [Fact], [Test]/"
+            "Swift func testX()/Scala test(), \"x\" should \"y\" in)")
 
 
 # ---------- the workspace a command runs against ----------

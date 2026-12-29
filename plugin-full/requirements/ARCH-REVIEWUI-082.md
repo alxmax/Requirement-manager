@@ -1,6 +1,6 @@
 ---
 id: ARCH-REVIEWUI-082
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -30,6 +30,7 @@ Every bullet below is binding.
 - A command the page shows can be copied and run as it stands. [[REQ-REVIEWUI-1203]]
 - A draft with no rule, no case or an unwritten line cannot be confirmed on the page. [[REQ-REVIEWUI-1206]]
 - A draft shows its open questions next to the confirm button. [[REQ-REVIEWUI-1207]]
+- The page copies a request that an assistant can answer about one requirement. [[REQ-REVIEWUI-1221]]
 
 ## Cases
 CASE-1 - it opens on the inbox
@@ -524,3 +525,50 @@ CASE-2 - a draft with none
   Given  a draft with no open question, or with one answered in this visit
   When   it is shown
   Then   nothing is said about questions
+
+---
+id: REQ-REVIEWUI-1221
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Asking an assistant to check one requirement
+
+## Description
+> A reader who cannot read the code can hand the question to an assistant. The answer is worth
+> having only when the request says where the code is and what to report.
+
+Every bullet below is binding.
+- The button that copies the request is shown only when the requirement has a written rule. A
+  `TODO` line is not one.
+- The request asks, for each rule, for yes, partly or no, the line of code, the line of the test
+  or "no test", and any setting that makes the rule false.
+- When a rule makes several claims, the request asks for an answer to each.
+- For a requirement with others under it, the request says how many there are and that code and
+  tests may be linked to them. It names them when there are at most 12.
+- For a requirement that owes no code, the request asks which requirements under it cover each
+  rule, and what is missing.
+
+## Cases
+CASE-1 - a requirement with code
+  Given  a requirement with one written rule and nothing under it
+  When   its request is built
+  Then   it names the file and the id, and asks for the code line, the test line and the setting
+
+CASE-2 - nothing to check
+  Given  a draft whose only rule is a `TODO` line
+  When   its screen renders
+  Then   it has no button that asks an assistant
+
+CASE-3 - a requirement with others under it
+  Given  one requirement with 2 others under it, and one with 13
+  When   the request of each is built
+  Then   both give the count, and only the first names the requirements
+
+CASE-4 - a need
+  Given  a requirement that owes no code
+  When   its request is built
+  Then   it asks which requirements under it cover each rule, and asks for no line of code

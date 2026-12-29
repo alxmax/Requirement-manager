@@ -50,6 +50,12 @@ def _findall_tags(text):  # implements: REQ-VLEVEL-944
     return out
 
 
+def _verified_cases(text):  # implements: REQ-ACVERIFY-821
+    """(id, case) for every case a `verifies:` tag in `text` names, lists included."""
+    return [pair for cap, case, more in AC_VERIFY_RE.findall(text)
+            for pair in [(cap, case)] + [tuple(c.split("#")) for c in _CASE_RE.findall(more)]]
+
+
 # Phantom-member exclusion helpers used in _scan_file_tags
 # NOTE: only handles single-backtick spans; double/triple-backtick spans
 # (CommonMark-valid) are not filtered. No instances exist in this corpus, but
@@ -58,26 +64,21 @@ def _findall_tags(text):  # implements: REQ-VLEVEL-944
 _BACKTICK_RE = re.compile(r'`[^`]*`')
 # Per-acceptance-criterion coverage tag, placed in a test:
 # `# verifies: <ID>#AC-1`.
-# The id is spelled `<ID>` for the same reason the `tested-by:` example
-# below is: a
-# real-looking id in a PLAIN COMMENT is scanned as an actual tag (backtick spans
-# are stripped only for .md/.html), and `REQ-X` here was silently recorded as
-# per-case coverage for a requirement that does not exist until RM034 named it.
-# Finer-grained sibling of `tested-by` — links ONE test to ONE labelled
-# criterion so "Verifiable" becomes machine-checked per criterion, not just per
-# requirement. The `#AC-N` suffix is what distinguishes it from a plain
+# (`<ID>`, because a real-looking id in a plain comment is scanned as a tag.)
+# Finer-grained sibling of `tested-by`: it links a test to labelled criteria,
+# one or a comma-separated list. The `#AC-N` suffix tells it from a plain
 # requirement reference.
+_CASE_PAT = _ID_PAT + r"#(?:CASE|AC)-\d+"
 AC_VERIFY_RE = re.compile(
-    r"(?<![\w-])verifies\s*:\s*(" + _ID_PAT + r")#((?:CASE|AC)-\d+)")
+    r"(?<![\w-])verifies\s*:\s*(" + _ID_PAT + r")#((?:CASE|AC)-\d+)"
+    r"((?:\s*,\s*" + _CASE_PAT + r")*)")
+_CASE_RE = re.compile(_CASE_PAT)
 # Verification level on a `tested-by:` tag, written
 # `# tested-by: <ID> @integration`.
-# The id is spelled `<ID>` here on purpose: a real-looking id in a PLAIN COMMENT
-# would be scanned as an actual tag. `_scan_file_tags` strips backticked spans
-# only on the .md/.html path; on the code path its guard is `_strip_py_strings`,
-# which masks string literals and leaves comments alone. Docstrings are safe;
-# comments are not. The level applies to the whole tag, so a comma-separated id
-# list shares it — the only unambiguous reading, and it matches how TAG_LIST_RE
-# already groups ids. The suffix is invisible to TAG_RE/TAG_LIST_RE, so an older
+# The id is spelled `<ID>` on purpose: `_scan_file_tags` strips backticked spans
+# only in .md/.html, and masks strings but not comments in code. The level
+# applies to the whole tag, so a comma-separated id list shares it, as
+# TAG_LIST_RE groups ids. The suffix is invisible to TAG_RE/TAG_LIST_RE, so an older
 # vendored engine reads a levelled tag, resolves the id, and ignores the level
 # (ARCH-VLEVEL-037).
 TEST_LEVELS = ("unit", "integration", "system")
@@ -85,13 +86,9 @@ TEST_LEVEL_RE = re.compile(
     r"(?<![\w-])tested-by\s*:\s*(" + _ID_PAT + r"(?:\s*,\s*" + _ID_PAT + r")*)"
     r"\s*@(" + "|".join(TEST_LEVELS) + r")(?!-?\w)")
 
-# Extensionless filenames scanned by exact basename match (no case-fold —
-# CODE_EXTS is suffix-based and case-sensitive too, so this stays consistent).
-# Git hook names (pre-commit, pre-push, ...) are as conventional and unambiguous
-# as Dockerfile/ Makefile — a repo's own .githooks/ scripts are exactly the kind
-# of scannable pipeline code v2.9's "tag your own pipeline" item covers; an
-# unrelated file that happens to share one of these names is a harmless no-op
-# scan (no tag = no member).
+# Extensionless filenames scanned by exact basename match, case-sensitive as
+# CODE_EXTS is. Git hook names are as unambiguous as Dockerfile or Makefile, and
+# an unrelated file with one of these names is a harmless scan (no tag = no member).
 BASENAME_CODE_FILES = {"Dockerfile", "Makefile",
                        "Caddyfile", "Jenkinsfile", "Procfile", "Vagrantfile",
                        "pre-commit", "pre-push", "pre-receive", "post-receive",
