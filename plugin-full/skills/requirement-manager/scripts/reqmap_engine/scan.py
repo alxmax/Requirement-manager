@@ -161,6 +161,8 @@ def _walk_files(code_root, reqs_dir=None, accept=None):
             # pruning: an ignored package would hide that its CLI is a copy.
             dirs.remove("reqmap_engine")
             files = [f for f in files if f not in ("reqmap.py", "_map_viewer.html")]
+        if "design_review.py" in files and "brace_side.py" in files and not own:
+            files = [f for f in files if not f.endswith(".py")]   # the skill's copy, likewise
         _prune_dirs(dirpath, dirs, reqs_dir, code_root, ignore)
         # deterministic descent — raw os.walk order is OS-dependent
         dirs.sort()

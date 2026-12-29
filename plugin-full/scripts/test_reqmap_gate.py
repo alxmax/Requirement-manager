@@ -2467,7 +2467,7 @@ class IntentVerbDispatch(unittest.TestCase):  # tested-by: ARCH-CHECK-006
     def test_new_verbs_dispatch(self):
         with tempfile.TemporaryDirectory() as d:
             self._seed(d)
-            for args in (("ask", "--dupes"), ("ask", "--design")):
+            for args in (("ask", "--dupes"), ("ask", "--bugs")):
                 r = self._run(*args, "--root", d, cwd=d)
                 self.assertEqual(r.returncode, 0, f"{args}: {r.stderr}")
 
@@ -2845,6 +2845,10 @@ class EngineVersionFreshness(unittest.TestCase):  # tested-by: ARCH-MAP-007  # t
             with redirect_stdout(buf):
                 code = R.cmd_map(R.Workspace(reqs, {}, rd), d, True)
             self.assertEqual(code, 0, buf.getvalue())
+
+    def test_another_command_list_alone_is_not_stale(self):  # verifies: REQ-MAP-871#CASE-3
+        old, new = ({"nodes": [], "commands": {"ask": flags}} for flags in (["--design"], []))
+        self.assertEqual(*(R._strip_generated(json.dumps(m)) for m in (old, new)))
 
     def test_a_release_span_alone_is_not_stale(self):  # verifies: REQ-MAP-871#CASE-3
         with tempfile.TemporaryDirectory() as d:
@@ -3861,7 +3865,7 @@ class AskVerb(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @integratio
     """ADR-0044: the questions left `gate` for `ask`; since v8.0.0 the old spellings are
     refused, and every verb refuses what it does not own."""
 
-    MOVED = (("--search", "t"), ("--dupes",), ("--design",), ("--review", "REQ-A-001"),
+    MOVED = (("--search", "t"), ("--dupes",), ("--review", "REQ-A-001"),
              ("--search", "t", "--top", "1"), ("--dupes", "--threshold", "0.5"))
 
     def _run(self, *args, cwd):
@@ -3880,7 +3884,7 @@ class AskVerb(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @integratio
                 return {os.path.join(p, n): open(os.path.join(p, n), "rb").read()
                         for p, _dirs, names in os.walk(d) for n in names}
             before = tree()
-            for args in (("ask", "--i18n"), ("ask", "--mutation", "X"), ("sync", "--strict"),
+            for args in (("ask", "--i18n"), ("ask", "--design"), ("ask", "--mutation", "X"), ("sync", "--strict"),
                          ("sync", "--retire", "X"), ("sync", "--attach", "X"),
                          ("sync", "--audit-plan"), ("gate", "--badge"),
                          ("init", "--watch", "HEAD")):
@@ -3927,7 +3931,7 @@ class AskVerb(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @integratio
 class AskVerbRegistry(unittest.TestCase):  # tested-by: REQ-CMDREGISTRY-1031 @unit
     """ADR-0044, read from the tables alone: the registry split and the MCP tool argv."""
 
-    MOVED = {"--search", "--dupes", "--design", "--review", "--top", "--threshold"}
+    MOVED = {"--search", "--dupes", "--review", "--top", "--threshold"}
 
     def test_gate_owns_fourteen_flags_and_ask_the_questions(self):  # verifies: REQ-CMDREGISTRY-1031#CASE-1
         gate = {p["flag"] for p in R.COMMANDS["gate"]["params"]}
@@ -4283,11 +4287,10 @@ class RuleOrderIsStable(unittest.TestCase):  # tested-by: ARCH-RULES-059
             self.assertEqual(order, first, m)
 
 
-class GateSkipsTheDesignReview(unittest.TestCase):  # tested-by: ARCH-MAP-007
-    """The freshness check strips the advisory design record before it
-    compares (REQ-DESIGN-991), so the gate must never compute one: it was
-    about half of every commit's gate time, spent on a result thrown away.
-    `sync` still writes it."""
+class GateSkipsTheTraceBlock(unittest.TestCase):  # tested-by: ARCH-MAP-007
+    """The freshness check strips the advisory trace block before it
+    compares, so the gate must never compute one: that is time spent on a
+    result thrown away. `sync` still writes it."""
 
     def _repo(self, d):
         rq = os.path.join(d, "requirements")
@@ -4299,14 +4302,15 @@ class GateSkipsTheDesignReview(unittest.TestCase):  # tested-by: ARCH-MAP-007
                + tag("REQ-A-001") + "\n")
         return rq
 
-    def test_gate_full_never_calls_the_design_review(self):  # verifies: REQ-MAP-871#CASE-6
+    def test_gate_never_builds_the_trace_block(self):  # verifies: REQ-MAP-871#CASE-6
         with tempfile.TemporaryDirectory() as d:
             rq = self._repo(d)
             ws = R.Workspace.load(rq, d)
             with redirect_stdout(io.StringIO()):
                 R.cmd_map(ws, d)                     # a committed map
-            boom = mock.Mock(side_effect=AssertionError("design ran"))
-            with mock.patch.object(R.design_report, "_design_summary", boom):
+            from reqmap_engine import tracecover
+            boom = mock.Mock(side_effect=AssertionError("trace ran"))
+            with mock.patch.object(tracecover, "trace_block", boom):
                 ws = R.Workspace.load(rq, d)
                 with redirect_stdout(io.StringIO()):
                     rc = R.cmd_check(ws, False)
@@ -4321,7 +4325,7 @@ class GateSkipsTheDesignReview(unittest.TestCase):  # tested-by: ARCH-MAP-007
             ws = R.Workspace.load(rq, d)
             with redirect_stdout(io.StringIO()):
                 R.cmd_map(ws, d)
-            fresh = R.Workspace.load(rq, d).map_data(d, with_design=False)
+            fresh = R.Workspace.load(rq, d).map_data(d, with_advice=False)
             for name, text in (("_map.json", R._build_json_text(fresh)),
                                ("_map.md", R._build_md_text(fresh))):
                 with open(os.path.join(rq, name), encoding="utf-8") as f:
@@ -4348,23 +4352,22 @@ class GateSkipsTheDesignReview(unittest.TestCase):  # tested-by: ARCH-MAP-007
             self.assertIn("freshness probe failed (OSError: disk gone)",
                           out.getvalue())
 
-    def test_a_write_after_a_check_still_carries_the_design(self):
+    def test_a_write_after_a_check_still_carries_the_trace(self):
         with tempfile.TemporaryDirectory() as d:
             rq = self._repo(d)
             ws = R.Workspace.load(rq, d)
             with redirect_stdout(io.StringIO()):
-                R.cmd_map(ws, d, True)               # check first: no design
+                R.cmd_map(ws, d, True)               # check first: no trace
                 R.cmd_map(ws, d)                     # then write
             with open(os.path.join(rq, "_map.json"), encoding="utf-8") as f:
-                self.assertIn("design", json.load(f))
+                self.assertIn("trace", json.load(f))
 
 
-class GateNeverImportsTheDesignReview(unittest.TestCase):
+class GateNeverImportsTheTraceBlock(unittest.TestCase):
     # tested-by: ARCH-MAP-007
-    """`gate --full` must not even LOAD the design review: the four
-    `reqmap_engine.design*` modules are imported on first use, and the gate
-    never uses them. Run in a fresh interpreter, because this one has
-    imported them already."""
+    """`gate` must not even LOAD the trace block: its module is imported on
+    first use, and the gate never uses it. Run in a fresh interpreter,
+    because this one has imported it already."""
 
     _PROBE = "\n".join((
         "import json, sys",
@@ -4373,13 +4376,13 @@ class GateNeverImportsTheDesignReview(unittest.TestCase):
         "sys.argv = ['reqmap.py', 'gate', '--full', '--root', sys.argv[2]]",
         "rc = R.main()",
         "loaded = sorted(m for m in sys.modules",
-        "                if m.startswith('reqmap_engine.design'))",
-        "ok = (R.design_report.__name__ == 'reqmap_engine.design_report'",
-        "      and callable(R.cmd_design))",
+        "                if m.startswith('reqmap_engine.tracecover'))",
+        "from reqmap_engine.tracecover import trace_block",
+        "ok = callable(trace_block)",
         "sys.stdout.write('\\nPROBE ' + json.dumps([rc, loaded, ok]))",
     ))
 
-    def test_gate_full_loads_no_design_module(self):
+    def test_gate_loads_no_trace_module(self):
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "requirements", "REQ-A-001.md"),
                    REQ.format(id="REQ-A-001", status="confirmed",

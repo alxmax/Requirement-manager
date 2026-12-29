@@ -257,7 +257,7 @@ CASE-4 — health exits zero even when the corpus scores below 100
 
 ---
 id: REQ-HEALTH-968
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -277,7 +277,7 @@ Every bullet below is binding.
 - `_health_record` computes the snapshot from the requirements, their members and the lock
   alone, printing nothing. `cmd_health` reads it and layers on the signals that need a code
   root, so there is one computation of the score and one place it is defined.
-- `_map.json` carries that record under a `health` key, beside the existing `design` record.
+- `_map.json` carries that record under a `health` key.
 - The record is a pure function of inputs the map already depends on, so a map carrying it
   stays deterministic and `gate`'s freshness check keeps working unchanged.
 - The record counts `exempt`: the non-deprecated requirements carrying a `lint_exempt`,

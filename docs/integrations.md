@@ -75,7 +75,7 @@ A repository with its own copy of the engine, and the GitHub Action, do not depe
 
 ### APM (Agent Package Manager)
 
-`plugin-full/apm.yml` makes the two skills installable with
+`plugin-full/apm.yml` makes the three skills installable with
 [APM](https://github.com/microsoft/apm), which deploys them into every agent it
 detects (Copilot, Claude, Cursor, Codex, Gemini and others):
 
@@ -172,6 +172,7 @@ file, with all Claude Code-specific directives removed (`Skill` tool invocations
 |---|---|
 | `plugin-full/skills/requirement-manager/SKILL.universal.md` | Core SSOT + drift workflow |
 | `plugin-full/skills/requirement-quality-review/SKILL.universal.md` | Advisory quality review |
+| `plugin-full/skills/design-review/SKILL.universal.md` | Advisory review of the code's shape |
 
 **Verify AI-agnostic compatibility:**
 

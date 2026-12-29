@@ -13,7 +13,7 @@ satisfies: [SYS-REPORT-105]
 
 ## Description
 > The engine grew one verb per question — is it linked, is it drifted, is it duplicated, is
-> it tagged, is the design rotting — and answering "how is this repo doing" came to mean
+> it tagged — and answering "how is this repo doing" came to mean
 > remembering all of them. A reader who does not already know the command list never meets
 > most of the answers. `audit` runs those passes together and prints one report, and it
 > ends with the two things no verb reports because they only make sense here: which findings
@@ -52,7 +52,7 @@ CASE-3
 
 **Notes**
 - `audit` is not the gate and never becomes it. Only the gate's own findings reach the
-  exit code; a duplicate contract, a design candidate or a flat corpus is advice, and
+  exit code; a duplicate contract or a flat corpus is advice, and
   advice that can fail a build stops being read and starts being suppressed.
 - It deliberately re-runs existing commands rather than reimplementing their checks, so
   there is no second definition of any finding to drift away from the first.
@@ -259,7 +259,7 @@ satisfies: [ARCH-AUDIT-065]
 ## Description
 > `sync` is the moment the corpus was just rewritten, and until now it reported only what
 > it regenerated. A repo could sync for months without ever meeting the duplicate scan, the
-> design review, the exemption list, or the fact that its TODO file stopped tracking what
+> exemption list, or the fact that its TODO file stopped tracking what
 > shipped. Sync now ends with one line per signal that is not clean, and nothing at all
 > when everything is.
 

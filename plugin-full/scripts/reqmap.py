@@ -257,10 +257,6 @@ def _dispatch_ask(a, ws):  # implements: REQ-CMDREGISTRY-1031
     if a.mode_bugs:  # implements: REQ-BUGS-1120
         from reqmap_engine.bugs import cmd_bugs
         return cmd_bugs(ws.code_root, reqs_dir, a.module, a.prio, a.as_json)
-    if a.mode_design:
-        # Imported on use: no other verb loads the design review.
-        from reqmap_engine.design_report import cmd_design
-        return cmd_design(ws.code_root, reqs_dir, as_json=a.as_json)
     if a.mode_search is not None:
         if not a.mode_search:
             print("usage: reqmap ask --search \"<query>\"   [--top N]")
@@ -278,7 +274,7 @@ def _dispatch_ask(a, ws):  # implements: REQ-CMDREGISTRY-1031
                            a.threshold if a.threshold is not None
                            else cfg.SIMILAR_THRESHOLD,
                            members, top=a.top, as_json=a.as_json)
-    print("usage: reqmap ask --search QUERY | --dupes | --design | "
+    print("usage: reqmap ask --search QUERY | --dupes | "
           "--review [ID] | --bugs")
     return 2
 def _sync_bug_mode(a, code_root, reqs_dir):  # implements: REQ-BUGS-1208
@@ -513,14 +509,13 @@ _ENGINE_MODULES = (
     cliflags, docclaims, versions, search,
     healthrows, site,
 )
-# The design review, the planning and release code a repository without a
+# The planning and release code a repository without a
 # plan never needs (ADR-0057), and `init`, which runs once per repository, are
 # imported only when a name is looked up in
 # them, so a command that never asks for them (`gate` above all) never
 # loads them. Searched
 # after every eager module, in this order.
-_LAZY_MODULES = ("review", "mcp", "audit", "design",
-                 "design_python", "design_brace", "design_report", "usage",
+_LAZY_MODULES = ("review", "mcp", "audit", "usage",
                  "plandrift", "planschema", "release",
                  "testgaps", "init", "levelshape", "todoparse",
                  "draftquestions", "customtrace", "bugs", "bugclose",

@@ -41,10 +41,7 @@ def after_passing_sync(a, ws):
               .format(len(_dups), sum(len(g) - 1 for g in _dups)))
     # What the engine can discover beyond the gate, named in one place at the
     # moment the corpus was just rewritten.  # implements: REQ-AUDIT-973
-    # The design summary is the one `cmd_map` just put in the map (the
-    # workspace keeps the assembled map), not a second review of the tree.
-    design = ws.map_data(code_root, with_design=True).get("design")
-    _audit_summary(reqs, members, reqs_dir, code_root, design)
+    _audit_summary(reqs, members, reqs_dir, code_root)
     print_waiting(reqs)
 
 

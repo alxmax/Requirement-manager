@@ -178,8 +178,7 @@ RETIRED = {
 # `ask --search` is live.
 # verb -> {flag: the verb that owns it now}. ADR-0044, v7.22.0.
 MOVED_FLAGS = {
-    "gate": {flag: "ask" for flag in ("--search", "--dupes", "--design",
-                                      "--review", "--top",
+    "gate": {flag: "ask" for flag in ("--search", "--dupes", "--review", "--top",
                                       "--threshold")},
 }
 

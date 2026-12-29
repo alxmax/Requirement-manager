@@ -134,7 +134,7 @@ class Workspace(object):  # implements: ARCH-RULES-059
     the same walk produced.
 
     These six values are computed together in `main` and were then passed
-    together to fifteen command functions, which is why `ask --design` reported
+    together to fifteen command functions, which is why the design review reported
     the clump fifteen times. Naming the bundle is the whole point: a command now
     asks for the workspace it operates on, not for six positional arguments a
     caller can transpose.
@@ -155,23 +155,23 @@ class Workspace(object):  # implements: ARCH-RULES-059
         self.ac_cover, self.level_cover = ac_cover, level_cover
         self._map_data = None
 
-    def map_data(self, root=".", members=None, with_design=True):
+    def map_data(self, root=".", members=None, with_advice=True):
         """The assembled map document, built once per (members, root)
         and reused.
         `gate` asked for it twice — the RM027 freshness rule and the
         explicit `map --check` that follows — and each assembly
-        re-ran the design review, the health record and the TODO
+        re-ran the trace block, the health record and the TODO
         parse (about a tenth of a gate's wall time).
-        The cache is keyed on `with_design` too: a map built for a
-        freshness check carries no design record and must never be
+        The cache is keyed on `with_advice` too: a map built for a
+        freshness check carries no trace block and must never be
         the one a later write reuses."""
         members = self.members if members is None else members
         cached = self._map_data
-        key = (root, with_design)
+        key = (root, with_advice)
         if cached is None or cached[0] is not members or cached[1] != key:
             data = _assemble_map_data(self.reqs, members, self.reqs_dir,
                                       root, self.ac_cover,
-                                      with_design=with_design)
+                                      with_advice=with_advice)
             self._map_data = cached = (members, key, data)
         return cached[2]
 

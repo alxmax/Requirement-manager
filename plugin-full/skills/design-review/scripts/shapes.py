@@ -1,17 +1,14 @@
-"""`ask --design`: the shared vocabulary — pillars, advice, the finding record
+"""The design review: the shared vocabulary — pillars, advice, the finding record
 and the language-neutral shape, chain and writing-standard checks.
 """
 import os
 import re
 
-from . import config as cfg
-from .orphans import ORPHAN_CODE_EXTS
+import thresholds as cfg
 
 
 DESIGN_PILLARS = ("encapsulation", "abstraction", "inheritance",
                   "polymorphism", "standards")
-# program-logic files; prose/config/styling are not reviewed
-DESIGN_EXTS = ORPHAN_CODE_EXTS
 DESIGN_BRACE_EXTS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts",
                      ".cts", ".vue", ".svelte", ".c", ".cc", ".cpp", ".h",
                      ".hpp", ".java", ".cs", ".go", ".rs", ".kt", ".kts",

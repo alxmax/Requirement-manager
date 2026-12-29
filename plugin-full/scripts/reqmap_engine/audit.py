@@ -105,18 +105,16 @@ def _json_audit_report(ws, signals, strict):
     # implements: ARCH-AUDIT-065  # implements: REQ-AUDIT-970
     """Build and print the `--json` audit report; return the gate's exit code.
 
-    `signals` bundles the already-computed shape/health/design/untagged/
+    `signals` bundles the already-computed shape/health/untagged/
     exemptions (and their unexplained subset) `cmd_audit` gathers once for
     both report forms — an object in place of the parameter list those
     separate values would be."""
     reqs = ws.reqs
     health, shape = signals["health"], signals["shape"]
-    design, untagged = signals["design"], signals["untagged"]
+    untagged = signals["untagged"]
     out = {"health": health, "shape": shape,
            "exemptions": signals["exemptions"],
            "redundant_groups": [sorted(g) for g in _redundant_groups(reqs)]}
-    if design is not None:
-        out["design"] = design
     if untagged is not None:
         out["untagged"] = len(untagged)
     # Same lines the console report prints under "Roadmap" — a JSON consumer
@@ -150,7 +148,6 @@ def _summary_table_rows(gate_rc, signals, dups):
     `signals` is the same bundle `_json_audit_report` reads — see its
     docstring."""
     health, untagged = signals["health"], signals["untagged"]
-    design = signals["design"]
     exemptions, unexplained, shape = (signals["exemptions"],
                                       signals["unexplained"],
                                       signals["shape"])
@@ -161,12 +158,6 @@ def _summary_table_rows(gate_rc, signals, dups):
                 health.get("scored", health["total"]),
                 _exempt_note(health)),
              "reqmap.py gate --risk")]
-    if design is not None:
-        rows.append(("Design pass-rate",
-                     "{}% ({}/{} files with no candidate)".format(
-                         design["score"], design["clean_files"],
-                         design["files"]),
-                     "reqmap.py ask --design"))
     if untagged is not None:
         rows.append(("Untagged code",
                      "{} file(s) traced to no requirement".format(
@@ -273,7 +264,7 @@ def cmd_audit(ws, strict=False, as_json=False, inputs=(), flags=""):
     """Run every pass that discovers a problem, and print one report.
 
     The engine grew one verb per question — is it linked, is it drifted, is
-    it duplicated, is it tagged, is the design rotting — and answering "how
+    it duplicated, is it tagged — and answering "how
     is this repo doing" meant remembering all of them. This runs them
     together and prints a summary of what each found, then each section's
     own output underneath.
@@ -285,18 +276,14 @@ def cmd_audit(ws, strict=False, as_json=False, inputs=(), flags=""):
     the V-model's left arm."""
     reqs = ws.reqs
     members, reqs_dir, code_root = ws.members, ws.reqs_dir, ws.code_root
-    # Imported here, not at module top: the gate never loads the design
-    # review, and `gate` imports this module.
-    from .design_report import _design_summary, cmd_design
     exemptions = _exemptions_in_force(reqs)
     unexplained = [e for e in exemptions if not e["reason"]]
     shape = _corpus_shape(reqs)
     health = _health_record(reqs, members, reqs_dir)
-    design = _design_summary(code_root, reqs_dir) if code_root else None
     untagged = _scan_untagged(code_root, reqs_dir) if code_root else None
     # Bundled once, in place of the long parameter list this report's two shapes
     # (`--json` and the console table) would otherwise both need repeated.
-    signals = {"shape": shape, "health": health, "design": design,
+    signals = {"shape": shape, "health": health,
                "untagged": untagged,
                "exemptions": exemptions, "unexplained": unexplained,
                "inputs": inputs}
@@ -313,8 +300,6 @@ def cmd_audit(ws, strict=False, as_json=False, inputs=(), flags=""):
         _audit_section("Duplicates", "reqmap.py ask --dupes",
                        lambda: cmd_similar(reqs, cfg.SIMILAR_THRESHOLD,
                                            members)),
-        _audit_section("Design", "reqmap.py ask --design",
-                       lambda: cmd_design(code_root, reqs_dir)),
         _audit_section("Tag coverage", "reqmap.py gate --risk --untagged",
                        lambda: cmd_coverage(ws, False)),
     ]

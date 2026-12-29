@@ -220,30 +220,6 @@ DOC_CLAIM_FILES = ["CLAUDE.md"]
 # DOC_CLAIM_FILES.
 VERSION_FILES = []
 
-# ---------- design: advisory review of the repo's code (`ask --design`) -------
-# Names candidates against the four OOP pillars plus two writing rules. Advice
-# only: read-only, never the gate, exit 0. Python is read through `ast`, the
-# brace languages through heuristics over masked source (ADR-0051).
-# encapsulation: a parameter list longer than this
-DESIGN_PARAMS_MAX = 7
-# encapsulation: this many parameters travelling together
-DESIGN_CLUMP_MIN = 3
-# ... through this many functions is a data clump
-DESIGN_CLUMP_FUNCS = 3
-DESIGN_FUNC_MAX_LINES = 80      # abstraction: a function longer than this
-DESIGN_NESTING_MAX = 5          # abstraction: blocks nested deeper than this
-# abstraction: top-level functions sharing a prefix
-DESIGN_PREFIX_GROUP = 6
-# inheritance: unrelated classes sharing this many names
-DESIGN_SHARED_METHODS = 3
-# polymorphism: type tests on one name in one chain
-DESIGN_ISINSTANCE_CHAIN = 3
-# polymorphism: `x == literal` branches on one name
-DESIGN_BRANCH_CHAIN = 4
-DESIGN_FILE_MAX_LINES = 750     # standards: a source file longer than this
-DESIGN_FILE_SPLIT_LINES = 1000  # standards: ... and longer than this, split it
-DESIGN_LINE_MAX = 120           # standards: a physical line wider than this
-
 # ---------- per-repo configuration ----------
 # Every threshold above is a module constant, and a consumer could change none
 # of them without forking the engine. `requirements/_config.json` overrides
@@ -268,13 +244,7 @@ CONFIG_KEYS = ("MAP_PROFILE", "MAP_LOCALES", "LINT_AC_MIN", "LINT_AC_MAX", "LINT
                "DOC_BUNDLE_MIN_BYTES",
                "SYSTEM_HUB_FANIN",
                "DRIFT_SEVERITY", "DOC_CLAIM_FILES",
-               "VERSION_FILES", "DESIGN_PARAMS_MAX", "DESIGN_CLUMP_MIN",
-               "DESIGN_CLUMP_FUNCS", "DESIGN_FUNC_MAX_LINES",
-               "DESIGN_NESTING_MAX",
-               "DESIGN_PREFIX_GROUP", "DESIGN_SHARED_METHODS",
-               "DESIGN_ISINSTANCE_CHAIN",
-               "DESIGN_BRANCH_CHAIN", "DESIGN_FILE_MAX_LINES", "DESIGN_FILE_SPLIT_LINES",
-               "DESIGN_LINE_MAX",
+               "VERSION_FILES",
                "TRACE_TAGS", "TEST_FILE_PATTERNS", "REQUIREMENT_SOURCES",
                "DESIGN_RULES", "BUG_SOURCES", "BUG_COLUMNS", "BUG_SKIP_SECTIONS", "MAP_LANGUAGE",
                "BUG_REGISTER", "BUG_REGISTER_COLUMNS", "BUG_FIX_TRAILERS")
@@ -287,13 +257,16 @@ CONFIG_ENUMS = {"MAP_PROFILE": ("full", "compact"), "DRIFT_SEVERITY": ("warn", "
                 "MAP_LANGUAGE": ("en", "ro", "de")}
 
 # Keys a released engine once read and then dropped with what they tuned
-# (ADR-0047, ADR-0051): the design metrics, the docstring and definition-count
-# rules, the i18n detector's LANGUAGE, the audit session's bands (ADR-0109) and
-# the extraction plan's two thresholds (ADR-0124).
+# (ADR-0047): the i18n detector's LANGUAGE, the audit session's bands (ADR-0109),
+# the design review's limits, which its own skill reads now (ADR-0126), and the
+# extraction plan's two thresholds (ADR-0124).
 # A consumer's `_config.json` still carrying one is ignored without a word on
 # every run; the setting simply has nothing left to change.
-RETIRED_CONFIG_PREFIXES = ("DESIGN_RFC_MAX", "DESIGN_FILE_MAX_FUNCS",
-                           "DESIGN_DOCSTRING_PUBLIC", "LANGUAGE", "AUDIT_",
+RETIRED_CONFIG_PREFIXES = ("DESIGN_RFC_MAX", "DESIGN_FILE_", "DESIGN_DOCSTRING_PUBLIC",
+                           "DESIGN_PARAMS_MAX", "DESIGN_CLUMP_", "DESIGN_FUNC_MAX_LINES",
+                           "DESIGN_NESTING_MAX", "DESIGN_PREFIX_GROUP",
+                           "DESIGN_SHARED_METHODS", "DESIGN_ISINSTANCE_CHAIN",
+                           "DESIGN_BRANCH_CHAIN", "DESIGN_LINE_MAX", "LANGUAGE", "AUDIT_",
                            "BUS_FANIN_THRESHOLD", "SPLIT_LOC_THRESHOLD")
 
 

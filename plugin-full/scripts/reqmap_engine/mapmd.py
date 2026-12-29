@@ -273,15 +273,6 @@ _LEGEND_MD = [
 ]
 
 
-def _design_header(data):  # implements: REQ-DESIGN-954
-    """The one-line design summary for the header, or nothing."""
-    d = data.get("design")
-    if not d:
-        return []
-    return ["design pass-rate: {}% ({}/{} source files without a design "
-            "candidate)".format(d["score"], d["clean_files"], d["files"])]
-
-
 def _build_md_text(data):
     # implements: ARCH-MAPDIAGRAMS-055  # implements: REQ-MAPDIAGRAMS-874
 
@@ -309,7 +300,6 @@ def _build_md_text(data):
         "engine: {}".format(MAP_ENGINE_VERSION),
         "nodes: {}".format(len(data["nodes"])),
         "edges: {}".format(len(data["edges"])),
-    ] + _design_header(data) + [
         "---",
         "",
         "# Requirement Map",

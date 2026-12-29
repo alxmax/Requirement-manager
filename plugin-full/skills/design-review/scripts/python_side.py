@@ -1,8 +1,7 @@
-"""`ask --design`, Python side: the pillar shapes read through `ast`."""
+"""The design review, Python side: the pillar shapes read through `ast`."""
 import ast
 
-from .design import chain_findings, finding_record
-from .design import shape_findings
+from shapes import chain_findings, finding_record, shape_findings
 
 _FN_NODES = (ast.FunctionDef, ast.AsyncFunctionDef)
 _NESTING_NODES = (ast.If, ast.For, ast.While, ast.With, ast.Try,

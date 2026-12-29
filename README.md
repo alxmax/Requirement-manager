@@ -17,15 +17,15 @@ def login(email, password): ...
 ```
 
 and a small Python script checks that the two never fall out of sync — then draws you a
-map of how everything connects. The engine is stdlib only, 22,100 lines across
+map of how everything connects. The engine is stdlib only, 21,347 lines across
 `scripts/reqmap.py` and the `reqmap_engine/` package beside it: Python 3.9+, no install,
 no AI SDK. Copy the two into any repo and it runs, with any assistant or none.
 `pip install requirement-manager` installs the same engine as the `reqmap` command.
 The copy stays the offline install. See [docs/stability.md](docs/stability.md).
-The two skills also install into Copilot, Cursor, Codex, Gemini and others with
+The three skills also install into Copilot, Cursor, Codex, Gemini and others with
 [APM](docs/integrations.md#apm-agent-package-manager).
 
-In Claude Code it is one plugin, `requirement-manager`: the two skills, the engine with its MCP
+In Claude Code it is one plugin, `requirement-manager`: three skills, the engine with its MCP
 server, a git pre-commit hook you turn on per repository, and a session-start hook that names the
 requirement questions waiting for you. Until v9.11.0 it was two plugins; see
 [what an update changes](docs/integrations.md#one-plugin-since-v9120).

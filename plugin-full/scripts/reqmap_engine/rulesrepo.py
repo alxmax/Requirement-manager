@@ -216,7 +216,7 @@ def _map_stale_rule(ctx):  # implements: ARCH-MAP-007
         absent_map = _absent_tracked_artifacts(ctx.reqs_dir, ctx.code_root)
         stale_map = _stale_artifacts(
             ctx.ws.map_data(ctx.code_root, ctx.full_members,
-                            with_design=False),
+                            with_advice=False),
             ctx.ws, ctx.code_root)
     except Exception as exc:  # implements: REQ-MAP-871
         # A freshness probe never blocks the gate, but a probe that

@@ -186,43 +186,6 @@ class GitRegressions(_Dir):  # tested-by: REQ-REVISION-1157, REQ-CHECK-830 @unit
         self.assertEqual([], R.locks.untracked_locks(self.at("requirements")))
 
 
-class DesignRegressions(unittest.TestCase):  # tested-by: REQ-DESIGN-955 @unit
-    def test_a_lifetime_and_a_digit_separator_open_no_literal(self):
-        from reqmap_engine import design_brace as D
-        rust = "fn a<'a>(x: &'a str) -> i32 {\n  let c = 'x';\n  1\n}\n"
-        self.assertEqual(["a"], [f["name"] for f in
-                                 D._brace_fns(D._design_mask(rust, rust=True))])
-        cpp = "int a() {\n  return 1'000 + b(); }\nint b() {\n  return 2; }\n"
-        self.assertEqual(["a", "b"], [f["name"] for f in
-                                      D._brace_fns(D._design_mask(cpp))])
-        self.assertNotIn("{", D._design_mask("x = '{ a'; y = 'b {'"))
-
-    def test_a_long_list_without_spaces_is_read_in_linear_time(self):
-        from reqmap_engine import design_brace as D
-        import time
-        start = time.perf_counter()
-        D._brace_fns("x = [" + ",".join("id%d" % i for i in range(12000)) + "]\n")
-        self.assertLess(time.perf_counter() - start, 3)
-
-    def test_a_python_file_with_a_byte_order_mark_is_read(self):
-        # tested-by: REQ-DESIGN-952 @integration
-        with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "requirements"))
-            with open(os.path.join(d, "a.py"), "wb") as f:
-                f.write(b"\xef\xbb\xbfdef f():\n    return 1\n")
-            out = subprocess.run([sys.executable, "-X", "utf8", R.__file__, "ask", "--design"],
-                                 cwd=d, capture_output=True, encoding="utf-8", timeout=120)
-        self.assertNotIn("did not parse", out.stdout)
-
-    def test_two_recursive_methods_that_differ_are_two_bodies(self):
-        from reqmap_engine import design_brace as D
-        src = ("class A {\n  int go(int n) { if (n) { x(); } return go(1); }\n}\n"
-               "class B {\n  int go(int n) { if (n) { y(); } return go(1); }\n}\n")
-        masked = D._design_mask(src)
-        a, b = D._brace_classes(src, masked, D._brace_fns(masked))
-        self.assertNotEqual(a["methods"]["go"], b["methods"]["go"])
-
-
 class DraftRegressions(unittest.TestCase):  # tested-by: REQ-EXTRACT-1099, REQ-EXTRACT-1142 @unit
     def test_the_other_branch_of_a_conditional_build_is_not_dead(self):
         from reqmap_engine.csignals import c_signals
