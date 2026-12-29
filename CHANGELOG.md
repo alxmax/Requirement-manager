@@ -2,8 +2,6 @@
 
 ## [Unreleased]
 
-- A release heading shown as an example inside a fence of four or more backticks, or of tildes, is no longer read as a release.
-- `gate --risk` no longer lists a Python test under `Tests that cannot fail` when its only assertion is `assert False`: such a test fails when it reaches that line.
 - The engine is ready for PyPI as `requirement-manager`; the command stays `reqmap` (ADR-0110). The wheel now carries the viewer template, so `sync` writes `_map.html` after a pip install. `publish-pypi.yml` uploads a release tag when started by hand.
 - `ROADMAP.md` is triaged: three items in `Now`, eleven in `Later`, each with the condition that brings it back. The removed ones were shipped, repeated elsewhere, or waiting on something nobody has asked for.
 - Requirement texts answer open questions: thirteen cases are new, each with its test, four clauses say what the code does (the program-file extensions, C and C++ in member drift, a cache or a site page that cannot be written), three name their subject, and two statements about `review` that bind nothing moved to Context. No engine change.
@@ -14,6 +12,21 @@
 - The presentation page no longer crashes phones on load. Each of the sculpture's three planes stacked 11 rim layers, a shadow and a face in `preserve-3d`, so iOS Safari composited 39 layers of 720×440 at the phone's pixel ratio and ran out of GPU memory. Touch and narrow viewports now draw each plane flat (one layer each), with the rims' depth kept by an in-plane offset that follows each plane's tilt and roll (a fixed offset inverted the depth cue on a vertical drag: plates turned face-on grew thicker, plates laid flat went paper-thin); a landing test pins both.
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
+
+## plugin `v10.0.0` — 2026-12-29
+
+**`init` and `gate` each have one form, and the first `init` with an assistant confirms the rules that are clear.**
+
+- **Breaking: `init` writes only requirements** (ADR-0124): `requirements/`, `.reqmapignore`, the map's lines in `.gitignore`, and a draft and a tag per untagged source file. It no longer writes a roadmap, a dated plan, a changelog, a release workflow, MCP configs or a project page. Files you already have are not touched. Ask your assistant for one of them: the skill has a template of each.
+- **Breaking: `init --plan`, `--wipe`, `--dry-run` and `--apply` are gone.** Each exits 2 and writes nothing. To undo a first run, use git.
+- **Breaking: `DRIFT_SEVERITY: "error"` blocks on more** (ADR-0125). It now gives `gate` the verdict of `--strict`, so test links, plan input, the config and the lock can fail a build that only drift failed before.
+- **`gate` runs every rule.** It prints what is broken and counts the rest as advice on its last line; `gate --risk` lists the advice, and `--json` gives the count under `advice`. If you read the warnings of `gate --full`, use `gate --risk --all`.
+- **Older scripts still run:** `init --minimal`, `init --no-site` and `gate --full` are accepted and change nothing.
+- **The first `init` with an assistant** (ADR-0123) fills every draft and confirms it, unless it holds a possible bug or an open question. A rule nobody has read keeps `owner: auto`. Later runs confirm nothing, and neither does the command on its own.
+- **The Action is `check@v10`.** `check@v9` stays on v9.12.1. To move, change the line in your workflow and update your copy of the engine.
+- `BUS_FANIN_THRESHOLD` and `SPLIT_LOC_THRESHOLD` in `_config.json` are ignored in silence.
+- A release heading shown as an example inside a fence of four or more backticks, or of tildes, is no longer read as a release.
+- `gate --risk` no longer lists a Python test under `Tests that cannot fail` when its only assertion is `assert False`: such a test fails when it reaches that line.
 
 ## plugin `v9.12.1` — 2026-12-28
 

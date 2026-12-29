@@ -15,7 +15,7 @@ reqmap sync             # rebuild the drift baseline and the map
 ```
 
 Python 3.9+, standard library only, no AI SDK. It works with any assistant or none.
-A draft stays `status: draft` until a person has read it.
+A draft stays `status: draft` until a person has read and confirmed it.
 
 - [Introduction](https://alxmax.github.io/Requirement-manager/)
 - [Live requirement map](https://alxmax.github.io/Requirement-manager/map.html)

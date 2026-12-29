@@ -1,8 +1,8 @@
 # ADR-0123 — The first `init` confirms what is clear
 
-- **Status:** Proposed. Would replace, for the first run only, the rule that an assistant never
+- **Status:** Accepted, for v10.0.0. Replaces, for the first run only, the rule that an assistant never
   sets `status: confirmed`.
-- **Decided:** not yet. Drafted 2026-12-29 from the maintainer's request.
+- **Decided:** 2026-12-29, by the maintainer's decision.
 - **Evidence:** one throwaway repository of 9 source files, on 2026-12-29.
 
 ## Context
@@ -32,7 +32,7 @@ anything is where an adoption stalls.
 - A bug nobody noticed becomes a confirmed rule. Its fix raises a drift warning, and the rule is
   corrected then.
 - A count of confirmed requirements no longer says how many a person read; `owner:` does.
-  `gate --full` names each unread one (RM011). The bare gate's summary shows no difference.
+  `gate --risk --all` lists each unread one (RM011). The gate's own summary shows no difference.
 - The first run costs an assistant's time for every file.
 
 ## Follow-up, not done here

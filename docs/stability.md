@@ -1,11 +1,11 @@
 # What stays still
 
-v9.0.0 removed eighteen flags and no verb
-([ADR-0109](adr/0109-v9-removes-the-flags-nobody-used.md)). The command line is six verbs: `init`, `gate`, `sync`, `clarify`, `ask`,
+v10.0.0 removed four flags of `init` and no verb
+([ADR-0124](adr/0124-init-has-one-form.md)). The command line is six verbs: `init`, `gate`, `sync`, `clarify`, `ask`,
 `mcp`. A test reads the registry and fails if that set changes
 (`REQ-SURFACE-1095`). Removing or renaming a verb, or a flag a verb already owns, is a
 major version. Adding a flag to a verb that exists is a minor version. An existing
-invocation keeps working across 9.x.
+invocation keeps working across 10.x.
 
 The MCP tools `reqmap_gate` through `reqmap_release` are the same set they were on
 2026-09-21, minus `reqmap_design`. Removing or renaming one of the thirteen is a change
@@ -25,5 +25,7 @@ writes `_map.md` and `_map.json`.
 ## What the first day looks like
 
 `init` drafts requirements from the code that is there, and `gate` checks them.
-Set `status: confirmed` only after a person has read the file. The assistant does not
-confirm it.
+The command alone confirms nothing. An assistant that has the skill also fills the drafts of this
+first run, and confirms those with no open question and no possible bug. They keep `owner: auto`
+until a person has read them ([ADR-0123](adr/0123-the-first-init-confirms-what-is-clear.md)).
+After the first run, only a person sets `status: confirmed`.

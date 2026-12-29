@@ -35822,9 +35822,9 @@
     },
     {
       "month": "2026-12",
-      "count": 59,
+      "count": 60,
       "first": "2026-12-03",
-      "last": "2026-12-28",
+      "last": "2026-12-29",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -35884,11 +35884,20 @@
         "v9.10.0",
         "v9.11.0",
         "v9.12.0",
-        "v9.12.1"
+        "v9.12.1",
+        "v10.0.0"
       ],
-      "landmark": "v9.0.0",
-      "headline": "Smaller command surface: eighteen flags nobody used are gone, and a bare `init --wipe` only previews",
+      "landmark": "v10.0.0",
+      "headline": "`init` and `gate` each have one form, and the first `init` with an assistant confirms the rules that are clear",
       "entries": [
+        {
+          "version": "v10.0.0",
+          "date": "2026-12-29",
+          "headline": "`init` and `gate` each have one form, and the first `init` with an assistant confirms the rules that are clear",
+          "body": "**`init` and `gate` each have one form, and the first `init` with an assistant confirms the rules that are clear.**\n\n- **Breaking: `init` writes only requirements** (ADR-0124): `requirements/`, `.reqmapignore`, the map's lines in `.gitignore`, and a draft and a tag per untagged source file. It no longer writes a roadmap, a dated plan, a changelog, a release workflow, MCP configs or a project page. Files you already have are not touched. Ask your assistant for one of them: the skill has a template of each.\n- **Breaking: `init --plan`, `--wipe`, `--dry-run` and `--apply` are gone.** Each exits 2 and writes nothing. To undo a first run, use git.\n- **Breaking: `DRIFT_SEVERITY: \"error\"` blocks on more** (ADR-0125). It now gives `gate` the verdict of `--strict`, so test links, plan input, the config and the lock can fail a build that only drift failed before.\n- **`gate` runs every rule.** It prints what is broken and counts the rest as advice on its last line; `gate --risk` lists the advice, and `--json` gives the count under `advice`. If you read the warnings of `gate --full`, use `gate --risk --all`.\n- **Older scripts still run:** `init --minimal`, `init --no-site` and `gate --full` are accepted and change nothing.\n- **The first `init` with an assistant** (ADR-0123) fills every draft and confirms it, unless it holds a possible bug or an open question. A rule nobody has read keeps `owner: auto`. Later runs confirm nothing, and neither does the command on its own.\n- **The Action is `check@v10`.** `check@v9` stays on v9.12.1. To move, change the line in your workflow and update your copy of the engine.\n- `BUS_FANIN_THRESHOLD` and `SPLIT_LOC_THRESHOLD` in `_config.json` are ignored in silence.\n- A release heading shown as an example inside a fence of four or more backticks, or of tildes, is no longer read as a release.\n- `gate --risk` no longer lists a Python test under `Tests that cannot fail` when its only assertion is `assert False`: such a test fails when it reaches that line.",
+          "first_commit": "2026-12-29",
+          "last_commit": "2026-12-29"
+        },
         {
           "version": "v9.12.1",
           "date": "2026-12-28",

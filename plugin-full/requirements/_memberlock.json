@@ -1066,7 +1066,7 @@
       "plugin-full/scripts/reqmap_engine/site.py#site_stale": "ca3b485db119a28f275f35e321f192a69234ca4ffde0b473ca288dae7cc60797"
     },
     "REQ-SURFACE-1095": {
-      "pyproject.toml": "2fe1a5216039616ed2956072949f6e012fa9baed42dc1c4ce161085b4b06541d",
+      "pyproject.toml": "58ffae4ee5b4fd65cdbc9b9ecec35b662c1f8b5fddf6c3d6fc0ae55dd1aef55f",
       "setup.py": "24df080e226ef903e995d08c942a40f03f5e6c3e37dd8f9a71eb99060aca039e"
     },
     "REQ-TESTGAPS-1088": {

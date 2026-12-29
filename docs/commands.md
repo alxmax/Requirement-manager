@@ -115,7 +115,9 @@ frontmatter, or delete its block and its tags, then run `sync`.
 Confirming a requirement is **not** a command — it is a human's answer. Edit
 `status: confirmed` in the frontmatter once someone has actually read it. The gate
 enforces the invariant (a confirmed requirement with no `implements:` member is an
-error), and `sync` demotes an edited contract back to `draft` on its own.
+error), and `sync` demotes an edited contract back to `draft` on its own. The one exception is the
+first `init` an assistant runs with the skill: it confirms the clear drafts itself, with
+`owner: auto` ([ADR-0123](adr/0123-the-first-init-confirms-what-is-clear.md)).
 
 **Map size — `MAP_PROFILE` and `MAP_LOCALES`.** Two keys in `requirements/_config.json`
 choose how much the committed map carries. The defaults, `"full"` and every cached locale,
