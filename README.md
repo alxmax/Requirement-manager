@@ -56,7 +56,9 @@ python scripts/reqmap.py init                # drafts from the code you have
 python scripts/reqmap.py gate                # the verdict, once something is confirmed
 ```
 
-A draft stays `status: draft` until a person has read it.
+The command leaves every draft as `status: draft`, for a person to read and confirm. An assistant
+with the skill can fill and confirm the clear ones on the first run; they keep `owner: auto` until
+a person has read them.
 
 To look at a repo without adopting the tool at all, three read-only commands scan it and
 write nothing: [Scanning a repo without adopting it](docs/commands.md#scanning-a-repo-without-adopting-it).
@@ -104,7 +106,7 @@ Run the gate on every push and pull request. Drift is advisory by default;
 set `DRIFT_SEVERITY` to `"error"` in `requirements/_config.json` to block it:
 
 ```yaml
-- uses: alxmax/requirement-manager/check@v9
+- uses: alxmax/requirement-manager/check@v10
 ```
 
 The action runs `reqmap.py gate` — also the readability lint and the map-freshness check —

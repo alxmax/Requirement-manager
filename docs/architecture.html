@@ -680,7 +680,9 @@ CASE-2 — an unknown email is not revealed
     <h2>A person confirms; the gate enforces</h2>
     <p class="intro">
       Confirming a requirement is not a command but someone's answer: a person reads it and sets
-      <code>status: confirmed</code>. From then on the gate holds the code to it.
+      <code>status: confirmed</code>. From then on the gate holds the code to it. Only on the first
+      <code>init</code> does an assistant with the skill confirm the clear ones itself, marked
+      <code>owner: auto</code> until a person has read them.
     </p>
 
     <div class="track">
@@ -784,7 +786,7 @@ CASE-2 — an unknown email is not revealed
         <div class="cmd" data-copy="apm install alxmax/requirement-manager/plugin-full"><i>$</i>apm install alxmax/requirement-manager/plugin-full
           <small>GitHub Copilot: the skill, with its engine</small></div>
         <div class="cmd" data-copy="python scripts/reqmap.py init"><i>$</i>python scripts/reqmap.py init</div>
-        <div class="cmd" data-copy="uses: alxmax/requirement-manager/check@v9"><i>ci</i>uses: alxmax/requirement-manager/check@v9
+        <div class="cmd" data-copy="uses: alxmax/requirement-manager/check@v10"><i>ci</i>uses: alxmax/requirement-manager/check@v10
           <small>GitHub Action: the same gate, in CI</small></div>
       </div>
     </div>
