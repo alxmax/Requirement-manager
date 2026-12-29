@@ -4492,6 +4492,14 @@ class ChangelogForms(unittest.TestCase):  # tested-by: REQ-CHANGELOGFORMS-1015 @
                          h.release_heading(h.changelog_style(plugin), "v7.2.0", "2026-09-20"))
         self.assertEqual("keep", h.changelog_style(""))
 
+    def test_a_longer_fence_hides_its_headings_too(self):  # verifies: REQ-CHANGELOGFORMS-1015#CASE-1
+        real, example = "## v2.0.0 - 2026-03-01\n\n", "## v9.9.9 - 2026-01-01\n"
+        for opening, closing in (("````md", "````"), ("````", "`````"), ("~~~~", "~~~~"),
+                                 ("~~~ a`b", "~~~"), ("````\n```\nx\n```", "````")):
+            text = real + opening + "\n" + example + closing + "\n\n## v1.0.0 - 2026-01-01\n"
+            self.assertEqual(["v2.0.0", "v1.0.0"],
+                             [e["version"] for e in R.history.parse_changelog(text)], opening)
+
     def test_a_heading_inside_a_fence_is_an_example(self):  # verifies: REQ-CHANGELOGFORMS-1015#CASE-1
         head = ("# Changelog\n\n```\n## [Unreleased]\n## v9.9.9 - 2026-01-01\n```\n\n")
         last = "## [1.4.0] - 2026-09-01\nold\n```\n## v8.8.8 - 2026-01-01\n```\nend\n"
