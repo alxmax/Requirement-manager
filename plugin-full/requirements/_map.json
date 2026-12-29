@@ -3699,7 +3699,7 @@
       "id": "ARCH-CHECK-006",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "The gate",
       "intent": "Specs rot when the code moves on and nobody updates the file that describes it. This is the guard that catches that: run before every commit, it fails the build when code and requirements no longer match. The whole tool exists so this check can run.",
@@ -3936,12 +3936,7 @@
       "test_exempt": null,
       "milestone": "v1.02",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -4470,7 +4465,7 @@
       "id": "REQ-CHECK-1036",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A bare gate says only what is broken",
       "intent": "A gate that prints advice on every commit teaches its reader to stop reading it. One consumer carried eighteen warnings a commit for three weeks, sixteen of them the same \"confirmed but no tested-by\", and removed the tool. Measured over four corpora, no rule fired on more than half of the confirmed requirements in two of them. The noise was the mix of advice and breakage on one screen, not any single rule firing too often.",
@@ -4525,12 +4520,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -11930,7 +11920,7 @@
       "id": "REQ-INIT-860",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Scaffolding the requirements folder and a starter .reqmapignore",
       "intent": "A fresh repo has neither a `requirements/` folder nor a `.reqmapignore`, and both are needed before any other command can run cleanly. `init` writes them once and never again: a second run must not clobber a `.reqmapignore` a human has since edited by hand. The starter file also excludes the vendored engine and isolated-agent-worktree copies, or the gate would immediately flag their tags as dangling.",
@@ -11979,12 +11969,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -12003,7 +11988,7 @@
       "id": "REQ-INIT-861",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Running draft, lock, and map in a fixed order",
       "intent": "`init` chains capabilities that already exist — `draft`, the gate's lock write, `map` — in the one order that leaves a repo gate-passing and navigable in a single command. It ends with one named next step rather than a menu, because a newcomer facing five options after already running one command is exactly the friction `init` exists to remove.",
@@ -12051,12 +12036,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -12075,7 +12055,7 @@
       "id": "REQ-INIT-1132",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "An assistant without the skill still learns the gate",
       "intent": "Copilot's chat in an IDE or on github.com reads `.github/copilot-instructions.md`, and its agents read `AGENTS.md`; neither loads this skill, and a cloud agent runs no git hook. The few rules that keep a repository in step have to reach that file, and it belongs to the repository. See [ADR-0084](../../docs/adr/0084-init-prints-what-an-assistant-reads.md).",
@@ -12112,12 +12092,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -16031,7 +16006,7 @@
       "id": "ARCH-NEXT-013",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "What-should-I-do-next report",
       "intent": "Faced with a whole project of requirements, it's hard to know what to work on first. This command looks at every requirement, spots the gaps — ones with no code, no tests, or unanswered questions — and prints them as a short, prioritised to-do list right in the terminal. It puts the most urgent work at the top so you can just start. Without it, you'd have to open the visual map and eyeball the risk yourself to figure out where to begin.",
@@ -16195,12 +16170,7 @@
       "test_exempt": null,
       "milestone": "v1.12",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": []
@@ -16788,7 +16758,7 @@
       "id": "REQ-TESTGAPS-1146",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The worklist names the tagged tests that cannot fail",
       "intent": "A `# verifies:` tag closes a case however the test under it is written. A test that asserts nothing, asserts only a constant, or compares an expression with itself proves the case on paper and checks nothing, and every count downstream calls the case tested. The tag cannot tell; the test's own code can.",
@@ -16851,12 +16821,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": []
@@ -17062,7 +17027,7 @@
       "id": "REQ-NEXT-1220",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The worklist lists the advice the gate only counts",
       "intent": "`gate` prints what is broken and gives the rest as one number, because advice repeated on every commit is read by nobody. The number needs a place that says what is behind it.",
@@ -17103,12 +17068,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": [
@@ -22579,7 +22539,7 @@
       "id": "ARCH-RULES-059",
       "layer": "bus",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "The gate rule registry",
       "intent": "`cmd_check` used to be four hundred lines of inline checks, and every other command that needed to know \"what is wrong with this corpus\" re-derived the answer its own way. That is how `gate`, `health`, `next` and `confirm` came to disagree about who is exempt (ADR-0015) and which requirement is oversize (v3.1.0). This makes the rule list one registry that every consumer reads, gives each rule a permanent code, and lets a requirement opt out of one rule by that code.",
@@ -22682,12 +22642,7 @@
       "test_exempt": null,
       "milestone": "v3.3",
       "priority": "must-have",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -22868,7 +22823,7 @@
       "id": "REQ-RULES-989",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Drift severity is a repo's own call",
       "intent": "Whether an out-of-date contract should fail a build or only warn is a real disagreement with no universal answer, and this tool had only one setting for everybody. The default stays `warn` on recorded evidence — a spec-first edit legitimately puts the contract ahead of the code, and a check that fails on correct work gets `continue-on-error` bolted onto it and is never read again. A repo that wants the harder line should be able to take it without arguing with the tool, and without moving anyone else's default.",
@@ -22909,12 +22864,7 @@
       "test_exempt": null,
       "milestone": "v6.3",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -22923,7 +22873,7 @@
       "id": "REQ-RULES-1143",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A value a requirement gives a constant is checked against its code",
       "intent": "In embedded code a requirement often states the value of a named constant, and the code defines it in a header. When the two disagree, one of them is wrong, and a reader who compares them by hand finds it late. The comparison is mechanical once the clause names the constant. See [ADR-0090](../../docs/adr/0090-c-and-cpp-in-an-audit.md).",
@@ -22979,12 +22929,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": [
@@ -24421,7 +24366,7 @@
       "id": "REQ-SELFGATE-916",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The CI workflow runs the one verdict and moves the Action's alias",
       "intent": "`reqmap.py` ships a gate other repos vendor and run, but until \"tag your own pipeline\" (v2.9 TODO.md), the workflow that runs it here carried no tag back to that fact. Without it, a change to `ci.yml` could silently stop enforcing the gate, or stop moving the alias consumers pin, and nothing in the requirement graph would show it.",
@@ -24464,12 +24409,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": [
@@ -24488,7 +24428,7 @@
       "id": "REQ-SELFGATE-1070",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The dev git hooks run CI's checks before a commit and guard `main`",
       "intent": "CI is the verdict, but it answers after a push. The dev hooks give the same answer before a commit exists, and refuse the one push the branch model forbids. A hook that drifted from CI's order would pass a commit CI then rejects.",
@@ -24528,12 +24468,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": [
@@ -36938,117 +36873,23 @@
     }
   },
   "health": {
-    "score": 97,
+    "score": 100,
     "total": 452,
     "scored": 408,
-    "healthy": 395,
+    "healthy": 408,
     "exempt": 4,
     "deprecated": 44,
-    "confirmed": 395,
+    "confirmed": 408,
     "implemented": 399,
     "tested": 399,
-    "drafts": 13,
+    "drafts": 0,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "reviewed_score": 100,
-    "reviewed_total": 395,
-    "unhealthy": [
-      {
-        "id": "ARCH-CHECK-006",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-NEXT-013",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-RULES-059",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-CHECK-1036",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-INIT-1132",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-INIT-860",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-INIT-861",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-NEXT-1220",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-RULES-1143",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-RULES-989",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-SELFGATE-1070",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-SELFGATE-916",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-TESTGAPS-1146",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      }
-    ],
+    "unhealthy": [],
     "exempt_ids": [
       {
         "id": "ARCH-BUGS-078",

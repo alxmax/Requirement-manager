@@ -1,6 +1,6 @@
 ---
 id: ARCH-RULES-059
-status: draft
+status: confirmed
 level: architecture
 layer: bus
 owner: Alex
@@ -165,7 +165,7 @@ CASE-4 — an exemption does not reach another rule
 
 ---
 id: REQ-RULES-989
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -228,7 +228,7 @@ CASE-6 — the setting and the flag give one verdict
 
 ---
 id: REQ-RULES-1143
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

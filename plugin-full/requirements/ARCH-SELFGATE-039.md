@@ -73,7 +73,7 @@ CASE-4 — a version fix keeps line endings
 
 ---
 id: REQ-SELFGATE-916
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -142,7 +142,7 @@ CASE-6 — an older run never moves the alias back
 
 ---
 id: REQ-SELFGATE-1070
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

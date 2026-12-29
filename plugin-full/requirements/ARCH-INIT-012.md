@@ -96,7 +96,7 @@ CASE-7
 
 ---
 id: REQ-INIT-860
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -185,7 +185,7 @@ CASE-7 — the generated map is gitignored once
 
 ---
 id: REQ-INIT-861
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -262,7 +262,7 @@ CASE-7 — a kept flag changes nothing, a removed one is refused
 
 ---
 id: REQ-INIT-1132
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
