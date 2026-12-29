@@ -5,7 +5,7 @@ level: architecture
 layer: feature
 owner: Alex
 milestone: v7.21.12
-depends_on: [ARCH-CMDREGISTRY-033, ARCH-INIT-012]
+depends_on: [ARCH-CMDREGISTRY-033]
 satisfies: [SYS-SHIP-108]
 ---
 
@@ -21,7 +21,7 @@ satisfies: [SYS-SHIP-108]
 Every bullet below is binding.
 - `reqmap.py mcp` answers MCP over stdio, newline-delimited JSON-RPC at one pinned protocol revision, and writes nothing but protocol messages to stdout. [[REQ-MCPPROTOCOL-1027]]
 - Each tool is one `reqmap.py` invocation in a fresh process, named for the question it answers, only `--allow-writes` offers a tool that writes, and a tool that cannot write leaves the workspace as it found it whatever its arguments say. [[REQ-MCPTOOLS-1028]]
-- `init` writes the Claude Code and VS Code client configs that start the server, and never edits one that exists. [[REQ-MCPSEED-1029]]
+- The skill documents the Claude Code and VS Code client configs that start the server, and the engine writes neither.
 - The committed map and every requirement in it are readable as MCP resources. [[REQ-MCPRESOURCES-1030]]
 
 ## Cases
@@ -39,10 +39,9 @@ CASE-2
          anything; the second lists `reqmap_sync` and `reqmap_release`
 
 CASE-3
-  Given  a repository vendoring the engine
-  When   the client configs are seeded
-  Then   `.mcp.json` and `.vscode/mcp.json` each start `reqmap.py mcp` with the repository's
-         `--reqs`
+  Given  a repository vendoring the engine, and the two configs in the skill's `mcp.md`
+  When   a client starts each from the repository root and asks `tools/list`
+  Then   both servers answer with their tools, and the `.mcp.json` one uses no client variable
 
 CASE-4
   Given  a committed `_map.json` naming two requirements, and separately no map
@@ -60,6 +59,7 @@ CASE-5
 ## Context
 **Notes**
 - The decision, and the earlier deferral it supersedes, are ADR-0043.
+- Until v10.0.0 `init` wrote the configs. See [ADR-0124](../../docs/adr/0124-init-has-one-form.md).
 
 
 --------------------
@@ -201,7 +201,7 @@ CASE-7 — a value that looks like an option stays a value
 
 ---
 id: REQ-MCPSEED-1029
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -211,6 +211,8 @@ satisfies: [ARCH-MCP-073]
 # init writes the client configs that start the server
 
 ## Description
+> Removed in v10.0.0: the configs are in the skill's `mcp.md`. See [ADR-0124](../../docs/adr/0124-init-has-one-form.md).
+>
 > A server nobody configured is a server nobody runs. Each client reads its own file and
 > expands its own variable for the project root, and neither guarantees the directory the
 > server starts in, so the paths are written against that variable.

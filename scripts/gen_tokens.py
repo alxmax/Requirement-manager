@@ -7,7 +7,7 @@ of the seeded engine).
 first two used to do so independently:
 
   app/src/styles/colors_and_type.css           the Vite viewer, three themes
-  plugin-full/scripts/reqmap_engine/site_template.py  the project site `sync` emits
+  plugin-full/skills/requirement-manager/references/site-template.html  the project page
   docs/architecture.html                         this repo's hand-authored page
 
 They had drifted to different accents — ink blue in one, terracotta in the other
@@ -19,8 +19,7 @@ authored prose and is preserved byte for byte.
   python scripts/gen_tokens.py            rewrite the regions
   python scripts/gen_tokens.py --check    fail if a region is out of date (CI)
 
-The engine stays hermetic: nothing here runs at engine time, and site_template.py
-remains a plain string literal with no imports added.
+The engine stays hermetic: nothing here runs at engine time.
 """
 import argparse
 import json
@@ -31,7 +30,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "design", "tokens.json")
 CSS = os.path.join(ROOT, "app", "src", "styles", "colors_and_type.css")
-SITE = os.path.join(ROOT, "plugin-full", "scripts", "reqmap_engine", "site_template.py")
+SITE = os.path.join(ROOT, "plugin-full", "skills", "requirement-manager", "references",
+                    "site-template.html")
 PAGE = os.path.join(ROOT, "docs", "architecture.html")
 
 ALIAS = re.compile(r"^\{([A-Za-z0-9-]+)\}$")

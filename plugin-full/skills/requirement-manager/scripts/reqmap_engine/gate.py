@@ -28,7 +28,8 @@ from .workspace import GateContext, Workspace
 class GateMode(tuple):  # implements: ARCH-CHECK-006
     """How one gate run reports and what it looks at: `as_json` prints one JSON
     document, `since` scopes the rules to requirements whose members changed
-    since a git ref, `quiet` runs only DEFAULT_RULES (the bare `gate` verb)."""
+    since a git ref, `quiet` counts what is only advice instead of printing it
+    (the `gate` verb)."""
     __slots__ = ()
 
     def __new__(cls, as_json=False, since=None, quiet=False):
@@ -39,11 +40,11 @@ class GateMode(tuple):  # implements: ARCH-CHECK-006
     quiet = property(lambda self: self[2])
 
 
-# The rules a bare `gate` runs (ADR-0049): every error, and the warnings that
-# say a link or the drift baseline is broken. Everything else is advice, and
-# advice printed on every commit is read by nobody: one consumer carried 18
-# warnings a commit, 16 of them RM007, for three weeks. `gate --full` and
-# `gate --audit` run the whole registry.
+# The rules whose findings `gate` prints (ADR-0049, ADR-0125): every error, and
+# the warnings that say a link or the drift baseline is broken. The rest is
+# advice, and advice printed on every commit is read by nobody: one consumer
+# carried 18 warnings a commit, 16 of them RM007, for three weeks. `gate` counts
+# it on its last line, and `gate --risk` lists it.
 DEFAULT_RULES = frozenset((
     "RM001", "RM002", "RM003", "RM006",                    # errors
     "RM005", "RM012", "RM023", "RM033", "RM034", "RM036",  # a link is broken
@@ -72,15 +73,17 @@ def run_gate_rules(ctx, strict=False):
     written-down exemption still wins — a repo-wide dial must not silently
     overrule a decision made per requirement.
 
-    A context marked `quiet` runs only DEFAULT_RULES; every other caller gets
-    the whole registry, as it always did."""
+    Under a context marked `quiet`, a finding of a rule outside DEFAULT_RULES
+    goes to `ctx.advice` and into neither list."""
     # implements: REQ-CHECK-1036
     errors, warns = [], []
     for rule in GATE_RULES:
-        if ctx.quiet and rule.id not in DEFAULT_RULES:
-            continue
+        advice = ctx.quiet and rule.id not in DEFAULT_RULES
         for rid, msg in rule.fn(ctx):
             if rid is not None and ctx.req(rid).exempt_from(rule.id):
+                continue
+            if advice:
+                ctx.advice.append(Finding(rule.id, "warn", rid, msg))
                 continue
             sev = rule.severity
             if rule.strict and strict:
@@ -429,9 +432,9 @@ def cmd_check(ws, update_lock, strict=False, accept_drift=False, mode=None,
 
     `accept_drift` is True, False, or the reason string the flag carried; see
     `_drift_acceptance` for why an empty reason still accepts. `mode` is a
-    `GateMode`; its `quiet` runs only DEFAULT_RULES — the bare `gate` verb;
-    `sync`, `init` and `audit` never set it. `demoted`, when given, collects
-    the ids this run set back to draft."""
+    `GateMode`; its `quiet` collects advice in `findings.advice` instead of
+    printing it — the `gate` verb; `sync`, `init` and `audit` never set it.
+    `demoted`, when given, collects the ids this run set back to draft."""
     mode = mode or GateMode()
     as_json, since, quiet = mode.as_json, mode.since, mode.quiet
     reqs, members, reqs_dir, code_root = (
@@ -497,5 +500,7 @@ def cmd_check(ws, update_lock, strict=False, accept_drift=False, mode=None,
                                          + ", ".join(_stale))]
     if findings is not None:
         findings.extend(errors + warns)
+        if quiet:
+            findings.advice.extend(ctx.advice)
     return _print_gate_verdict(as_json, errors, warns, _stale, reqs,
                                members)

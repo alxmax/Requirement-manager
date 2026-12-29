@@ -2440,35 +2440,6 @@ class BugHuntRender(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by:
         sgids = re.findall(r"subgraph (sg_\w+)\[", "\n".join(lines))
         self.assertEqual(len(sgids), len(set(sgids)), "\n".join(lines))
 
-    def test_wipe_preserves_non_utf8_bytes(self):
-        with tempfile.TemporaryDirectory() as d:
-            rdir = os.path.join(d, "requirements"); os.makedirs(rdir)
-            fp = os.path.join(d, "mod.py")
-            with open(fp, "wb") as f:
-                f.write(b"# caf\xe9 note\n# " + b"impl" + b"ements: WIPE-001\n")
-            with redirect_stdout(io.StringIO()):
-                R._wipe(rdir, d)
-            with open(fp, "rb") as f:
-                data = f.read()
-            self.assertIn(b"\xe9", data, "non-UTF-8 byte dropped by wipe")
-            self.assertNotIn(b"WIPE-001", data, "tag not stripped")
-
-    def test_wipe_preserves_untouched_line_endings(self):
-        """Stripping ONE tag comment must not silently normalize the WHOLE file's
-        line endings to the host platform's os.linesep -- concretely, an LF-committed
-        shell hook stripped on Windows must stay LF, or /bin/sh chokes on the CR."""
-        with tempfile.TemporaryDirectory() as d:
-            rdir = os.path.join(d, "requirements"); os.makedirs(rdir)
-            fp = os.path.join(d, "hook.sh")
-            with open(fp, "wb") as f:
-                f.write(b"#!/bin/sh\n# " + b"impl" + b"ements: WIPE-EOL-001\necho done\n")
-            with redirect_stdout(io.StringIO()):
-                R._wipe(rdir, d)
-            with open(fp, "rb") as f:
-                data = f.read()
-            self.assertNotIn(b"WIPE-EOL-001", data, "tag not stripped")
-            self.assertNotIn(b"\r\n", data, "untouched lines were flipped to CRLF")
-
     def test_section_includes_content_after_fenced_heading(self):
         body = "## WHAT — Contract\nfirst clause\n```yaml\n## not a heading\nk: v\n```\nlast clause\n"
         self.assertIn("last clause", R._section(body, "contract"))
@@ -2546,16 +2517,6 @@ class RoadmapSignals(unittest.TestCase):  # tested-by: ARCH-ROADMAP-038  # teste
                             for x in lines), lines)
         self.assertTrue(any("start each with its version" in x and "Deferred" in x
                             for x in lines), lines)
-
-    def test_init_names_an_inert_roadmap(self):  # verifies: REQ-ROADMAP-983#CASE-5
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "TODO.md"), "# TODO\n\n## Backlog\n- [ ] b\n")
-            _write(os.path.join(d, "app.py"), "def run():\n    return 1\n")
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                R.cmd_init(os.path.join(d, "requirements"), d)
-        self.assertEqual(1, buf.getvalue().count("the roadmap chart stays empty"))
-
 
 # Entry point stays LAST on purpose. It used to sit mid-file, above
 # RoadmapSignals and ViewerDataSync, so `python test_reqmap.py` ran
@@ -2854,7 +2815,7 @@ class PlanCadence(unittest.TestCase):  # tested-by: ARCH-MAP-007  # tested-by: R
         # ...and it reaches the shared horizon rather than stopping at today.
         self.assertGreaterEqual(got["releases"][-1], R.default_horizon()[:7])
 
-    def test_the_horizon_is_the_year_end_or_three_months_whichever_is_later(self):  # verifies: REQ-PLANHORIZON-1010#CASE-1
+    def test_the_horizon_is_the_year_end_or_three_months_whichever_is_later(self):  # verifies: REQ-PLANHORIZON-1010#CASE-1  # tested-by: REQ-PLANHORIZON-1010 @unit
         import datetime
         # Mid-year the year end wins; from October the quarter does, which is the point:
         # a plan that only ever ran to 31 Dec would show one month in December.
@@ -5828,90 +5789,40 @@ class McpResources(unittest.TestCase):  # tested-by: REQ-MCPRESOURCES-1030 @unit
             return f.read()
 
 
-class McpConfigSeed(unittest.TestCase):  # tested-by: REQ-MCPSEED-1029 @unit
-    """`init` writes the client configs that start `reqmap.py mcp`."""
+class McpDocumentedConfig(unittest.TestCase):  # tested-by: ARCH-MCP-073 @integration
+    """The client configs the skill tells an assistant to write start the server."""
 
     @staticmethod
-    def _read(*parts):
-        with open(os.path.join(*parts), encoding="utf-8") as f:
-            return f.read()
+    def _configs():
+        plugin = os.path.dirname(os.path.dirname(os.path.abspath(R.__file__)))
+        with open(os.path.join(plugin, "skills", "requirement-manager", "references", "mcp.md"),
+                  encoding="utf-8") as f:
+            return [json.loads(b) for b in re.findall(r"```json\n(.*?)```", f.read(), re.S)]
 
-    def _repo(self, d):
-        scripts = os.path.join(d, "scripts")
-        os.makedirs(scripts)
-        return mock.patch.object(R.mcpconfig, "ENGINE_DIR", scripts)
-
-    def test_both_configs_start_the_vendored_engine(self):  # verifies: REQ-MCPSEED-1029#CASE-1
-        # verifies: ARCH-MCP-073#CASE-3
-        with tempfile.TemporaryDirectory() as d, self._repo(d):
-            created, notes = R.seed_mcp_files(d, os.path.join(d, "requirements"))
-            claude = json.loads(self._read(d, ".mcp.json"))
-            code = json.loads(self._read(d, ".vscode", "mcp.json"))
-        self.assertEqual([".mcp.json", ".vscode/mcp.json"], created)
-        self.assertEqual([], notes)
-        for entry, base in ((claude["mcpServers"]["reqmap"], "."),
-                            (code["servers"]["reqmap"], "${workspaceFolder}")):
-            self.assertEqual("stdio", entry["type"])
-            self.assertEqual([base + "/scripts/reqmap.py", "mcp", "--root", base,
-                              "--reqs", base + "/requirements", "--code", base], entry["args"])
-
-    def test_the_claude_entry_needs_no_variable(self):  # verifies: REQ-MCPSEED-1029#CASE-4
+    def test_both_configs_start_the_vendored_engine(self):  # verifies: ARCH-MCP-073#CASE-3
+        claude, code = self._configs()
         engine = os.path.dirname(os.path.abspath(R.__file__))
+        msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                 "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                            "clientInfo": {"name": "t", "version": "0"}}},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}]
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
         with tempfile.TemporaryDirectory() as d:
             shutil.copytree(engine, os.path.join(d, "scripts"),
                             ignore=shutil.ignore_patterns("test_*", "__pycache__"))
             _write(os.path.join(d, "requirements", "A-B-001.md"), _spec("A-B-001", ["A works."]))
-            with mock.patch.object(R.mcpconfig, "ENGINE_DIR", os.path.join(d, "scripts")):
-                R.seed_mcp_files(d, os.path.join(d, "requirements"))
-            entry = json.loads(self._read(d, ".mcp.json"))["mcpServers"]["reqmap"]
-            self.assertNotIn("$", json.dumps(entry))
-            msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize",
-                     "params": {"protocolVersion": "2025-06-18", "capabilities": {},
-                                "clientInfo": {"name": "t", "version": "0"}}},
-                    {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}]
-            env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
-            done = subprocess.run([sys.executable] + entry["args"], cwd=d, env=env,
-                                  input="".join(json.dumps(m) + "\n" for m in msgs),
-                                  capture_output=True, text=True, encoding="utf-8",
-                                  timeout=120)
-        replies = [json.loads(line) for line in done.stdout.splitlines() if line.strip()]
-        names = [t["name"] for t in replies[-1]["result"]["tools"]]
-        self.assertIn("reqmap_gate", names, done.stderr)
-
-    def test_an_existing_config_is_left_alone(self):  # verifies: REQ-MCPSEED-1029#CASE-2
-        with tempfile.TemporaryDirectory() as d, self._repo(d):
-            mine = '{"servers": {"other": {"type": "stdio", "command": "x"}}}\n'
-            _write(os.path.join(d, ".vscode", "mcp.json"), mine)
-            created, notes = R.seed_mcp_files(d, os.path.join(d, "requirements"))
-            self.assertEqual(mine, self._read(d, ".vscode", "mcp.json"))
-        self.assertEqual([".mcp.json"], created)
-        self.assertTrue(any(".vscode/mcp.json" in n for n in notes), notes)
-        with tempfile.TemporaryDirectory() as d, self._repo(d):
-            reqs = os.path.join(d, "requirements")
-            R.seed_mcp_files(d, reqs)
-            self.assertEqual(([], []), R.seed_mcp_files(d, reqs))   # both name `reqmap`
-
-    def test_a_config_with_comments_that_names_the_server_gets_no_note(self):
-        with tempfile.TemporaryDirectory() as d, self._repo(d):
-            for text, notes in (('{\n  // mine\n  "servers": {"reqmap": {"command": "x"}}}\n', 0),
-                                ('\ufeff{"servers": {"reqmap": {"command": "x"}}}\n', 0),
-                                ('{\n  // no reqmap here\n  "servers": {}}\n', 1)):
-                _write(os.path.join(d, ".vscode", "mcp.json"), text)
-                _, got = R.seed_mcp_files(d, os.path.join(d, "requirements"))
-                self.assertEqual(notes, len(got), text)
-
-    def test_init_seeds_both_configs(self):
-        with tempfile.TemporaryDirectory() as d, self._repo(d), redirect_stdout(io.StringIO()):
-            R.cmd_init(os.path.join(d, "requirements"), d)
-            for rel in (".mcp.json", os.path.join(".vscode", "mcp.json")):
-                self.assertTrue(os.path.isfile(os.path.join(d, rel)), rel)
-
-    def test_an_engine_outside_the_repository_writes_nothing(self):  # verifies: REQ-MCPSEED-1029#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            created, notes = R.seed_mcp_files(d, os.path.join(d, "requirements"))
-            self.assertEqual([], os.listdir(d))
-        self.assertEqual([], created)
-        self.assertTrue(any("not inside this repository" in n for n in notes), notes)
+            for entry in (claude["mcpServers"]["reqmap"], code["servers"]["reqmap"]):
+                # `.mcp.json` is read by clients that share no variable: relative paths only
+                args = [a.replace("${workspaceFolder}", d) if entry is not
+                        claude["mcpServers"]["reqmap"] else a for a in entry["args"]]
+                self.assertNotIn("$", "".join(args))
+                done = subprocess.run([sys.executable] + args, cwd=d, env=env,
+                                      input="".join(json.dumps(m) + "\n" for m in msgs),
+                                      capture_output=True, text=True, encoding="utf-8",
+                                      timeout=120)
+                replies = [json.loads(line) for line in done.stdout.splitlines() if line.strip()]
+                self.assertIn("reqmap_gate", [t["name"] for t in replies[-1]["result"]["tools"]],
+                              done.stderr)
 
 
 class McpEndToEnd(unittest.TestCase):  # tested-by: ARCH-MCP-073 @integration
@@ -6286,20 +6197,6 @@ class Audit20260906(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by
     LONG = " ".join(["alpha"] * 155)
     REQ_BODY = ("# T\n\n## Description\n\nEvery bullet below is binding.\n- {}.\n\n"
                 "## Cases\nCASE-1\n  Given  a\n  When   b\n  Then   c\n")
-
-    def test_wipe_strips_only_what_the_scanner_reads_as_a_tag(self):
-        with tempfile.TemporaryDirectory() as d:
-            rdir = os.path.join(d, "requirements")
-            os.makedirs(rdir)
-            literal = 's = "{}\\ndef f(): pass"\n'.format(tag("A-B-001"))
-            _write(os.path.join(d, "t.py"), "x = 1  {}\n".format(tag("A-B-001")) + literal)
-            _write(os.path.join(d, "README.md"), "```\n{}\n```\n".format(tag("A-B-001")))
-            with redirect_stdout(io.StringIO()):
-                R._wipe(rdir, d)
-            py = open(os.path.join(d, "t.py"), encoding="utf-8").read()
-            self.assertEqual(py, "x = 1\n" + literal)            # literal intact, tag gone
-            md = open(os.path.join(d, "README.md"), encoding="utf-8").read()
-            self.assertIn(tag("A-B-001"), md)                     # fenced example intact
 
     def test_health_link_sync_honours_gate_exempt(self):
         with tempfile.TemporaryDirectory() as d:
@@ -7581,7 +7478,7 @@ class CommandConsumers(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033
     def test_core_path_is_what_the_hook_and_ci_run(self):
         from reqmap_engine.commands import CORE_PATH
         self.assertTrue(self._is_core("gate", None))
-        self.assertTrue(self._is_core("gate", "--full"))
+        self.assertFalse(self._is_core("gate", "--full"))
         self.assertTrue(self._is_core("sync", None))
         self.assertTrue(self._is_core("init", None))
         # a core entry is not required to carry one: the check skips it
@@ -7592,7 +7489,7 @@ class CommandConsumers(unittest.TestCase):  # tested-by: ARCH-CMDREGISTRY-033
             self.assertLessEqual(set(flags), owned, verb)
         for rel in (".githooks/pre-commit", ".github/workflows/ci.yml"):
             with open(os.path.join(self.ROOT, rel), encoding="utf-8") as fh:
-                self.assertIn("reqmap.py gate --full", fh.read(), rel)
+                self.assertRegex(fh.read(), r"reqmap\.py gate --(root|code)", rel)
 
     def test_generated_artifacts_ignore_consumer(self):
         import copy

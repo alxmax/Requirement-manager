@@ -17,7 +17,7 @@ def login(email, password): ...
 ```
 
 and a small Python script checks that the two never fall out of sync — then draws you a
-map of how everything connects. The engine is stdlib only, 22,986 lines across
+map of how everything connects. The engine is stdlib only, 22,091 lines across
 `scripts/reqmap.py` and the `reqmap_engine/` package beside it: Python 3.9+, no install,
 no AI SDK. Copy the two into any repo and it runs, with any assistant or none.
 `pip install requirement-manager` installs the same engine as the `reqmap` command.
@@ -52,19 +52,19 @@ changed; `hello.py` did not. That warning is the product. Details:
 On your own tree:
 
 ```bash
-python scripts/reqmap.py init --minimal      # drafts from the code you have
+python scripts/reqmap.py init                # drafts from the code you have
 python scripts/reqmap.py gate                # the verdict, once something is confirmed
 ```
 
 A draft stays `status: draft` until a person has read it.
 
-To look at a repo without adopting the tool at all, four read-only commands scan it and
+To look at a repo without adopting the tool at all, three read-only commands scan it and
 write nothing: [Scanning a repo without adopting it](docs/commands.md#scanning-a-repo-without-adopting-it).
 
 ## Three commands
 
 ```bash
-python scripts/reqmap.py init --minimal  # set up requirements/, draft one per capability from the code you have
+python scripts/reqmap.py init     # set up requirements/, draft one per capability from the code you have
 python scripts/reqmap.py gate     # THE verdict: do the code and the specs still agree? (report-only)
 python scripts/reqmap.py sync     # rebuild everything derived: drift baseline, map, findings
 ```
@@ -88,7 +88,7 @@ WARN  RM018 HELLO-GREET-001: DRIFT — contract changed since lock; re-check 1 m
 
 1 requirements (1 confirmed, 0 legacy-schema), 1 members, 0 errors, 1 warnings.
 ...
-gate: PASS — link sync + drift + test links, readability, map freshness; 1 confirmed, 0 draft (text not enforced) (advice: `gate --full`).
+gate: PASS — link sync + drift + test links, readability, map freshness; 1 confirmed, 0 draft (text not enforced) (2 advice: `gate --risk`).
 ```
 
 `HELLO-GREET-001` asked from the start for the spaces around `name` to be stripped, and

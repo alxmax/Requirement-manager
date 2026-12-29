@@ -27,7 +27,7 @@ skills/excalidraw-diagram/references/excalidraw_format.md
 # requirements in plugin-full/requirements/, not by tagging the SKILL files.
 skills/requirement-manager/SKILL.md
 skills/requirement-manager/SKILL.universal.md
-skills/requirement-manager/references/*.md
+skills/requirement-manager/references/**
 # The engine the skill carries so an APM install has one (ADR-0068): a generated
 # copy of scripts/, never a member. Counted, every tag in it would be a second
 # claim on the same requirement.

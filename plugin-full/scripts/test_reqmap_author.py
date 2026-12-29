@@ -125,179 +125,50 @@ class Template(unittest.TestCase):  # tested-by: REQ-NEWGONE-1034 @unit
         self.assertNotIn("statement-size", checks)
 
 
-class Candidates(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-by: REQ-CANDIDATES-826  # tested-by: REQ-CANDIDATES-827
-    def _plan(self, d):
+class WhatInitDrafts(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-by: REQ-PLANTAGGED-1005 @unit
+    """Which files `init` writes a draft for."""
+
+    def _drafts(self, d):
         reqs_dir = os.path.join(d, "requirements")
-        reqs = R.load_requirements(reqs_dir)
-        members = R.scan_members(d, reqs_dir)
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            R.cmd_candidates(R.Workspace(reqs, members, reqs_dir, d))
-        return json.loads(buf.getvalue())
+        with redirect_stdout(io.StringIO()):
+            R.cmd_extract(R.Workspace.load(reqs_dir, d))
+        return sorted(n for n in os.listdir(reqs_dir) if n.startswith("DRAFT-")) \
+            if os.path.isdir(reqs_dir) else []
 
-    def test_writes_no_md_and_valid_json(self):  # verifies: REQ-CANDIDATES-826#CASE-1  # verifies: REQ-CANDIDATES-826#CASE-2  # verifies: ARCH-CANDIDATES-009#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "a.py"), '"""mod a."""\ndef f(x):\n    return x\n')
-            plan = self._plan(d)
-            self.assertIn("candidates", plan)
-            self.assertEqual([n for n in os.listdir(d) if n.endswith(".md")], [])
-
-    def test_respects_reqmapignore(self):  # verifies: REQ-CANDIDATES-826#CASE-3
+    def test_an_ignored_file_gets_no_draft(self):  # verifies: ARCH-CANDIDATES-009#CASE-1
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "keep.py"), "x = 1\n")
             _write(os.path.join(d, "skip.py"), "y = 2\n")
-            _write(os.path.join(d, ".reqmapignore"), "skip.py\n")
-            allfiles = [f for c in self._plan(d)["candidates"] for f in c["files"]]
-            self.assertIn("keep.py", allfiles)
-            self.assertNotIn("skip.py", allfiles)
-
-    def test_derives_depends_on_from_imports(self):  # verifies: REQ-CANDIDATES-827#CASE-3  # verifies: ARCH-CANDIDATES-009#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "paths.py"), "ROOT = '.'\n")
-            _write(os.path.join(d, "app.py"), "import paths\n")
-            cands = self._plan(d)["candidates"]
-            app = next(c for c in cands if "app.py" in c["files"])
-            paths = next(c for c in cands if "paths.py" in c["files"])
-            self.assertIn(paths["suggested_id"], app["depends_on"])
-
-    def test_capmap_groups_files(self):  # verifies: REQ-CANDIDATES-827#CASE-6  # verifies: ARCH-CANDIDATES-009#CASE-4
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "a.py"), "x=1\n")
-            _write(os.path.join(d, "b.py"), "y=2\n")
-            _write(os.path.join(d, "requirements", "_capmap.json"),
-                   json.dumps({"capabilities": [
-                       {"id": "CORE-AB-001", "layer": "bus", "files": ["a.py", "b.py"]}]}))
-            ab = [c for c in self._plan(d)["candidates"] if c["suggested_id"] == "CORE-AB-001"]
-            self.assertEqual(len(ab), 1)
-            self.assertEqual(sorted(ab[0]["files"]), ["a.py", "b.py"])
-            self.assertEqual(ab[0]["suggested_layer"], "bus")
-
-    def test_existing_req_for_tagged_file(self):  # verifies: REQ-CANDIDATES-827#CASE-5  # verifies: ARCH-CANDIDATES-009#CASE-5
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "m.py"), tag("CORE-FOO-001") + "\n")
-            m = next(c for c in self._plan(d)["candidates"] if "m.py" in c["files"])
-            self.assertEqual(m["existing_req"], "CORE-FOO-001")
-
-    def test_unparseable_python_does_not_abort(self):  # one bad file != crash  # verifies: REQ-CANDIDATES-826#CASE-7
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "bad.py"), "def (:\n")     # SyntaxError
-            _write(os.path.join(d, "good.py"), "z = 1\n")
-            files = [f for c in self._plan(d)["candidates"] for f in c["files"]]
-            self.assertIn("good.py", files)
-            self.assertIn("bad.py", files)
-
-
-class CapmapMalformed(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009
-    def test_corrupt_json_returns_empty(self):  # bug: load-capmap-malformed-untested
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "_capmap.json"), "{ not json")
-            self.assertEqual(R._load_capmap(d), [])
-
-    def test_a_bom_is_read_and_bad_bytes_are_absent(self):
-        good = json.dumps([{"id": "CORE-AB-001", "files": ["a.py"]}]).encode()
-        for raw, want in ((b"\xef\xbb\xbf" + good, 1), (b'[{"id": "caf\xe9"}]', 0)):
-            with tempfile.TemporaryDirectory() as d:
-                with open(os.path.join(d, "_capmap.json"), "wb") as f:
-                    f.write(raw)
-                self.assertEqual(want, len(R._load_capmap(d)))
-
-    def test_bare_list_shape_accepted(self):
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "_capmap.json"),
-                   json.dumps([{"id": "CORE-AB-001", "files": ["a.py", "b.py"]}]))
-            out = R._load_capmap(d)
-            self.assertEqual(len(out), 1)
-            self.assertEqual(out[0]["id"], "CORE-AB-001")
-
-    def test_entry_missing_files_is_skipped(self):
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "_capmap.json"),
-                   json.dumps({"capabilities": [{"id": "X-1"}, {"id": "Y-2", "files": ["a.py"]}]}))
-            out = R._load_capmap(d)
-            self.assertEqual([c["id"] for c in out], ["Y-2"])  # X-1 (no files) dropped
-
-
-class CandidatesGrouping(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-by: REQ-CANDIDATES-827
-    def _plan(self, d):
-        reqs_dir = os.path.join(d, "requirements")
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            R.cmd_candidates(R.Workspace(R.load_requirements(reqs_dir),
-                                         R.scan_members(d, reqs_dir), reqs_dir, d))
-        return json.loads(buf.getvalue())
-
-    def test_high_fanin_module_inferred_bus(self):  # bug: candidates-bus-threshold-untested  # verifies: REQ-CANDIDATES-827#CASE-4  # verifies: ARCH-CANDIDATES-009#CASE-6
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "paths.py"), "ROOT = '.'\n")
-            for i in range(R.BUS_FANIN_THRESHOLD):
-                _write(os.path.join(d, "imp%d.py" % i), "import paths\n")
-            plan = self._plan(d)
-            paths = next(c for c in plan["candidates"] if "paths.py" in c["files"])
-            self.assertGreaterEqual(paths["importer_count"], R.BUS_FANIN_THRESHOLD)
-            self.assertEqual(paths["suggested_layer"], "bus")
-            self.assertIn(paths["suggested_id"], plan["bus"])
-
-    def test_candidates_honors_reqmapignore_in_requirements_dir(self):  # bug: collect-files-ignores-reqsdir-reqmapignore  # verifies: ARCH-CANDIDATES-009#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "keep.py"), "x = 1\n")
-            _write(os.path.join(d, "skip.py"), "y = 2\n")
-            # .reqmapignore lives in requirements/ (the documented home), not the scan root
+            # `requirements/` is a home of the file too, not only the scanned root
             _write(os.path.join(d, "requirements", ".reqmapignore"), "skip.py\n")
-            files = [f for c in self._plan(d)["candidates"] for f in c["files"]]
-            self.assertIn("keep.py", files)
-            self.assertNotIn("skip.py", files)   # candidates now matches scan/check
+            self.assertEqual(["DRAFT-KEEP.md"], self._drafts(d))
 
-    def test_same_stem_files_mint_distinct_ids(self):  # bug: mint-cap-id-collision  # verifies: REQ-CANDIDATES-827#CASE-7
-        """Two files sharing a slug (foo.py + foo.js) must mint distinct suggested
-        ids, not collapse into one conflated candidate (#9)."""
+    def test_a_file_with_any_tag_is_covered(self):  # verifies: ARCH-CANDIDATES-009#CASE-2
+        # verifies: REQ-PLANTAGGED-1005#CASE-1
         with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "parser.py"), "x = 1\n")
-            _write(os.path.join(d, "parser.js"), "var y = 2;\n")
-            cands = [c for c in self._plan(d)["candidates"]
-                     if c["files"] in (["parser.py"], ["parser.js"])]
-            self.assertEqual(len(cands), 2, "both same-stem files must be candidates")
-            ids = [c["suggested_id"] for c in cands]
-            self.assertEqual(len(set(ids)), 2,
-                             "same-stem files must mint distinct ids; got " + str(ids))
+            _write(os.path.join(d, "app.py"), tag("CORE-FOO-001") + "\n")
+            _write(os.path.join(d, "check_app.py"), tb_tag("CORE-FOO-001") + "\n")
+            self.assertEqual([], self._drafts(d))
 
-    def test_minted_id_avoids_existing_requirement_id(self):  # bug: mint-cap-id-vs-reqs-collision
-        """A minted candidate id must not duplicate an EXISTING requirement id
-        (seed used_ids from reqs, not just the capmap groups)."""
+    def test_only_the_untagged_file_is_drafted(self):  # verifies: REQ-PLANTAGGED-1005#CASE-2
         with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "requirements", "PARSER-001.md"),
-                   "---\nid: PARSER-001\nstatus: confirmed\n---\n\n# Cap\n")
-            _write(os.path.join(d, "parser.py"), "x = 1\n")  # untagged -> slug PARSER-001
-            parser = next(c for c in self._plan(d)["candidates"]
-                          if c["files"] == ["parser.py"])
-            self.assertNotEqual(parser["suggested_id"], "PARSER-001",
-                                "minted id must not collide with an existing requirement id")
+            _write(os.path.join(d, "app.py"), tag("CORE-FOO-001") + "\n")
+            _write(os.path.join(d, "loose.py"), "x = 1\n")
+            self.assertEqual(["DRAFT-LOOSE.md"], self._drafts(d))
+
+    def test_a_language_with_no_parser_is_drafted_and_a_test_is_not(self):  # verifies: ARCH-CANDIDATES-009#CASE-3
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "main.go"), "package main\n")
+            _write(os.path.join(d, "bad.py"), "def (:\n")
+            _write(os.path.join(d, "tests", "test_x.py"), "def test_a():\n    pass\n")
+            self.assertEqual(["DRAFT-BAD.md", "DRAFT-MAIN.md"], self._drafts(d))
+
+    def test_the_first_tag_of_a_file_names_its_requirement(self):  # verifies: REQ-PLANTAGGED-1005#CASE-3
+        members = {"A-1": [("tested-by", "t.py", 1)], "B-2": [("implements", "t.py", 2)]}
+        self.assertEqual({"t.py": "A-1"}, R.tagged_files(members))
 
 
 class MdDiscovery(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009
-    def _plan(self, d):
-        reqs_dir = os.path.join(d, "requirements")
-        reqs = R.load_requirements(reqs_dir)
-        members = R.scan_members(d, reqs_dir)
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            R.cmd_candidates(R.Workspace(reqs, members, reqs_dir, d))
-        return json.loads(buf.getvalue())
-
-    def test_md_is_never_collected(self):
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "a.py"), "x = 1\n")
-            _write(os.path.join(d, "prompts", "voice.md"), "# Voice\n\n> a voice.\n")
-            files = [f for c in self._plan(d)["candidates"] for f in c["files"]]
-            self.assertNotIn("prompts/voice.md", files)
-
-    def test_plan_has_coverage_summary_and_lineage_note(self):
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "a.py"), "x = 1\n")
-            plan = self._plan(d)
-            self.assertEqual(plan["coverage_summary"]["total_candidates"], len(plan["candidates"]))
-            self.assertIn("with_existing_req", plan["coverage_summary"])
-            self.assertIn("lineage", plan["lineage_note"].lower())
-
     def test_tag_in_md_is_scanned_as_member(self):  # .md now in CODE_EXTS
         with tempfile.TemporaryDirectory() as d:
             md_tag = "<!-- {}: CONSILIUM-VOICE-001 -->".format(_ROLE)
@@ -394,52 +265,18 @@ class Promote(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-by: R
             self.assertIn(b"body line\n", after)
 
 
-class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INIT-860  # tested-by: REQ-INIT-861  # tested-by: REQ-PLANHORIZON-1010 @unit
-    def _init(self, code_root, wipe=False):
+class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INIT-860  # tested-by: REQ-INIT-861
+    def _init(self, code_root):
         reqs_dir = os.path.join(code_root, "requirements")
         buf = io.StringIO()
         with redirect_stdout(buf), redirect_stderr(io.StringIO()):
-            code = R.cmd_init(reqs_dir, code_root, wipe=wipe, apply_it=wipe)
+            code = R.cmd_init(reqs_dir, code_root)
         return code, buf.getvalue(), reqs_dir
 
     def _req_file(self, d, rid="CORE-FOO-001"):
         path = os.path.join(d, "requirements", rid + ".md")
         _write(path, "---\nid: {}\nstatus: confirmed\n---\n\n# Cap\n".format(rid))
         return path
-
-    def test_seeds_the_plan_files_once(self):  # verifies: REQ-PLANHORIZON-1010#CASE-4
-        # A plan file a repo does not have is a plan nobody writes — and a second `init`
-        # that overwrote an edited one would be worse than never seeding it.
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "scripts", "app.py"), "def f(x):\n    return x\n")
-            _code, _out, reqs_dir = self._init(d)
-            roadmap = os.path.join(d, "ROADMAP.md")
-            planning = os.path.join(reqs_dir, "_planning.json")
-            self.assertTrue(os.path.exists(roadmap))
-            self.assertTrue(os.path.exists(planning))
-            seeded = json.loads(io.open(planning, encoding="utf-8").read())
-            self.assertEqual(["Feature", "Fix", "Release"], seeded["lanes"])
-            # no frozen end: the horizon is recomputed, so the calendar cannot go stale
-            self.assertNotIn("until", seeded["cadence"])
-            _write(roadmap, "# mine\n")
-            _write(planning, '{"lanes": ["Only"]}')
-            self._init(d)
-            self.assertEqual("# mine\n", io.open(roadmap, encoding="utf-8").read())
-            self.assertEqual(["Only"],
-                             json.loads(io.open(planning, encoding="utf-8").read())["lanes"])
-
-    def test_the_seeded_plan_is_not_drafted_as_a_capability(self):  # verifies: REQ-PLANHORIZON-1010#CASE-5
-        # `init` seeds ROADMAP.md before the extraction pass, so without the ignore line
-        # the extractor reads it as untagged prose and mints a requirement whose subject
-        # is the plan file itself — then stamps a membership tag into the plan.
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "scripts", "app.py"), "def f(x):\n    return x\n")
-            _code, _out, reqs_dir = self._init(d)
-            body = io.open(os.path.join(d, "ROADMAP.md"), encoding="utf-8").read()
-            self.assertNotIn("implements:", body)
-            drafted = [f for f in os.listdir(reqs_dir) if f.endswith(".md")]
-            self.assertFalse([f for f in drafted if "ROADMAP" in f.upper()],
-                             "the plan file is not a capability")
 
     def test_the_rendered_map_is_gitignored_once(self):  # verifies: REQ-INIT-860#CASE-7
         with tempfile.TemporaryDirectory() as d:
@@ -577,68 +414,23 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
             self.assertNotIn("requirement(s) tracked", out)
             self.assertEqual([n for n in os.listdir(reqs_dir) if n.startswith("DRAFT-")], [])
 
-    # --wipe tests
-    def test_wipe_deletes_existing_requirements(self):
+    def test_a_rerun_preserves_requirements(self):  # verifies: REQ-INIT-861#CASE-5
         with tempfile.TemporaryDirectory() as d:
             req_path = self._req_file(d)
-            _write(os.path.join(d, "requirements", "_map.md"), "generated\n")
-            _write(os.path.join(d, "app.py"), "def f(): pass\n")
-            code, _, _ = self._init(d, wipe=True)
-            self.assertEqual(code, 0)
-            self.assertFalse(os.path.exists(req_path))       # authored requirement deleted
-            self.assertTrue(os.path.exists(                  # generated file stays (or re-created)
-                os.path.join(d, "requirements", "_map.md")))
+            before = _text(req_path)
+            self._init(d)
+            self.assertEqual(before, _text(req_path))
 
-    def test_wipe_strips_tags_from_source(self):
+    def test_a_plan_or_a_changelog_is_not_drafted(self):  # verifies: REQ-INIT-860#CASE-3
+        # `init` writes neither, but someone may add them before the next run.
         with tempfile.TemporaryDirectory() as d:
-            self._req_file(d)
-            _write(os.path.join(d, "app.py"),
-                   "def f():  " + tag("CORE-FOO-001") + "\n    pass\n")
-            self._init(d, wipe=True)
-            with open(os.path.join(d, "app.py"), encoding="utf-8") as f:
-                content = f.read()
-            # `init --wipe` wipes and then re-initialises, and extraction now links each
-            # source to the draft it writes (REQ-INITTAG-1008). So the OLD tag is gone and
-            # the only tag left is the fresh DRAFT id — never the requirement just deleted.
-            self.assertNotIn("CORE-FOO-001", content)
-            self.assertEqual(content.count(_ROLE + ":"), 1)
-            self.assertIn("DRAFT-APP", content)
-            self.assertIn("def f():", content)               # code line preserved
-
-    def test_wipe_strips_tested_by_tag(self):
-        with tempfile.TemporaryDirectory() as d:
-            self._req_file(d)
-            _write(os.path.join(d, "test_app.py"),
-                   "class T:  " + tb_tag("CORE-FOO-001") + "\n    pass\n")
-            self._init(d, wipe=True)
-            with open(os.path.join(d, "test_app.py"), encoding="utf-8") as f:
-                content = f.read()
-            # the old link is gone, and drafting never tags a test file (ADR-0107)
-            self.assertNotIn("CORE-FOO-001", content)
-            self.assertNotIn(_TB_ROLE + ":", content)
-            self.assertIn("class T:", content)
-
-    def test_wipe_left_boundary_guard(self):
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "app.py"),
-                   "# re" + _ROLE + ": CORE-FOO-001\ndef f(): pass\n")
-            self._init(d, wipe=True)
-            content = open(os.path.join(d, "app.py"), encoding="utf-8").read()
-            self.assertIn("re" + _ROLE + ":", content)      # NOT stripped
-
-    def test_wipe_preserves_non_tag_comments(self):
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "app.py"),
-                   "# regular comment\ndef f(): pass\n")
-            self._init(d, wipe=True)
-            content = open(os.path.join(d, "app.py"), encoding="utf-8").read()
-            self.assertIn("# regular comment", content)
-
-    def test_no_wipe_preserves_requirements(self):  # verifies: REQ-INIT-861#CASE-5
-        with tempfile.TemporaryDirectory() as d:
-            req_path = self._req_file(d)
-            self._init(d, wipe=False)
-            self.assertTrue(os.path.exists(req_path))       # untouched without --wipe
+            for name in ("ROADMAP.md", "CHANGELOG.md", ".github/workflows/reqmap-release.yml"):
+                _write(os.path.join(d, *name.split("/")), "# mine\n\n## Now\n")
+            _write(os.path.join(d, "app.py"), "x = 1\n")
+            _code, _out, reqs_dir = self._init(d)
+            self.assertEqual(["DRAFT-APP.md"], sorted(
+                n for n in os.listdir(reqs_dir) if n.startswith("DRAFT-")))
+            self.assertEqual("# mine\n\n## Now\n", _text(d, "ROADMAP.md"))
 
     @staticmethod
     def _tree(d):
@@ -651,65 +443,6 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
                     out[os.path.relpath(path, d)] = f.read()
         return out
 
-    def test_a_wipe_dry_run_writes_nothing(self):  # verifies: REQ-INIT-1161#CASE-1
-        # tested-by: REQ-INIT-1161 @unit
-        with tempfile.TemporaryDirectory() as d:
-            self._req_file(d)
-            _write(os.path.join(d, "app.py"),
-                   "def f():  " + tag("CORE-FOO-001") + "\n    pass\n")
-            before = self._tree(d)
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                code = R.cmd_init(os.path.join(d, "requirements"), d,
-                                  wipe=True, dry_run=True)
-            out = buf.getvalue()
-            self.assertEqual(0, code)
-            self.assertIn("would delete requirements/CORE-FOO-001.md", out)
-            self.assertIn("would strip tags from app.py", out)
-            self.assertIn("would delete 1 requirement file(s)", out)
-            # no .reqmapignore, no plan files, no lock, no map, no stripped tag
-            self.assertEqual(before, self._tree(d))
-
-    def test_dry_run_needs_wipe(self):  # verifies: REQ-INIT-1161#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "app.py"), "def f(): pass\n")
-            before = self._tree(d)
-            for flag in ("dry_run", "apply_it"):
-                with redirect_stdout(io.StringIO()):
-                    code = R.cmd_init(os.path.join(d, "requirements"), d,
-                                      **{flag: True})
-                self.assertEqual(2, code, flag)
-                self.assertEqual(before, self._tree(d))
-
-    def test_a_failed_delete_stops_before_drafting(self):  # verifies: REQ-INIT-1161#CASE-3
-        import reqmap_engine.init as init_mod
-        with tempfile.TemporaryDirectory() as d:
-            req_path = self._req_file(d)
-            _write(os.path.join(d, "app.py"), "def f(): pass\n")
-            with mock.patch.object(init_mod.os, "remove",
-                                   side_effect=PermissionError("locked")):
-                code, out, reqs_dir = self._init(d, wipe=True)
-            self.assertEqual(1, code)
-            self.assertIn("could not change requirements/CORE-FOO-001.md: locked",
-                          out)
-            self.assertIn("1 failed", out)
-            self.assertTrue(os.path.exists(req_path))
-            self.assertEqual([], [n for n in os.listdir(reqs_dir)
-                                  if n.startswith("DRAFT-")])
-
-    def test_a_dry_run_that_could_not_read_a_path_exits_1(self):
-        import reqmap_engine.init as init_mod
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "app.py"), "def f(): pass\n")
-            out = io.StringIO()
-            with mock.patch.object(init_mod, "_visible_lines",
-                                   side_effect=PermissionError("locked")), \
-                    redirect_stdout(out):
-                code = R.cmd_init(os.path.join(d, "requirements"), d,
-                                  wipe=True, dry_run=True)
-            self.assertEqual(1, code)
-            self.assertIn("could not change app.py: locked", out.getvalue())
-
     @staticmethod
     def _cli(*argv):
         old, out, err = sys.argv, io.StringIO(), io.StringIO()
@@ -720,38 +453,6 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
         finally:
             sys.argv = old
         return rc, out.getvalue(), err.getvalue()
-
-    def test_wipe_apply_is_accepted_and_deletes(self):  # verifies: REQ-INIT-1161#CASE-4
-        with tempfile.TemporaryDirectory() as d:
-            req_path = self._req_file(d)
-            _write(os.path.join(d, "app.py"), "def f(): pass\n")
-            rc, _out, err = self._cli("init", "--wipe", "--apply", "--no-site",
-                                      "--root", d, "--code", d)
-            self.assertEqual(0, rc, err)
-            self.assertFalse(os.path.exists(req_path))
-            self.assertNotIn("--apply", err)
-
-    def test_a_bare_wipe_only_previews(self):  # verifies: REQ-INIT-1161#CASE-5
-        with tempfile.TemporaryDirectory() as d:
-            self._req_file(d)
-            _write(os.path.join(d, "app.py"), "def f(): pass\n")
-            before = self._tree(d)
-            rc, out, err = self._cli("init", "--wipe", "--no-site",
-                                     "--root", d, "--code", d)
-            self.assertEqual(1, rc, err)
-            self.assertEqual(before, self._tree(d))
-            self.assertIn("would delete requirements/CORE-FOO-001.md", out)
-            self.assertIn("--apply", err)
-
-    def test_dry_run_and_apply_together_are_refused(self):  # verifies: REQ-INIT-1161#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "app.py"), "def f(): pass\n")
-            before = self._tree(d)
-            with redirect_stdout(io.StringIO()):
-                code = R.cmd_init(os.path.join(d, "requirements"), d, wipe=True,
-                                  dry_run=True, apply_it=True)
-            self.assertEqual(2, code)
-            self.assertEqual(before, self._tree(d))
 
     @unittest.skipUnless(os.path.exists(R._viewer_template_path()), "viewer template not vendored")
     def test_completed_init_leaves_html_md_map_and_lock(self):  # verifies: ARCH-INIT-012#CASE-4
@@ -775,110 +476,6 @@ class Init(unittest.TestCase):  # tested-by: ARCH-INIT-012  # tested-by: REQ-INI
             n = len(R.load_requirements(reqs_dir))
             self.assertIn("reqmap initialized — %d requirement(s) tracked" % n, out)
             self.assertIn("reqmap.py gate --risk", out.split("tracked", 1)[1])
-
-
-class StripLineTag(unittest.TestCase):  # tested-by: ARCH-INIT-012
-    """_strip_line_tag strips only a genuine tag comment, never prose/headings
-    that merely mention the tagging convention (regression for the init --wipe
-    data-loss bugs: prose/heading truncation and dangling bare markers)."""
-
-    _CID = "AREA-NAME-001"
-
-    def _line(self, prefix):
-        return "{}{}: {}".format(prefix, _ROLE, self._CID)
-
-    def test_wipe_keeps_code_around_comments_and_text_inside_strings(self):
-        # verifies: REQ-INIT-1161#CASE-4
-        with tempfile.TemporaryDirectory() as d:
-            cases = {
-                "a.cpp": ("int f() { /* implements: X-1 */ return 42; }",
-                          "int f() {  return 42; }"),
-                "b.html": ("<!-- implements: X-1 --><h1>Hello</h1>", "<h1>Hello</h1>"),
-                "c.py": ('s = "# implements: X-1"  # implements: Y-1',
-                         's = "# implements: X-1"'),
-                "d.py": ('s = """start\n# implements: X-1"""  # implements: Y-1',
-                         's = """start\n# implements: X-1"""'),
-                "e.cpp": ("int/* implements: X-1 */x;", "int x;"),
-                "f.cpp": ('const char *s = "// implements: X-1";',
-                          'const char *s = "// implements: X-1";'),
-            }
-            for name, (source, _) in cases.items():
-                _write(os.path.join(d, name), source + "\n")
-            for preview in (True, False):
-                with redirect_stdout(io.StringIO()):
-                    self.assertEqual(R._wipe(os.path.join(d, "requirements"), d, preview), 0)
-                for name, (source, expected) in cases.items():
-                    with open(os.path.join(d, name), encoding="utf-8") as f:
-                        self.assertEqual(f.read(), (source if preview else expected) + "\n", name)
-
-    def test_wipe_strips_inner_comment_lines_and_paired_tags(self):
-        # verifies: REQ-INIT-1161#CASE-6
-        impl, test = tag("X-1").lstrip("# "), tb_tag("Y-2").lstrip("# ")
-        cases = {
-            "a.js": ("/**\n * {}\n */\nf();\n".format(impl), "/**\n *\n */\nf();\n"),
-            "b.c": ("/*\n   {}\n*/\nint x;\n".format(impl), "/*\n*/\nint x;\n"),
-            "c.html": ("<!--\n{}\n-->\n<p/>\n".format(impl), "<!--\n-->\n<p/>\n"),
-            "d.py": ("# {} {}\nx = 1\n".format(impl, test), "x = 1\n"),
-            "e.py": ("x = 1  # {}, {}\n".format(impl, test), "x = 1\n"),
-            "f.js": ("/** {} */\nf();\n".format(impl), "f();\n"),
-            "g.c": ("/*! {} */ int x;\n".format(impl), " int x;\n"),
-            "h.rs": ("//! {}\nfn f() {{}}\n".format(impl), "fn f() {}\n"),
-        }
-        with tempfile.TemporaryDirectory() as d:
-            for name, (source, _) in cases.items():
-                _write(os.path.join(d, name), source)
-            with redirect_stdout(io.StringIO()):
-                self.assertEqual(R._wipe(os.path.join(d, "requirements"), d), 0)
-            for name, (_, expected) in cases.items():
-                self.assertEqual(expected, _text(d, name), name)
-
-    def test_wipe_strips_a_utf16_file_and_keeps_its_encoding(self):
-        # verifies: REQ-INIT-1161#CASE-6
-        for name, bom, codec in (("le.mq4", b"\xff\xfe", "utf-16-le"),
-                                 ("be.mq4", b"\xfe\xff", "utf-16-be")):
-            with tempfile.TemporaryDirectory() as d:
-                path = os.path.join(d, name)
-                with open(path, "wb") as f:
-                    f.write(bom + ("int x; // " + tag("X-1").lstrip("# ")
-                                   + "\r\nint y;\r\n").encode(codec))
-                with mock.patch.object(R.cfg, "CODE_EXTS", (".mq4",)), \
-                        redirect_stdout(io.StringIO()):
-                    self.assertEqual(R._wipe(os.path.join(d, "requirements"), d), 0)
-                with open(path, "rb") as f:
-                    self.assertEqual(bom + "int x;\r\nint y;\r\n".encode(codec), f.read())
-
-    def test_strips_trailing_code_comment(self):
-        self.assertEqual(R._strip_line_tag(self._line("def f():  # ") + "\n"),
-                         "def f():\n")
-
-    def test_strips_pure_comment_line(self):
-        self.assertEqual(R._strip_line_tag(self._line("# ") + "\n"), "\n")
-
-    def test_strips_html_comment_line(self):
-        self.assertEqual(R._strip_line_tag("<!-- {}: {} -->\n".format(_ROLE, self._CID)),
-                         "\n")
-
-    def test_preserves_prose_heading_mention(self):
-        # a heading that documents the convention must survive --wipe intact
-        line = "# How {}: {} tags work\n".format(_ROLE, self._CID)
-        self.assertEqual(R._strip_line_tag(line), line)
-
-    def test_preserves_prose_html_mention(self):
-        line = "<!-- note --> tag {}: {} is required <!-- end -->\n".format(_ROLE, self._CID)
-        self.assertEqual(R._strip_line_tag(line), line)
-
-    def test_markdown_heading_tag_leaves_no_dangling_marker(self):
-        # `## implements: X` is a pure tag heading — removed whole, never left as '#'
-        out = R._strip_line_tag("## {}: {}\n".format(_ROLE, self._CID))
-        self.assertEqual(out, "\n")
-        self.assertNotIn("#", out)
-
-    def test_banner_comment_removed_whole(self):
-        self.assertEqual(R._strip_line_tag("//// {}: {}\n".format(_ROLE, self._CID)),
-                         "\n")
-
-    def test_no_tag_unchanged(self):
-        self.assertEqual(R._strip_line_tag("def f(): pass\n"), "def f(): pass\n")
 
 
 class ParseTodos(unittest.TestCase):  # tested-by: REQ-TODODETAIL-1096
@@ -2133,43 +1730,32 @@ class Review(unittest.TestCase):  # tested-by: ARCH-REVIEW-022  # tested-by: REQ
             self.assertEqual(before, sorted(os.listdir(d)))
 
 
-class PlanReach(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-by: REQ-CANDIDATES-826  # tested-by: REQ-CANDIDATES-827
-    def _plan(self, d):
-        rd = os.path.join(d, "requirements")
-        reqs = R.load_requirements(rd)
-        members = R.scan_members(d, rd)
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            R.cmd_candidates(R.Workspace(reqs, members, rd, d))
-        return json.loads(buf.getvalue())
-
-    def test_unparsed_languages_are_candidates_and_tests_are_flagged(self):  # verifies: REQ-CANDIDATES-826#CASE-4  # verifies: REQ-CANDIDATES-826#CASE-5  # verifies: REQ-CANDIDATES-827#CASE-2  # verifies: ARCH-CANDIDATES-009#CASE-7
+class FileFacts(unittest.TestCase):  # tested-by: REQ-CANDIDATES-826 @unit  # tested-by: REQ-CANDIDATES-827 @unit
+    def test_a_language_with_no_parser_has_empty_facts(self):  # verifies: REQ-CANDIDATES-826#CASE-4
         with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "main.go"), "package main" + chr(10) + "func main() {}" + chr(10))
-            _write(os.path.join(d, "zlib.h"), "int deflate(int x);" + chr(10))
-            _write(os.path.join(d, "Dockerfile"), "FROM scratch" + chr(10))
-            _write(os.path.join(d, "tests", "test_x.py"), "def test_a():" + chr(10) + "    pass" + chr(10))
-            _write(os.path.join(d, "scripts", "smoke", "views.js"), "export function check() {}" + chr(10))
-            _write(os.path.join(d, "lib.py"), '"""mod."""' + chr(10) + "def f(a):" + chr(10) + "    return a" + chr(10))
-            plan = self._plan(d)
-            by_file = {c["files"][0]: c for c in plan["candidates"]}
-            for f in ("main.go", "zlib.h", "Dockerfile", "tests/test_x.py", "lib.py"):
-                self.assertIn(f, by_file, f)
-            self.assertEqual(by_file["main.go"]["signatures"], [])
-            self.assertTrue(by_file["tests/test_x.py"]["is_test"])
-            self.assertTrue(by_file["scripts/smoke/views.js"]["is_test"])
-            self.assertFalse(by_file["lib.py"]["is_test"])
-            self.assertTrue(any(x.endswith("def f(a)") for x in by_file["lib.py"]["signatures"]))
+            path = os.path.join(d, "main.go")
+            _write(path, "package main\nfunc main() {}\n")
+            self.assertEqual({"signatures": [], "docstrings": {}, "loc": 2},
+                             R.candidates._file_facts(path, "main.go"))
 
-    def test_class_methods_are_signatures(self):  # verifies: REQ-CANDIDATES-826#CASE-6
-        facts = R._py_facts("class Client:" + chr(10) + "    def get(self, url):" + chr(10) + "        pass" + chr(10)
-                            + "    def _hidden(self):" + chr(10) + "        pass" + chr(10))
+    def test_docstrings_signatures_and_size_are_read(self):  # verifies: REQ-CANDIDATES-826#CASE-1
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "lib.py")
+            _write(path, '"""mod."""\nimport os\ndef f(a):\n    return a\n')
+            self.assertEqual({"signatures": ["def f(a)"], "docstrings": {"module": "mod."},
+                              "loc": 4}, R.candidates._file_facts(path, "lib.py"))
+
+    def test_class_methods_are_signatures(self):  # verifies: REQ-CANDIDATES-826#CASE-2
+        facts = R._py_facts("class Client:\n    def get(self, url):\n        pass\n"
+                            "    def _hidden(self):\n        pass\n")
         self.assertIn("class Client", facts["signatures"])
         self.assertIn("def Client.get(url)", facts["signatures"])
         self.assertNotIn("def Client._hidden()", facts["signatures"])
 
     def test_is_test_path_conventions(self):
-        for p in ("tests/x.py", "src/__tests__/a.ts", "pkg/foo_test.go", "web/app.spec.ts", "test_core.py"):
+        # verifies: REQ-CANDIDATES-827#CASE-1  # verifies: REQ-CANDIDATES-827#CASE-2
+        for p in ("tests/x.py", "src/__tests__/a.ts", "pkg/foo_test.go", "web/app.spec.ts",
+                  "test_core.py", "scripts/smoke/views.js"):
             self.assertTrue(R._is_test_path(p), p)
         for p in ("src/core.py", "lib/testing_utils_guide.md", "attest.py"):
             self.assertFalse(R._is_test_path(p), p)
@@ -2682,39 +2268,29 @@ class FanOut(unittest.TestCase):  # tested-by: ARCH-FANOUT-052  # tested-by: REQ
 
 
 class NoShrinkVerb(unittest.TestCase):  # tested-by: ARCH-DECOMPOSE-050
-    """ADR-0027 (superseding ADR-0021): the engine deletes a requirement through one
-    path, `_wipe`, which resets everything; v9.0.0 removed the other (ADR-0109).
+    """ADR-0021: a corpus only grows. The engine deletes no requirement: ADR-0109
+    removed one path and ADR-0124 the last.
 
-    This test is trivially green the day it is written — that is the point. It
-    fails the moment a second delete path appears, which routes the author back
-    to docs/adr/0021-corpus-grows-only-by-design.md to revisit the decision
-    deliberately instead of drifting past it."""
+    This fails the moment a delete call appears in the engine, which routes the
+    author back to those records to change the decision deliberately."""
 
     _DELETE_CALLS = ("os.remove", "os.unlink", "shutil.rmtree", "os.rename", "shutil.move")
+    # one generated diagram whose requirement no longer draws one
+    _ALLOWED = {("diagrams.py", "os.remove(path)")}
 
-    def _enclosing_def(self, lines, idx):
-        """Name of the innermost top-level `def` above line *idx*, or None."""
-        for j in range(idx, -1, -1):
-            if lines[j].startswith("def "):
-                return lines[j][4:].split("(")[0]
-        return None
-
-    def test_delete_calls_live_only_in_wipe(self):
-        src = open(R.__file__, encoding="utf-8").read().split("\n")
+    def test_the_engine_has_no_delete_call(self):
+        top = os.path.dirname(os.path.abspath(R.__file__))
+        package = os.path.join(top, "reqmap_engine")
         offenders = []
-        for i, line in enumerate(src):
-            code = line.split("#", 1)[0]           # ignore mentions in comments
-            if not any(call + "(" in code for call in self._DELETE_CALLS):
-                continue
-            owner = self._enclosing_def(src, i)
-            if owner != "_wipe":   # ADR-0109
-                offenders.append("{}:{} in {}() -> {}".format(
-                    os.path.basename(R.__file__), i + 1, owner, line.strip()))
-        self.assertEqual(offenders, [], "\n".join(
-            ["a second requirement-removing path appeared; ADR-0109 sanctions exactly one",
-             "(_wipe). Adding one is allowed, but it",
-             "supersedes that record — write the new ADR first, then update this test:"]
-            + offenders))
+        for path in [R.__file__] + [os.path.join(package, n) for n in sorted(os.listdir(package))
+                                    if n.endswith(".py")]:
+            for i, line in enumerate(_text(path).split("\n")):
+                code = line.split("#", 1)[0].strip()
+                if any(call + "(" in code for call in self._DELETE_CALLS) and (
+                        os.path.basename(path), code) not in self._ALLOWED:
+                    offenders.append("{}:{} {}".format(os.path.basename(path), i + 1, code))
+        self.assertEqual([], offenders, "a delete call supersedes ADR-0021 and ADR-0124: write "
+                                        "the new record first, then update this test")
 
 
 class ExtractRungs(unittest.TestCase):  # tested-by: REQ-EXTRACT-981
@@ -2814,19 +2390,9 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
         reqs = R.load_requirements(rq)
         ws = R.Workspace(reqs, R.scan_members(d, rq), rq, d)
         with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as noted:
-            R.cmd_candidates(ws)
-        self.plan, self.plan_noted = json.loads(out.getvalue()), noted.getvalue()
-        with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as noted:
             R.cmd_extract(ws)
         self.said, self.noted = out.getvalue(), noted.getvalue()
-        now = R.load_requirements(rq)
-        # whatever the corpus looks like, the plan names what `init` then writes
-        self.assertEqual(
-            {c["draft_id"]: [c["arch_id"]] for c in self.plan["candidates"] if c["draft_id"]},
-            {rid: r["meta"]["satisfies"] for rid, r in now.items()
-             if rid.startswith("DRAFT-") and rid not in reqs
-             and "(prose capability)" not in r["body"]})     # the plan lists no prose
-        return rq, now
+        return rq, R.load_requirements(rq)
 
     def test_a_new_file_joins_the_parent_of_its_own_directory(self):  # verifies: REQ-EXTRACT-981#CASE-2
         with tempfile.TemporaryDirectory() as d:
@@ -2834,8 +2400,6 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
             self.assertEqual(["ARCH-SRC-LIB-002"], reqs["DRAFT-SRC-LIB-B"]["meta"]["satisfies"])
             _rq, reqs = self._init(d, ["src/lib/c.py"])
             self.assertEqual(["ARCH-SRC-LIB-002"], reqs["DRAFT-SRC-LIB-C"]["meta"]["satisfies"])
-            self.assertEqual({"ARCH-SRC-LIB-002"},
-                             {c["arch_id"] for c in self.plan["candidates"] if c["arch_id"]})
             _rq, reqs = self._init(d, ["web/src/lib/d.py"])
         self.assertEqual(["ARCH-SRC-LIB-003"], reqs["DRAFT-WEB-SRC-LIB-D"]["meta"]["satisfies"])
 
@@ -2917,7 +2481,6 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
                 self.assertEqual([new], reqs["DRAFT-SRC-B"]["meta"]["satisfies"])
                 self.assertIn("- [[DRAFT-SRC-B]]", reqs[new]["body"])
                 self.assertIn(new + ": 1 new draft(s) listed", self.said)
-                self.assertEqual([new], self.plan["pyramid"]["architecture"])
 
     def test_a_renamed_parent_in_a_shared_file_is_not_written_twice(self):  # verifies: REQ-EXTRACT-981#CASE-6
         with tempfile.TemporaryDirectory() as d:
@@ -2968,10 +2531,9 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
             os.remove(os.path.join(rq, "ARCH-SRC-001.md"))
             _rq, reqs = self._init(d, ["src/c.py"])
         self.assertEqual(["ARCH-SRC-001"], reqs["DRAFT-SRC-C"]["meta"]["satisfies"])
-        for said in (self.noted, self.plan_noted):
-            self.assertIn("`src` are under 2 architecture requirements "
-                          "(ARCH-PAY-001, ARCH-REFUND-001)", said)
-            self.assertIn("ARCH-SRC-001", said)
+        self.assertIn("`src` are under 2 architecture requirements "
+                      "(ARCH-PAY-001, ARCH-REFUND-001)", self.noted)
+        self.assertIn("ARCH-SRC-001", self.noted)
 
     def test_only_a_live_architecture_parent_is_reused(self):  # verifies: REQ-EXTRACT-981#CASE-6
         hole = R.SYS_PLACEHOLDER_ID
@@ -2990,14 +2552,22 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
                 self.assertEqual(["ARCH-SRC-001"], reqs["DRAFT-SRC-B"]["meta"]["satisfies"])
                 self.assertEqual("", self.noted)
 
-    def test_the_plan_gives_files_of_one_name_the_ids_init_writes(self):  # verifies: REQ-PLANDRAFTID-1010#CASE-1
+    def test_files_of_one_name_get_ids_of_their_own(self):  # verifies: REQ-EXTRACT-850#CASE-1
         with tempfile.TemporaryDirectory() as d:
-            self._init(d, ["src/a.js", "src/a.py", "src/a.ts"])     # `_init` compares the two
+            _rq, reqs = self._init(d, ["src/a.js", "src/a.py", "src/a.ts"])
             self.assertEqual(["DRAFT-SRC-A", "DRAFT-SRC-A-2", "DRAFT-SRC-A-3"],
-                             [c["draft_id"] for c in self.plan["candidates"]])
-            self._init(d, ["src/a.go"])
-            self.assertEqual(["DRAFT-SRC-A-4"], [
-                c["draft_id"] for c in self.plan["candidates"] if c["draft_id"]])
+                             sorted(r for r in reqs if r.startswith("DRAFT-")))
+            _rq, reqs = self._init(d, ["src/a.go"])
+            self.assertIn("DRAFT-SRC-A-4", reqs)
+
+    def test_a_drafted_id_never_repeats_one_held_in_another_file(self):  # verifies: REQ-EXTRACT-981#CASE-4
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "requirements", "core.md"),
+                   _spec("ARCH-CORE-001", ["is confirmed"]))
+            rq, reqs = self._init(d, ["core/new.py"])
+            self.assertFalse(os.path.exists(os.path.join(rq, "ARCH-CORE-001.md")))
+            self.assertIn("ARCH-CORE-002", reqs)
+        self.assertEqual("confirmed", reqs["ARCH-CORE-001"]["meta"]["status"])
 
     def test_a_new_file_whose_id_is_taken_gets_a_draft_of_its_own(self):  # verifies: REQ-EXTRACT-850#CASE-1
         with tempfile.TemporaryDirectory() as d:
@@ -3024,7 +2594,7 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
             self._init(d, [])
             self.assertFalse(os.path.exists(os.path.join(rq, "DRAFT-SRC-PAGE.md")))
 
-    def test_a_named_need_does_not_bring_the_hole_back(self):  # verifies: REQ-PLANLEVEL-1006#CASE-2
+    def test_a_named_need_does_not_bring_the_hole_back(self):  # verifies: REQ-EXTRACT-981#CASE-3
         with tempfile.TemporaryDirectory() as d:
             rq, _reqs = self._init(d, ["src/a.py"])
             hole = R.SYS_PLACEHOLDER_ID
@@ -3036,7 +2606,6 @@ class ExtractSecondRun(unittest.TestCase):  # tested-by: REQ-EXTRACT-981  # test
             os.replace(os.path.join(rq, hole + ".md"), os.path.join(rq, "SYS-PAY-001.md"))
             _rq, reqs = self._init(d, ["src/b.py"])
             self.assertNotIn(hole, reqs)
-            self.assertIsNone(self.plan["pyramid"]["system"])
             self.assertNotIn("architecture draft(s) proposed", self.said)
             _rq, reqs = self._init(d, ["lib/c.py"])     # a new group still needs one
             self.assertIn(hole, reqs)
@@ -3329,24 +2898,6 @@ class CasesPromote(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
         self.assertIn("AREA-A-001", out)
         self.assertNotEqual(rc, 0, "RM006 is an error — the gate must fail")
 
-class CasesCandidates(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-by: REQ-CANDIDATES-827
-    def test_candidate_carries_full_field_set(self):  # verifies: REQ-CANDIDATES-827#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "a.py"), '"""mod a."""\ndef f(x):\n    return x\n')
-            reqs_dir = os.path.join(d, "requirements")
-            reqs = R.load_requirements(reqs_dir)
-            members = R.scan_members(d, reqs_dir)
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                R.cmd_candidates(R.Workspace(reqs, members, reqs_dir, d))
-            plan = json.loads(buf.getvalue())
-            cand = plan["candidates"][0]
-            expected = {"suggested_id", "suggested_layer", "files", "docstrings", "signatures",
-                        "imports", "depends_on", "tested_by", "importer_count", "existing_req",
-                        "loc", "split_candidate", "is_test"}
-            self.assertTrue(expected.issubset(cand.keys()), cand.keys())
-
-
 class CasesLint014(unittest.TestCase):  # tested-by: REQ-LINT-863  # tested-by: REQ-LINT-864
     CONTRACT = "## WHAT — Contract (normative)"
     ACCEPT = "## HOW — Acceptance (= tests)"
@@ -3400,11 +2951,11 @@ class CasesLint014(unittest.TestCase):  # tested-by: REQ-LINT-863  # tested-by: 
 
 
 class CasesInit012(unittest.TestCase):  # tested-by: REQ-INIT-860  # tested-by: REQ-INIT-861
-    def _init(self, code_root, wipe=False):
+    def _init(self, code_root):
         reqs_dir = os.path.join(code_root, "requirements")
         buf = io.StringIO()
         with redirect_stdout(buf):
-            code = R.cmd_init(reqs_dir, code_root, wipe=wipe, apply_it=wipe)
+            code = R.cmd_init(reqs_dir, code_root)
         return code, buf.getvalue(), reqs_dir
 
     def test_dangling_tag_is_not_self_hosting(self):  # verifies: REQ-INIT-860#CASE-6
@@ -3890,7 +3441,7 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             _write(os.path.join(d, "GUIDE.md"), "# Guide\n\n## Use\n\nRead this first.\n" * 9)
             rq = os.path.join(d, "requirements")
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-                R.cmd_init(rq, d, minimal=True)
+                R.cmd_init(rq, d)
             reqs = R.load_requirements(rq)
             empty = {R.binding_hash(r["body"]) for r in reqs.values()
                      if r["meta"].get("level") != "architecture"}
@@ -4003,7 +3554,7 @@ class DemoteOnEdit(unittest.TestCase):  # tested-by: ARCH-PROMOTE-011  # tested-
             self._sync(d)
             self._edit(rq)
             done = subprocess.run(
-                [sys.executable, "-X", "utf8", engine, "init", "--minimal", "--no-site",
+                [sys.executable, "-X", "utf8", engine, "init",
                  "--root", d], capture_output=True, text=True, encoding="utf-8",
                 timeout=300, env=dict(os.environ, CLAUDE_PROJECT_DIR=""))
             self.assertIn("demoted: AREA-E-001", done.stdout, done.stderr)
@@ -4675,149 +4226,6 @@ CASE-3
         self.assertIn("6 child requirement(s) from 2 parent(s)", out)
 
 
-class PlanMatchesWritePath(unittest.TestCase):  # tested-by: REQ-PLANTAGGED-1005 @unit  # tested-by: REQ-PLANLEVEL-1006 @unit  # tested-by: REQ-PLANDRAFTID-1010 @unit
-    """`--plan` exists to say what `init` will write. Two things it got wrong: it counted
-    only `implements:` as coverage (so tested-by-linked tests read as NEW drafts the write
-    path would skip), and it carried no rung at all."""
-
-    def _repo(self):
-        d = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, d, True)
-        reqs = os.path.join(d, "requirements")
-        os.makedirs(reqs)
-        os.makedirs(os.path.join(d, "core"))
-        os.makedirs(os.path.join(d, "tests"))
-        _write(os.path.join(reqs, "ARCH-FOO-001.md"), _spec("ARCH-FOO-001", ["does a thing"]))
-        _write(os.path.join(d, "core", "app.py"), tag("ARCH-FOO-001") + "\ndef f(): pass\n")
-        _write(os.path.join(d, "tests", "test_app.py"),
-               tb_tag("ARCH-FOO-001") + "\ndef test_f(): pass\n")
-        return d, reqs
-
-    def _plan(self, d, reqs):
-        ws = R.Workspace(R.load_requirements(reqs), R.scan_members(d, reqs), reqs, d)
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            R.cmd_candidates(ws)
-        return json.loads(buf.getvalue()), ws
-
-    def test_a_drafted_id_never_repeats_one_held_in_another_file(self):
-        # verifies: REQ-EXTRACT-981#CASE-4
-        d, reqs = self._repo()
-        _write(os.path.join(reqs, "core.md"), _spec("ARCH-CORE-001", ["is confirmed"]))
-        _write(os.path.join(d, "core", "new.py"), "x = 1\n")
-        plan, ws = self._plan(d, reqs)
-        self.assertEqual({"ARCH-CORE-002"}, {c["arch_id"] for c in plan["candidates"]
-                                             if c.get("arch_id")})
-        with redirect_stdout(io.StringIO()):
-            R.cmd_extract(ws)
-        self.assertFalse(os.path.exists(os.path.join(reqs, "ARCH-CORE-001.md")))
-        self.assertTrue(os.path.exists(os.path.join(reqs, "ARCH-CORE-002.md")))
-        self.assertEqual("confirmed", R.load_requirements(reqs)["ARCH-CORE-001"]["meta"]["status"])
-
-    def test_a_tested_by_file_is_not_reported_as_new(self):  # verifies: REQ-PLANTAGGED-1005#CASE-1
-        d, reqs = self._repo()
-        plan, _ws = self._plan(d, reqs)
-        new = [c["suggested_id"] for c in plan["candidates"] if not c["existing_req"]]
-        self.assertEqual(new, [], "a file linked by tested-by: is already accounted for")
-
-    def test_plan_and_write_path_agree_on_what_is_new(self):  # verifies: REQ-PLANTAGGED-1005#CASE-2
-        d, reqs = self._repo()
-        plan, ws = self._plan(d, reqs)
-        predicted = {c["suggested_id"] for c in plan["candidates"] if not c["existing_req"]}
-        before = set(os.listdir(reqs))
-        with redirect_stdout(io.StringIO()):
-            R.cmd_extract(ws)
-        wrote = {f for f in set(os.listdir(reqs)) - before if f.startswith("DRAFT-")}
-        self.assertEqual(bool(predicted), bool(wrote))
-
-    def test_an_untagged_file_is_still_reported(self):  # verifies: REQ-PLANTAGGED-1005#CASE-3
-        d, reqs = self._repo()
-        _write(os.path.join(d, "core", "loose.py"), "def g(): pass\n")
-        plan, ws = self._plan(d, reqs)
-        new = [c for c in plan["candidates"] if not c["existing_req"]]
-        self.assertEqual([c["files"] for c in new], [["core/loose.py"]])
-        before = set(os.listdir(reqs))
-        with redirect_stdout(io.StringIO()):
-            R.cmd_extract(ws)
-        self.assertEqual(sorted(set(os.listdir(reqs)) - before),
-                         ["ARCH-CORE-001.md", "DRAFT-CORE-LOOSE.md", R.SYS_PLACEHOLDER_ID + ".md"])
-
-    def test_plan_carries_the_rung_and_the_pyramid(self):  # verifies: REQ-PLANLEVEL-1006#CASE-1
-        d = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, d, True)
-        reqs = os.path.join(d, "requirements")
-        os.makedirs(reqs)
-        os.makedirs(os.path.join(d, "core"))
-        os.makedirs(os.path.join(d, "web"))
-        _write(os.path.join(d, "core", "engine.py"), "def run(): pass\n")
-        _write(os.path.join(d, "web", "views.py"), "def index(): pass\n")
-        plan, _ws = self._plan(d, reqs)
-        self.assertEqual(plan["pyramid"]["architecture"], ["ARCH-CORE-001", "ARCH-WEB-001"])
-        self.assertEqual(plan["pyramid"]["system"], R.SYS_PLACEHOLDER_ID)
-        got = {c["suggested_id"]: (c["level"], c["arch_id"]) for c in plan["candidates"]}
-        self.assertEqual(got["CORE-ENGINE-001"], ("code", "ARCH-CORE-001"))
-        self.assertEqual(got["WEB-VIEWS-001"], ("code", "ARCH-WEB-001"))
-
-    def test_the_planned_pyramid_is_the_one_written(self):  # verifies: REQ-PLANLEVEL-1006#CASE-2
-        d = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, d, True)
-        reqs = os.path.join(d, "requirements")
-        os.makedirs(reqs)
-        os.makedirs(os.path.join(d, "core"))
-        _write(os.path.join(d, "core", "engine.py"), "def run(): pass\n")
-        plan, ws = self._plan(d, reqs)
-        with redirect_stdout(io.StringIO()):
-            R.cmd_extract(ws)
-        written = R.load_requirements(reqs)
-        for aid in plan["pyramid"]["architecture"]:
-            self.assertIn(aid, written)
-            self.assertEqual(written[aid]["meta"]["level"], "architecture")
-        self.assertEqual(written[plan["pyramid"]["system"]]["meta"]["level"], "system")
-        for c in plan["candidates"]:
-            if c["level"] != "code":
-                continue
-            kid = next(r for r in written.values()
-                       if r["meta"].get("level") == "code" and c["files"][0] in r["body"])
-            self.assertEqual(R._as_list(kid["meta"]["satisfies"]), [c["arch_id"]])
-
-    def test_draft_id_is_the_id_the_write_path_mints(self):  # verifies: REQ-PLANDRAFTID-1010#CASE-1
-        d = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, d, True)
-        reqs = os.path.join(d, "requirements")
-        os.makedirs(reqs)
-        os.makedirs(os.path.join(d, "core"))
-        _write(os.path.join(d, "core", "engine.py"), "def run(): pass\n")
-        plan, ws = self._plan(d, reqs)
-        c = plan["candidates"][0]
-        # the two ids differ ON PURPOSE and the plan states both, rather than renaming either
-        self.assertEqual(c["suggested_id"], "CORE-ENGINE-001")
-        self.assertEqual(c["draft_id"], "DRAFT-CORE-ENGINE")
-        with redirect_stdout(io.StringIO()):
-            R.cmd_extract(ws)
-        written = R.load_requirements(reqs)
-        self.assertIn(c["draft_id"], written)          # the plan predicted the written id
-        self.assertNotIn(c["suggested_id"], written)   # and did not claim to be it
-
-    def test_an_already_linked_candidate_carries_no_draft_id(self):  # verifies: REQ-PLANDRAFTID-1010#CASE-2
-        d, reqs = self._repo()
-        plan, _ws = self._plan(d, reqs)
-        for c in plan["candidates"]:
-            self.assertIsNone(c["draft_id"])   # not drafted: no id is claimed for it
-
-    def test_the_draft_marker_is_untouched(self):  # verifies: REQ-PLANDRAFTID-1010#CASE-3
-        # the whole point of disclosure over unification: `DRAFT-` stays the marker that a
-        # requirement is an unreviewed auto-draft, which several call sites key on.
-        self.assertTrue(R._draft_id("core/engine.py").startswith("DRAFT-"))
-
-    def test_an_already_linked_candidate_gets_no_rung(self):  # verifies: REQ-PLANLEVEL-1006#CASE-3
-        d, reqs = self._repo()
-        plan, _ws = self._plan(d, reqs)
-        for c in plan["candidates"]:
-            self.assertIsNone(c["level"])        # not drafted -> no rung is claimed
-            self.assertIsNone(c["arch_id"])
-        self.assertEqual(plan["pyramid"], {"architecture": [], "system": None})
-
-
 class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
     """`init` wrote a stub and left the source untagged, so the file stayed in the untagged
     bucket forever while `gate --risk` kept proposing the `init` that had already run."""
@@ -4902,15 +4310,6 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
             R.cmd_extract(R.Workspace({}, R.scan_members(d, reqs), reqs, d))
         self.assertIn("1 test file(s) got no draft and no tag", out.getvalue())
 
-    def test_the_plan_claims_no_draft_for_a_test(self):  # verifies: REQ-EXTRACT-849#CASE-4
-        d, reqs = self._repo({"tests/test_a.py": "def test_a(): pass\n"})
-        out = io.StringIO()
-        with redirect_stdout(out):
-            R.cmd_candidates(R.Workspace({}, {}, reqs, d))
-        plan = json.loads(out.getvalue())
-        self.assertEqual([c["draft_id"] for c in plan["candidates"]], [None])
-        self.assertEqual(plan["pyramid"], {"architecture": [], "system": None})
-
     def test_crlf_survives_the_insertion(self):  # verifies: REQ-INITTAG-1008#CASE-5
         d, _reqs = self._repo({"core/w.jsx": "export const A = 1;\r\nexport const B = 2;\r\n"})
         body = self._read(d, "core/w.jsx")
@@ -4943,7 +4342,7 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         self.assertTrue(out.endswith(b"x = 1\n"))
         self.assertEqual(out.count(b"\xef\xbb\xbf"), 1)
 
-    def test_an_already_tagged_source_is_left_alone(self):  # verifies: REQ-INITTAG-1008#CASE-7
+    def test_an_already_tagged_source_is_left_alone(self):  # verifies: REQ-INITTAG-1008#CASE-6
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
         reqs = os.path.join(d, "requirements")
@@ -4955,18 +4354,6 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
         with redirect_stdout(io.StringIO()):
             R.cmd_extract(ws)
         self.assertEqual(self._read(d, "app.py").count("implements:"), 1)
-
-    def test_wipe_then_init_is_a_fixed_point(self):  # verifies: REQ-INITTAG-1008#CASE-6
-        d, reqs = self._repo({"core/engine.py": "#!/usr/bin/env python\ndef run(): pass\n"})
-        seen = []
-        for _ in range(3):
-            with redirect_stdout(io.StringIO()):
-                R.cmd_init(reqs, d, wipe=True, apply_it=True)
-            seen.append(self._read(d, "core/engine.py"))
-        self.assertEqual(seen[0], seen[1])
-        self.assertEqual(seen[1], seen[2])
-        self.assertEqual(len(seen[0].splitlines()), 3)   # shebang + tag + code, never growing
-
 
 def _release_repo(d, version="1.4.0", milestones=None, bars=None, changelog=None):
     """A minimal consumer repo: a version file, a plan, optionally a CHANGELOG."""
@@ -5033,21 +4420,6 @@ class VersionFiles(unittest.TestCase):  # tested-by: REQ-VERSIONFILES-1014 @unit
         with tempfile.TemporaryDirectory() as d:
             reqs = _release_repo(d, version=None)
             self.assertEqual([], R.version_files(reqs, d))
-
-    def test_init_says_where_the_version_is_read(self):
-        for version, said, code in (("1.4.0", "package.json (1.4.0)", True),
-                                    ("1.4.0", "package.json (1.4.0)", False),
-                                    (None, "no version file found", False)):
-            with tempfile.TemporaryDirectory() as d:
-                if code:
-                    _write(os.path.join(d, "app.py"), "def f(x):\n    return x\n")
-                if version:
-                    _write(os.path.join(d, "package.json"), '{"version": "%s"}\n' % version)
-                buf = io.StringIO()
-                with redirect_stdout(buf):
-                    R.cmd_init(os.path.join(d, "requirements"), d)
-                line, = [ln for ln in buf.getvalue().splitlines() if ln.startswith("version: ")]
-                self.assertIn(said, line)
 
     def test_the_files_beside_the_requirements_directory_are_probed(self):  # verifies: REQ-VERSIONFILES-1014#CASE-1
         with tempfile.TemporaryDirectory() as d:
@@ -5129,19 +4501,6 @@ class ChangelogForms(unittest.TestCase):  # tested-by: REQ-CHANGELOGFORMS-1015 @
         self.assertEqual("keep", R.history.changelog_style(head + last))
         self.assertEqual(head + "NEW\n\n" + last, R.release._insert_entry(head + last, "NEW\n"))
 
-    def test_init_seeds_a_changelog_once_and_does_not_scan_it(self):  # verifies: REQ-CHANGELOGFORMS-1015#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            reqs = os.path.join(d, "requirements")
-            with redirect_stdout(io.StringIO()):
-                R.cmd_init(reqs, d)
-            self.assertIn("## [Unreleased]", _text(d, "CHANGELOG.md"))
-            _write(os.path.join(d, "CHANGELOG.md"), "# mine\n")
-            with redirect_stdout(io.StringIO()):
-                R.cmd_init(reqs, d)
-            self.assertEqual("# mine\n", _text(d, "CHANGELOG.md"))
-            self.assertIn("CHANGELOG.md", _text(d, ".reqmapignore").splitlines())
-
-
 class StatusWriteKeepsTheText(unittest.TestCase):  # tested-by: REQ-PROMOTE-894 @unit
     def test_a_status_write_keeps_every_other_character(self):  # verifies: REQ-PROMOTE-894#CASE-5
         odd = "a\u2028b\x85c\x0bd\x0ce"
@@ -5214,12 +4573,12 @@ class InitPrintsAssistantInstructions(unittest.TestCase):  # tested-by: REQ-INIT
         buf = io.StringIO()
         with redirect_stdout(buf):
             R.init._print_assistant_block(inside)
-        self.assertIn("`python scripts/reqmap.py gate --full`", buf.getvalue())
+        self.assertIn("`python scripts/reqmap.py gate`", buf.getvalue())
         with tempfile.TemporaryDirectory() as d:
             buf = io.StringIO()
             with redirect_stdout(buf):
                 R.init._print_assistant_block(d)
-        self.assertIn("`python reqmap.py gate --full`", buf.getvalue())
+        self.assertIn("`python reqmap.py gate`", buf.getvalue())
 
 
 class VersionAlignment(unittest.TestCase):  # tested-by: REQ-VERSIONALIGN-1016 @unit
@@ -5537,87 +4896,33 @@ class ReleaseCommand(unittest.TestCase):  # tested-by: REQ-RELEASECMD-1018 @unit
 
 
 class ReleaseWorkflow(unittest.TestCase):  # tested-by: REQ-RELEASEWORKFLOW-1019 @unit
-    """`init` gives a GitHub repo the workflow that tags the declared version once."""
+    """The workflow the skill ships tags the declared version once."""
 
     WORKFLOW = os.path.join(".github", "workflows", "reqmap-release.yml")
 
-    def test_init_seeds_the_workflow_on_a_github_repo(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-1
-        with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, ".github"))
-            with mock.patch.object(R.release, "release_workflow",
-                                   return_value="name: release\nsync --release --json\n"):
-                with redirect_stdout(io.StringIO()):
-                    R.cmd_init(os.path.join(d, "requirements"), d)
-            self.assertEqual("name: release\nsync --release --json\n", _text(d, self.WORKFLOW))
+    @staticmethod
+    def _template():
+        plugin = os.path.dirname(os.path.dirname(os.path.abspath(R.__file__)))
+        return _text(plugin, "skills", "requirement-manager", "references", "reqmap-release.yml")
 
-    def test_a_github_remote_is_enough_and_a_missing_engine_is_said(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-1  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-4
-        for url, made in (("https://github.com/o/r.git", True), ("https://example.org/r.git", False)):
-            with tempfile.TemporaryDirectory() as d:
-                for args in (["init", "-q"], ["remote", "add", "origin", url]):
-                    subprocess.run(["git", "-C", d] + args, check=True, capture_output=True)
-                reqs = os.path.join(d, "requirements")
-                created, notes = R.seed_release_files(d, reqs)
-                self.assertNotIn(".github/workflows/reqmap-release.yml", created)
-                self.assertEqual(made, "the engine is not inside" in " ".join(notes), url)
-                with mock.patch.object(R.release, "release_workflow", return_value="name: r\n"):
-                    R.seed_release_files(d, reqs)
-                self.assertEqual(made, os.path.exists(os.path.join(d, self.WORKFLOW)), url)
-
-    def test_a_subdirectory_of_a_repository_gets_no_workflow(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            subprocess.run(["git", "init", "-q", d], check=True)
-            sub = os.path.join(d, "packages", "a")
-            os.makedirs(os.path.join(sub, ".github"))
-            with mock.patch.object(R.release, "release_workflow", return_value="name: release\n"):
-                created, notes = R.seed_release_files(sub, os.path.join(sub, "requirements"))
-            self.assertNotIn(".github/workflows/reqmap-release.yml", created)
-            self.assertFalse(os.path.exists(os.path.join(sub, self.WORKFLOW)))
-            self.assertIn("not the git root", " ".join(notes))
-
-    def test_an_existing_workflow_is_never_overwritten(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-2
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, self.WORKFLOW), "mine\n")
-            created, _ = R.seed_release_files(d, os.path.join(d, "requirements"))
-            self.assertNotIn(".github/workflows/reqmap-release.yml", created)
-            self.assertEqual("mine\n", _text(d, self.WORKFLOW))
-
-    def test_a_repo_off_github_gets_no_workflow(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-3
-        with tempfile.TemporaryDirectory() as d:
-            with redirect_stdout(io.StringIO()):
-                R.cmd_init(os.path.join(d, "requirements"), d)
-            self.assertFalse(os.path.exists(os.path.join(d, ".github")))
-
-    def test_the_workflow_runs_the_vendored_engine_and_releases_once(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-4
-        scripts = os.path.dirname(os.path.dirname(os.path.abspath(R.release.__file__)))
-        root = os.path.dirname(scripts)
-        text = R.release_workflow(root, os.path.join(root, "requirements"))
-        self.assertIn("python {}/reqmap.py sync --release --json --reqs requirements --code ."
-                      .format(os.path.basename(scripts)), text)
+    def test_the_workflow_runs_the_vendored_engine_and_releases_once(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-1
+        text = self._template()
+        self.assertIn("python scripts/reqmap.py sync --release --json --reqs requirements --code .",
+                      text)
         self.assertIn('[ "$exists" = "true" ]', text)
         self.assertIn("gh release create", text)
-        with tempfile.TemporaryDirectory() as d:
-            self.assertIsNone(R.release_workflow(d, os.path.join(d, "requirements")))
-            # an engine on another Windows drive: relpath raises instead of answering ".."
-            with mock.patch.object(R.release.os.path, "relpath",
-                                   side_effect=ValueError("path is on mount 'D:'")):
-                self.assertIsNone(R.release_workflow(d, os.path.join(d, "requirements")))
 
-    def test_the_workflow_runs_only_when_a_release_can_happen(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-7
-        with tempfile.TemporaryDirectory() as d:
-            _write(os.path.join(d, "VERSION"), "1.2.0\n")
-            with mock.patch.object(R.release, "__file__",
-                                   os.path.join(d, "scripts", "reqmap_engine", "release.py")):
-                text = R.release_workflow(d, os.path.join(d, "requirements"))
-        self.assertIn('    paths: ["VERSION", "CHANGELOG.md"]\n', text)
+    def test_the_workflow_runs_only_when_a_release_can_happen(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-2
+        text = self._template()
+        self.assertIn('    paths: ["<VERSION FILE>", "CHANGELOG.md"]\n', text)
         self.assertIn("  workflow_dispatch:\n", text)
-        # a `\` the template's own string literal swallowed joined two commands on one line
         self.assertIn("--code . \\\n            > release.json", text)
         self.assertIn('"$GITHUB_SHA" \\\n            --title', text)
         # no entry, no release: the notes are never the bare version name
         self.assertIn('write(d["notes"] or "")', text)
         self.assertLess(text.index('[ ! -s notes.md ]'), text.index("gh release create"))
 
-    def test_json_reports_the_declared_version_its_tag_and_notes(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-5
+    def test_json_reports_the_declared_version_its_tag_and_notes(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-3
         with tempfile.TemporaryDirectory() as d:
             reqs = _release_repo(d, "1.5.0",
                                  changelog="## [1.6.0] - 2026-10-09\n**Not yet.**\n\n"
@@ -5627,14 +4932,14 @@ class ReleaseWorkflow(unittest.TestCase):  # tested-by: REQ-RELEASEWORKFLOW-1019
             self.assertEqual(("v1.5.0", False, "**Export to CSV.**"),
                              (got["declared"], got["tag_exists"], got["notes"]))
 
-    def test_a_two_part_version_finds_its_entry(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-5
+    def test_a_two_part_version_finds_its_entry(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-3
         with tempfile.TemporaryDirectory() as d:
             reqs = _release_repo(d, None, changelog="## 1.5 - 2026-10-02\n**Export.**\n")
             _write(os.path.join(d, "VERSION"), "1.5\n")
             got = json.loads(_release(d, reqs, as_json=True)[1])
             self.assertEqual(("v1.5.0", "**Export.**"), (got["declared"], got["notes"]))
 
-    def test_a_missing_workflow_is_named_and_never_written(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-6
+    def test_a_missing_workflow_is_named_and_never_written(self):  # verifies: REQ-RELEASEWORKFLOW-1019#CASE-4
         plan = {"v1.5.0": {"due": "2026-10-02"}}
         with tempfile.TemporaryDirectory() as d:
             reqs = _release_repo(d, "1.4.0", plan, changelog="# Changelog\n")
@@ -5660,11 +4965,9 @@ class ReleaseEndToEnd(unittest.TestCase):  # tested-by: ARCH-RELEASE-072 @integr
     def test_init_then_release_through_the_cli(self):  # verifies: ARCH-RELEASE-072#CASE-1
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "package.json"), '{"name": "x", "version": "0.1.0"}\n')
-            self.assertEqual(0, self._run(d, "init", "--no-site").returncode)
-            plan = os.path.join(d, "requirements", "_planning.json")
-            data = json.loads(_text(plan))
-            data["milestones"] = {"v0.2.0": {"due": "2026-10-02", "label": "First feature"}}
-            _write(plan, json.dumps(data))
+            self.assertEqual(0, self._run(d, "init").returncode)
+            _write(os.path.join(d, "requirements", "_planning.json"), json.dumps(
+                {"milestones": {"v0.2.0": {"due": "2026-10-02", "label": "First feature"}}}))
             done = self._run(d, "sync", "--release", "--apply")
             self.assertEqual(0, done.returncode, done.stdout + done.stderr)
             self.assertIn('"version": "0.2.0"', _text(d, "package.json"))
@@ -5673,7 +4976,7 @@ class ReleaseEndToEnd(unittest.TestCase):  # tested-by: ARCH-RELEASE-072 @integr
     def test_nothing_planned_is_refused_through_the_cli(self):  # verifies: ARCH-RELEASE-072#CASE-2
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "package.json"), '{"name": "x", "version": "0.1.0"}\n')
-            self.assertEqual(0, self._run(d, "init", "--no-site").returncode)
+            self.assertEqual(0, self._run(d, "init").returncode)
             done = self._run(d, "sync", "--release", "--apply")
             self.assertEqual(2, done.returncode, done.stdout + done.stderr)
             self.assertIn('"version": "0.1.0"', _text(d, "package.json"))
@@ -5681,7 +4984,7 @@ class ReleaseEndToEnd(unittest.TestCase):  # tested-by: ARCH-RELEASE-072 @integr
     def test_a_hand_bump_is_reported_by_the_audit_and_fails_nothing(self):  # verifies: ARCH-RELEASE-072#CASE-3
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "package.json"), '{"name": "x", "version": "0.1.0"}\n')
-            self.assertEqual(0, self._run(d, "init", "--no-site").returncode)
+            self.assertEqual(0, self._run(d, "init").returncode)
             _write(os.path.join(d, "package.json"), '{"name": "x", "version": "0.3.0"}\n')
             _write(os.path.join(d, "CHANGELOG.md"), "# Changelog\n\n## [0.1.0] - 2026-09-01\n**First.**\n")
             audit = self._run(d, "gate", "--audit")
@@ -5881,7 +5184,7 @@ class RoadmapAndBars(unittest.TestCase):  # tested-by: REQ-RELEASEROADMAP-1023 @
 
 class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
     """The project site: `sync` refreshes the engine-owned regions of
-    docs/architecture.html and `init` scaffolds it."""
+    docs/architecture.html, which starts from the skill's template."""
     # tested-by: REQ-SITE-924
 
     def _seed(self, d):
@@ -5894,9 +5197,14 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
     def _ws(self, d, reqs):
         return R.Workspace(R.load_requirements(reqs), R.scan_members(d, reqs))
 
-    def _site(self, d, reqs, page, regions):
+    def _site(self, d, reqs, page):
         with redirect_stdout(io.StringIO()):
-            return R.cmd_site(self._ws(d, reqs), d, page, regions)
+            return R.cmd_site(self._ws(d, reqs), d, page)
+
+    @staticmethod
+    def _template():
+        plugin = os.path.dirname(os.path.dirname(os.path.abspath(R.__file__)))
+        return _text(plugin, "skills", "requirement-manager", "references", "site-template.html")
 
     def test_remote_url_normalises_scp_ssh_and_https(self):
         want = "https://github.com/o/r"
@@ -5987,10 +5295,12 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
         with tempfile.TemporaryDirectory() as d:
             reqs = self._seed(d)
             page = os.path.join(d, "page.html")
-            _write(page, "<body>\n<h1>Mine</h1>\n</body>")
-            self._site(d, reqs, page, ["nav", "stats"])
+            _write(page, "<body>\n<!--##REQMAP:NAV##-->\n<!--##/REQMAP:NAV##-->\n"
+                         "<h1>Mine</h1>\n</body>")
+            self._site(d, reqs, page)
             first = _text(page)
-            self._site(d, reqs, page, ["nav", "stats"])
+            self.assertIn("<!--##REQMAP:STATS##-->", first)
+            self._site(d, reqs, page)
             second = _text(page)
             self.assertEqual(first, second)
             self.assertIn("<h1>Mine</h1>", second)
@@ -5999,93 +5309,31 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
         with tempfile.TemporaryDirectory() as d:
             reqs = self._seed(d)
             page = os.path.join(d, "page.html")
-            _write(page, "<body></body>")
+            _write(page, "<body><!--##REQMAP:NAV##--><!--##/REQMAP:NAV##--></body>")
             with mock.patch.object(R.site, "_git_remote_web_url",
                                    return_value=None):
-                rc = self._site(d, reqs, page, ["nav"])
+                rc = self._site(d, reqs, page)
             self.assertEqual(0, rc)
             self.assertNotIn("GitHub", _text(page))
 
-    def test_scaffold_writes_full_page(self):  # verifies: REQ-SITE-924#CASE-2  # verifies: ARCH-SITE-026#CASE-3
+    def test_sync_fills_a_page_made_from_the_template(self):  # verifies: REQ-SITE-924#CASE-2  # verifies: ARCH-SITE-026#CASE-3
         with tempfile.TemporaryDirectory() as d:
             reqs = self._seed(d)
-            target = os.path.join(d, "docs", "architecture.html")
-            self._site(d, reqs, target, ["nav", "stats"])
-            html = _text(target)
-            self.assertIn("<!--##REQMAP:NAV##-->", html)
-            self.assertIn("<!--##REQMAP:STATS##-->", html)
-            self.assertIn("<!-- author me -->", html)
-            self.assertNotIn("%%REPO", html)
-
-    def test_scaffold_escapes_repo_name(self):
-        with tempfile.TemporaryDirectory() as d:
-            reqs = self._seed(d)
-            target = os.path.join(d, "docs", "architecture.html")
-            with mock.patch.object(R.site, "_repo_name",
-                                   return_value='x"><script>bad</script>'), \
-                 mock.patch.object(R.site, "_git_remote_web_url",
-                                   return_value=None):
-                self._site(d, reqs, target, ["nav"])
-            html = _text(target)
-            self.assertNotIn("<script>bad</script>", html)
-            self.assertIn("&lt;script&gt;", html)
-
-    def test_pages_bootstrap_never_clobbers_index(self):
-        # verifies: REQ-SITE-924#CASE-4
-        with tempfile.TemporaryDirectory() as d:
-            docs = os.path.join(d, "docs")
-            index = os.path.join(docs, "index.html")
-            _write(index, "<h1>landing</h1>")
-            R._site_pages_bootstrap(docs)
-            self.assertEqual("<h1>landing</h1>",
-                             _text(index))
-            self.assertTrue(os.path.isfile(os.path.join(docs, ".nojekyll")))
-            fresh = os.path.join(d, "fresh")
-            R._site_pages_bootstrap(fresh)
-            self.assertIn("./architecture.html",
-                          _text(os.path.join(fresh, "index.html")))
-            self.assertTrue(os.path.isfile(os.path.join(fresh, ".nojekyll")))
-
-    def test_init_scaffolds_site_when_absent(self):  # verifies: ARCH-SITE-026#CASE-5
-        # verifies: REQ-SITE-924#CASE-5
-        with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "docs"))
-            _write(os.path.join(d, "a.py"), "x = 1\n")
-            with redirect_stdout(io.StringIO()):
-                R.cmd_init(os.path.join(d, "requirements"), d, no_site=False)
             page = os.path.join(d, "docs", "architecture.html")
-            self.assertIn("<!--##REQMAP:NAV##-->",
-                          _text(page))
-            self.assertTrue(os.path.isfile(
-                os.path.join(d, "docs", "index.html")))
-
-    def test_init_no_site_flag_skips(self):  # verifies: REQ-SITE-924#CASE-5
-        with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "docs"))
-            _write(os.path.join(d, "a.py"), "x = 1\n")
-            with redirect_stdout(io.StringIO()):
-                R.cmd_init(os.path.join(d, "requirements"), d, no_site=True)
-            self.assertFalse(os.path.exists(
-                os.path.join(d, "docs", "architecture.html")))
-
-    def test_a_failed_site_step_prints_one_note(self):  # tested-by: REQ-SITE-924
-        with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "docs"))
-            _write(os.path.join(d, "a.py"), "x = 1\n")
-            out = io.StringIO()
-            with mock.patch.object(R.init, "cmd_site", side_effect=OSError("disk full")), \
-                 redirect_stdout(out):
-                rc = R.cmd_init(os.path.join(d, "requirements"), d)
-            self.assertEqual(rc, 0)
-            self.assertEqual(out.getvalue().count("note: site step skipped (disk full)."), 1)
-            self.assertTrue(os.path.isfile(os.path.join(d, "requirements", "_map.json")))
+            _write(page, self._template())
+            self._site(d, reqs, page)
+            html = _text(page)
+            self.assertIn('<nav class="nav-links">', R._extract_region(html, "nav"))
+            self.assertIn("<b>1</b><span>requirements", R._extract_region(html, "stats"))
+            self.assertIn("<!-- author me -->", html)
 
     def test_site_stale_fires_only_after_tampering(self):  # verifies: ARCH-SITE-026#CASE-4
-        # verifies: REQ-SITE-924#CASE-6
+        # verifies: REQ-SITE-924#CASE-4
         with tempfile.TemporaryDirectory() as d:
             reqs = self._seed(d)
             page = os.path.join(d, "docs", "architecture.html")
-            self._site(d, reqs, page, ["stats"])
+            _write(page, self._template())
+            self._site(d, reqs, page)
             ws = self._ws(d, reqs)
             data = R._build_map_data(ws.reqs, ws.members)
             self.assertIsNone(R.site_stale(data, d))
@@ -6117,7 +5365,7 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
             self.assertIn("<!--##REQMAP:NAV##-->", html)
 
     def test_bare_sync_leaves_a_page_with_no_region_alone(self):
-        # verifies: REQ-SITE-924#CASE-7
+        # verifies: REQ-SITE-924#CASE-5
         with tempfile.TemporaryDirectory() as d:
             self._seed(d)
             page = os.path.join(d, "docs", "architecture.html")
@@ -6135,49 +5383,89 @@ class Site(unittest.TestCase):  # tested-by: ARCH-SITE-026
             self.assertEqual(_text(page), foreign)
 
 
-class MinimalInit(unittest.TestCase):
-    # tested-by: REQ-INIT-861
-    def test_minimal_skips_optional_scaffolding_and_keeps_existing_files(self):
-        # verifies: REQ-INIT-861#CASE-5
+class OneInit(unittest.TestCase):  # tested-by: REQ-INIT-861 @unit
+    """`init` has one form (ADR-0124)."""
+
+    WRITES = {".gitignore", ".reqmapignore", "app.py", "requirements"}
+
+    @staticmethod
+    def _run(d, *flags):
+        engine = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "reqmap.py")
+        return subprocess.run([sys.executable, "-X", "utf8", engine, "init", *flags], cwd=d,
+                              capture_output=True, text=True, encoding="utf-8", timeout=300)
+
+    def _repo(self, d):
+        # docs/ and .github/ each used to make `init` write one more file
+        _write(os.path.join(d, "app.py"), "def f(x):\n    return x\n")
+        _write(os.path.join(d, "docs", "notes.txt"), "mine\n")
+        os.makedirs(os.path.join(d, ".github"))
+
+    @staticmethod
+    def _tree(d):
+        out = {}
+        for root, _dirs, files in os.walk(d):
+            for name in files:
+                with open(os.path.join(root, name), "rb") as f:
+                    out[os.path.relpath(os.path.join(root, name), d)] = f.read()
+        return out
+
+    def test_no_plan_release_mcp_or_site_file_is_written(self):  # verifies: REQ-INIT-861#CASE-6
         with tempfile.TemporaryDirectory() as d:
-            reqs = os.path.join(d, 'requirements')
-            _write(os.path.join(d, 'ROADMAP.md'), '# Existing roadmap\n')
-            with redirect_stdout(io.StringIO()):
-                self.assertEqual(R.cmd_init(reqs, d, minimal=True), 0)
-                self.assertEqual(R.cmd_init(reqs, d, minimal=True), 0)
-            for path in ('_map.md', '_map.json', '_reqlock.json'):
-                self.assertTrue(os.path.exists(os.path.join(reqs, path)))
-            for path in ('CHANGELOG.md', '.mcp.json', '.vscode/mcp.json',
-                         'requirements/_planning.json', 'docs/architecture.html'):
-                self.assertFalse(os.path.exists(os.path.join(d, path)), path)
-            with open(os.path.join(d, 'ROADMAP.md')) as f:
-                self.assertEqual(f.read(), '# Existing roadmap\n')
-            args = R._build_parser().parse_args(['init', '--minimal'])
-            self.assertTrue(args.minimal)
+            self._repo(d)
+            done = self._run(d)
+            self.assertEqual(0, done.returncode, done.stderr)
+            self.assertEqual(self.WRITES | {"docs", ".github"}, set(os.listdir(d)))
+            self.assertEqual(["notes.txt"], os.listdir(os.path.join(d, "docs")))
+            self.assertEqual([], os.listdir(os.path.join(d, ".github")))
+            self.assertFalse(os.path.exists(os.path.join(d, "requirements", "_planning.json")))
+
+    def test_the_old_flags_change_nothing(self):  # verifies: REQ-INIT-861#CASE-7
+        trees = []
+        for flags in ((), ("--minimal",), ("--no-site",), ("--minimal", "--no-site")):
+            with tempfile.TemporaryDirectory() as top:
+                d = os.path.join(top, "repo")       # one name: the map carries it
+                self._repo(d)
+                done = self._run(d, *flags)
+                self.assertEqual(0, done.returncode, done.stderr)
+                tree = self._tree(d)
+                # the page prints the minute it was drawn
+                tree[os.path.join("requirements", "_map.html")] = b""
+                trees.append(tree)
+        for other in trees[1:]:
+            self.assertEqual(trees[0], other)
+
+    def test_a_removed_flag_is_refused_and_writes_nothing(self):  # verifies: REQ-INIT-861#CASE-7
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            before = self._tree(d)
+            for flags in (("--plan",), ("--wipe",), ("--wipe", "--apply"), ("--dry-run",),
+                          ("--apply",)):
+                done = self._run(d, *flags)
+                self.assertEqual(2, done.returncode, (flags, done.stdout))
+                self.assertIn(flags[0], done.stderr)
+                self.assertEqual(before, self._tree(d), flags)
 
 
 class SiteBytes(unittest.TestCase):  # tested-by: REQ-SITE-924
-    def _site(self, raw, refresh_only=False):
+    NAV = b"<!--##REQMAP:NAV##--><!--##/REQMAP:NAV##-->"
+
+    def _site(self, raw):
         with tempfile.TemporaryDirectory() as d:
             page = os.path.join(d, "page.html")
             with open(page, "wb") as f:
                 f.write(raw)
-            out = io.StringIO()
-            with redirect_stdout(out):
-                rc = R.cmd_site(R.Workspace({}, {}), d, attach=page, regions=["nav", "stats"],
-                                refresh_only=refresh_only)
+            with redirect_stdout(io.StringIO()):
+                rc = R.cmd_site(R.Workspace({}, {}), d, page)
             with open(page, "rb") as f:
-                return rc, f.read(), out.getvalue()
+                return rc, f.read()
 
-    def test_a_page_that_is_not_utf8_is_left_alone(self):  # verifies: REQ-SITE-924#CASE-7
-        raw = b"<body>\xe9</body>\n"
-        self.assertEqual(self._site(raw, refresh_only=True), (0, raw, ""))
-        rc, after, out = self._site(raw)
-        self.assertEqual((rc, after, len(out.splitlines())), (0, raw, 1))
+    def test_a_page_that_is_not_utf8_is_left_alone(self):  # verifies: REQ-SITE-924#CASE-5
+        raw = b"<body>" + self.NAV + b"\xe9</body>\n"
+        self.assertEqual((0, raw), self._site(raw))
 
     def test_the_page_keeps_its_line_endings(self):  # verifies: REQ-SITE-924#CASE-1
         for nl in (b"\n", b"\r\n"):
-            raw = nl.join([b"<body>", b"<h1>Mine</h1>", b"</body>", b""])
+            raw = nl.join([b"<body>", self.NAV, b"<h1>Mine</h1>", b"</body>", b""])
             after = self._site(raw)[1]
             self.assertEqual(after.count(b"\n"), after.count(nl), nl)
             self.assertIn(b"<h1>Mine</h1>" + nl + b"</body>" + nl, after)

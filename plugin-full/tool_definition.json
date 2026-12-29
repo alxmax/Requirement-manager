@@ -3,7 +3,7 @@
     "type": "function",
     "function": {
       "name": "reqmap_init",
-      "description": "First-use bootstrap: scaffold requirements/ and .reqmapignore if missing, draft requirements from existing code and prose, build the lock and map, and print guided next steps. Idempotent — safe to re-run; never clobbers an existing .reqmapignore. --plan emits the extraction plan as JSON and writes no requirement files, for looking before authoring. ",
+      "description": "First-use bootstrap: scaffold requirements/ and .reqmapignore if missing, draft requirements from existing code and prose, build the lock and map, and print guided next steps. Idempotent — safe to re-run; never clobbers an existing .reqmapignore.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -11,29 +11,13 @@
             "type": "string",
             "description": "Repo root where requirements/ lives; defaults to the current directory."
           },
-          "plan": {
-            "type": "boolean",
-            "description": "Emit the extraction plan as JSON instead of writing requirement files."
-          },
-          "wipe": {
-            "type": "boolean",
-            "description": "Hard-reset: delete all non-generated requirements and strip membership tags from source files before re-extracting."
-          },
-          "dry_run": {
-            "type": "boolean",
-            "description": "With --wipe: list every requirement file it would delete and every source file it would strip, then stop. Writes nothing, scaffolding included."
-          },
-          "do_apply": {
-            "type": "boolean",
-            "description": "With --wipe: perform the wipe. A bare --wipe previews it and exits 1."
-          },
           "minimal": {
             "type": "boolean",
-            "description": "Skip planning, release, MCP and site scaffolding."
+            "description": "No effect: accepted so an older script still runs."
           },
           "no_site": {
             "type": "boolean",
-            "description": "Skip the final site step (scaffolding docs/architecture.html)."
+            "description": "No effect: accepted so an older script still runs."
           }
         },
         "required": []
@@ -44,7 +28,7 @@
     "type": "function",
     "function": {
       "name": "reqmap_gate",
-      "description": "The commit/CI verdict. Bare, it verifies that every code tag resolves to a real requirement, that every confirmed requirement has at least one implements: member, and that drift has not been introduced since the last sync, then checks requirement readability and map freshness. Exits non-zero on link-sync errors only. Never writes anything. Three mode flags report on the verdict's own subject instead of running it: --audit for the whole problem report, --risk for what to do next, --show for one requirement's dossier. Every other question is `ask`. ",
+      "description": "The commit/CI verdict. It verifies that every code tag resolves to a real requirement, that every confirmed requirement has at least one implements: member, and that drift has not been introduced since the last sync, then checks requirement readability and map freshness. Exits non-zero on link-sync errors only. Advice is counted on the last line and listed by --risk. Never writes anything. Three mode flags report on the verdict's own subject instead of running it: --audit for the whole problem report, --risk for what to do next, --show for one requirement's dossier. Every other question is `ask`. ",
       "parameters": {
         "type": "object",
         "properties": {
@@ -58,7 +42,7 @@
           },
           "mode_risk": {
             "type": "boolean",
-            "description": "Print the corpus risk snapshot and the actionable signals, most urgent first."
+            "description": "Print the corpus risk snapshot and the actionable signals, most urgent first, then the advice the gate counts."
           },
           "mode_show": {
             "type": "string",
@@ -106,7 +90,7 @@
           },
           "full": {
             "type": "boolean",
-            "description": "Run every gate rule and print every readability warning. Bare, the gate runs only the rules that say a link, the drift baseline or the committed map is broken, and prints readability errors only."
+            "description": "No effect: accepted so an older script still runs."
           }
         },
         "required": []

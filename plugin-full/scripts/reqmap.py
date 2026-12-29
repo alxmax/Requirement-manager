@@ -19,7 +19,6 @@ import io, json
 from contextlib import redirect_stdout
 
 from reqmap_engine import config as cfg
-from reqmap_engine.candidates import cmd_candidates
 from reqmap_engine.clarify import cmd_clarify
 from reqmap_engine.cliflags import (
     _add_query_flags, _add_todo_and_mode_flags, _add_workspace_flags,
@@ -48,8 +47,8 @@ from reqmap_engine import (
     mapjson, viewer, mapdata, health, mapcmd, workspace, rules, rulesrepo,
     gate, audittail, levels,
     targets, history,
-    pyramid, cliflags, docclaims, versions, mcpconfig, search,
-    healthrows, site, site_template,
+    pyramid, cliflags, docclaims, versions, search,
+    healthrows, site,
 )
 # Declared support floor, deliberately equal to the OLDEST version CI actually
 # runs (the `tests` matrix in .github/workflows/ci.yml). The code itself needs
@@ -108,6 +107,9 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     verdict can make it non-zero."""
     if a.cmd == "ask":
         return _dispatch_ask(a, ws)
+    # A repository says it once, in its config, instead of on each command line.
+    # implements: REQ-RULES-989
+    strict = a.strict or cfg.DRIFT_SEVERITY == "error"
     tested = None
     if a.results or a.results_commit:  # implements: REQ-TESTRESULT-1217
         from reqmap_engine.results import ReportUnusable, print_results, results_record
@@ -121,7 +123,7 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     if a.mode_audit:
         from reqmap_engine.audit import cmd_audit
         from reqmap_engine.nextsteps import workspace_flags
-        return cmd_audit(ws, strict=a.strict, as_json=a.as_json,
+        return cmd_audit(ws, strict=strict, as_json=a.as_json,
                          inputs=getattr(a, "config_problems", ()),
                          flags=workspace_flags(sys.argv[1:]))
     if a.mode_risk:
@@ -151,15 +153,13 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     # freshness. They were three commands because they were written on three
     # days, not because a caller ever wanted one without the others (the
     # published Action defaults both extras to on). Report-only throughout:
-    # never touches the lock, never writes a map. Bare, only the rules that say
-    # something is broken (ADR-0049); `--full` runs the whole registry and
-    # prints every readability warning, as `gate` did before v8.4.0.
-    quiet = not getattr(a, "full", False)
+    # never touches the lock, never writes a map. One form (ADR-0125): every rule
+    # runs, what is broken is printed, and the advice is counted on the last line.
     inputs = [("INPUT:config", m) for m in getattr(a, "config_problems", ())]
     if cfg.bugs_declared(reqs_dir):  # implements: REQ-BUGS-1118
         from reqmap_engine.bugs import input_problems as bug_problems
         inputs += [("INPUT:bugs", m) for m in bug_problems(code_root, reqs_dir)]
-    result = GateResult(Finding(rule, "error" if a.strict else "warn", None,
+    result = GateResult(Finding(rule, "error" if strict else "warn", None,
                                 msg) for rule, msg in inputs)
     if not a.as_json:
         print("".join("{} {} {}\n".format(
@@ -169,14 +169,14 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     # findings directly. Text streams as it runs, so a stage that raises
     # cannot swallow what the earlier ones printed; JSON discards the prose.
     with redirect_stdout(io.StringIO() if a.as_json else sys.stdout):
-        cmd_check(ws, False, a.strict,
-                  mode=GateMode(False, getattr(a, "since", None), quiet),
+        cmd_check(ws, False, strict,
+                  mode=GateMode(False, getattr(a, "since", None), True),
                   findings=result)
         # Tags but no requirement: the wrong folder. Nothing here to read or compare.
         # implements: REQ-CMDREGISTRY-1169
         lost = not ws.reqs and any(f["rule"] == "RM001" for f in result)
         if not a.no_lint and not lost:
-            cmd_lint(ws, strict=True, quiet=quiet, findings=result)
+            cmd_lint(ws, strict=True, quiet=True, findings=result)
         if not a.no_map_check and not lost:
             cmd_map(ws, code_root, True, findings=result)
         if a.since and not any(f["rule"] == "RM000" for f in result):
@@ -194,12 +194,12 @@ def _dispatch_gate(a, ws, code_root, reqs_dir):
     # readability sub-report's count. An auditor read that as the gate
     # under-reporting itself by 32. The sub-reports now say which check they
     # belong to, and this line is the verdict: nothing may print below it.
-    print("\n" + _verdict_line(a, rc, ws.reqs, reqs_dir, quiet, any(
+    print("\n" + _verdict_line(a, rc, ws.reqs, reqs_dir, len(result.advice), any(
         f["rule"] == "RM001" for f in result)))
     return rc
 
 
-def _verdict_line(a, rc, reqs, reqs_dir, quiet, dangling=True):
+def _verdict_line(a, rc, reqs, reqs_dir, advice, dangling=True):
     # implements: REQ-CMDREGISTRY-1169  # implements: REQ-CMDREGISTRY-1174
     """The gate's last line. A run that found no requirement and no error has
     nothing to pass, so it names the path it read instead. One that found tags
@@ -207,7 +207,7 @@ def _verdict_line(a, rc, reqs, reqs_dir, quiet, dangling=True):
     much of the corpus the verdict holds the code to."""
     if not rc and not reqs:
         return ("gate: nothing checked — no requirements at {}. {} `reqmap.py "
-                "init --minimal`.".format(reqs_dir, (
+                "init`.".format(reqs_dir, (
                     "Write one there as AREA-NAME-NNN.md, or draft from code "
                     "you added with" if os.path.isdir(reqs_dir) else
                     "Check the path, or run")))
@@ -225,7 +225,7 @@ def _verdict_line(a, rc, reqs, reqs_dir, quiet, dangling=True):
         "" if a.no_lint else ", readability",
         "" if a.no_map_check else ", map freshness",
         held.count("confirmed"), held.count("draft"),
-        "" if not quiet else " (advice: `gate --full`)")
+        advice and " ({} advice: `gate --risk`)".format(advice) or "")
 
 
 def _found_elsewhere(a):  # implements: REQ-CMDREGISTRY-1169  # implements: REQ-CHECK-1133
@@ -438,11 +438,9 @@ def main():
     if a.cmd == "mcp":      # a long-running server: no workspace of its own
         from reqmap_engine.mcp import serve
         return serve(a)
-    if a.cmd == "init" and not a.plan:
+    if a.cmd == "init":
         from reqmap_engine.init import cmd_init  # only on init (ADR-0053)
-        return cmd_init(reqs_dir, code_root, wipe=a.wipe,
-                        no_site=a.no_site, minimal=a.minimal,
-                        dry_run=a.dry_run, apply_it=a.do_apply)
+        return cmd_init(reqs_dir, code_root)
 
     if a.cmd == "sync" and a.mode_release is None:
         rc = _sync_bug_mode(a, code_root, reqs_dir)
@@ -453,8 +451,6 @@ def main():
     # scanner that implements it - see scan_all's docstring for why it is not
     # duplicated there.
     ws = Workspace.load(reqs_dir, code_root, cache=a.cache)
-    if a.cmd == "init":            # init --plan: the read-only extraction plan
-        return cmd_candidates(ws)
     if a.cmd in ("gate", "ask"):
         return _dispatch_gate(a, ws, code_root, reqs_dir)
     if a.cmd == "sync":
@@ -514,8 +510,8 @@ _ENGINE_MODULES = (
     mapjson, viewer, mapdata, health, mapcmd, workspace, rules, rulesrepo,
     gate, audittail, levels, pyramid,
     targets, history,
-    cliflags, docclaims, versions, mcpconfig, search,
-    healthrows, site, site_template,
+    cliflags, docclaims, versions, search,
+    healthrows, site,
 )
 # The design review, the planning and release code a repository without a
 # plan never needs (ADR-0057), and `init`, which runs once per repository, are
@@ -529,7 +525,8 @@ _LAZY_MODULES = ("review", "mcp", "audit", "design",
                  "testgaps", "init", "levelshape", "todoparse",
                  "draftquestions", "customtrace", "bugs", "bugclose",
                  "bugreqs", "sourcerows", "revisions", "nextsteps", "since",
-                 "evidence", "openpage", "answers", "diagrams", "results")
+                 "evidence", "openpage", "answers", "diagrams", "results",
+                 "advice")
 
 
 def __getattr__(name):

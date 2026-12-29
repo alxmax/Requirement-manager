@@ -112,7 +112,7 @@ jobs:
       # never once independently.
       - name: Requirement gate (links, drift, lint, map freshness)
         working-directory: plugin-full
-        run: python -X utf8 scripts/reqmap.py gate --full --code ..
+        run: python -X utf8 scripts/reqmap.py gate --code ..
       - name: Engine regression tests
         working-directory: plugin-full/scripts
         run: python -X utf8 -m unittest test_reqmap -v

@@ -115,8 +115,12 @@ def _lint_target(rid, r, run):
         run.kids.get(rid))
     exempt = set(_as_list(r["meta"].get("lint_exempt")))
     if run.quiet:   # implements: REQ-CHECK-1036
-        fs = [f for f in fs if f["severity"] == "error" or f.get("bare")
-              or (run.strict and f["check"] in LINT_STRICT_PROMOTE)]
+        shown = [f for f in fs if f["severity"] == "error" or f.get("bare")
+                 or (run.strict and f["check"] in LINT_STRICT_PROMOTE)]
+        run.findings.advice.extend(
+            Finding("LINT:" + f["check"], "warn", rid, f["detail"])
+            for f in fs if f not in shown)
+        fs = shown
         exempt = set()
     if not fs and not exempt:
         return 0, 0
@@ -175,9 +179,9 @@ def cmd_lint(ws, strict=False, decompose=False, only=None, quiet=False,
     `--strict` are not among them, and a reader who has just been told
     to split something must not read `All clean` as agreement.
 
-    `quiet` (the bare `gate`, ADR-0049) prints only the requirements
+    `quiet` (the `gate` verb, ADR-0125) prints only the requirements
     carrying an ERROR or no clause at all (ADR-0121), and only those
-    findings: any other warning here is advice, and `gate --full` shows it."""
+    findings: any other warning goes to `findings.advice`."""
     reqs, members, reqs_dir = ws.reqs, ws.members, ws.reqs_dir
     targets = [(rid, r) for rid, r in sorted(reqs.items())
                if r["meta"].get("status") in LINT_STATUSES

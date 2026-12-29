@@ -528,12 +528,11 @@ class RiderGuards(unittest.TestCase):  # tested-by: ARCH-EXTRACT-008  # tested-b
 
 
 class JsFacts(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-by: REQ-CANDIDATES-826
-    def test_extracts_module_doc_and_top_level_names(self):  # bug: js-facts-untested  # verifies: REQ-CANDIDATES-826#CASE-6
+    def test_extracts_module_doc_and_top_level_names(self):  # bug: js-facts-untested  # verifies: REQ-CANDIDATES-826#CASE-2
         f = R._js_facts("/* Module doc.\n * more */\nexport function foo(){\n"
                         "  function inner(){}\n}\nconst bar = 1;\n")
         self.assertEqual(f["docstrings"].get("module"), "Module doc.")
         self.assertEqual(f["signatures"], ["foo", "inner", "bar"])
-        self.assertEqual(f["imports"], [])
 
     def test_leading_comment_scan_is_linear_on_star_run(self):  # bug: js-doc-comment-redos
         import time
@@ -574,11 +573,11 @@ class PyFacts(unittest.TestCase):  # tested-by: ARCH-CANDIDATES-009  # tested-by
         """A source with an embedded NUL byte makes ast.parse raise ValueError (not
         SyntaxError); _py_facts must swallow it and yield empty facts (#8)."""
         facts = R._py_facts("x = 1\x00\ny = 2\n")
-        self.assertEqual(facts, {"signatures": [], "docstrings": {}, "imports": []})
+        self.assertEqual(facts, {"signatures": [], "docstrings": {}})
 
-    def test_syntax_error_yields_empty_facts(self):
+    def test_syntax_error_yields_empty_facts(self):  # verifies: REQ-CANDIDATES-826#CASE-3
         self.assertEqual(R._py_facts("def ("),
-                         {"signatures": [], "docstrings": {}, "imports": []})
+                         {"signatures": [], "docstrings": {}})
 
     def test_a_file_too_deep_to_parse_yields_empty_facts(self):
         # tested-by: REQ-CANDIDATES-826 @unit

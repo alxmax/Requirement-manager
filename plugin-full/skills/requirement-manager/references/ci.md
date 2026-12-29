@@ -28,10 +28,11 @@ jobs:
 
 The action runs the consumer's read-only `gate`, which includes map freshness and
 readability by default. Its `freshness` and `lint` inputs control those stages.
-Use `--full` when advisory findings should also be printed. A plain workflow step is:
+`gate` has one form, so CI and the hook give the same verdict. To make it block on drift and test
+links too, set `"DRIFT_SEVERITY": "error"` in `requirements/_config.json`. A plain workflow step is:
 
 ```yaml
-      - run: python -X utf8 scripts/reqmap.py gate --full
+      - run: python -X utf8 scripts/reqmap.py gate
 ```
 
 Wire both a local pre-commit hook and CI so the gate checks changes in both places.

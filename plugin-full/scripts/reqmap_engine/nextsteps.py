@@ -72,7 +72,7 @@ def _gate_findings(ws):
 def next_steps(ws, flags=""):  # implements: REQ-NEXT-1163
     """[(command, reason)], most urgent first, never more than LIMIT."""
     if not ws.reqs:
-        return [("init --minimal" + flags, "no requirements yet")]
+        return [("init" + flags, "no requirements yet")]
     steps = []
 
     def add(cmd, why):

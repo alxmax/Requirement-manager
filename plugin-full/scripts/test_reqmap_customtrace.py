@@ -182,6 +182,9 @@ class RequirementSources(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1113 
         out = _run(_repo(self), "gate", "--full").stdout
         for absent in ("missing-section", "RM014", "RM011"):
             self.assertNotIn(absent, out)
+        audit = _run(_repo(self), "gate", "--audit").stdout
+        for absent in ("missing-section", "RM014", "RM011"):
+            self.assertNotIn(absent, audit)
         self.assertIn("readability: 4 non-draft requirement(s) linted · 0 error(s) · "
                       "0 warning(s)", out)
 
@@ -249,7 +252,7 @@ class RequirementSources(unittest.TestCase):  # tested-by: REQ-CUSTOMTRACE-1113 
             _write(os.path.join(d, "requirements", "_config.json"),
                    json.dumps({"REQUIREMENT_SOURCES": [src]}))
             _write(os.path.join(d, ".reqmapignore"), "")
-            out = _run(d, "init", "--minimal").stdout
+            out = _run(d, "init").stdout
             self.assertNotIn(folder + "/rules.md", out)
             with open(os.path.join(d, folder, "rules.md"), encoding="utf-8") as f:
                 self.assertEqual(text, f.read())

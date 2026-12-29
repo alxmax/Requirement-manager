@@ -18,7 +18,8 @@ synchronizing or reviewing requirements. It contains the authoritative authoring
 rules, status model, action steps and gate policy for both assistant variants.
 
 - Requirements are the source of truth; reuse an existing capability before adding one.
-- Confirmation requires a person's review. Never infer intent from implementation.
+- Confirmation requires a person's review. The one exception is the first `init`, which records
+  what the code does today ([first run](references/first-run.md)).
 - Keep requirements and implementation/test tags in the same change.
 - Run `python scripts/reqmap.py gate` before committing; it is read-only.
   Text and JSON run the same checks. Fix errors; do not hide them with exemptions.
@@ -28,11 +29,12 @@ rules, status model, action steps and gate policy for both assistant variants.
 
 ## Start and choose an action
 
-Use the user's requested action directly: setup, draft, sync, confirm,
+Use the user's requested action directly: init, draft, sync, confirm,
 update-engine, triage or check (hyphens/spaces and case are interchangeable).
 When the request gives no action or goal, offer those seven choices.
-The shared workflow explains each action. Prefer `init --minimal` for first use;
-ordinary `init` also seeds planning, release, MCP and site files.
+The shared workflow explains each action. `init`, also asked for as `setup`, is one action with
+no variants to offer: follow [the first run](references/first-run.md). Add
+[planning, release, MCP or site files](references/optional-files.md) only when asked.
 
 ## Platform setup
 
@@ -49,7 +51,7 @@ The engine requires Python 3.9+ and only the standard library. Seed both
 mkdir -p scripts
 cp "${REQMAP_PLUGIN_ROOT}/scripts/reqmap.py" scripts/reqmap.py
 cp -r "${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine" scripts/reqmap_engine
-python scripts/reqmap.py init --minimal
+python scripts/reqmap.py init
 ```
 
 Initialization creates `.reqmapignore` so the vendored engine's own tags are excluded.
@@ -63,8 +65,8 @@ The following region is generated from the command registry. Do not maintain it 
 <!--##REQMAP:COMMANDS##-->
 | Command | What it does | Flags |
 |---|---|---|
-| `init` | First-use bootstrap: scaffold requirements/ and .reqmapignore if missing, draft requirements from existing code and prose, build the lock and map, and print guided next steps. Idempotent — safe to re-run; never clobbers an existing .reqmapignore. --plan emits the extraction plan as JSON and writes no requirement files, for looking before authoring.  | `--plan`, `--wipe`, `--dry-run`, `--apply`, `--minimal`, `--no-site` |
-| `gate` | The commit/CI verdict. Bare, it verifies that every code tag resolves to a real requirement, that every confirmed requirement has at least one implements: member, and that drift has not been introduced since the last sync, then checks requirement readability and map freshness. Exits non-zero on link-sync errors only. Never writes anything. Three mode flags report on the verdict's own subject instead of running it: --audit for the whole problem report, --risk for what to do next, --show for one requirement's dossier. Every other question is `ask`.  | `--audit`, `--risk`, `--show`, `--history`, `--all`, `--untagged`, `--strict`, `--json`, `--since`, `--results`, `--results-commit`, `--no-lint`, `--no-map-check`, `--full` |
+| `init` | First-use bootstrap: scaffold requirements/ and .reqmapignore if missing, draft requirements from existing code and prose, build the lock and map, and print guided next steps. Idempotent — safe to re-run; never clobbers an existing .reqmapignore. | `--minimal`, `--no-site` |
+| `gate` | The commit/CI verdict. It verifies that every code tag resolves to a real requirement, that every confirmed requirement has at least one implements: member, and that drift has not been introduced since the last sync, then checks requirement readability and map freshness. Exits non-zero on link-sync errors only. Advice is counted on the last line and listed by --risk. Never writes anything. Three mode flags report on the verdict's own subject instead of running it: --audit for the whole problem report, --risk for what to do next, --show for one requirement's dossier. Every other question is `ask`.  | `--audit`, `--risk`, `--show`, `--history`, `--all`, `--untagged`, `--strict`, `--json`, `--since`, `--results`, `--results-commit`, `--no-lint`, `--no-map-check`, `--full` |
 | `ask` | Ask the corpus a question without running the verdict. Never writes to the working tree, and its exit code is the question's, never the gate's: --search ranks requirements by relevance, --dupes ranks overlapping contracts, --design reviews the code against the OOP pillars, --review emits the machine-readable review plan, --bugs lists the known bugs by module. Exactly one mode per call. Since v8.0.0, `gate` refuses these flags and names `ask`.  | `--search`, `--dupes`, `--design`, `--review`, `--top`, `--threshold`, `--json`; bug register (does NOT sync): `--bugs`, `--module`, `--prio` |
 | `sync` | The write path. Rescan code members, advance the drift baseline, and regenerate the map, the findings file and the generated integration artifacts in one step. Run after editing requirement files or tagging new code members. A confirmed or implemented contract that changed goes back to draft unless --accept-drift is given.  | `--release`, `--apply`, `--history`, `--evidence`, `--open`, `--accept-drift`, `--json`; bug register (does NOT sync): `--force`, `--bug`, `--bugs-from`, `--module`, `--prio`, `--date`, `--where`, `--why`, `--source`, `--fix`, `--commit`, `--version`, `--note`, `--new`, `--duplicate-of` |
 | `clarify` | Ask what a requirement has not answered yet: vague terms with no threshold, clauses with no case, a missing failure path. Read-only; exit 1 only for an unknown id; never a gate rule. --decompose is the write half of the same question: it splits a requirement into code-rung children along the bold group labels in its Description (--apply writes), or scaffolds one draft per over-long clause when it has none. Run it before implementing, so the ambiguity is resolved in the requirement instead of guessed in code.  | `--decompose`, `--levels`, `--json`, `--apply` |
@@ -81,6 +83,7 @@ The following region is generated from the command registry. Do not maintain it 
   that already has its requirements and tags is to be checked, one folder or several.
 - [Prose buckets](references/prose-buckets.md): before drafting from documentation.
 - [CI and hooks](references/ci.md): wire the gate locally and in CI.
+- [The first `init`](references/first-run.md): when a repository has no requirement yet.
 - [Filling drafts](references/filling-drafts.md): after `init`, before a person reads the drafts.
 - [Auditing a requirement](references/audit.md): before a merge that changed code, and when auditing a traced repository with an assistant.
   The published action is `alxmax/requirement-manager/check@v9`.

@@ -1,6 +1,6 @@
 ---
 id: ARCH-RULES-059
-status: confirmed
+status: draft
 level: architecture
 layer: bus
 owner: Alex
@@ -23,8 +23,8 @@ satisfies: [SYS-GATE-102]
 Every bullet below is binding.
 - `GATE_RULES` holds every gate rule as a `Rule` with a unique `RMnnn` code, a default severity, a `--strict` promotion flag and the function that produces its findings. [[REQ-RULES-947]]
 - Every printed gate line carries its rule code, `--json` carries the same findings as records, and `gate_exempt: [RMnnn]` in a requirement's frontmatter silences that one rule for that one requirement. [[REQ-RULES-948]]
-- A repo may raise the drift rules to errors for itself through its own config, without `--strict` and without moving anyone else's default; a requirement's own exemption still wins. [[REQ-RULES-989]]
-- Under `gate --full`, a value a clause gives a named constant is compared with that constant's definitions in the requirement's own code, and a difference is a warning naming both. [[REQ-RULES-1143]]
+- A repo may make its own gate strict through its config, without `--strict` and without moving anyone else's default; a requirement's own exemption still wins. [[REQ-RULES-989]]
+- A value a clause gives a named constant is compared with that constant's definitions in the requirement's own code, and a difference is advice naming both. [[REQ-RULES-1143]]
 
 ## Cases
 CASE-1
@@ -165,7 +165,7 @@ CASE-4 — an exemption does not reach another rule
 
 ---
 id: REQ-RULES-989
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -184,8 +184,9 @@ satisfies: [ARCH-RULES-059]
 > without arguing with the tool, and without moving anyone else's default.
 
 Every bullet below is binding.
-- `DRIFT_SEVERITY: "error"` in a repo's `_config.json` promotes the drift rules to errors for
-  that repo, without `--strict`.
+- `DRIFT_SEVERITY: "error"` in a repo's `_config.json` gives `gate` and `gate --audit` the verdict
+  `--strict` gives: drift, test links, plan input and an unusable config or lock are errors. In
+  `sync` it promotes the drift rules alone.
 - The default is `warn` and does not move.
 - A requirement's own `gate_exempt:` is honoured first: a repo-wide dial never overrules a
   decision written down per requirement.
@@ -220,9 +221,14 @@ CASE-5 — the registry is not mutated
   When   it finishes
   Then   every registered rule carries the severity it was declared with
 
+CASE-6 — the setting and the flag give one verdict
+  Given  a confirmed requirement whose test link names a file with no test
+  When   `gate` runs bare, with `--strict`, and with `DRIFT_SEVERITY` set to `error`
+  Then   the first exits 0, the other two exit 1, and both of those print the same text
+
 ---
 id: REQ-RULES-1143
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -247,27 +253,28 @@ Every bullet below is binding.
 - Numbers compare by value: hexadecimal, thousands commas and the C suffixes `u`, `l`, `f`
   do not make a difference.
 - A difference is warning `RM038`, naming the clause's value, the file, the line and the
-  code's value. Only `gate --full` and `gate --audit` run it.
+  code's value. `gate` counts it as advice; `gate --audit` and `gate --risk` print it.
 
 ## Cases
 CASE-1 — a different value is reported with both sides
   Given  a clause "`MAX_RETRIES` is 3" and its header `#define MAX_RETRIES 5U`
-  When   `gate --full` runs
+  When   `gate --audit` runs
   Then   an `RM038` warning names `MAX_RETRIES` 3 and the header's line defining 5
 
 CASE-2 — the same value written otherwise is not
   Given  clauses giving `MASK` 0x10, `TIMEOUT_MS` 1,000 and `SCALE` 2.5, and code defining
          16u, 1000UL and a `SCALE` brace initializer of 2.5f
-  When   `gate --full` runs
+  When   `gate --audit` runs
   Then   there is no `RM038`
 
 CASE-3 — prose and other requirements' files are not read
   Given  a clause "`gate` retries 3 times, `MAX_RETRIES` is 3", its header defining 3, and an
          untagged header defining `MAX_RETRIES` 9
-  When   `gate --full` runs
+  When   `gate --audit` runs
   Then   there is no `RM038`
 
-CASE-4 — the bare gate does not run it
+CASE-4 — the gate counts it and does not print it
   Given  a clause and a header that disagree
-  When   the bare `gate` runs
-  Then   there is no `RM038`
+  When   `gate` runs
+  Then   there is no `RM038` in its output, and its last line counts one advice more than when they
+         agree

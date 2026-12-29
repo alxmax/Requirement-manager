@@ -330,7 +330,7 @@ CASE-5 — a flat repo is told its one directory is past the band
 CASE-6 — a renamed parent keeps its directory
   Given  `init` drafted `src/a.py`, and the author renamed `ARCH-SRC-001` to `ARCH-TAKE-PAYMENT-001`, in its file and in the draft's `satisfies:`
   When   `src/b.py` is added and `init` runs again
-  Then   the new draft satisfies `ARCH-TAKE-PAYMENT-001`, no `ARCH-SRC-001` is written, and `init --plan` had named the same parent
+  Then   the new draft satisfies `ARCH-TAKE-PAYMENT-001`, and no `ARCH-SRC-001` is written
 
 CASE-7 — a directory with two parents
   Given  the two drafts of `src/` satisfy `ARCH-PAY-001` and `ARCH-REFUND-001`
@@ -363,8 +363,6 @@ satisfies: [ARCH-EXTRACT-008]
 > the stub had zero members, the file stayed in the untagged bucket forever, and
 > `gate --risk` kept proposing the `init` that had already run. A consumer deleted eleven
 > such orphan stubs by hand, then four more the same day, before anyone noticed the loop.
-> The engine already writes into source in the other direction — `init --wipe` strips these
-> very tags — so the boundary was never the objection.
 
 Every bullet below is binding.
 - For every draft it writes from a source file, `init` inserts that file's membership tag
@@ -378,9 +376,6 @@ Every bullet below is binding.
 - The file's own line endings survive the insertion; a CRLF file does not become LF.
 - A file that already carries any membership tag is never given a second one, and a file
   the scan cannot decode is never rewritten.
-- `init --wipe` removes a tag that was the whole line without leaving a blank line behind,
-  so repeating wipe-then-init is a fixed point rather than growing the file a line at a
-  time.
 - `init` reports how many of the sources it drafted it managed to link.
 
 ## Cases
@@ -411,12 +406,7 @@ CASE-5 — line endings survive
   When   `init` runs
   Then   every line in the file, the inserted one included, still ends with CRLF
 
-CASE-6 — wipe then init is a fixed point
-  Given  a source file that `init` has tagged
-  When   `init --wipe` runs three times
-  Then   the file is byte-identical after each run and never gains a line
-
-CASE-7 — an existing tag is left alone
+CASE-6 — an existing tag is left alone
   Given  a source file already carrying `# implements: ARCH-FOO-001`
   When   `init` runs
   Then   the file still carries exactly one membership tag
@@ -426,14 +416,11 @@ CASE-7 — an existing tag is left alone
 - A test file used to get its own draft, tagged `tested-by:`. A requirement whose only
   member is a test can never be confirmed (RM006), so each was a file to delete. See
   [ADR-0107](../../docs/adr/0107-a-draft-holds-no-placeholder-and-a-test-gets-none.md).
-- `lint_exempt: file-spread` - the tag spelling, the insertion point, the write and the
-  wipe half live in the modules that own each, by design; one file holding all four
-  would put source-rewriting logic inside the tag grammar.
-- `_strip_line_tag` still blanks the line it strips; that is its own tested contract and the
-  right answer for `def f():  # implements: X`. The whole-line case is decided by the wipe
-  loop instead, which is the only caller that knows the line was nothing but a tag.
-- The insertion rewrites the file with `newline=""` and `errors="surrogateescape"`, the same
-  pair `--wipe` already used, so non-UTF-8 bytes elsewhere in the file round-trip verbatim.
+- `lint_exempt: file-spread` - the tag spelling, the insertion point and the write live in the
+  modules that own each, by design; one file holding all three would put source-rewriting logic
+  inside the tag grammar.
+- The insertion rewrites the file with `newline=""` and `errors="surrogateescape"`,
+  so non-UTF-8 bytes elsewhere in the file round-trip verbatim.
   It splits with `splitlines(keepends=True)` rather than the scan's normalising reader,
   because a rewrite must preserve the bytes a line number is measured against.
 

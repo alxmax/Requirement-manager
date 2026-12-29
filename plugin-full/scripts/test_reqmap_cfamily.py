@@ -65,7 +65,11 @@ class CppTestFiles(unittest.TestCase):  # tested-by: REQ-CANDIDATES-1141 @unit
         _write(os.path.join(d, "RamTest.c"), '#include "ram.h"\n')
         files = ["brake.cpp", "BrakeTest.cpp", "pedal.c", "pedal_test.cc",
                  "Ram.c", "RamTest.c"]
-        idx = R.candidates._test_by_stem_index(files, d)
+        idx = {}
+        for rel in files:
+            stem = R.candidates._tested_stem(rel, d)
+            if stem:
+                idx.setdefault(stem, []).append(rel)
         self.assertEqual(["BrakeTest.cpp"], idx.get("Brake"))
         self.assertEqual(["pedal_test.cc"], idx.get("pedal"))
         self.assertNotIn("Ram", idx)
@@ -152,7 +156,7 @@ class SpecValueAgainstCode(unittest.TestCase):  # tested-by: REQ-RULES-1143 @int
                  os.path.join(d, "reqs"), "--code", d, "gate", *args], cwd=d,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 universal_newlines=True, encoding="utf-8", timeout=120).stdout
-        return run("--full"), run()
+        return run("--audit"), run()
 
     def test_a_different_value_is_reported_with_both_sides(self):  # verifies: REQ-RULES-1143#CASE-1
         full, _bare = self._gate(_repo(self), "- `MAX_RETRIES` is 3 per request.\n",

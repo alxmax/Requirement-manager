@@ -23,7 +23,7 @@ of flags.
 
 | Verb | What it does |
 |---|---|
-| `init` | First-time setup: scaffold `requirements/` + `.reqmapignore`, add the generated map (`requirements/_map.html`, `_map.json` and `_map.md`) to `.gitignore`, except a file git already tracks, draft the three-rung pyramid from untagged code and capability prose (one `level: system` placeholder, one `level: architecture` node per source directory, one `level: code` draft per file; a test file gets no draft and no tag), then build the lock and map. It also seeds what planning and releasing need — `ROADMAP.md`, `requirements/_planning.json`, a `CHANGELOG.md`, and on a GitHub repo `.github/workflows/reqmap-release.yml` — and prints which file the version is read from. Idempotent; never clobbers an existing file. `--wipe` lists what a hard reset would delete and strip, writes nothing and exits 1 (0 with `--dry-run`); `--wipe --apply` performs it. `--minimal` skips the planning, release, MCP and site scaffolding and keeps the rest. |
+| `init` | First-time setup: scaffold `requirements/` + `.reqmapignore`, add the generated map (`requirements/_map.html`, `_map.json` and `_map.md`) to `.gitignore`, except a file git already tracks, draft the three-rung pyramid from untagged code and capability prose (one `level: system` placeholder, one `level: architecture` node per source directory, one `level: code` draft per file; a test file gets no draft and no tag), then build the lock and map. Idempotent; never clobbers an existing file. It has one form ([ADR-0124](adr/0124-init-has-one-form.md)): a plan, a release workflow, an MCP config or a project page is added only when you ask your assistant for it. `--minimal` and `--no-site` are accepted and do nothing. |
 | `gate` | **The verdict.** Bare, it is the commit/CI check (below). `--risk`, `--audit` and `--show` report on the same subject instead. Never writes anything. |
 | `ask` | **Every other read-only question**: search, overlapping contracts, the review plan and the known bugs. Never writes to the working tree, and its exit code is the question's, never the verdict's. Since v8.0.0 `gate` refuses them and names `ask` ([ADR-0044](adr/0044-questions-leave-the-verdict-verb.md)); every verb refuses a flag another verb owns. |
 | `sync` | **The write path.** Rescan members, advance the drift baseline, and regenerate the map, `_findings.md` and the generated integration artifacts — in one step. When the gate fails, only the map is written, with the gate's errors in it, and `sync` exits 1, so a first check of an existing repository can be read. `--accept-drift` is required when a `confirmed` or `implemented` contract changed. |
@@ -33,13 +33,15 @@ of flags.
 **`gate` — the bare verdict.** Link sync (every tag resolves, every enforced
 requirement has an `implements:` member, every `depends_on` target exists) then
 requirement readability then committed-map freshness. Exits non-zero on link-sync
-errors only; drift and test-link integrity are warnings. Bare, it runs only the rules
-that say a link, the drift baseline or the committed map is broken, and prints
-readability errors only ([ADR-0049](adr/0049-a-bare-gate-says-only-what-is-broken.md)), plus a
+errors only; drift and test-link integrity are warnings. It has one form
+([ADR-0125](adr/0125-gate-has-one-form.md)): every rule runs, what says a link, the drift
+baseline or the committed map is broken is printed, and so are readability errors, plus a
 warning for a confirmed requirement with no clause. A map git does not track is not compared
 ([ADR-0121](adr/0121-the-first-day-asks-for-nothing-twice.md));
-`--full` runs every rule and prints every readability warning. `--strict` promotes
-drift and test-link integrity to errors, `--json` emits one machine-readable document with the same rule, lint and map
+The rest is advice: the last line counts it and `gate --risk` lists it. `--full` is accepted and
+does nothing. To block on drift, test links and plan input as well, set
+`"DRIFT_SEVERITY": "error"` in `requirements/_config.json`, once for every place the gate runs;
+`--strict` does the same for one call. `--json` emits one machine-readable document with the same rule, lint and map
 verdict as text output,
 `--since <ref>` scopes it to requirements whose members changed since a git ref and lists the
 confirmed ones whose code changed, even after a `sync`, then, under `REVIEW`, each changed place
@@ -75,7 +77,7 @@ baseline on first use remains valid.
 - When drafting from Python, a repeated constant key in a dictionary prompts a question
   on the line where its value is overwritten. Computed keys and unpacked mappings are
   outside this check. Existing requirements are left alone.
-- `gate --full` reports a mismatch between a stated constant such as `LIMIT` = 100 and
+- `gate --risk` lists a mismatch between a stated constant such as `LIMIT` = 100 and
   its literal definition. RM038 compares large integers exactly and skips compound C
   macros. It does not evaluate expressions or decide which value is correct.
 
@@ -126,7 +128,7 @@ minified JSON in either profile, and map freshness compares JSON by content, not
 ## Scanning a repo without adopting it
 
 To look at a repository you do not own, or before deciding to adopt the tool, point `--code` at
-it and `--reqs` at an empty directory outside it. These four commands then leave the repo
+it and `--reqs` at an empty directory outside it. These three commands then leave the repo
 untouched and write nothing into that directory:
 
 ```bash
@@ -134,21 +136,17 @@ W="--code <repo> --reqs <empty-dir>"
 python reqmap.py gate --audit $W                  # one report of every pass below
 python reqmap.py ask --design $W                  # long functions and parameter lists, deep nesting
 python reqmap.py gate --risk --untagged $W        # tag coverage per directory
-python reqmap.py init --plan $W > plan.json       # capability candidates as JSON
 ```
 
-`init --plan` lists, per candidate, its files, `loc`, `split_candidate` (too large), `tested_by`
-(empty: no test found) and `importer_count` (how many candidates import it; read for Python only,
-so it is 0 for every other language). The `Health` line of `gate --audit` is `0/100` with no
+The `Health` line of `gate --audit` is `0/100` with no
 requirements and says nothing about the code.
 
 What these do not give is traceability: requirements with no code, code and tests naming a
 requirement that does not exist, cases no test verifies. That needs requirements in this
 tool's Markdown form and `implements:` / `tested-by:` / `verifies:` tags. A repo that keeps
 its own requirement files and its own tag syntax can be checked by converting both into a
-copy outside it and running `gate --full --no-lint --no-map-check` on the copy. Bare `init`
-is not a scan: it writes `requirements/`, client configs and a tag at the top of each
-source file.
+copy outside it and running `gate --audit` on the copy. `init`
+is not a scan: it writes `requirements/` and a tag at the top of each source file.
 
 > Removed in `v4.0.0`: the old one-verb-per-question CLI (`map`, `next`, `scan`,
 > `lint`, `show`, `health`, `export`, `draft`, `plan`, `findings`, `confirm`,

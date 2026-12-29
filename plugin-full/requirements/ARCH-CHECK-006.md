@@ -1,6 +1,6 @@
 ---
 id: ARCH-CHECK-006
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -27,7 +27,7 @@ Every bullet below is binding.
 - `sync` writes the map whatever the gate's verdict, with the gate's errors in it, and keeps the gate's exit code. [[REQ-CHECK-1133]] details the behaviour.
 - A changed requirement that `sync` cannot set back to draft keeps its baseline, so its drift stays reported until it is accepted. [[REQ-CHECK-1135]] details the behaviour.
 - `gate` warns on a Description link `[[ID]]` whose target no requirement defines, without affecting the exit code. [[REQ-CHECK-1035]] details the behaviour.
-- A bare `gate` runs only the rules that say a link, the drift baseline or the committed map is broken, and prints readability errors and requirements with no clause only; `gate --full` runs everything. [[REQ-CHECK-1036]] details the behaviour.
+- `gate` has one form: it runs every rule, prints what says a link, the drift baseline or the committed map is broken, and counts the rest as advice on its last line. [[REQ-CHECK-1036]] details the behaviour.
 - The shipped pre-commit hook runs `gate` with a Python it has run, not one it only found on `PATH`, and before the gate it names on stderr the tracked files with unstaged changes, generated files under `requirements/` first, without blocking the commit or touching the index.
 
 ## Cases
@@ -589,7 +589,7 @@ CASE-4 — a link outside the Description is not checked
 
 ---
 id: REQ-CHECK-1036
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -606,17 +606,19 @@ satisfies: [ARCH-CHECK-006]
 > mix of advice and breakage on one screen, not any single rule firing too often.
 
 Every bullet below is binding.
-- A bare `gate` runs only the rules in `DEFAULT_RULES`: every error-severity rule, the
+- `gate` runs every registered rule and prints the findings of the rules in `DEFAULT_RULES`: every
+  error-severity rule, the
   warnings that say a link is broken (RM005, RM012, RM023, RM033, RM034, RM036), the
   warnings about the drift baseline (RM016, RM018, RM019, RM020), the committed map
   (RM022, RM027) and plan input the engine cannot use (RM037).
-- A bare `gate` prints a requirement's readability errors, and one warning: that its Description
-  has no clause. Other warnings are not printed and not counted.
-- `gate --full` and `gate --audit` run every registered rule and print every readability
-  finding, exactly as the bare gate did before v8.4.0. `sync` and `init` run every rule.
-- Text and `--json` derive their exit code from one structured result. Both formats execute every enabled stage, honoring explicit opt-outs. JSON includes all effective findings; formatting never disables a check.
+- `gate` prints a requirement's readability errors, and one warning: that its Description has no
+  clause.
+- Every other finding is advice. It never changes the exit code, `--strict` included. The last line
+  gives how many there are and names `gate --risk`, which lists them; with none it says nothing.
+- `--full` is accepted and changes nothing, so an older script still runs.
+- `gate --audit`, `sync` and `init` print every finding of every rule.
+- Text and `--json` derive their exit code from one structured result. Both formats execute every enabled stage, honoring explicit opt-outs. JSON holds the printed findings and, under `advice`, the count; formatting never disables a check.
 - The verdict is the last line a text `gate` prints, and it names each check the run covered.
-- The last line of a bare gate names `gate --full` as where the advice is.
 
 ## Cases
 CASE-1 — the default set is exactly the listed rules
@@ -629,10 +631,11 @@ CASE-2 — breakage still fails a bare gate
   When   `gate` runs bare
   Then   it exits 1 and names RM003
 
-CASE-3 — advice is hidden by default and shown by --full
+CASE-3 — advice is counted, not printed
   Given  a confirmed requirement with an implements member and no `tested-by:` link
-  When   `gate` runs bare, then with `--full`
-  Then   the bare run prints no RM007 and the `--full` run prints it
+  When   `gate` runs bare, with `--full`, and with `--json`
+  Then   the first two print the same text, with no RM007 and with the count beside `gate --risk` on
+         the last line; the JSON gives the same count under `advice`
 
 CASE-4 — the verdict is the last line
   Given  a repository with one confirmed, implemented requirement

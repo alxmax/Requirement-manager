@@ -24,8 +24,7 @@ def after_passing_sync(a, ws):
     page = _site_default_target(code_root)
     if page and os.path.isfile(page):
         before = _file_sha(page)
-        cmd_site(ws, code_root, attach=page, regions=["nav", "stats"],
-                 refresh_only=True)
+        cmd_site(ws, code_root, page)
         if _file_sha(page) != before:
             _rebaseline_page(a, ws, page)
     # Deliberately here and not in cmd_check: `gate` runs on every commit via

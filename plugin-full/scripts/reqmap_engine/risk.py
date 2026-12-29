@@ -136,7 +136,7 @@ def _next_pending(reqs, members, code_root, reqs_dir):
     from a clean one."""
     total = len(reqs)
     if total == 0:   # distinguish "nothing set up yet" from "all clean"
-        print("No requirements yet. Run `reqmap.py init --minimal` to "
+        print("No requirements yet. Run `reqmap.py init` to "
               "bootstrap from existing "
               "code, or write requirements/AREA-NAME-NNN.md to author one.")
         return None
@@ -219,7 +219,7 @@ def _print_untagged_bucket(untagged, show_all, top_n):
     if not show_all and len(untagged) > top_n:
         print("  ... {} more — run `reqmap.py gate --risk --all`"
               .format(len(untagged) - top_n))
-    print("  -> Run `reqmap.py init --minimal` to draft requirements, "
+    print("  -> Run `reqmap.py init` to draft requirements, "
           "or add to .reqmapignore to silence.\n")
 
 
@@ -303,6 +303,8 @@ def cmd_next(ws, show_all=False, top_n=3, flags=""):
      oversize, redundant, gaps) = found
     from .testgaps import gap_lines  # only for `gate --risk`
     tests = gap_lines(ws, show_all, top_n)  # implements: REQ-TESTGAPS-1088
+    from .advice import advice_lines  # implements: REQ-NEXT-1220
+    advice = advice_lines(ws, show_all, top_n) if reqs_dir else []
     # Computed BEFORE the early return: Granularity/Redundancy are
     # their own findings, not a footnote on the four risk buckets
     # above — a corpus clean on every bucket but still carrying an
@@ -315,6 +317,7 @@ def cmd_next(ws, show_all=False, top_n=3, flags=""):
         print("Nothing pending — every confirmed requirement is "
               "implemented, tested and "
               "intent-checked.")
+        print("\n" + "\n".join(advice) if advice else "", end="")
         return 0
     if pending:
         total_actions = sum(len(ids) for _, _, ids in pending)
@@ -334,6 +337,7 @@ def cmd_next(ws, show_all=False, top_n=3, flags=""):
     print("\n".join(tests), end="\n" if tests else "")
     if gaps:
         _print_plan_bucket(gaps, show_all, top_n)
+    print("\n".join(advice), end="\n" if advice else "")
     return 0
 
 

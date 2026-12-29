@@ -1,13 +1,3 @@
-"""The default presentation page `init` scaffolds, as one string.
-
-Data, not logic: nothing in this file runs. Kept inline rather than vendored
-as an .html file so the engine stays hermetic. NAV and STATS are the
-marker-delimited regions the engine rewrites; everything else is authored
-prose the user (or the skill) replaces. Callers fill %%REPO_NAME%% and
-%%REPO_URL%% with str.replace, not str.format: the CSS has literal braces.
-"""
-# implements: ARCH-SITE-026
-SITE_TEMPLATE = """\
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -89,4 +79,3 @@ SITE_TEMPLATE = """\
 </section>
 </body>
 </html>
-"""

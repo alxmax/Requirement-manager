@@ -25,43 +25,27 @@ COMMANDS = {
             "First-use bootstrap: scaffold requirements/ and .reqmapignore if "
             "missing, draft requirements from existing code and prose, build "
             "the lock and map, and print guided next steps. Idempotent — safe "
-            "to re-run; never clobbers an existing .reqmapignore. --plan emits "
-            "the extraction plan as JSON and writes no requirement files, for "
-            "looking before authoring. "
+            "to re-run; never clobbers an existing .reqmapignore."
         ),
         "arg": None,
         "params": [
-            {"name": "plan", "flag": "--plan", "consumer": _SKILL, "type": "bool",
-             "help": "Emit the extraction plan as JSON instead of writing "
-                     "requirement files."},
-            {"name": "wipe", "flag": "--wipe", "consumer": "none recorded", "type": "bool",
-             "help": "Hard-reset: delete all non-generated requirements and "
-                     "strip membership tags from source files before "
-                     "re-extracting."},
-            {"name": "dry_run", "flag": "--dry-run", "consumer": _DOCS, "type": "bool",
-             "help": "With --wipe: list every requirement file it would "
-                     "delete and every source file it would strip, then "
-                     "stop. Writes nothing, scaffolding included."},
-            {"name": "do_apply", "flag": "--apply", "consumer": _DOCS, "type": "bool",
-             "help": "With --wipe: perform the wipe. A bare --wipe "
-                     "previews it and exits 1."},
-            {"name": "minimal", "flag": "--minimal", "type": "bool", "consumer": _DOCS,
-             "help": "Skip planning, release, MCP and site scaffolding."},
-            {"name": "no_site", "flag": "--no-site",
-             "consumer": ["plugin-full/skills/requirement-manager/references/site.md"],
-             "type": "bool",
-             "help": "Skip the final site step (scaffolding "
-                     "docs/architecture.html)."},
+            {"name": "minimal", "flag": "--minimal", "type": "bool",
+             "consumer": "none recorded",
+             "help": "No effect: accepted so an older script still runs."},
+            {"name": "no_site", "flag": "--no-site", "type": "bool",
+             "consumer": "none recorded",
+             "help": "No effect: accepted so an older script still runs."},
         ],
     },
     "gate": {
         "summary": (
-            "The commit/CI verdict. Bare, it verifies that every code tag "
+            "The commit/CI verdict. It verifies that every code tag "
             "resolves to a real requirement, that every confirmed requirement "
             "has at least one implements: member, and that drift has not been "
             "introduced since the last sync, then checks requirement "
             "readability and map freshness. Exits non-zero on link-sync errors "
-            "only. Never writes anything. Three mode flags report on the "
+            "only. Advice is counted on the last line and listed by --risk. "
+            "Never writes anything. Three mode flags report on the "
             "verdict's own subject instead of running it: --audit for the "
             "whole problem report, --risk for what to do next, --show for one "
             "requirement's dossier. Every other question is `ask`. "
@@ -75,7 +59,8 @@ COMMANDS = {
                      "alone."},
             {"name": "mode_risk", "flag": "--risk", "consumer": [_SKILL, _MCP], "type": "bool",
              "help": "Print the corpus risk snapshot and the actionable "
-                     "signals, most urgent first."},
+                     "signals, most urgent first, then the advice the gate "
+                     "counts."},
             {"name": "mode_show", "flag": "--show", "consumer": [_MCP_DOC, _MCP], "type": "str",
              "help": "Print one requirement's dossier: intent, contract, "
                      "dependencies both ways, code members with file:line, "
@@ -118,10 +103,8 @@ COMMANDS = {
              "consumer": "check/action.yml", "type": "bool",
              "help": "Skip the committed-map freshness check."},
             {"name": "full", "flag": "--full", "type": "bool",
-             "help": "Run every gate rule and print every readability "
-                     "warning. Bare, the gate runs only the rules that say a "
-                     "link, the drift baseline or the committed map is "
-                     "broken, and prints readability errors only."},
+             "consumer": "none recorded",
+             "help": "No effect: accepted so an older script still runs."},
         ],
     },
     "ask": {
@@ -358,18 +341,18 @@ COMMAND_GROUPS = (
 
 
 # Tiers, read off the automated callers rather than chosen by taste. CORE-path:
-# what `.githooks/pre-commit` and CI's `gate-and-tests` job run (`gate --full`;
-# the global --root/--code are not registry flags), bare `sync` (the write path
+# what `.githooks/pre-commit` and CI's `gate-and-tests` job run (`gate`; the
+# global --root/--code are not registry flags), bare `sync` (the write path
 # the hook's failure message sends the author to) and bare `init`. Every other
 # verb or flag is OPTIONAL and carries a `"consumer"`: where a real use is
 # written down (a workflow, a hook, the shipped skill, a config, a named repo),
 # or "none recorded". `consumer` is registry-only: no generated artifact reads it.
-CORE_PATH = {"init": (), "gate": ("--full",), "sync": ()}
+CORE_PATH = {"init": (), "gate": (), "sync": ()}
 
 # The flags a person reaches for, which `<verb> --help` lists; `--help --all`
 # lists every flag (ADR-0102). Help only: no generated artifact reads it.
-EVERYDAY = {"init": ("--minimal",), "sync": ("--accept-drift",),
-            "gate": ("--risk", "--show", "--full")}
+EVERYDAY = {"sync": ("--accept-drift",),
+            "gate": ("--risk", "--show")}
 
 # The bug register's flags, set apart under one heading wherever every flag
 # is listed: they read or write a list of bugs and none of them syncs.

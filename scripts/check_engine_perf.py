@@ -33,8 +33,8 @@ IMPORT_SNIPPET = ("import sys; sys.path.insert(0,'scripts'); "
                   "import reqmap")
 # (label, arguments after `python -X utf8`), each run from plugin-full/.
 COMMANDS = (
-    ("gate --full --code ..",
-     ["scripts/reqmap.py", "gate", "--full", "--code", ".."]),
+    ("gate --risk --code ..",
+     ["scripts/reqmap.py", "gate", "--risk", "--code", ".."]),
     ("gate --code ..", ["scripts/reqmap.py", "gate", "--code", ".."]),
     ("import reqmap", ["-c", IMPORT_SNIPPET]),
 )

@@ -88,10 +88,6 @@ DOC_BUNDLE_MIN_BYTES = 50_000
 # a program file this big with no tag is a coverage hole, not a stub
 ORPHAN_CODE_MIN_LOC = 150
 DRIFT_SEVERITY = "warn"          # or "error", per repo, via `_config.json`
-# a module this many capabilities depend on is bus-like
-BUS_FANIN_THRESHOLD = 5
-# oversize file -> flag for human split, do not auto-split
-SPLIT_LOC_THRESHOLD = 300
                            # translation at once (the `translate` verb that
                            # wrote the cache was removed 2026-09-05; the reader
                            # below stays)
@@ -270,7 +266,7 @@ CONFIG_KEYS = ("MAP_PROFILE", "MAP_LOCALES", "LINT_AC_MIN", "LINT_AC_MAX", "LINT
                "CLARIFY_HEDGES", "CLARIFY_FAILURE_WORDS",
                "SIMILAR_THRESHOLD", "ORPHAN_CODE_MIN_LOC",
                "DOC_BUNDLE_MIN_BYTES",
-               "SYSTEM_HUB_FANIN", "BUS_FANIN_THRESHOLD", "SPLIT_LOC_THRESHOLD",
+               "SYSTEM_HUB_FANIN",
                "DRIFT_SEVERITY", "DOC_CLAIM_FILES",
                "VERSION_FILES", "DESIGN_PARAMS_MAX", "DESIGN_CLUMP_MIN",
                "DESIGN_CLUMP_FUNCS", "DESIGN_FUNC_MAX_LINES",
@@ -292,11 +288,13 @@ CONFIG_ENUMS = {"MAP_PROFILE": ("full", "compact"), "DRIFT_SEVERITY": ("warn", "
 
 # Keys a released engine once read and then dropped with what they tuned
 # (ADR-0047, ADR-0051): the design metrics, the docstring and definition-count
-# rules, the i18n detector's LANGUAGE and the audit session's bands (ADR-0109).
+# rules, the i18n detector's LANGUAGE, the audit session's bands (ADR-0109) and
+# the extraction plan's two thresholds (ADR-0124).
 # A consumer's `_config.json` still carrying one is ignored without a word on
 # every run; the setting simply has nothing left to change.
 RETIRED_CONFIG_PREFIXES = ("DESIGN_RFC_MAX", "DESIGN_FILE_MAX_FUNCS",
-                           "DESIGN_DOCSTRING_PUBLIC", "LANGUAGE", "AUDIT_")
+                           "DESIGN_DOCSTRING_PUBLIC", "LANGUAGE", "AUDIT_",
+                           "BUS_FANIN_THRESHOLD", "SPLIT_LOC_THRESHOLD")
 
 
 def load_config(reqs_dir, problems=None):

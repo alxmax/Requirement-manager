@@ -9,7 +9,7 @@ pre-commit hook or in CI. It also draws a map of how everything connects.
 ```bash
 pip install requirement-manager
 
-reqmap init --minimal   # draft one requirement per capability from the code you have
+reqmap init             # draft one requirement per capability from the code you have
 reqmap gate             # do the code and the specs still agree? never writes
 reqmap sync             # rebuild the drift baseline and the map
 ```

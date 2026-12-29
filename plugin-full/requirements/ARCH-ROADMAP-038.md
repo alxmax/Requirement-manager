@@ -31,7 +31,7 @@ Every bullet below is binding.
 - A value in `_planning.json` the engine drops, repairs or cannot use is a gate warning that `--strict` makes an error; a key it never reads is advice outside the gate. [[REQ-PLANINPUT-1086]]
 - An open Now or Next item that no bar in `_planning.json` schedules is counted by `sync`. [[REQ-UNPLANNED-1024]]
 - A bar that is a version rather than the work toward it is counted by `gate --audit`. [[REQ-PLANVERSIONBAR-1091]]
-- `init` seeds a plan a new repository can plan on, and a plan with no dates still carries a calendar to its horizon. [[REQ-PLANHORIZON-1010]]
+- A plan with no dates still carries a calendar to its horizon. [[REQ-PLANHORIZON-1010]]
 - The page carries the branch git is on, and the plan's shipped band is labelled with it. [[REQ-PLANBRANCH-1011]]
 
 ## Cases
@@ -215,8 +215,6 @@ Every bullet below is binding.
 - `roadmap_unmapped` is read-only, like the behind-signal it mirrors: no exit code
   changes, and the health score is untouched.
 - Each roadmap line `sync` and `gate --audit` print ends with the edit that clears it.
-- `init` says once that the roadmap chart stays empty when `TODO.md` has headings and
-  none of them starts with a version.
 
 ## Cases
 CASE-1 — the requirements trailing the shipped roadmap is reported
@@ -244,11 +242,6 @@ CASE-4 — each roadmap line names its next step
   When   the roadmap lines are printed
   Then   one says to add `milestone:` after `v2.13`, and one says to start `Deferred` with
          its version
-
-CASE-5 — init names an inert roadmap
-  Given  a repository whose `TODO.md` has only the heading `## Backlog`
-  When   `init` runs
-  Then   its output says the roadmap chart stays empty, once
 
 
 --------------------
@@ -338,29 +331,20 @@ owner: Alex
 satisfies: [ARCH-ROADMAP-038]
 ---
 
-# A repo with no plan still gets a calendar to plan on
+# A plan with no dates still gets a calendar
 
 ## Description
-> A plan file a repo does not have is a plan nobody writes. `init` scaffolded neither
-> `ROADMAP.md` nor `_planning.json`, so a fresh repo's Plan tab said "add milestones with
-> due dates or bars" — the empty case being the one with nothing to look at, which is
-> backwards: the repo that has planned nothing is exactly the one that needs a calendar
-> to plan ON. And a horizon written once into a file goes stale by definition, so the
-> engine computes it instead of freezing it.
+> A plan that holds no date yet is the one with nothing to look at, which is backwards: the
+> repo that has planned nothing is exactly the one that needs a calendar to plan ON. And a
+> horizon written once into a file goes stale by definition, so the engine computes it instead
+> of freezing it.
 
 Every bullet below is binding.
-- `init` writes a `ROADMAP.md` holding the four reserved headings and the format it
-  expects, and a `requirements/_planning.json` holding lanes and a cadence; it never
-  overwrites either when one is already there.
-- The seeded `_planning.json` carries no `until`, so its calendar is recomputed on every
-  run rather than ending on the date it was written.
 - `default_horizon` answers the end of the current year, or three months out, whichever
   is later — so the calendar covers the year for most of it and rolls into the next one
   near the close.
 - A plan covering no dates at all runs its cadence from today to that horizon, and the
   chart draws it instead of reporting an empty plan.
-- The seeded `ROADMAP.md` is not scanned as a capability: `init` adds it to a freshly
-  seeded `.reqmapignore`, because `_read_roadmap` opens it by name.
 
 ## Cases
 CASE-1 — the horizon is the later of the year end and three months out
@@ -377,16 +361,6 @@ CASE-3 — the chart draws a calendar with no bars on it
   Given  a plan carrying only lanes, a cadence and its release dates
   When   the Plan renders
   Then   the lanes and the calendar are drawn, not the empty-plan message
-
-CASE-4 — init seeds both files, once
-  Given  a repo with neither `ROADMAP.md` nor `requirements/_planning.json`
-  When   `init` runs, and runs a second time after both are edited
-  Then   the first run creates both and the second leaves the edits untouched
-
-CASE-5 — the seeded plan file is not drafted as a capability
-  Given  a fresh repo where `init` seeds `.reqmapignore` and `ROADMAP.md`
-  When   the extraction pass runs
-  Then   no requirement is drafted for `ROADMAP.md` and it carries no membership tag
 
 ---
 id: REQ-PLANBRANCH-1011

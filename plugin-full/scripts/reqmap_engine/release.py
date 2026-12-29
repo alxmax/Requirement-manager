@@ -24,7 +24,7 @@ from .author import _parse_todos
 from .mapdata import _read_roadmap
 from .targets import PLANNING_FILES, _parse_milestone_entry, load_targets
 from .versions import (
-    VERSION_FILE_CANDIDATES, newest_tag, next_planned_version, semver3,
+    newest_tag, next_planned_version, semver3,
     shipped_baseline, tag_form, version_files, write_version_file
 )
 from .workspace import GateContext
@@ -158,7 +158,8 @@ def _release_notices(code_root, files, problems):
     workflow = os.path.join(code_root, *WORKFLOW_PATH.split("/"))
     if _uses_github(code_root) and not os.path.exists(workflow):
         notices.append("no {}: nothing tags this release unless another "
-                       "workflow does - `init` writes it".format(WORKFLOW_PATH))
+                       "workflow does - ask your assistant for the release "
+                       "workflow".format(WORKFLOW_PATH))
     return notices
 
 
@@ -317,141 +318,9 @@ def cmd_release(ws, code_root, reqs_dir, version=True, apply_it=False,
     return 2 if apply_it and plan["problems"] else 0
 
 
-# ---------- what `init` seeds so a new repo can release ----------
-CHANGELOG_SEED = """# Changelog
-
-Every release, newest first. A release is a heading `## [X.Y.Z] - YYYY-MM-DD`
-whose first line is a bold sentence saying what shipped; the Plan chart reads
-these as its history.
-`reqmap.py sync --release --apply` writes the heading for the next planned
-version, with the work planned on it, and anything collected under `Unreleased`
-becomes that release's notes.
-
-## [Unreleased]
-"""
-
 WORKFLOW_PATH = ".github/workflows/reqmap-release.yml"
-
-_WORKFLOW = """# Seeded by `reqmap.py init` (REQ-RELEASEWORKFLOW-1019); edit
-# freely, `init` never overwrites it. On a push to {branch} that touches the
-# version or the CHANGELOG it releases the version this repository declares,
-# once: when tag vX.Y.Z does not exist yet and the CHANGELOG has its entry, it
-# is created, with a GitHub release whose notes are that entry. Choosing and
-# bumping the version is `reqmap.py sync --release --apply`, run before the
-# push. A failed run is re-run from the Actions tab.
-name: release
-on:
-  push:
-    branches: [{branch}]
-    paths: {paths}
-  workflow_dispatch:
-permissions:
-  contents: write
-jobs:
-  release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-      - name: Release the declared version once
-        env:
-          GH_TOKEN: ${{{{ github.token }}}}
-        run: |
-          python {engine} sync --release --json --reqs {reqs} --code . \\
-            > release.json
-          python - <<'PY' > release.env
-          import json
-          d = json.load(open("release.json"))
-          open("notes.md", "w").write(d["notes"] or "")
-          print("version=" + (d["declared"] or ""))
-          print("exists=" + str(d["tag_exists"]).lower())
-          PY
-          . ./release.env
-          if [ -z "$version" ] || [ "$exists" = "true" ]; then
-            echo "nothing to release"; exit 0
-          fi
-          if [ ! -s notes.md ]; then
-            echo "no CHANGELOG entry for $version: nothing to release"; exit 0
-          fi
-          gh release create "$version" --target "$GITHUB_SHA" \\
-            --title "$version" --notes-file notes.md
-"""
-
-
-def _default_branch(code_root):
-    """The remote's default branch, or `main` when git cannot say."""
-    ref = (_git(
-        ["-C", code_root, "symbolic-ref", "--short",
-         "refs/remotes/origin/HEAD"], timeout=3) or "").strip()
-    return ref.split("/", 1)[1] if "/" in ref else "main"
-
-
-def release_workflow(code_root, reqs_dir):
-    # implements: REQ-RELEASEWORKFLOW-1019
-    """The workflow text for this repo, or None when the engine does not
-    live inside it — a workflow cannot run an engine the checkout does not
-    contain."""
-    root = os.path.abspath(code_root)
-    engine = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "reqmap.py")
-    try:
-        rel_engine = os.path.relpath(engine, root)
-        rel_reqs = os.path.relpath(os.path.abspath(reqs_dir), root)
-    except ValueError:
-        # Windows: a path on another drive has no relative form, and it
-        # is certainly not inside the checkout.
-        return None
-    if rel_engine.startswith(".."):
-        return None
-    # A release only happens when the declared version changes, so a push
-    # touching neither a version file nor the CHANGELOG has nothing to run
-    # for. No version file yet: the names one would be created under.
-    paths = [p for p, _ in version_files(reqs_dir, code_root)] \
-        or list(VERSION_FILE_CANDIDATES)
-    return _WORKFLOW.format(branch=_default_branch(code_root),
-                            engine=rel_engine.replace(os.sep, "/"),
-                            reqs=rel_reqs.replace(os.sep, "/"),
-                            paths=json.dumps(paths + [CHANGELOG]))
 
 
 def _uses_github(code_root):
     return (os.path.isdir(os.path.join(code_root, ".github"))
             or "github.com" in _git_remote_url(code_root))
-
-
-def seed_release_files(code_root, reqs_dir):
-    # implements: ARCH-RELEASE-072  # implements: REQ-CHANGELOGFORMS-1015
-    # implements: REQ-RELEASEWORKFLOW-1019
-    """Create what a repo needs to release and never overwrite it: a
-    CHANGELOG when there is none, and the release workflow when the
-    repo is on GitHub. Returns (created, notes)."""
-    created, notes = [], []
-    changelog = os.path.join(code_root, CHANGELOG)
-    if not os.path.exists(_changelog_path(code_root)):
-        with open(changelog, "w", encoding="utf-8") as f:
-            f.write(CHANGELOG_SEED)
-        created.append(CHANGELOG)
-    workflow = os.path.join(code_root, *WORKFLOW_PATH.split("/"))
-    if _uses_github(code_root) and not os.path.exists(workflow):
-        if (_git(["-C", code_root, "rev-parse", "--show-prefix"]) or "").strip():
-            notes.append("no release workflow: the code root is not the git "
-                         "root, so GitHub would never run one written here")
-            return created, notes
-        text = release_workflow(code_root, reqs_dir)
-        if text is None:
-            notes.append(
-                "no release workflow: the engine is not inside this "
-                "repository, so "
-                "CI could not run it. Vendor it under scripts/ and "
-                "re-run init.")
-        else:
-            os.makedirs(os.path.dirname(workflow), exist_ok=True)
-            with open(workflow, "w", encoding="utf-8") as f:
-                f.write(text)
-            created.append(WORKFLOW_PATH)
-    return created, notes

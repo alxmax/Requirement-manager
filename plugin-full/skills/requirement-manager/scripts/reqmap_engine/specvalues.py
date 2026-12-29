@@ -6,9 +6,9 @@ A clause that names a constant in backticks and gives it a value -
 with that name's definitions in the requirement's `implements:` files:
 `#define NAME 3`, `NAME = 3`, `constexpr int NAME{3}`, an enum member. Only an
 explicit connector (`is`, `=`, `:`, `equals`, `set to`, a parenthesis) makes a
-claim, so "`gate` retries 3 times" is prose. A warning under `gate --full`,
-never in the bare gate: the reading is a heuristic and the question is which
-side is right.
+claim, so "`gate` retries 3 times" is prose. Advice, listed by
+`gate --risk`: the reading is a heuristic and the question is which side is
+right.
 """
 # implements: ARCH-RULES-059
 # implements: REQ-RULES-1143

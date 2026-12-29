@@ -73,7 +73,7 @@ CASE-4 — a version fix keeps line endings
 
 ---
 id: REQ-SELFGATE-916
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -91,7 +91,7 @@ satisfies: [ARCH-SELFGATE-039]
 
 Every bullet below is binding.
 - `.github/workflows/ci.yml` triggers on every push to `main` and on every pull request.
-- Its `gate-and-tests` job runs `reqmap.py gate --full --code ..` from `plugin-full/`, the one
+- Its `gate-and-tests` job runs `reqmap.py gate --code ..` from `plugin-full/`, the one
   verdict that since `v4.0.0` carries the lint and the map-freshness check itself.
 - The same job runs `check_versions.py`, `check_engine_bump.py` and
   `check_retired_verbs.py` before that verdict, in that order.
@@ -109,7 +109,7 @@ CASE-1 — the CI job runs the one verdict on both triggers
   Given  `.github/workflows/ci.yml`
   When   its triggers and its `gate-and-tests` job are read
   Then   the workflow triggers on both push and pull_request, and the job runs
-         `reqmap.py gate --full --code ..` from `plugin-full/`
+         `reqmap.py gate --code ..` from `plugin-full/`
 
 CASE-2 — the version and engine checks run before the verdict
   Given  `ci.yml`'s `gate-and-tests` job
@@ -142,7 +142,7 @@ CASE-6 — an older run never moves the alias back
 
 ---
 id: REQ-SELFGATE-1070
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -158,7 +158,7 @@ satisfies: [ARCH-SELFGATE-039]
 
 Every bullet below is binding.
 - `.githooks/pre-commit` runs `check_versions.py`, `check_engine_bump.py --staged`,
-  `check_retired_verbs.py` and `reqmap.py gate --full` over the repo root, in the order
+  `check_retired_verbs.py` and `reqmap.py gate` over the repo root, in the order
   `ci.yml`'s `gate-and-tests` job runs them.
 - The first check that fails stops the hook with exit 1, so the commit is not created.
 - The hook uses `python3` only when it runs, else `python`.
@@ -170,7 +170,7 @@ CASE-1 — the pre-commit hook runs CI's checks in CI's order
   Given  `.githooks/pre-commit` and `ci.yml`'s `gate-and-tests` job
   When   both are read top to bottom
   Then   the hook runs `check_versions.py`, `check_engine_bump.py --staged`,
-         `check_retired_verbs.py` and `reqmap.py gate --full` in the same relative order
+         `check_retired_verbs.py` and `reqmap.py gate` in the same relative order
          as the job
 
 CASE-2 — a failing check refuses the commit

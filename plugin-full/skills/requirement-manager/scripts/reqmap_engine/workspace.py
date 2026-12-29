@@ -199,8 +199,8 @@ class GateContext(object):
     # the member-drift rule hashes for itself. Defaulted here so a
     # second caller cannot trip over its absence.
     full_member_hashes = None
-    # Set by `cmd_check` for the bare `gate` verb (ADR-0049): run
-    # DEFAULT_RULES only.
+    # Set by `cmd_check` for the `gate` verb (ADR-0125): findings of the rules
+    # outside DEFAULT_RULES go to `advice`.
     quiet = False
 
 
@@ -208,6 +208,7 @@ class GateContext(object):
         reqs, members = ws.reqs, ws.members
         reqs_dir, code_root = ws.reqs_dir, ws.code_root
         self.ws = ws
+        self.advice = []
         self.reqs = reqs
         self.members = members
         self.full_members = members if full_members is None else full_members

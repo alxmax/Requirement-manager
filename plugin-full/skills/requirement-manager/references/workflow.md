@@ -7,9 +7,9 @@ entry points use this contract; platform-specific setup stays in those entries.
 
 | Action | What it does and when to pick it | Commands to run (in order) |
 |---|---|---|
-| **setup** (first use in a repo) | Idempotent bootstrap: scaffold `requirements/` and `.reqmapignore` if missing, draft new requirements for any untagged code/prose, then rebuild the lock + map. Pick this when the repo has never had a requirement registry. Existing requirement files and membership tags are **preserved**. Never clobbers `.reqmapignore`. | `python scripts/reqmap.py init --minimal` |
-| **draft** (discover missing requirements) | Discovery pass: draft new requirements for any untagged code/prose files. A test file gets no draft: add `tested-by: <ID>` to it where it verifies a requirement. The assistant then fills the empty sections from the code and its tests, still as `draft` ([filling drafts](filling-drafts.md)); a draft's one question, if any, names a line to look at. Pick this when code has grown since the last extraction and you want to catch new untagged capabilities. Existing requirement files and membership tags are **preserved**. Covers code and prose (`.md`/`.html`). After drafting, run `gate` and report the draft count + gate result (`N errors`). Remind the user to review + `confirm` the real ones. | `python scripts/reqmap.py init --minimal` → `gate` → report draft count + result |
-| **confirm** (validate a reviewed requirement) | Human-validation step. No command answers it: read the requirement, then set `status: confirmed` in its frontmatter, or run `sync --open` and say yes on the page, which writes it. An assistant never answers for the person. The gate refuses a confirmed requirement with no `implements:` member (RM006), and `sync` demotes an edited contract back to `draft` on its own. | 1. Tag the implementing file. 2. Edit `status:`. 3. `python scripts/reqmap.py sync`. |
+| **init** (first use in a repo; also called setup) | On a repo with no requirement, follow [the first run](first-run.md): the assistant writes the rules, confirms them, and leaves as `draft` only those with a possible bug or an open question. The command itself is an idempotent bootstrap: scaffold `requirements/` and `.reqmapignore` if missing, draft new requirements for any untagged code/prose, then rebuild the lock + map. Pick this when the repo has never had a requirement registry. Existing requirement files and membership tags are **preserved**. Never clobbers `.reqmapignore`. | `python scripts/reqmap.py init` |
+| **draft** (discover missing requirements) | Discovery pass: draft new requirements for any untagged code/prose files. A test file gets no draft: add `tested-by: <ID>` to it where it verifies a requirement. The assistant then fills the empty sections from the code and its tests, still as `draft` ([filling drafts](filling-drafts.md)); a draft's one question, if any, names a line to look at. Pick this when code has grown since the last extraction and you want to catch new untagged capabilities. Existing requirement files and membership tags are **preserved**. Covers code and prose (`.md`/`.html`). After drafting, run `gate` and report the draft count + gate result (`N errors`). Remind the user to review + `confirm` the real ones. | `python scripts/reqmap.py init` → `gate` → report draft count + result |
+| **confirm** (validate a reviewed requirement) | Human-validation step. No command answers it: read the requirement, then set `status: confirmed` in its frontmatter, or run `sync --open` and say yes on the page, which writes it. An assistant never answers for the person, except in [the first `init`](first-run.md). The gate refuses a confirmed requirement with no `implements:` member (RM006), and `sync` demotes an edited contract back to `draft` on its own. | 1. Tag the implementing file. 2. Edit `status:`. 3. `python scripts/reqmap.py sync`. |
 | **sync** (refresh lock + map after edits) | Rescan code members, advance the drift baseline, and regenerate the map (plus `_findings.md`, if the repo keeps one) — all in one step. Pick this after editing requirement files or tagging new code members (i.e. whenever you want to advance the committed baseline). Use `--accept-drift` to advance an edited confirmed/implemented contract. | `python scripts/reqmap.py sync --accept-drift "review reason"` (if confirmed contracts changed) or `python scripts/reqmap.py sync` (for new/draft requirements only) → advisory doc-sync |
 | **update-engine** (after a plugin update) | Re-seed the vendored `scripts/reqmap.py` and `scripts/reqmap_engine/` (and `scripts/_map_viewer.html` if the repo uses the viewer) from the installed plugin, then re-verify. Pick this after a plugin update to bring the engine up to date. First read `MAP_ENGINE_VERSION` on both sides (in `reqmap_engine/__init__.py`; a copy seeded before v7 keeps it in `reqmap.py`) and compare the date, then the `.N` suffix as a number (`2026-12-08.10` is newer than `2026-12-08.9`; no suffix counts as 0). Plugin newer: copy the engine. Equal: copy only the viewer, which changes without the engine version, then `sync`. Plugin older: stop, copy nothing, and say the plugin needs updating, because copying would downgrade the engine. `gate`'s staleness notice is not this guard: it runs only when `CLAUDE_PLUGIN_ROOT` is set. Report the old → new `MAP_ENGINE_VERSION`. Every file is overwritten whole: a local edit to the vendored engine or to `_map_viewer.html` is lost, so name any you find before copying and ask for the change upstream. | compare `MAP_ENGINE_VERSION` in `${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine/__init__.py` and `scripts/reqmap_engine/__init__.py` as above; only if the plugin's is newer, copy `${REQMAP_PLUGIN_ROOT}/scripts/reqmap.py` → `scripts/reqmap.py`, then delete `scripts/reqmap_engine/` and copy `${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine/` in its place (POSIX: `rm -rf scripts/reqmap_engine && cp -r "${REQMAP_PLUGIN_ROOT}/scripts/reqmap_engine" scripts/reqmap_engine`; Windows PowerShell: `Remove-Item -Recurse -Force scripts/reqmap_engine` then `Copy-Item -Recurse`; copying onto an existing folder nests it inside); when newer or equal, `${REQMAP_PLUGIN_ROOT}/scripts/_map_viewer.html` → `scripts/_map_viewer.html` if the repo has one; then `python scripts/reqmap.py sync` → apply the answers and sort the questions it lists ([assistant-steps.md](assistant-steps.md)) → `gate` |
 | **triage** (classify a vibe-coded corpus) | Classify all auto-extracted requirements as Core / Emergent / Accidental. Pick this when the corpus is vibe-coded (most requirements have `owner: auto` and none are `confirmed`). Surfaces what the tool genuinely needs vs. what AI invented. Leads to deprecate / delete decisions for Accidental requirements. | 1. `reqmap.py gate --risk` (see status). 2. Present C/E/A framework to user (see triage.md). 3. User classifies each requirement. 4. Apply: Core → confirm path; Accidental → `deprecated` + delete; Emergent → keep as `baseline`. 5. `reqmap.py sync`. |
@@ -269,12 +269,14 @@ expected and acceptable.
 - `baseline`  — descriptive: "this is what the code does now". Not enforced
   by the gate — only `confirmed` requirements trigger drift alerts.
 - `implemented` — built.
-- `confirmed` — intent validated by a human. The gate enforces it as truth.
+- `confirmed` — the gate enforces it as truth. With a person's name in `owner:`, that person
+  validated the intent. With `owner: auto`, the first `init` recorded what the code did and nobody
+  has read it yet.
 - `deprecated` / `superseded_by: <ID>`
 
 ## The gate (run at commit/merge — keep it non-optional)
 
-`python scripts/reqmap.py gate` is report-only: it verifies these syncs and exits non-zero on **error-severity findings from rules, readability and map freshness**. Bare, it runs only the rules that say a link, the drift baseline or the committed map is broken, and prints readability errors only; `gate --full` runs every check in the table below (ADR-0049). It **never** touches `_reqlock.json`. To advance the drift baseline after intentionally editing a requirement, use `sync` (with `--accept-drift` when a confirmed/implemented contract changed).
+`python scripts/reqmap.py gate` is report-only: it verifies these syncs and exits non-zero on **error-severity findings from rules, readability and map freshness**. It runs every check in the table below and prints what is broken; the rest is advice, counted on the last line and listed by `gate --risk` (ADR-0125). It **never** touches `_reqlock.json`. To advance the drift baseline after intentionally editing a requirement, use `sync` (with `--accept-drift` when a confirmed/implemented contract changed).
 
 **Rule codes and exemptions.** Every gate line carries the code of the rule that produced it
 (`WARN  RM018 AUTH-LOGIN-001: DRIFT — ...`), `gate --json` lists the same findings as
@@ -303,9 +305,9 @@ unknown key or mistyped value is reported on stderr and skipped, and the gate li
 | orphan code (150+-line program file with no membership tag) | **WARN** (never strict-promoted) | exit 0 |
 | `layer: aggregate` claiming the coverage exemption with an empty `depends_on` | **WARN** | exit 0 |
 
-Use `gate --strict` to promote test-link integrity, drift, invalid configuration and
-corrupt requirement baselines to errors. `DRIFT_SEVERITY: "error"` also makes drift blocking without
-strict mode. An absent initial baseline is valid.
+Set `"DRIFT_SEVERITY": "error"` in `requirements/_config.json` to promote test-link integrity,
+drift, plan input, invalid configuration and corrupt requirement baselines to errors wherever the
+gate runs. `--strict` does the same for one call. An absent initial baseline is valid.
 
 - **link sync** — every code tag points to a real requirement; every `confirmed`
   requirement has ≥1 `implements:` member; no dangling refs; `depends_on` targets exist.
@@ -341,7 +343,7 @@ chmod +x .git/hooks/pre-commit
 ```
 
 One `gate` is the whole verdict: link sync and drift, then requirement readability
-(errors only; `--full` prints the warnings too), then the committed-map freshness check.
+(errors only; the warnings are advice), then the committed-map freshness check.
 
 The readability check is part of the verdict for the same reason on the prose axis:
 link sync proves the links are real, not that the requirement is readable. It blocks
@@ -391,8 +393,7 @@ The full workflow, its inputs and the plain `- run:` alternative: [references/ci
 
 ## Export choices
 
-`init --minimal` omits planning, release, MCP and site scaffolding while preserving
-existing optional files. Use ordinary `init` when that scaffolding is wanted.
+`init` writes no plan, release, MCP or site file; [add one when asked](optional-files.md).
 Set `MAP_PROFILE` to `compact` for a Markdown overview and minified JSON;
 `full` restores all diagrams. `MAP_LOCALES: []` omits cached translations,
 `["ro"]` selects Romanian, and `["*"]` keeps all fresh caches. Source contracts

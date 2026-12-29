@@ -34,7 +34,7 @@ app/                                        the React viewer (built into the sin
 docs/                                       guides, plans + specs
   history/TODO-archive.md                   the retired TODO.md — history, not an instruction
 ROADMAP.md                                  the live plan — Now / Next / Later; a bar opens its note
-  requirements/_planning.json               Gantt bars, lanes, milestones and the release cadence (both seeded by `init`)
+  requirements/_planning.json               Gantt bars, lanes, milestones and the release cadence (templates in the skill)
 CHANGELOG.md                                one dated entry per release; read as the shipped history, written by `sync --release`
 ```
 

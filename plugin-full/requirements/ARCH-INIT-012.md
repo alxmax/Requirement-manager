@@ -21,8 +21,8 @@ satisfies: [SYS-SHIP-108]
 Every bullet below is binding.
 - `init` creates the requirements folder and a starter `.reqmapignore` when either is missing, never overwriting one that already exists. [[REQ-INIT-860]]
 - `init` drafts requirements from untagged code, writes the lock, then builds the map, in that order, and ends with a short summary pointing at the one next command. [[REQ-INIT-861]]
+- `init` has one form, and adds no plan, release, MCP or site file. [[REQ-INIT-861]]
 - `init` prints the instructions an assistant that does not load the skill needs, and writes no instructions file. [[REQ-INIT-1132]]
-- `init --wipe --dry-run` lists what a wipe would delete and strip and writes nothing, and a wipe that cannot change a path names it and stops before drafting. [[REQ-INIT-1161]]
 
 ## Cases
 CASE-1
@@ -96,7 +96,7 @@ CASE-7
 
 ---
 id: REQ-INIT-860
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -135,6 +135,8 @@ Every bullet below is binding.
   ([[REQ-MAPUNTRACKED-1175]]).
 - A `.gitignore` that is not UTF-8 never stops `init`: its bytes are kept and the line is
   appended, except to a UTF-16 file, which is left as it is and named in one printed line.
+- The starter file lists `ROADMAP.md`, `CHANGELOG.md` and
+  `.github/workflows/reqmap-release.yml`, so a later `init` drafts no requirement for them.
 
 ## Cases
 CASE-1 — init creates a missing requirements directory
@@ -147,10 +149,12 @@ CASE-2 — an existing .reqmapignore is left byte-for-byte
   When   `cmd_init` runs
   Then   `.reqmapignore`'s content is unchanged
 
-CASE-3 — the seeded ignore lists scripts/reqmap.py in a non-self-hosting repo
-  Given  a repo with no `.reqmapignore` and no self-hosting requirements
+CASE-3 — the seeded ignore lists the engine, the plan and the CHANGELOG
+  Given  a repo with no `.reqmapignore` and no self-hosting requirements, holding a `ROADMAP.md`,
+         a `CHANGELOG.md`, a release workflow and one source file
   When   `cmd_init` runs
-  Then   the written `.reqmapignore` contains the line `scripts/reqmap.py`
+  Then   the written `.reqmapignore` contains the line `scripts/reqmap.py`, the source file is the
+         only one that gets a draft, and `ROADMAP.md` is unchanged
 
 CASE-4 — the seeded ignore prunes both worktree-copy locations
   Given  a fresh repo with no `.reqmapignore`, after `cmd_init` runs
@@ -181,7 +185,7 @@ CASE-7 — the generated map is gitignored once
 
 ---
 id: REQ-INIT-861
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -202,14 +206,16 @@ Every bullet below is binding.
   order. When it finishes, the repo passes the gate and has a map.
 - `init` ends with a short summary naming one next command: `reqmap.py gate --risk`. Not a list of
   every option.
-- If nothing was drafted, `init` says so in plain words and points at `new`. It never prints a
-  count summary that hides an empty result.
+- If nothing was drafted, `init` says so in plain words and points at writing the first
+  requirement by hand. It never prints a count summary that hides an empty result.
 - Running `init` twice is safe. The second run refreshes the lock and the map, then prints the
   summary again.
 - A second run never deletes a requirement someone wrote, and never edits an existing
   `.reqmapignore`.
-
-- `init --minimal` skips planning, release, MCP and site scaffolding, preserving existing files. Ordinary init retains full setup.
+- `init` has one form. Besides drafts and tags it writes only `requirements/`, `.reqmapignore` and
+  the map's lines in `.gitignore`: no plan, release, MCP or site file.
+- `--minimal` and `--no-site` are accepted and change nothing, so an older script still runs.
+- `--plan`, `--wipe`, `--dry-run` and `--apply` are refused with exit 2, and nothing is written.
 
 ## Cases
 CASE-1 — the lock and map cover the requirements init just drafted
@@ -234,21 +240,29 @@ CASE-4 — a second init run exits clean and reprints the summary
 
 CASE-5 — a hand-authored requirement and .reqmapignore survive a re-run
   Given  a hand-written `requirements/CORE-FOO-001.md` and an existing `.reqmapignore`
-  When   `cmd_init` runs (no `--wipe`)
-  Then   `CORE-FOO-001.md` still exists and `.reqmapignore`'s content is unchanged
+  When   `cmd_init` runs
+  Then   `CORE-FOO-001.md` and `.reqmapignore` are unchanged
 
+CASE-6 — no optional file is written
+  Given  a repository with one source file, a `docs/` folder and a `.github/` folder
+  When   `init` runs
+  Then   the only new entries at its root are `requirements/`, `.reqmapignore` and `.gitignore`,
+         nothing is added to `docs/` or `.github/`, and there is no `_planning.json`
 
-CASE-5 — minimal initialization preserves existing optional files
-  Given a repository with an existing roadmap
-  When minimal init runs twice
-  Then maps and locks exist, no optional scaffolding is added, and the roadmap is unchanged
+CASE-7 — a kept flag changes nothing, a removed one is refused
+  Given  copies of one repository
+  When   `init` runs bare, with `--minimal`, with `--no-site`, and with both; and separately with
+         `--plan`, `--wipe`, `--wipe --apply`, `--dry-run` or `--apply`
+  Then   each of the first four exits 0 and their results are byte-identical; each of the others
+         exits 2, names the flag on stderr, and leaves every file byte-identical
+
 
 --------------------
 
 
 ---
 id: REQ-INIT-1132
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -266,7 +280,7 @@ satisfies: [ARCH-INIT-012]
 Every bullet below is binding.
 - After a run that tracks at least one requirement, `init` prints a block of four rules under
   one line that names `.github/copilot-instructions.md` and `AGENTS.md`.
-- The rules say to run `gate --full` before finishing, to read a requirement with
+- The rules say to run `gate` before finishing, to read a requirement with
   `gate --show` before changing its code, to tag code and tests, and that a person confirms.
 - Each command names the engine path the repository runs, relative to its root, or a bare
   `reqmap.py` when the engine is outside it.
@@ -287,15 +301,15 @@ CASE-2 — no line is a tag
 CASE-3 — the engine path is the repository's own
   Given  an engine inside the repository under `scripts/`, then one outside it
   When   the block is printed
-  Then   the first names `python scripts/reqmap.py gate --full`, the second
-         `python reqmap.py gate --full`
+  Then   the first names `python scripts/reqmap.py gate`, the second
+         `python reqmap.py gate`
 
 --------------------
 
 
 ---
 id: REQ-INIT-1161
-status: confirmed
+status: deprecated
 level: code
 layer: feature
 owner: Alex
@@ -305,6 +319,8 @@ satisfies: [ARCH-INIT-012]
 # A wipe can be previewed, and a failed one stops
 
 ## Description
+> Removed in v10.0.0, with the wipe itself: see [ADR-0124](../../docs/adr/0124-init-has-one-form.md).
+>
 > `init --wipe` deletes every requirement a team wrote and strips every membership tag. Before
 > this, nobody could see what it would remove without running it, and a file it could not
 > delete was skipped in silence, after which `init` drafted a new corpus over what was left.

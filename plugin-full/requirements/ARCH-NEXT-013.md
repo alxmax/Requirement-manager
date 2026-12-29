@@ -1,6 +1,6 @@
 ---
 id: ARCH-NEXT-013
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -31,6 +31,7 @@ Every bullet below is binding.
 - `gate --risk` opens with a Next block of at most three commands, each with its reason, and a call with no verb prints the same block. [[REQ-NEXT-1163]]
 - The same three shapes are read from C and C++ tests: GoogleTest, Catch2, CppUTest and Unity. [[REQ-TESTGAPS-1147]]
 - `gate --risk` names each requirement that is exempt from tests and has one linked all the same. [[REQ-TESTGAPS-1202]]
+- `gate --risk` ends with the advice `gate` counts and does not print. [[REQ-NEXT-1220]]
 
 ## Cases
 CASE-1
@@ -734,7 +735,7 @@ Every bullet below is binding.
   first requirement of each risk bucket in `gate --risk` order. A command is listed once.
 - Every command repeats the workspace flags the call was given (`--root`, `--reqs`,
   `--code`, `--cache`).
-- With no requirements it names `init --minimal`; with nothing to do it says so in one line.
+- With no requirements it names `init`; with nothing to do it says so in one line.
 - `gate --risk` prints it first, and a call with no verb prints the same lines.
 - A call counts as having no verb only when every argument is a workspace flag or its
   value; any other word reaches the parser, so a retired verb is still refused by name.
@@ -764,7 +765,7 @@ CASE-4 — the workspace flags are repeated, and both places agree
 CASE-5 — no requirements directory, and a scan that fails
   Given  a directory with no `requirements/`, and separately a scan that raises
   When   `reqmap.py` runs with no verb
-  Then   the first names `init --minimal`; the second prints the overview without a Next
+  Then   the first names `init`; the second prints the overview without a Next
          block and without a traceback; both exit 2
 
 ---
@@ -792,3 +793,44 @@ CASE-1 - exempt with a test, and exempt without
   Given  one exempt requirement with a linked test and one without
   When   the worklist is printed
   Then   the bucket names the first, with one test, and not the second
+
+---
+id: REQ-NEXT-1220
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-NEXT-013]
+---
+
+# The worklist lists the advice the gate only counts
+
+## Description
+> `gate` prints what is broken and gives the rest as one number, because advice repeated on every
+> commit is read by nobody. The number needs a place that says what is behind it.
+
+Every bullet below is binding.
+- `gate --risk` ends with an `Advice` bucket whose count equals the one on the last line of `gate`.
+- It groups the findings by check, the most frequent first, and gives each group's size and first
+  finding, with the requirement's id.
+- It is cut and expanded like every other bucket: `--all` prints every finding.
+- Advice is not pending work: it follows the all-clear line when nothing else is open, and is not
+  in the count of categories.
+- With no advice the bucket is absent. The exit code stays 0.
+
+## Cases
+CASE-1 — the two counts agree
+  Given  a confirmed requirement with no test and a vague word in a clause
+  When   `gate` and `gate --risk` run
+  Then   the last line of the first and the bucket's title give the same number, and the bucket names
+         `RM007`, the vague-word check and the requirement
+
+CASE-2 — cut, then expanded
+  Given  a corpus whose advice comes from more than three checks
+  When   `gate --risk` runs, then with `--all`
+  Then   the first prints three groups with one finding each, the second prints every finding
+
+CASE-3 — nothing to advise
+  Given  a corpus with no advice
+  When   `gate --risk` runs
+  Then   there is no `Advice` bucket and it exits 0

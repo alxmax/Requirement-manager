@@ -151,13 +151,18 @@ class Finding(dict):
 
 
 class GateResult(list):  # implements: REQ-CHECK-1036
-    """The complete verdict; presentation never selects the checks to run."""
+    """The complete verdict; presentation never selects the checks to run.
+    `advice` holds the findings `gate` only counts (ADR-0125)."""
+
+    def __init__(self, *findings):
+        list.__init__(self, *findings)
+        self.advice = []
 
     def payload(self):
         errors = [str(f) for f in self if f["severity"] == "error"]
         warnings = [str(f) for f in self if f["severity"] == "warn"]
         return {"ok": not errors, "errors": errors, "warnings": warnings,
-                "findings": list(self)}
+                "findings": list(self), "advice": len(self.advice)}
 
     @property
     def exit_code(self):

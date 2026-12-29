@@ -20,7 +20,7 @@ plugin-full/skills/excalidraw-diagram/references/excalidraw_format.md
 
 plugin-full/skills/requirement-manager/SKILL.md
 plugin-full/skills/requirement-manager/SKILL.universal.md
-plugin-full/skills/requirement-manager/references/*.md
+plugin-full/skills/requirement-manager/references/**
 
 plugin-full/docs/superpowers/specs/*.md
 
