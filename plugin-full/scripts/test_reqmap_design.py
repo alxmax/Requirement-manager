@@ -204,7 +204,7 @@ class Design(unittest.TestCase):  # tested-by: ARCH-DESIGN-061  # tested-by: REQ
         self.assertIn("long-parameter-list", self._kinds(src))
         self.assertEqual(12, len(thresholds.NAMES))
 
-    def test_ignored_and_non_logic_files_are_not_read(self):  # verifies: REQ-DESIGN-952#CASE-5
+    def test_ignored_and_non_logic_files_are_not_read(self):  # verifies: REQ-DESIGN-1225#CASE-1
         wide = "x" * 200 + "\n"
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "ok.py"), "def go():\n    return 1\n")
@@ -405,12 +405,12 @@ class DesignRegressions(unittest.TestCase):  # tested-by: REQ-DESIGN-955 @unit
         self.assertNotEqual(a["methods"]["go"], b["methods"]["go"])
 
 
-class DesignSkill(unittest.TestCase):  # tested-by: REQ-DESIGN-952 @integration
+class DesignSkill(unittest.TestCase):  # tested-by: REQ-DESIGN-952 @integration  # tested-by: REQ-DESIGN-1225
     """The parts the engine used to lend: the config file, the walk, the refusals."""
 
     _WIDE = "def f(a, b, c):\n    return a\n"
 
-    def test_a_limit_is_read_from_the_config_file(self):  # verifies: REQ-DESIGN-952#CASE-6
+    def test_a_limit_is_read_from_the_config_file(self):  # verifies: REQ-DESIGN-952#CASE-5
         with tempfile.TemporaryDirectory() as d:
             _write(os.path.join(d, "m.py"), self._WIDE)
             config = os.path.join(d, "requirements", "_config.json")
@@ -423,19 +423,19 @@ class DesignSkill(unittest.TestCase):  # tested-by: REQ-DESIGN-952 @integration
                 self.assertEqual(found, len(json.loads(out.stdout)["findings"]), text)
                 self.assertIn(said, out.stderr)
 
-    def test_a_copied_engine_and_dependencies_are_not_read(self):  # verifies: REQ-DESIGN-952#CASE-7
+    def test_a_copied_engine_and_dependencies_are_not_read(self):  # verifies: REQ-DESIGN-1225#CASE-2
         with tempfile.TemporaryDirectory() as d:
             for rel in ("m.py", "tools/reqmap.py", "tools/reqmap_engine/x.py",
                         "node_modules/a/b.js"):
                 _write(os.path.join(d, *rel.split("/")), "x = 1\n")
             self.assertEqual(1, json.loads(_script(d, "--json").stdout)["files"])
 
-    def test_a_missing_folder_is_refused(self):  # verifies: REQ-DESIGN-952#CASE-8
+    def test_a_missing_folder_is_refused(self):  # verifies: REQ-DESIGN-952#CASE-6
         out = _script(os.path.join(HERE, "no-such-folder"))
         self.assertEqual(2, out.returncode)
         self.assertIn("no such folder", out.stderr)
 
-    def test_the_script_runs_away_from_the_engine(self):  # verifies: REQ-DESIGN-952#CASE-9
+    def test_the_script_runs_away_from_the_engine(self):  # verifies: REQ-DESIGN-1225#CASE-3
         with tempfile.TemporaryDirectory() as d:
             alone = os.path.join(d, "skill")
             shutil.copytree(SKILL, alone, ignore=shutil.ignore_patterns("__pycache__"))

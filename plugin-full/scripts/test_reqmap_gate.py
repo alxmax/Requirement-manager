@@ -1086,7 +1086,7 @@ class CTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested
             self.assertIn("no test function", self._problem("app.c", body), body)
 
 
-class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by: REQ-TESTLINK-1166
+class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by: REQ-TESTLINK-1166  # tested-by: REQ-TESTLINK-1224
     """Tags are read in Kotlin, Java, C#, Swift and Scala files, but no pattern knew
     how those languages declare a test, so every such tested-by link warned."""
 
@@ -1137,7 +1137,7 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
                       "  property(\"sum\") = forAll { (n: Int) => n == n }\n",
                       "  @Test\n  def emptyCart(): Unit = ()\n")
 
-    def test_kotlin_spec_classes(self):  # verifies: REQ-TESTLINK-1166#CASE-8
+    def test_kotlin_spec_classes(self):  # verifies: REQ-TESTLINK-1224#CASE-1
         self._accepts("CartSpec.kt", *(
             "class CartSpec : " + spec for spec in (
                 'StringSpec({\n    "an empty cart is free" {\n    }\n})\n',
@@ -1156,7 +1156,7 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
                       'class Page {\n    fun show() {\n        "div" { }\n    }\n}\n',
                       '// class A : StringSpec({\nclass Page {\n    "div" { }\n}\n')
 
-    def test_scala_sentences(self):  # verifies: REQ-TESTLINK-1166#CASE-9
+    def test_scala_sentences(self):  # verifies: REQ-TESTLINK-1224#CASE-2
         self._accepts("CartSpec.scala", *("class CartSpec {\n  " + line + "\n}\n" for line in (
             '"A cart" should "be empty" in { }', 'it should "be empty" in { }',
             '"A cart" can "be empty" in { }', 'they should "be empty" in { }',

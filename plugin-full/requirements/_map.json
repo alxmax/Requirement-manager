@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-30.2",
+  "engine_version": "2026-12-30.3",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -7377,7 +7377,8 @@
       "contract": [
         "`design` reports encapsulation and abstraction candidates: module state written from functions, long parameter lists, data clumps, long or deeply nested functions, prefix families. [[REQ-DESIGN-950]]",
         "`design` reports inheritance and polymorphism candidates: unrelated classes sharing method names or bodies, `isinstance` chains, equality switches on one value. [[REQ-DESIGN-951]]",
-        "`design` prints the candidates grouped by pillar with one advice line each, emits JSON on request, skips test files, always exits 0, never enters the gate. [[REQ-DESIGN-952]]",
+        "`design` prints the candidates grouped by pillar with one advice line each, emits JSON on request, exits 0 whatever it finds, never enters the gate. [[REQ-DESIGN-952]]",
+        "`design` reads the program files of one folder, without tests, ignored paths, dependencies or a copied engine, and needs no engine to run. [[REQ-DESIGN-1225]]",
         "`design` reports two writing standards per file: more than 750 lines (more than 1000 says split it), and lines wider than 120 columns. [[REQ-DESIGN-953]]",
         "JS/TS, C/C++, Java, C#, Go, Rust, Kotlin, Swift, Scala, Dart and PHP are read through brace-matching heuristics that feed the same shape checks. [[REQ-DESIGN-955]]",
         "The engine writes no design data, and a design block an older map carries never makes that map stale. [[REQ-DESIGN-991]]"
@@ -7403,6 +7404,7 @@
         "REQ-DESIGN-950",
         "REQ-DESIGN-951",
         "REQ-DESIGN-952",
+        "REQ-DESIGN-1225",
         "REQ-DESIGN-953",
         "REQ-DESIGN-954",
         "REQ-DESIGN-955",
@@ -7609,14 +7611,11 @@
       "id": "REQ-DESIGN-952",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The `design` report",
-      "intent": "The report is read by a person deciding what to refactor next, and by a tool that wants the same list as data. It walks the same tree the scanner walks, leaves test files out (a long test is not a design smell), and never changes an exit code.",
+      "intent": "The report is read by a person deciding what to refactor next, and by a tool that wants the same list as data. What it finds never changes an exit code.",
       "contract": [
-        "`design` reads the program-logic files of one folder (`EXTS`), the current one by default. In a git work tree it reads what git lists, so an ignored file is left out; elsewhere it walks the folder.",
-        "It leaves out test code (`is_test`), the paths `.reqmapignore` names, `node_modules`, and a copied requirement engine.",
-        "`design` imports nothing from the engine and runs from any folder it is copied to.",
         "`design` prints one block per group in the order `DESIGN_PILLARS` declares — encapsulation, abstraction, inheritance, polymorphism, standards — each line as `file:line  kind  detail`, followed by the distinct advice sentences of that block.",
         "`design --json` emits `{\"files\": N, \"unparsed\": [...], \"findings\": [...]}` with every candidate record and nothing on stdout besides the JSON.",
         "With no candidate, `design` prints one line saying so and the file count.",
@@ -7628,7 +7627,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — grouped report, tests skipped, exit 0\n  Given  a module and a test file both writing a global\n  When   `design` runs\n  Then   it returns 0, prints `Encapsulation (1)` with the module's line and the `global-state` advice,\n         omits the test file and ends with the advisory note; with `--json` the findings are that one record\n\nCASE-2 — JSON and the clean case\n  Given  a repo with one clean module\n  When   `design` runs with and without `--json`\n  Then   the JSON reads `files 1, findings []` and the text run says no candidates were found\n         in 1 source file\n\nCASE-3 — a syntax error is neither a finding nor clean\n  Given  a repo with one clean module and one Python file that does not parse\n  When   `design` runs with and without `--json`\n  Then   the JSON reads `files 1, unparsed [bad.py], findings []`, the text names\n         `bad.py` as not parsed, and without that file nothing is listed as unparsed\n\nCASE-4 — thresholds come from the config\n  Given  `DESIGN_PARAMS_MAX` set to 2 through `thresholds.apply`\n  When   `_design_file` reads a three-parameter function\n  Then   it reports `long-parameter-list`, and `NAMES` holds the twelve limits\n\nCASE-5 — ignored and non-logic files are not read\n  Given  a clean module, a module writing a global listed in `.reqmapignore`, and a\n         stylesheet and a Markdown file each with a 200-column line\n  When   `design` runs with `--json`\n  Then   it reads `files 1, findings []`\n\nCASE-6 — a limit is read from the config file\n  Given  a three-parameter function and a `requirements/_config.json` setting `DESIGN_PARAMS_MAX`\n         to 2, then to the text \"2\", then holding broken JSON\n  When   `design` runs with `--json` each time\n  Then   it exits 0 with one finding, then none and the key named on stderr, then none\n\nCASE-7 — a copied engine and dependencies are not read\n  Given  a module, a `tools/reqmap.py` with its `reqmap_engine/`, and a file under `node_modules`\n  When   `design` runs with `--json`\n  Then   it reads `files 1`\n\nCASE-8 — a missing folder is refused\n  Given  a path that does not exist\n  When   `design` runs on it\n  Then   it exits 2 and says there is no such folder\n\nCASE-9 — the skill runs without the engine\n  Given  the skill's scripts copied to a folder with no engine near it\n  When   `design` runs on a module writing a global\n  Then   it exits 0 and names `global-state`",
+      "accept": "CASE-1 — grouped report, tests skipped, exit 0\n  Given  a module and a test file both writing a global\n  When   `design` runs\n  Then   it returns 0, prints `Encapsulation (1)` with the module's line and the `global-state` advice,\n         omits the test file and ends with the advisory note; with `--json` the findings are that one record\n\nCASE-2 — JSON and the clean case\n  Given  a repo with one clean module\n  When   `design` runs with and without `--json`\n  Then   the JSON reads `files 1, findings []` and the text run says no candidates were found\n         in 1 source file\n\nCASE-3 — a syntax error is neither a finding nor clean\n  Given  a repo with one clean module and one Python file that does not parse\n  When   `design` runs with and without `--json`\n  Then   the JSON reads `files 1, unparsed [bad.py], findings []`, the text names\n         `bad.py` as not parsed, and without that file nothing is listed as unparsed\n\nCASE-4 — thresholds come from the config\n  Given  `DESIGN_PARAMS_MAX` set to 2 through `thresholds.apply`\n  When   `_design_file` reads a three-parameter function\n  Then   it reports `long-parameter-list`, and `NAMES` holds the twelve limits\n\nCASE-5 — a limit is read from the config file\n  Given  a three-parameter function and a `requirements/_config.json` setting `DESIGN_PARAMS_MAX`\n         to 2, then to the text \"2\", then holding broken JSON\n  When   `design` runs with `--json` each time\n  Then   it exits 0 with one finding, then none and the key named on stderr, then none\n\nCASE-6 — a missing folder is refused\n  Given  a path that does not exist\n  When   `design` runs on it\n  Then   it exits 2 and says there is no such folder",
       "input": "",
       "output": "",
       "desc": "",
@@ -7673,24 +7672,69 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/skills/design-review/scripts/sources.py:3"
-        },
-        {
-          "role": "implements",
           "loc": "plugin-full/skills/design-review/scripts/thresholds.py:3"
         }
       ],
       "test_exempt": null,
       "milestone": "v4.2",
       "priority": "",
-      "risks": [
+      "risks": [],
+      "clauses": 6,
+      "covered": 6,
+      "clarify": [
         {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "rule": "clause-without-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "There are 7 clauses and 6 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
+        }
+      ]
+    },
+    {
+      "id": "REQ-DESIGN-1225",
+      "layer": "feature",
+      "level": "code",
+      "status": "confirmed",
+      "area": "REQ",
+      "title": "The files the design review reads",
+      "intent": "A finding in a dependency, a generated file or a test is one the reader cannot act on: a long test is not a design smell. The script carries its own walk, so a repository can run it with no engine beside it.",
+      "contract": [
+        "`design` reads the program-logic files of one folder (`EXTS`), the current one by default. In a git work tree it reads what git lists, so an ignored file is left out; elsewhere it walks the folder.",
+        "It leaves out test code (`is_test`), the paths `.reqmapignore` names, `node_modules`, and a copied requirement engine.",
+        "`design` imports nothing from the engine and runs from any folder it is copied to."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — ignored and non-logic files are not read\n  Given  a clean module, a module writing a global listed in `.reqmapignore`, and a\n         stylesheet and a Markdown file each with a 200-column line\n  When   `design` runs with `--json`\n  Then   it reads `files 1, findings []`\n\nCASE-2 — a copied engine and dependencies are not read\n  Given  a module, a `tools/reqmap.py` with its `reqmap_engine/`, and a file under `node_modules`\n  When   `design` runs with `--json`\n  Then   it reads `files 1`\n\nCASE-3 — the skill runs without the engine\n  Given  the skill's scripts copied to a folder with no engine near it\n  When   `design` runs on a module writing a global\n  Then   it exits 0 and names `global-state`",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-DESIGN-061"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_design.py:408"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/skills/design-review/scripts/sources.py:3"
         }
       ],
-      "clauses": 9,
-      "covered": 9,
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [],
+      "clauses": 3,
+      "covered": 3,
       "clarify": [
         {
           "rule": "ambiguous-actor",
@@ -7700,15 +7744,6 @@
           "quote": "It leaves out test code (`is_test`), the paths `.reqmapignore` names, `node_modules`, and a copied requirement engine.",
           "question": "Who performs this -- which command or component?",
           "suggest": "Name the subject the title names, so the clause reads on its own."
-        },
-        {
-          "rule": "clause-without-case",
-          "severity": "advisory",
-          "basis": "wording",
-          "where": "Cases",
-          "quote": "",
-          "question": "There are 10 clauses and 9 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
-          "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
     },
@@ -26505,6 +26540,7 @@
         "The gate recognizes a test function lexically, by language-specific patterns such as Python `def test...(` or a Jest `it(`/`test(` call. [[REQ-TESTLINK-931]]",
         "The gate also recognizes a Rust `#[test]`, a GoogleTest `TEST(` macro in C++, a shell `test_x()`/bats `@test`, and a stdlib-style Python `run`/`main` entry point under `if __name__ == \"__main__\"`. [[REQ-TESTLINK-932]]",
         "The gate also recognizes the test annotations, attributes and calls of Kotlin, Java, C#, Swift and Scala, each only in files of its own language. [[REQ-TESTLINK-1166]]",
+        "The gate also recognizes a test named by a quoted sentence, as Kotest, Spek and ScalaTest write it. [[REQ-TESTLINK-1224]]",
         "The gate also recognizes the macros by which a C or C++ suite registers its tests. [[REQ-TESTLINK-1223]]",
         "When a `tested-by` file is missing, unreadable, or holds no test function, the gate adds one warning naming the requirement and the file. [[REQ-TESTLINK-933]]"
       ],
@@ -26535,6 +26571,7 @@
         "REQ-TESTLINK-932",
         "REQ-TESTLINK-933",
         "REQ-TESTLINK-1166",
+        "REQ-TESTLINK-1224",
         "REQ-TESTLINK-1223"
       ],
       "members": [
@@ -26815,7 +26852,7 @@
       "id": "REQ-TESTLINK-1166",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Recognizing Kotlin, Java, C#, Swift and Scala tests",
       "intent": "The scan reads tags in these languages, so a `tested-by:` tag there becomes a link. While the check did not know how they declare a test, every such link warned on every gate, and a warning that is always there hides the next real one. Each marker is tied to its own file extension, because `test(` or `@Test` in prose or in another language says nothing.",
@@ -26823,9 +26860,7 @@
         "In a `.kt`, `.kts` or `.java` file, a `@Test`, `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory` or `@TestTemplate` annotation counts.",
         "In a `.cs` file, a `[Fact]`, `[Theory]`, `[Test]`, `[TestCase]`, `[TestCaseSource]`, `[TestMethod]` or `[DataTestMethod]` attribute counts.",
         "In a `.swift` file, a `func test...()` with no parameters or a `@Test` attribute counts.",
-        "In a `.kt` or `.kts` file, a Kotest or Spek spec class counts when a block opened by a quoted name follows it.",
         "In a `.scala` file, a `test(`, `it(` or `property(` call or a `@Test` annotation counts.",
-        "In a `.scala` file, a quoted sentence followed by `in` counts, with or without a subject and `should`, `must` or `can` before it.",
         "A marker counts only where it opens a line, after nothing but other annotations, attributes or Swift modifiers.",
         "A marker in a comment, or in a string that spans several lines, does not count.",
         "A marker in a file with any other extension does not count."
@@ -26833,7 +26868,7 @@
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a JUnit annotation in Kotlin or Java passes the check\n  Given  a `.kt` file with `@Test` above a function and a `.java` file with `@ParameterizedTest`\n  When   `_test_link_problem` runs on each file\n  Then   both return \"\"\n\nCASE-2 — an xUnit, NUnit or MSTest attribute passes the check\n  Given  three `.cs` files, one with `[Fact]`, one with `[TestCase(1)]` and one with `[TestMethod]`\n  When   `_test_link_problem` runs on each file\n  Then   all three return \"\"\n\nCASE-3 — a Swift test function passes, a helper with parameters does not\n  Given  a `.swift` file with `func testEmptyCart()` and another with only `func testCart(items: Int)`\n  When   `_test_link_problem` runs on each file\n  Then   the first returns \"\" and the second a string containing \"no test function\"\n\nCASE-4 — a Scala test call passes the check\n  Given  a `.scala` file containing `test(\"empty\") { assert(true) }`\n  When   `_test_link_problem` runs on that file\n  Then   it returns \"\"\n\nCASE-5 — an import, a comment or a similar name is not a test\n  Given  a `.kt` file that imports `org.junit.Test`, holds a test between `/*` and `*/` and uses\n         `@TestOnly`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-6 — a marker in another kind of file is not a test\n  Given  a `.md` file with a line `@Test`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-7 — the gate is silent on a tagged JUnit file\n  Given  a confirmed requirement whose `tested-by` file is a `.kt` file with a `@Test` function\n  When   the gate runs\n  Then   its output has no \"contains no test function\" warning\n\nCASE-8 — a Kotest or Spek spec passes the check, an empty one does not\n  Given  a `.kt` file whose `StringSpec` class holds `\"an empty cart is free\" { }`, and another\n         whose `StringSpec` class holds nothing\n  When   `_test_link_problem` runs on each file\n  Then   the first returns \"\" and the second a string containing \"no test function\"\n\nCASE-9 — a ScalaTest sentence passes the check\n  Given  a `.scala` file containing `\"A cart\" should \"be empty\" in { }`\n  When   `_test_link_problem` runs on that file\n  Then   it returns \"\"",
+      "accept": "CASE-1 — a JUnit annotation in Kotlin or Java passes the check\n  Given  a `.kt` file with `@Test` above a function and a `.java` file with `@ParameterizedTest`\n  When   `_test_link_problem` runs on each file\n  Then   both return \"\"\n\nCASE-2 — an xUnit, NUnit or MSTest attribute passes the check\n  Given  three `.cs` files, one with `[Fact]`, one with `[TestCase(1)]` and one with `[TestMethod]`\n  When   `_test_link_problem` runs on each file\n  Then   all three return \"\"\n\nCASE-3 — a Swift test function passes, a helper with parameters does not\n  Given  a `.swift` file with `func testEmptyCart()` and another with only `func testCart(items: Int)`\n  When   `_test_link_problem` runs on each file\n  Then   the first returns \"\" and the second a string containing \"no test function\"\n\nCASE-4 — a Scala test call passes the check\n  Given  a `.scala` file containing `test(\"empty\") { assert(true) }`\n  When   `_test_link_problem` runs on that file\n  Then   it returns \"\"\n\nCASE-5 — an import, a comment or a similar name is not a test\n  Given  a `.kt` file that imports `org.junit.Test`, holds a test between `/*` and `*/` and uses\n         `@TestOnly`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-6 — a marker in another kind of file is not a test\n  Given  a `.md` file with a line `@Test`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-7 — the gate is silent on a tagged JUnit file\n  Given  a confirmed requirement whose `tested-by` file is a `.kt` file with a `@Test` function\n  When   the gate runs\n  Then   its output has no \"contains no test function\" warning",
       "input": "",
       "output": "",
       "desc": "",
@@ -26860,14 +26895,52 @@
       "test_exempt": null,
       "milestone": "v8.36",
       "priority": "",
-      "risks": [
+      "risks": [],
+      "clauses": 7,
+      "covered": 7,
+      "clarify": []
+    },
+    {
+      "id": "REQ-TESTLINK-1224",
+      "layer": "feature",
+      "level": "code",
+      "status": "confirmed",
+      "area": "REQ",
+      "title": "Recognizing a test named by a sentence",
+      "intent": "Kotest, Spek and ScalaTest name a test with a quoted sentence, not with an annotation. The sentence alone says nothing, because any code may open a block after a string, so each form asks for what stands around it.",
+      "contract": [
+        "In a `.kt` or `.kts` file, a Kotest or Spek spec class counts when a block opened by a quoted name follows it.",
+        "In a `.scala` file, a quoted sentence followed by `in` counts, with or without a subject and `should`, `must` or `can` before it."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — a Kotest or Spek spec passes the check, an empty one does not\n  Given  a `.kt` file whose `StringSpec` class holds `\"an empty cart is free\" { }`, and another\n         whose `StringSpec` class holds nothing\n  When   `_test_link_problem` runs on each file\n  Then   the first returns \"\" and the second a string containing \"no test function\"\n\nCASE-2 — a ScalaTest sentence passes the check\n  Given  a `.scala` file containing `\"A cart\" should \"be empty\" in { }`\n  When   `_test_link_problem` runs on that file\n  Then   it returns \"\"",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-TESTLINK-018"
+      ],
+      "satisfied_by": [],
+      "members": [
         {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1089"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:80"
         }
       ],
-      "clauses": 9,
-      "covered": 9,
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [],
+      "clauses": 2,
+      "covered": 2,
       "clarify": []
     },
     {
@@ -32551,6 +32624,10 @@
       "ARCH-DESIGN-061"
     ],
     [
+      "REQ-DESIGN-1225",
+      "ARCH-DESIGN-061"
+    ],
+    [
       "REQ-DESIGN-953",
       "ARCH-DESIGN-061"
     ],
@@ -33668,6 +33745,10 @@
     ],
     [
       "REQ-TESTLINK-1166",
+      "ARCH-TESTLINK-018"
+    ],
+    [
+      "REQ-TESTLINK-1224",
       "ARCH-TESTLINK-018"
     ],
     [
@@ -36808,39 +36889,22 @@
   ],
   "health": {
     "score": 100,
-    "total": 455,
-    "scored": 409,
-    "healthy": 407,
+    "total": 457,
+    "scored": 411,
+    "healthy": 411,
     "exempt": 4,
     "deprecated": 46,
-    "confirmed": 407,
-    "implemented": 400,
-    "tested": 400,
-    "drafts": 2,
+    "confirmed": 411,
+    "implemented": 402,
+    "tested": 402,
+    "drafts": 0,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "reviewed_score": 100,
-    "reviewed_total": 407,
-    "unhealthy": [
-      {
-        "id": "REQ-DESIGN-952",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-TESTLINK-1166",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      }
-    ],
+    "unhealthy": [],
     "exempt_ids": [
       {
         "id": "ARCH-BUGS-078",

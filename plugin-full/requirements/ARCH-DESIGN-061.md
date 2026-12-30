@@ -23,7 +23,8 @@ satisfies: [SYS-READ-103]
 Every bullet below is binding.
 - `design` reports encapsulation and abstraction candidates: module state written from functions, long parameter lists, data clumps, long or deeply nested functions, prefix families. [[REQ-DESIGN-950]]
 - `design` reports inheritance and polymorphism candidates: unrelated classes sharing method names or bodies, `isinstance` chains, equality switches on one value. [[REQ-DESIGN-951]]
-- `design` prints the candidates grouped by pillar with one advice line each, emits JSON on request, skips test files, always exits 0, never enters the gate. [[REQ-DESIGN-952]]
+- `design` prints the candidates grouped by pillar with one advice line each, emits JSON on request, exits 0 whatever it finds, never enters the gate. [[REQ-DESIGN-952]]
+- `design` reads the program files of one folder, without tests, ignored paths, dependencies or a copied engine, and needs no engine to run. [[REQ-DESIGN-1225]]
 - `design` reports two writing standards per file: more than 750 lines (more than 1000 says split it), and lines wider than 120 columns. [[REQ-DESIGN-953]]
 - JS/TS, C/C++, Java, C#, Go, Rust, Kotlin, Swift, Scala, Dart and PHP are read through brace-matching heuristics that feed the same shape checks. [[REQ-DESIGN-955]]
 - The engine writes no design data, and a design block an older map carries never makes that map stale. [[REQ-DESIGN-991]]
@@ -173,7 +174,7 @@ CASE-4 — short chains are silent
 
 ---
 id: REQ-DESIGN-952
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -185,15 +186,10 @@ satisfies: [ARCH-DESIGN-061]
 
 ## Description
 > The report is read by a person deciding what to refactor next, and by a tool that
-> wants the same list as data. It walks the same tree the scanner walks, leaves test
-> files out (a long test is not a design smell), and never changes an exit code.
+> wants the same list as data. What it finds never
+> changes an exit code.
 
 Every bullet below is binding.
-- `design` reads the program-logic files of one folder (`EXTS`), the current one by default. In a
-  git work tree it reads what git lists, so an ignored file is left out; elsewhere it walks the folder.
-- It leaves out test code (`is_test`), the paths `.reqmapignore` names, `node_modules`, and a copied
-  requirement engine.
-- `design` imports nothing from the engine and runs from any folder it is copied to.
 - `design` prints one block per group in the order `DESIGN_PILLARS` declares — encapsulation, abstraction, inheritance, polymorphism, standards — each line as `file:line  kind  detail`, followed by the distinct advice sentences of that block.
 - `design --json` emits `{"files": N, "unparsed": [...], "findings": [...]}` with every candidate record and nothing on stdout besides the JSON.
 - With no candidate, `design` prints one line saying so and the file count.
@@ -227,29 +223,56 @@ CASE-4 — thresholds come from the config
   When   `_design_file` reads a three-parameter function
   Then   it reports `long-parameter-list`, and `NAMES` holds the twelve limits
 
-CASE-5 — ignored and non-logic files are not read
-  Given  a clean module, a module writing a global listed in `.reqmapignore`, and a
-         stylesheet and a Markdown file each with a 200-column line
-  When   `design` runs with `--json`
-  Then   it reads `files 1, findings []`
-
-CASE-6 — a limit is read from the config file
+CASE-5 — a limit is read from the config file
   Given  a three-parameter function and a `requirements/_config.json` setting `DESIGN_PARAMS_MAX`
          to 2, then to the text "2", then holding broken JSON
   When   `design` runs with `--json` each time
   Then   it exits 0 with one finding, then none and the key named on stderr, then none
 
-CASE-7 — a copied engine and dependencies are not read
-  Given  a module, a `tools/reqmap.py` with its `reqmap_engine/`, and a file under `node_modules`
-  When   `design` runs with `--json`
-  Then   it reads `files 1`
-
-CASE-8 — a missing folder is refused
+CASE-6 — a missing folder is refused
   Given  a path that does not exist
   When   `design` runs on it
   Then   it exits 2 and says there is no such folder
 
-CASE-9 — the skill runs without the engine
+--------------------
+
+
+---
+id: REQ-DESIGN-1225
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-DESIGN-061]
+---
+
+# The files the design review reads
+
+## Description
+> A finding in a dependency, a generated file or a test is one the reader cannot act on: a long
+> test is not a design smell. The script carries its own walk, so a repository can run it with
+> no engine beside it.
+
+Every bullet below is binding.
+- `design` reads the program-logic files of one folder (`EXTS`), the current one by default. In a
+  git work tree it reads what git lists, so an ignored file is left out; elsewhere it walks the folder.
+- It leaves out test code (`is_test`), the paths `.reqmapignore` names, `node_modules`, and a copied
+  requirement engine.
+- `design` imports nothing from the engine and runs from any folder it is copied to.
+
+## Cases
+CASE-1 — ignored and non-logic files are not read
+  Given  a clean module, a module writing a global listed in `.reqmapignore`, and a
+         stylesheet and a Markdown file each with a 200-column line
+  When   `design` runs with `--json`
+  Then   it reads `files 1, findings []`
+
+CASE-2 — a copied engine and dependencies are not read
+  Given  a module, a `tools/reqmap.py` with its `reqmap_engine/`, and a file under `node_modules`
+  When   `design` runs with `--json`
+  Then   it reads `files 1`
+
+CASE-3 — the skill runs without the engine
   Given  the skill's scripts copied to a folder with no engine near it
   When   `design` runs on a module writing a global
   Then   it exits 0 and names `global-state`

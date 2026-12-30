@@ -1,6 +1,6 @@
 ---
-engine: 2026-12-30.2
-nodes: 455
+engine: 2026-12-30.3
+nodes: 457
 edges: 139
 ---
 
@@ -183,6 +183,7 @@ graph LR
     REQ_DESIGN_950["Encapsulation and abstraction candidates<br><small>REQ-DESIGN-950</small>"]
     REQ_DESIGN_951["Inheritance and polymorphism candidates<br><small>REQ-DESIGN-951</small>"]
     REQ_DESIGN_952["The 'design' report<br><small>REQ-DESIGN-952</small>"]
+    REQ_DESIGN_1225["The files the design review reads<br><small>REQ-DESIGN-1225</small>"]
     REQ_DESIGN_953["Code-writing standards<br><small>REQ-DESIGN-953</small>"]
     REQ_DESIGN_954["Design health in the map<br><small>REQ-DESIGN-954</small>"]
     REQ_DESIGN_955["Brace-language heuristics<br><small>REQ-DESIGN-955</small>"]
@@ -410,6 +411,7 @@ graph LR
     REQ_TESTLINK_932["Recognizing Rust, shell, and stdlib-style test entry points<br><small>REQ-TESTLINK-932</small>"]
     REQ_TESTLINK_933["Reporting a broken link as a warning, never an error<br><small>REQ-TESTLINK-933</small>"]
     REQ_TESTLINK_1166["Recognizing Kotlin, Java, C#, Swift and Scala tests<br><small>REQ-TESTLINK-1166</small>"]
+    REQ_TESTLINK_1224["Recognizing a test named by a sentence<br><small>REQ-TESTLINK-1224</small>"]
     REQ_TESTLINK_1223["Recognizing a C test by the macro that registers it<br><small>REQ-TESTLINK-1223</small>"]
     REQ_TESTRESULT_1217["A report is read or refused<br><small>REQ-TESTRESULT-1217</small>"]
     REQ_TESTRESULT_1218["A case gets the result of its own tests<br><small>REQ-TESTRESULT-1218</small>"]
@@ -1390,7 +1392,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>78 caps</small>"]
-  a_REQ["REQ<br><small>367 caps</small>"]
+  a_REQ["REQ<br><small>369 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1404,17 +1406,5 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  subgraph sg_REQ["REQ"]
-    REQ_DESIGN_952["The 'design' report<br><small>REQ-DESIGN-952</small><br>unreviewed"]
-    REQ_TESTLINK_1166["Recognizing Kotlin, Java, C#, Swift and Scala tests<br><small>REQ-TESTLINK-1166</small><br>unreviewed"]
-  end
-  style REQ_DESIGN_952 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_TESTLINK_1166 fill:#fff3cd,stroke:#a66,color:#630
+  ok["No risk signals detected"]
 ```
-
-### Risk Table
-
-| ID | status | members | dependents | risks | recommendation |
-| --- | --- | --- | --- | --- | --- |
-| REQ-DESIGN-952 | draft | 10 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-TESTLINK-1166 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
