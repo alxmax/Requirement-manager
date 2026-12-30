@@ -26,6 +26,7 @@ writes `_map.md` and `_map.json`.
 
 `init` drafts requirements from the code that is there, and `gate` checks them.
 The command alone confirms nothing. An assistant that has the skill also fills the drafts of this
-first run, and confirms those with no open question and no possible bug. They keep `owner: auto`
-until a person has read them ([ADR-0123](adr/0123-the-first-init-confirms-what-is-clear.md)).
+first run, and confirms those a test proves, with no open question and no possible bug. They keep
+`owner: auto` until a person has read them
+([ADR-0127](adr/0127-the-first-init-confirms-what-a-test-proves.md)). Without tests, all stay `draft`.
 After the first run, only a person sets `status: confirmed`.

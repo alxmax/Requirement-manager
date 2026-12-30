@@ -18,8 +18,8 @@ synchronizing or reviewing requirements. It contains the authoritative authoring
 rules, status model, action steps and gate policy for both assistant variants.
 
 - Requirements are the source of truth; reuse an existing capability before adding one.
-- Confirmation requires a person's review. The one exception is the first `init`, which records
-  what the code does today ([first run](references/first-run.md)).
+- Confirmation requires a person's review. The one exception is the first `init`, which confirms
+  the rules a test proves ([first run](references/first-run.md)).
 - Keep requirements and implementation/test tags in the same change.
 - Run `python scripts/reqmap.py gate` before committing; it is read-only.
   Text and JSON run the same checks. Fix errors; do not hide them with exemptions.

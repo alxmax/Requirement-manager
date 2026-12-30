@@ -12,6 +12,7 @@ from .scan import (  # noqa: F401
     _is_source_repo, read_source_text, scan_ac_verifies, scan_all, scan_test_levels
 )
 from .sections import binding_hash
+from .tags import _C_SOURCE_EXTS
 
 
 # Unambiguous test markers, trusted in ANY file: Python `def test…(`, JS/TS
@@ -87,6 +88,11 @@ _LANG_TEST_RE = {  # implements: REQ-TESTLINK-1166
         r'(?:should|must|can)[ \t]+)?"[^"\n]*"[ \t]+(?:taggedAs[ \t]*\([^)\n]*\)[ \t]*)?in\b)'),
 }
 
+# A C suite hands its tests to a macro: Unity, cmocka, Check, Catch2 (and doctest),
+# NASA's UtAssert. Read with comments, literals and `#define` lines blanked.
+_C_TEST_RE = re.compile(
+    r"\b(?:RUN_TEST|START_TEST|TEST_CASE|UtTest_(?:Add|Setup)|cmocka_unit_test\w*)\s*\(")
+
 
 def _test_link_problem(path):
     # implements: ARCH-TESTLINK-018  # implements: REQ-TESTLINK-930
@@ -117,6 +123,10 @@ def _test_link_problem(path):
         stem = os.path.splitext(os.path.basename(path))[0]
         if _SH_TEST_NAME_RE.search(stem) or _SH_TEST_RE.search(src):
             return ""
+    if path.lower().endswith(_C_SOURCE_EXTS):  # implements: REQ-TESTLINK-1223
+        from .bracedefs import mask_c
+        if _C_TEST_RE.search(mask_c(src)):
+            return ""
     marker = _LANG_TEST_RE.get(os.path.splitext(path)[1].lower())
     spec = marker is _JVM_TEST_RE and _KT_SPEC_RE.search(src)
     if marker and marker.search(src) or spec and _KT_BLOCK_RE.search(src, spec.end()):
@@ -124,7 +134,8 @@ def _test_link_problem(path):
     return ("contains no test function "
             "(def test.../func TestX.../#[test]/it()/TEST()/bash test_x()/"
             "py run|main under __main__/Kotlin, Java @Test/Kotest spec/C# [Fact], [Test]/"
-            "Swift func testX()/Scala test(), \"x\" should \"y\" in)")
+            "Swift func testX()/Scala test(), \"x\" should \"y\" in/"
+            "C, C++ RUN_TEST(), START_TEST(), TEST_CASE(), cmocka_unit_test(), UtTest_Add())")
 
 
 # ---------- the workspace a command runs against ----------

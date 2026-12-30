@@ -6,7 +6,7 @@ Part of the `requirement-manager` skill; [SKILL.md](../SKILL.md) links here.
 meaning. After it, the assistant fills each draft from what the repository already says, and a
 person confirms or corrects it. Work through at most 5 drafts, then show them before going on.
 [The first `init`](first-run.md) differs in two ways: it fills every draft, and it confirms those
-with no possible bug and no question.
+a test proves, with no possible bug and no question.
 
 ## For each draft
 

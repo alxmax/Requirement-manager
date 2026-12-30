@@ -202,6 +202,24 @@ def mask_c(text):
     return _mask_preprocessor(c_visible(text, comments=False))
 
 
+# a body after a parameter list (`) const {`), a statement (an old-style definition
+# puts its parameter types before the `{`), or a check the build makes
+_DOES_RE = re.compile(r"\)[\w\s:<>,*&()\->]*\{|\b(?:return|if|for|while|switch|do|"
+                      r"static_assert|_Static_assert)\b")
+_ERROR_RE = re.compile(r"^[ \t]*#[ \t]*error\b", re.M)
+
+
+def c_only_declares(path):  # implements: REQ-CANDIDATES-1222
+    """True for a C or C++ file that holds names, types or data and no function."""
+    try:
+        with open(path, encoding="utf-8", errors="strict") as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError):
+        return False                     # not readable: say nothing about it
+    return not (_ERROR_RE.search(c_visible(text, comments=False))
+                or _DOES_RE.search(mask_c(text)))
+
+
 def c_def_spans_text(text):  # implements: REQ-MEMBERDRIFT-1140
     """`c_def_spans` over source text already read."""
     text = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")

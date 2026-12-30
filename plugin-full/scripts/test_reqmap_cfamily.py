@@ -33,6 +33,53 @@ def _repo(test):
     return d
 
 
+class CFilesWithNoDraft(unittest.TestCase):  # tested-by: REQ-CANDIDATES-1222 @unit
+    """`init` drafts a C or C++ file only when the file does something."""
+
+    def _drafted(self, files):
+        d = _repo(self)
+        for rel, text in files.items():
+            _write(os.path.join(d, *rel.split("/")), text)
+        out = subprocess.run([sys.executable, "-X", "utf8", ENGINE, "init"], cwd=d,
+                             capture_output=True, text=True, encoding="utf-8").stdout
+        names = {f[6:-3] for f in os.listdir(os.path.join(d, "requirements"))
+                 if f.startswith("DRAFT-")}
+        return names, out
+
+    def test_a_hyphen_in_a_test_directory(self):  # verifies: REQ-CANDIDATES-1222#CASE-1
+        for rel in ("unit-test/stubs/app.c", "Unit-Tests/util.h"):
+            self.assertTrue(R.tags._is_test_path(rel), rel)
+        self.assertFalse(R.tags._is_test_path("unit-testing-guide/app.c"))
+
+    def test_a_file_that_only_declares(self):  # verifies: REQ-CANDIDATES-1222#CASE-2
+        names, out = self._drafted({
+            "inc/ids.h": "#define A_ID 1\n/* if (x) { */\nenum e { ONE, TWO };\n",
+            "inc/types.h": "typedef struct { int a; } t;\nint f(t *x);\n",
+            "tables/t1.c": 'struct row r[] = {{1, "f() {"}, {2, "b"}};\n',
+            "src/app.c": "int f(int a)\n{\n    return a;\n}\n",
+            "SECURITY.md": "# Security\n\nWrite to us.\n"})
+        self.assertEqual(names, {"SRC-APP"})
+        self.assertIn("3 C or C++ file(s) hold no function", out)
+
+    def test_every_form_of_a_function_is_drafted(self):  # verifies: REQ-CANDIDATES-1222#CASE-3
+        names, _out = self._drafted({
+            "a/old.c": "int f(a)\nint a;\n{\n  return a;\n}\n",
+            "a/inline.h": "static inline int g(void) { return 1; }\n",
+            "a/cls.hpp": "class C {\n public:\n  C(int a) : a_(a) {}\n  int a_;\n};\n",
+            "a/arrow.hpp": "auto h(int a) -> decltype(a) const {\n  g(a);\n}\n",
+            "a/limits.h": "#if N > 16\n#error N is at most 16\n#endif\n",
+            "a/check.hpp": 'static_assert(N < 16, "N");\n'})
+        self.assertEqual(names, {"A-OLD", "A-INLINE", "A-CLS", "A-ARROW", "A-LIMITS", "A-CHECK"})
+
+    def test_a_skipped_file_is_not_a_gap(self):  # verifies: REQ-CANDIDATES-1222#CASE-4
+        d = _repo(self)
+        _write(os.path.join(d, "inc", "ids.h"), "#define A_ID 1\n" * 400)
+        _write(os.path.join(d, "src", "app.c"), "int f(void)\n{\n    return 1;\n}\n")
+        reqs = os.path.join(d, "requirements")
+        self.assertEqual(R._scan_untagged(d, reqs), ["src/app.c"])
+        self.assertEqual(R.orphan_code_files(d, set(), reqs), [])
+
+
 class CppTestFiles(unittest.TestCase):  # tested-by: REQ-CANDIDATES-1141 @unit
     """A C/C++ test is known by GoogleTest's file names or by the framework
     it includes; a CamelCase `*Test` name alone is not enough."""

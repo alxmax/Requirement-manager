@@ -17,7 +17,7 @@ def login(email, password): ...
 ```
 
 and a small Python script checks that the two never fall out of sync — then draws you a
-map of how everything connects. The engine is stdlib only, 21,347 lines across
+map of how everything connects. The engine is stdlib only, 21,397 lines across
 `scripts/reqmap.py` and the `reqmap_engine/` package beside it: Python 3.9+, no install,
 no AI SDK. Copy the two into any repo and it runs, with any assistant or none.
 `pip install requirement-manager` installs the same engine as the `reqmap` command.
@@ -57,8 +57,8 @@ python scripts/reqmap.py gate                # the verdict, once something is co
 ```
 
 The command leaves every draft as `status: draft`, for a person to read and confirm. An assistant
-with the skill can fill and confirm the clear ones on the first run; they keep `owner: auto` until
-a person has read them.
+with the skill can fill them on the first run and confirm those a test proves; these keep
+`owner: auto` until a person has read them.
 
 To look at a repo without adopting the tool at all, three read-only commands scan it and
 write nothing: [Scanning a repo without adopting it](docs/commands.md#scanning-a-repo-without-adopting-it).

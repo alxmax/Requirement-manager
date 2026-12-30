@@ -4,7 +4,7 @@ import ast, os, re, sys
 
 from . import config as cfg
 from .model import _as_list
-from .orphans import _requirement_source
+from .orphans import _requirement_source, only_declares, untaggable_by_design
 from .scan import _walk_files, read_source_text
 from .tags import PROSE_EXTS, _is_code_file, _is_test_path, classify_prose, tagged_files
 
@@ -239,9 +239,10 @@ def _drafted_from(r):  # implements: REQ-EXTRACT-850
 
 
 def _pending_drafts(ws):  # implements: REQ-EXTRACT-850
-    """`([(path, relative path, draft id)], test files left alone)`: what `init` drafts, in
-    the order it writes."""
-    tagged, tests, out = tagged_files(ws.members), 0, []
+    # implements: REQ-CANDIDATES-1222
+    """`([(path, relative path, draft id)], test files left alone, C files with no function
+    left alone)`: what `init` drafts, in the order it writes."""
+    tagged, tests, bare, out = tagged_files(ws.members), 0, 0, []
     # an id another file's tag carries is taken, by an earlier run or by hand
     used = {cap for cap, ms in ws.members.items() if any(m[0] != "tested-by" for m in ms)}
     for fp, rel in _walk_files(
@@ -249,10 +250,14 @@ def _pending_drafts(ws):  # implements: REQ-EXTRACT-850
             lambda fn, _r: _is_code_file(fn) or fn.endswith(PROSE_EXTS)):
         if rel in tagged or (cfg.REQUIREMENT_SOURCES and _requirement_source(fp)):
             continue                     # a requirement is not untagged code
-        if fp.endswith(PROSE_EXTS) and classify_prose(rel) != "capability":
+        if untaggable_by_design(rel) or (
+                fp.endswith(PROSE_EXTS) and classify_prose(rel) != "capability"):
             continue                     # bucket 1/2 -> never auto-drafted
         if _is_test_path(rel, fp):
             tests += 1
+            continue
+        if only_declares(fp):
+            bare += 1
             continue
         cap = base = _draft_id(rel)
         k = 2
@@ -262,4 +267,4 @@ def _pending_drafts(ws):  # implements: REQ-EXTRACT-850
         used.add(cap)
         if cap not in ws.reqs and not os.path.exists(os.path.join(ws.reqs_dir, cap + ".md")):
             out.append((fp, rel, cap))
-    return out, tests
+    return out, tests, bare

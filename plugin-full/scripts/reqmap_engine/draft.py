@@ -293,7 +293,7 @@ def cmd_extract(ws):
     author's to say (ADR-0107)."""
     reqs_dir, proposed, tagged_n = ws.reqs_dir, 0, 0
     os.makedirs(reqs_dir, exist_ok=True)
-    jobs, tests = _pending_drafts(ws)
+    jobs, tests, bare = _pending_drafts(ws)
     id_of = _assign_arch_ids((os.path.dirname(rel) for _fp, rel, _cap in jobs), ws)
     # rel dir -> [code-level draft ids], for the ARCH rung
     by_dir = {}
@@ -343,6 +343,9 @@ def cmd_extract(ws):
     if tests:
         print(f"{tests} test file(s) got no draft and no tag: add "
               f"`tested-by: <ID>` where one verifies a requirement.")
+    if bare:  # implements: REQ-CANDIDATES-1222
+        print(f"{bare} C or C++ file(s) hold no function, only names, types or data, and got "
+              f"no draft: write a requirement by hand where one is needed.")
     return 0
 
 
