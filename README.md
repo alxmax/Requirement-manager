@@ -106,7 +106,7 @@ Run the gate on every push and pull request. Drift is advisory by default;
 set `DRIFT_SEVERITY` to `"error"` in `requirements/_config.json` to block it:
 
 ```yaml
-- uses: alxmax/requirement-manager/check@v10
+- uses: alxmax/requirement-manager/check@v11
 ```
 
 The action runs `reqmap.py gate` — also the readability lint and the map-freshness check —

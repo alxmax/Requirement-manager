@@ -387,7 +387,7 @@ an exemption nobody wrote a sentence for is neither.
 **GitHub Actions** — the published action, pinned to the plugin's major:
 
 ```yaml
-      - uses: alxmax/requirement-manager/check@v10
+      - uses: alxmax/requirement-manager/check@v11
 ```
 
 The full workflow, its inputs and the plain `- run:` alternative: [references/ci.md](ci.md). Wire both the hook and CI.

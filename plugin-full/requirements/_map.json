@@ -36043,9 +36043,9 @@
     },
     {
       "month": "2026-12",
-      "count": 61,
+      "count": 62,
       "first": "2026-12-03",
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -36107,11 +36107,20 @@
         "v9.12.0",
         "v9.12.1",
         "v10.0.0",
-        "v10.0.1"
+        "v10.0.1",
+        "v11.0.0"
       ],
-      "landmark": "v10.0.0",
-      "headline": "`init` and `gate` each have one form, and the first `init` with an assistant confirms the rules that are clear",
+      "landmark": "v11.0.0",
+      "headline": "The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own",
       "entries": [
+        {
+          "version": "v11.0.0",
+          "date": "2026-12-30",
+          "headline": "The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own",
+          "body": "**The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own.**\n\n- **Breaking: the design review is a skill of its own, `design-review`** (ADR-0126). `ask --design` is gone, and so are the design rows of `_map.json`, `_map.md`, `gate --risk`, `gate --audit` and the end of `sync`. The skill's script runs without the engine and reads the same `DESIGN_*` limits from `requirements/_config.json`. `DESIGN_RULES` stays in the engine.\n- **The first `init` with an assistant confirms only the rules a test proves** (ADR-0127). A clause no test proves moves to a draft of its own. Before, an assistant could confirm behaviour it had noted as untested, and with it a bug.\n- **`init` drafts fewer files in a C or C++ project**: 10 requirements instead of 71 on a program of 2,401 lines. A file with no function in it gets no draft, `unit-test/` is a test directory like `unit_test/`, and `SECURITY.md` and similar files are left alone. `init` says how many C files it left.\n- C and C++ tests written with Unity, cmocka, Check, Catch2, doctest or NASA UtAssert no longer get \"contains no test function\" (RM012).\n- `sync` no longer reviews the code's design, so it is faster: 10 to 12 seconds on this repository, from 19.\n- Updating the engine no longer makes a committed map stale because the engine's list of commands changed.\n- **The Action is `check@v11`.** `check@v10` stays on v10.0.1. To move, change the line in your workflow and update your copy of the engine.",
+          "first_commit": "2026-12-30",
+          "last_commit": "2026-12-30"
+        },
         {
           "version": "v10.0.1",
           "date": "2026-12-29",
