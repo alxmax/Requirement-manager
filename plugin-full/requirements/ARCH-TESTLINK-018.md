@@ -23,6 +23,7 @@ Every bullet below is binding.
 - The gate recognizes a test function lexically, by language-specific patterns such as Python `def test...(` or a Jest `it(`/`test(` call. [[REQ-TESTLINK-931]]
 - The gate also recognizes a Rust `#[test]`, a GoogleTest `TEST(` macro in C++, a shell `test_x()`/bats `@test`, and a stdlib-style Python `run`/`main` entry point under `if __name__ == "__main__"`. [[REQ-TESTLINK-932]]
 - The gate also recognizes the test annotations, attributes and calls of Kotlin, Java, C#, Swift and Scala, each only in files of its own language. [[REQ-TESTLINK-1166]]
+- The gate also recognizes a test named by a quoted sentence, as Kotest, Spek and ScalaTest write it. [[REQ-TESTLINK-1224]]
 - The gate also recognizes the macros by which a C or C++ suite registers its tests. [[REQ-TESTLINK-1223]]
 - When a `tested-by` file is missing, unreadable, or holds no test function, the gate adds one warning naming the requirement and the file. [[REQ-TESTLINK-933]]
 
@@ -305,7 +306,7 @@ CASE-4 — a valid tested-by link produces no test-link warning
 
 ---
 id: REQ-TESTLINK-1166
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -327,11 +328,7 @@ Every bullet below is binding.
 - In a `.cs` file, a `[Fact]`, `[Theory]`, `[Test]`, `[TestCase]`, `[TestCaseSource]`,
   `[TestMethod]` or `[DataTestMethod]` attribute counts.
 - In a `.swift` file, a `func test...()` with no parameters or a `@Test` attribute counts.
-- In a `.kt` or `.kts` file, a Kotest or Spek spec class counts when a block opened by a quoted
-  name follows it.
 - In a `.scala` file, a `test(`, `it(` or `property(` call or a `@Test` annotation counts.
-- In a `.scala` file, a quoted sentence followed by `in` counts, with or without a subject and
-  `should`, `must` or `can` before it.
 - A marker counts only where it opens a line, after nothing but other annotations, attributes or
   Swift modifiers.
 - A marker in a comment, or in a string that spans several lines, does not count.
@@ -374,16 +371,42 @@ CASE-7 — the gate is silent on a tagged JUnit file
   When   the gate runs
   Then   its output has no "contains no test function" warning
 
-CASE-8 — a Kotest or Spek spec passes the check, an empty one does not
+---
+id: REQ-TESTLINK-1224
+status: confirmed
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-TESTLINK-018]
+---
+
+# Recognizing a test named by a sentence
+
+## Description
+> Kotest, Spek and ScalaTest name a test with a quoted sentence, not with an annotation. The
+> sentence alone says nothing, because any code may open a block after a string, so each form
+> asks for what stands around it.
+
+Every bullet below is binding.
+- In a `.kt` or `.kts` file, a Kotest or Spek spec class counts when a block opened by a quoted
+  name follows it.
+- In a `.scala` file, a quoted sentence followed by `in` counts, with or without a subject and
+  `should`, `must` or `can` before it.
+
+## Cases
+CASE-1 — a Kotest or Spek spec passes the check, an empty one does not
   Given  a `.kt` file whose `StringSpec` class holds `"an empty cart is free" { }`, and another
          whose `StringSpec` class holds nothing
   When   `_test_link_problem` runs on each file
   Then   the first returns "" and the second a string containing "no test function"
 
-CASE-9 — a ScalaTest sentence passes the check
+CASE-2 — a ScalaTest sentence passes the check
   Given  a `.scala` file containing `"A cart" should "be empty" in { }`
   When   `_test_link_problem` runs on that file
   Then   it returns ""
+
+--------------------
+
 
 ---
 id: REQ-TESTLINK-1223

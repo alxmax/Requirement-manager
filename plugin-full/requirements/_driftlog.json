@@ -54,8 +54,8 @@
       "reason": "clarify --decompose copies into its children and never edits the parent; a bold label with a note after it is a group label (REQ-DECOMPOSE-994 CASE-2/6/7 rewritten)"
     },
     "ARCH-DESIGN-061": {
-      "hash": "e57759b30646",
-      "reason": "design thresholds moved by ADR-0097; smoke/ is test code; engine shape checked by the suite"
+      "hash": "a5d149ba278a",
+      "reason": "split to at most seven cases: REQ-TESTLINK-1224 and REQ-DESIGN-1225 are new"
     },
     "ARCH-DOCCLAIMS-071": {
       "hash": "c26232330457",
@@ -166,8 +166,8 @@
       "reason": "distinct_from; CHECK-831 fold"
     },
     "ARCH-TESTLINK-018": {
-      "hash": "09390dde4151",
-      "reason": "RM012 recognises Kotlin, Java, C#, Swift and Scala tests: one new obligation, REQ-TESTLINK-1166"
+      "hash": "6e6172c388b7",
+      "reason": "split to at most seven cases: REQ-TESTLINK-1224 and REQ-DESIGN-1225 are new"
     },
     "ARCH-TRACE-020": {
       "hash": "fb4530000681",
@@ -374,8 +374,8 @@
       "reason": "cases added after reading clause-without-case questions; REQ-SELFGATE-1011 clause aligned with the bare-invocation check"
     },
     "REQ-DESIGN-952": {
-      "hash": "f03abc229f7b",
-      "reason": "cases added after reading clause-without-case questions; REQ-SELFGATE-1011 clause aligned with the bare-invocation check"
+      "hash": "d6b8941fba8d",
+      "reason": "split to at most seven cases: REQ-TESTLINK-1224 and REQ-DESIGN-1225 are new"
     },
     "REQ-DESIGN-953": {
       "hash": "df9d9cd48ce2",
@@ -744,6 +744,10 @@
     "REQ-SURFACE-1095": {
       "hash": "a0c49b5950a6",
       "reason": "Lint rewording of confirmed clauses (no behaviour change); cases merged or renumbered on newly confirmed requirements"
+    },
+    "REQ-TESTLINK-1166": {
+      "hash": "e72d07b77088",
+      "reason": "split to at most seven cases: REQ-TESTLINK-1224 and REQ-DESIGN-1225 are new"
     },
     "REQ-TESTLINK-932": {
       "hash": "c69a8b33555e",

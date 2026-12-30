@@ -77,7 +77,7 @@ _KT_SPEC_RE = re.compile(
     r'Behavior|Free|Word|Feature|Expect)Spec)[ \t]*\(')
 _KT_BLOCK_RE = re.compile(
     r'[\n{][ \t]*(?:\w+[ \t]*\([ \t]*"[^"\n]*"[ \t]*\)|"[^"\n]*")(?:\.config\([^\n]*\))?[ \t]*\{')
-_LANG_TEST_RE = {  # implements: REQ-TESTLINK-1166
+_LANG_TEST_RE = {  # implements: REQ-TESTLINK-1166  # implements: REQ-TESTLINK-1224
     ".kt": _JVM_TEST_RE, ".kts": _JVM_TEST_RE, ".java": _JVM_TEST_RE,
     ".cs": re.compile(
         r'(?m)^[ \t]*(?:\[(?:"[^"\n]*"|[^\]"\n])*\][ \t]*)*'

@@ -1,13 +1,13 @@
 {
   "_schema": 2,
-  "engine_version": "2026-12-30.2",
+  "engine_version": "2026-12-30.3",
   "members": {
     "ARCH-ACVERIFY-019": {
       "plugin-full/scripts/reqmap_engine/rules.py#_case_coverage_rule": "f988d93b3a15cb74600528272a0668ad332c49b71daad1096fb714bb4ed0f8ff"
     },
     "ARCH-CHECK-006": {
       "plugin-full/hooks/pre-commit": "a1c0bb742f11d3a377f3e4f261509f60f4517cd2617b23fa02364cb61cab4020",
-      "plugin-full/scripts/reqmap_engine/__init__.py": "22507ddf005707b4f2f0b4d240ee9c379eaadbd4bc780464111af15cc62ea47e",
+      "plugin-full/scripts/reqmap_engine/__init__.py": "ed843d5fe049c48a43e4cf7364ca5052fde6a57f60039705735a73cf4a597a0a",
       "plugin-full/scripts/reqmap_engine/gate.py#GateMode": "9d6441ee1ade207e89aec35d2b47072202cefc6eed56a778b6c572c939de6e35",
       "plugin-full/scripts/reqmap_engine/locks.py#_ver_key": "1745e23093550073e8bdbd40a822ad8b9214051794bb0a5ad8b4204644fba3a3",
       "plugin-full/scripts/reqmap_engine/locks.py#warn_if_stale": "fb64eb42f3ebc46457a9eccdcf398e996ef5c288f7188b06a994632304bb9d3f",
@@ -445,6 +445,9 @@
       "plugin-full/scripts/reqmap_engine/sections.py#_from_any": "93087158f5b6730cb1d4d88b01c099630f8b6cf98ed0f0ffdc2c6cf29e85e44d",
       "plugin-full/scripts/reqmap_engine/sections.py#_has_any": "999ddd7b86c9cfc75050baca8749622537f67db4261697959677998b6dd6dfea"
     },
+    "REQ-DESIGN-1225": {
+      "plugin-full/skills/design-review/scripts/sources.py": "6577939d7ffda0007151da3c1640a2a283761bf54cd8d001c56ad51e39f2a5f2"
+    },
     "REQ-DESIGN-950": {
       "plugin-full/skills/design-review/scripts/shapes.py#data_clumps": "46cb16176b8c3453dc98f8e469a0893efc49ac3487dde1c1619ce08dbec393ca",
       "plugin-full/skills/design-review/scripts/shapes.py#function_sizes": "1edfa742cfac904365fd0a2400546a591dffdca30ebe9ffc103b97b498fe23d3",
@@ -459,7 +462,6 @@
       "plugin-full/skills/design-review/scripts/design_review.py#_design_findings": "008076a82735b39938423118c8844b2857174dabeb55f742c465ed306a3e7e75",
       "plugin-full/skills/design-review/scripts/design_review.py#main": "bb8aed60920e0cb69245814adba907f54517e471deeb35fe9ca7daedaf843b22",
       "plugin-full/skills/design-review/scripts/design_review.py#review": "eed91b7a0db4eddb7725025422487d597103d13f23e55655669486e1b33d9269",
-      "plugin-full/skills/design-review/scripts/sources.py": "3638e2d167824e6fb5092e05476f573e7a2ab2a3ed42d5c7ff972b4965050bb0",
       "plugin-full/skills/design-review/scripts/thresholds.py": "ed382f31e43bc9628ca15ee03de625a0aff3a3b6c0a978dfaece83933f2e2e3e"
     },
     "REQ-DESIGN-953": {
@@ -1093,9 +1095,6 @@
     },
     "REQ-TESTGAPS-1202": {
       "plugin-full/scripts/reqmap_engine/testgaps.py#tested_exemptions": "20635399254dad6344b24746c8b74e36888247182da1a853344ab7a9f3eced82"
-    },
-    "REQ-TESTLINK-1166": {
-      "plugin-full/scripts/reqmap_engine/workspace.py": "2b8d2895844258d74181dd0ddd4940cbe379f536549027304633d98746638ed4"
     },
     "REQ-TESTLINK-933": {
       "plugin-full/scripts/reqmap_engine/rules.py#_test_link_rule": "dfc24902d7f2ff59cea62b0b99eabe9c570fb695de117c5c2b7e72cc035e5665"

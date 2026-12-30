@@ -1,6 +1,6 @@
 """Which files the design review reads: the program files of a folder, without
 tests, ignored paths and copied requirement engines."""
-# implements: REQ-DESIGN-952
+# implements: REQ-DESIGN-1225
 import fnmatch
 import os
 import re
