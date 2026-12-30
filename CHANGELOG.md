@@ -2,12 +2,6 @@
 
 ## [Unreleased]
 
-- **The first `init` with an assistant confirms only the rules a test proves** (ADR-0127). A clause no test proves moves to a draft of its own. Before, an assistant could confirm behaviour it had noted as untested, and with it a bug.
-- **`init` drafts fewer files in a C or C++ project**: 10 requirements instead of 71 on a program of 2,401 lines. A file with no function in it gets no draft, `unit-test/` is a test directory like `unit_test/`, and `SECURITY.md` and similar files are left alone. `init` says how many C files it left.
-- C and C++ tests written with Unity, cmocka, Check, Catch2, doctest or NASA UtAssert no longer get "contains no test function" (RM012).
-- **Breaking, for the next major version: the design review is a skill of its own, `design-review`** (ADR-0126). `ask --design` is gone, and so are the design rows of `_map.json`, `_map.md`, `gate --risk`, `gate --audit` and the end of `sync`. The skill's script runs without the engine and reads the same `DESIGN_*` limits from `requirements/_config.json`. `DESIGN_RULES` stays in the engine.
-- `sync` no longer reviews the code's design, so it is faster: 10 to 12 seconds on this repository, from 19.
-- Updating the engine no longer makes a committed map stale because the engine's list of commands changed.
 - The engine is ready for PyPI as `requirement-manager`; the command stays `reqmap` (ADR-0110). The wheel now carries the viewer template, so `sync` writes `_map.html` after a pip install. `publish-pypi.yml` uploads a release tag when started by hand.
 - `ROADMAP.md` is triaged: three items in `Now`, eleven in `Later`, each with the condition that brings it back. The removed ones were shipped, repeated elsewhere, or waiting on something nobody has asked for.
 - Requirement texts answer open questions: thirteen cases are new, each with its test, four clauses say what the code does (the program-file extensions, C and C++ in member drift, a cache or a site page that cannot be written), three name their subject, and two statements about `review` that bind nothing moved to Context. No engine change.
@@ -18,6 +12,18 @@
 - The presentation page no longer crashes phones on load. Each of the sculpture's three planes stacked 11 rim layers, a shadow and a face in `preserve-3d`, so iOS Safari composited 39 layers of 720×440 at the phone's pixel ratio and ran out of GPU memory. Touch and narrow viewports now draw each plane flat (one layer each), with the rims' depth kept by an in-plane offset that follows each plane's tilt and roll (a fixed offset inverted the depth cue on a vertical drag: plates turned face-on grew thicker, plates laid flat went paper-thin); a landing test pins both.
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
+
+## plugin `v11.0.0` — 2026-12-30
+
+**The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own.**
+
+- **Breaking: the design review is a skill of its own, `design-review`** (ADR-0126). `ask --design` is gone, and so are the design rows of `_map.json`, `_map.md`, `gate --risk`, `gate --audit` and the end of `sync`. The skill's script runs without the engine and reads the same `DESIGN_*` limits from `requirements/_config.json`. `DESIGN_RULES` stays in the engine.
+- **The first `init` with an assistant confirms only the rules a test proves** (ADR-0127). A clause no test proves moves to a draft of its own. Before, an assistant could confirm behaviour it had noted as untested, and with it a bug.
+- **`init` drafts fewer files in a C or C++ project**: 10 requirements instead of 71 on a program of 2,401 lines. A file with no function in it gets no draft, `unit-test/` is a test directory like `unit_test/`, and `SECURITY.md` and similar files are left alone. `init` says how many C files it left.
+- C and C++ tests written with Unity, cmocka, Check, Catch2, doctest or NASA UtAssert no longer get "contains no test function" (RM012).
+- `sync` no longer reviews the code's design, so it is faster: 10 to 12 seconds on this repository, from 19.
+- Updating the engine no longer makes a committed map stale because the engine's list of commands changed.
+- **The Action is `check@v11`.** `check@v10` stays on v10.0.1. To move, change the line in your workflow and update your copy of the engine.
 
 ## plugin `v10.0.1` — 2026-12-29
 

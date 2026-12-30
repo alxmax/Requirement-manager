@@ -135,7 +135,7 @@ The viewer is the Vite + React app in `app/`; its single-file build is vendored 
 
 **GitHub Action (`check/action.yml`)** — consumers use it as:
 ```yaml
-- uses: alxmax/requirement-manager/check@v10
+- uses: alxmax/requirement-manager/check@v11
 ```
 The `@vN` alias tracks the plugin's major (ADR-0029); the `release` job force-moves it onto every commit it tags, and `check_versions.py` asserts the major named in `check/action.yml`, `README.md`, this file and the two `SKILL*.md` files agree. Older aliases stay where they point. `check/engine_staleness.py` warns (never fails, by default) when a consumer's vendored engine is behind; a warn-only step does not justify a major bump, because bumping would strand exactly the stale-pin consumers it exists to reach.
 

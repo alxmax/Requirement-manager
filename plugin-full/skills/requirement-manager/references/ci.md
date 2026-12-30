@@ -3,7 +3,7 @@
 Part of the `requirement-manager` skill; [SKILL.md](../SKILL.md) links here.
 
 **GitHub Actions** (enforces the gate for the whole team) — use the published
-action, pinned to the plugin's major (`@v10`):
+action, pinned to the plugin's major (`@v11`):
 
 ```yaml
 # .github/workflows/reqmap.yml
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: alxmax/requirement-manager/check@v10
+      - uses: alxmax/requirement-manager/check@v11
         # with:
         #   reqmap-path: scripts/reqmap.py   # where you vendored the engine
         #   working-directory: .             # where requirements/ lives

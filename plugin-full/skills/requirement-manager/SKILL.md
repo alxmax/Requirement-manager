@@ -90,6 +90,6 @@ The following region is generated from the command registry. Do not maintain it 
 - [The first `init`](references/first-run.md): when a repository has no requirement yet.
 - [Filling drafts](references/filling-drafts.md): after `init`, before a person reads the drafts.
 - [Auditing a requirement](references/audit.md): before a merge that changed code, and when auditing a traced repository with an assistant.
-  The published action is `alxmax/requirement-manager/check@v10`.
+  The published action is `alxmax/requirement-manager/check@v11`.
 - [MCP](references/mcp.md), [project site](references/site.md),
   [releases and legacy code](references/releasing-and-legacy.md): read when that task applies.

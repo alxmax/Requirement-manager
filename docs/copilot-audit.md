@@ -91,7 +91,7 @@ python .github/skills/requirement-manager/scripts/reqmap.py sync --accept-drift 
 ```
 
 The reason is kept in `requirements/_driftlog.json`. A cloud agent runs no git hook, so the
-check that holds for it is the one in CI: `uses: alxmax/requirement-manager/check@v10`.
+check that holds for it is the one in CI: `uses: alxmax/requirement-manager/check@v11`.
 
 ## 5. Audit what the engine cannot see
 
