@@ -333,7 +333,7 @@ CASE-7 — inline code and a list-item fence hide no later tag
 
 ---
 id: REQ-SCAN-1136
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

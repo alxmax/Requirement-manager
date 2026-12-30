@@ -257,7 +257,7 @@ CASE-4 — health exits zero even when the corpus scores below 100
 
 ---
 id: REQ-HEALTH-968
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

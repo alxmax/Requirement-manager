@@ -78,7 +78,7 @@ CASE-6
 
 ---
 id: REQ-ACVERIFY-821
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

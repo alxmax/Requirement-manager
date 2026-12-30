@@ -1,6 +1,6 @@
 ---
 id: ARCH-CANDIDATES-009
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -359,7 +359,7 @@ CASE-3 — a test is paired with the code it tests
 
 ---
 id: REQ-CANDIDATES-1222
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

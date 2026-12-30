@@ -20,6 +20,7 @@ import { clauseChanges, foldCases, stepsOf } from "../../src/next/diff.js";
 import { answerText, readQuestion } from "../../src/next/questions.js";
 import { Prose } from "../../src/next/text.jsx";
 import { requestFor } from "../../src/next/assistant.js";
+import { openPlanCount } from "../../src/views/RoadmapView.jsx";
 import { json, test } from "./harness.jsx";
 
 const rev = (n, status, added, removed = []) => ({ rev: n, commit: "c" + n,
@@ -84,6 +85,15 @@ adopt([fresh, edited], { revisions, evidence });
     "All requirements", "Roadmap", "Report", "Problems", "Questions", "Commands"];
   test("review: every screen is named in the menu, with nothing to open first",
     names.every((n) => home.includes(`<span>${n}</span>`)) && !home.includes("<span>Blocked</span>"));
+  // verifies: REQ-REVIEWUI-1187#CASE-3
+  const tile = (name) => (new RegExp(`<span>${name}</span>(?:<b>(\\d+)</b>)?</button>`).exec(home) || [])[1];
+  const allTab = (view) => (/>All<[^>]*>\s*(\d+)</.exec(show({ view })) || [])[1];
+  test("review: the menu counts problems and text checks as their screens do",
+    tile("Problems") !== undefined && tile("Problems") === allTab("problems")
+    && tile("Text checks") !== undefined && tile("Text checks") === allTab("questions"));
+  test("review: the roadmap has a number, the report and the commands have none",
+    tile("Roadmap") === String(openPlanCount())
+    && tile("Report") === undefined && tile("Commands") === undefined);
   // verifies: REQ-REVIEWUI-1187#CASE-2
   const part = show({ view: "changed" });
   test("review: a list in the menu holds its own items and is marked",

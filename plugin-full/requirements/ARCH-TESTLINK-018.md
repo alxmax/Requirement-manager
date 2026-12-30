@@ -1,6 +1,6 @@
 ---
 id: ARCH-TESTLINK-018
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -334,6 +334,7 @@ Every bullet below is binding.
   `should`, `must` or `can` before it.
 - A marker counts only where it opens a line, after nothing but other annotations, attributes or
   Swift modifiers.
+- A marker in a comment, or in a string that spans several lines, does not count.
 - A marker in a file with any other extension does not count.
 
 ## Cases
@@ -357,8 +358,9 @@ CASE-4 — a Scala test call passes the check
   When   `_test_link_problem` runs on that file
   Then   it returns ""
 
-CASE-5 — an import, a line comment or a similar name is not a test
-  Given  a `.kt` file that imports `org.junit.Test`, names `@Test` in a comment and uses `@TestOnly`
+CASE-5 — an import, a comment or a similar name is not a test
+  Given  a `.kt` file that imports `org.junit.Test`, holds a test between `/*` and `*/` and uses
+         `@TestOnly`
   When   `_test_link_problem` runs on that file
   Then   it returns a string containing "no test function"
 
@@ -385,7 +387,7 @@ CASE-9 — a ScalaTest sentence passes the check
 
 ---
 id: REQ-TESTLINK-1223
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

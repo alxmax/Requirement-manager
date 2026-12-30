@@ -1,6 +1,6 @@
 ---
 id: ARCH-DESIGN-061
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -649,7 +649,7 @@ CASE-3 — the dropped kinds are gone
 
 ---
 id: REQ-DESIGN-991
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
