@@ -14,7 +14,7 @@ Which Copilot surface reads what is in [integrations](integrations.md#github-cop
 | A requirement with no test | the engine | WARN `RM007` |
 | Code changed since the last `sync`, requirement not | the engine | WARN `RM019` |
 | Requirement text changed since the last `sync`, nobody accepted it | the engine | WARN `RM018`, until `--accept-drift` |
-| Code that does something other than what a clause says | Copilot, in the audit (step 5) | a finding: `bug`, `not-implemented`, `false-coverage` |
+| Code that does something other than what a clause says | Copilot, in the audit (step 5) | a finding: `bug`, `not-implemented`, `false-coverage`, `partial`, `unverified` |
 | A clause nobody can test as written | `clarify ID`, and the audit | a question |
 
 The first five need no assistant. The last two need someone to read code against a clause,
@@ -99,7 +99,7 @@ The method and the prompt are in the skill's
 [audit reference](../plugin-full/skills/requirement-manager/references/audit.md). In short:
 
 1. **Copilot** reviews one requirement per conversation, clause by clause, against the code and
-   the test, and lists what does not hold.
+   the test. It calls a clause `ok` only after it broke the code on a copy and a test failed.
 2. **You** decide each finding: a real bug, not a bug, a gap, an ambiguous requirement.
 
 A bug that holds is added with `sync --bug TITLE --module M --source ID`; its row names the
