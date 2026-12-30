@@ -3,11 +3,12 @@
 // implements: REQ-MAPSTAMP-1124
 // implements: ARCH-MAPSTAMP-079
 import {
-  REQUIREMENTS, TODOS, ROADMAP, REPO, COMMANDS as CLI, HEALTH, DESIGN,
+  REQUIREMENTS, REPO, COMMANDS as CLI, HEALTH, DESIGN,
   BRANCH, ENGINE_VERSION, GENERATED_AT,
 } from "../lib/data.js";
 import { Icon } from "../lib/icons.jsx";
 import { useI18n } from "../lib/i18n.jsx";
+import { openPlanCount } from "../views/RoadmapView.jsx";
 import { ENFORCED } from "../views/SpecDoc.jsx";
 import {
   computeQuestions, questionCount, questionTabs,
@@ -52,22 +53,13 @@ function RailNav({ view, setView, problems }) {
   const questions = computeQuestions();
   const asked = questionCount(questions);
   const low = questionTabs(questions).find((tab) => tab.key === "low").n;
-  /* Open work on the Roadmap tab, whichever plan the repo keeps: `TODO.md`
-   * items and `ROADMAP.md` horizons. Counting only TODOS made the badge
-   * read 0 the day this repo retired its own TODO.md — with ten open
-   * horizon items one click away, which reads as "nothing here" and is
-   * why the tab looked missing. */
-  const todoCount = TODOS.filter((item) => !item.done).length
-    + ROADMAP.filter((item) => !item.done
-        && (item.horizon === "now" || item.horizon === "next"
-            || item.horizon === "later")).length;
   const badge = (key) => (key === "problems" && errCount > 0 ? ERROR_BADGE
     : undefined);
   const counts = {
     explorer: REQUIREMENTS.length,
     problems: problems.length,
     spec: REQUIREMENTS.length,
-    roadmap: todoCount,
+    roadmap: openPlanCount(),
     commands: CLI.length || null,
     questions: asked,
     report: null,

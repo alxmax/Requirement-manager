@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-30",
+  "engine_version": "2026-12-30.2",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -116,7 +116,7 @@
       "id": "REQ-ACVERIFY-821",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Mapping verifies tags to labelled criteria",
       "intent": "The gate can prove a requirement has *a* test, but not that each of its criteria is tested individually. `scan_ac_verifies` reads `# verifies: <id>#AC-N` tags so the gate can name exactly which labelled criterion still has no test, instead of treating the whole requirement as pass-or-fail.",
@@ -157,12 +157,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": []
@@ -314,7 +309,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3628"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3640"
         },
         {
           "role": "implements",
@@ -3330,7 +3325,7 @@
       "id": "ARCH-CANDIDATES-009",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "What `init` reads before it drafts",
       "intent": "A codebase with no requirements has no starting map. `init` writes one draft for each file that needs one, so it has to know three things first: which files a requirement already covers, which are tests, and what a file says about itself. A file read wrongly here becomes a draft somebody has to delete.",
@@ -3413,12 +3408,7 @@
       "test_exempt": null,
       "milestone": "v1.06",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": []
@@ -3708,7 +3698,7 @@
       "id": "REQ-CANDIDATES-1222",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A C file with no function gets no draft",
       "intent": "On a C program of 2,401 lines, `init` wrote 71 requirements. 39 of its files held only constants, types or data, and 14 were test helpers under `unit-test/`. A file that does nothing has no rule to state, so its draft is a file somebody has to delete.",
@@ -3762,12 +3752,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": [
@@ -3901,47 +3886,47 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1363"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1375"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1431"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1443"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1748"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1760"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2468"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2480"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2714"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2726"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2778"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2790"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2801"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2813"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2842"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2854"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3365"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3377"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3582"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3594"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3838"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3850"
         },
         {
           "role": "tested-by",
@@ -4065,7 +4050,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4684"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4696"
         },
         {
           "role": "implements",
@@ -4138,7 +4123,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3365"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3377"
         },
         {
           "role": "implements",
@@ -4251,7 +4236,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4518"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4530"
         },
         {
           "role": "tested-by",
@@ -4311,11 +4296,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1363"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1375"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3582"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3594"
         },
         {
           "role": "implements",
@@ -4371,7 +4356,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3365"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3377"
         },
         {
           "role": "tested-by",
@@ -4515,7 +4500,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3700"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3712"
         },
         {
           "role": "implements",
@@ -4581,15 +4566,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4018"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4030"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4048"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4060"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4439"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4451"
         },
         {
           "role": "implements",
@@ -4687,7 +4672,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1431"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1443"
         },
         {
           "role": "implements",
@@ -5568,7 +5553,7 @@
       "id": "REQ-CMDREGISTRY-1031",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "`ask` holds the questions, `gate` the verdict",
       "intent": "`gate` was two things under one name: the commit verdict every hook runs, and every question the engine can answer, sixteen flags in all. A reader choosing a flag had to know which of them run the verdict and which never do. ADR-0044 moves the questions to their own verb.",
@@ -5600,11 +5585,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3897"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3909"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3964"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3976"
         },
         {
           "role": "implements",
@@ -5618,12 +5603,7 @@
       "test_exempt": null,
       "milestone": "v7.22.0",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -5666,7 +5646,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3985"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3997"
         },
         {
           "role": "implements",
@@ -5732,7 +5712,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2526"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2538"
         },
         {
           "role": "implements",
@@ -6055,7 +6035,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4517"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4529"
         },
         {
           "role": "tested-by",
@@ -6385,7 +6365,7 @@
       "id": "REQ-UNTAGGEDSET-1007",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Two untagged reports, one list",
       "intent": "Two reports counted untagged files against different denominators. The risk bucket skipped files that carry no tag by contract — decision records, CHANGELOG, LICENSE, issue templates — while the per-directory ratio counted them. A consumer tagged every file the bucket named and the ratio still read 270/272: two root files that appeared in no bucket, were named nowhere, and put the ratio's ceiling permanently below 100%. A number nobody can move is a number nobody reads.",
@@ -6442,12 +6422,7 @@
       "test_exempt": null,
       "milestone": "v7.10",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": [
@@ -6802,7 +6777,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:196"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:199"
         }
       ],
       "test_exempt": null,
@@ -7395,7 +7370,7 @@
       "id": "ARCH-DESIGN-061",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Advisory design review",
       "intent": "Code written in a long AI session drifts toward procedural sprawl: state in module globals, eight-parameter functions, `isinstance` chains that dispatch by hand, files that never stop growing, lines too wide to read in a diff. The `design-review` skill reads the repo's code (Python through `ast`, the brace languages through masked-text heuristics) and names the shapes the four OOP pillars would fix, plus two writing rules — a file of at most 750 lines, split past 1000, a line of at most 120 columns — so the reader who came to understand a file also sees where its design pulls against it. It advises; it never gates.",
@@ -7462,12 +7437,7 @@
       "test_exempt": null,
       "milestone": "v3.4",
       "priority": "could-have",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": []
@@ -8060,7 +8030,7 @@
       "id": "REQ-DESIGN-991",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Advisory data cannot inherit a verdict",
       "intent": "`_map.json` is freshness-gated, and until ADR-0126 it also carried the design review's rows. One blank line in a file no requirement claims moved a `line:` there, which made the committed map stale and failed `gate` with zero requirement errors (issue #243). The engine writes no such rows now, but a map committed by an older engine still has them until its next `sync`.",
@@ -8095,12 +8065,7 @@
       "test_exempt": null,
       "milestone": "v6.3",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": []
@@ -8682,7 +8647,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3743"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3755"
         },
         {
           "role": "implements",
@@ -8732,7 +8697,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3743"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3755"
         },
         {
           "role": "implements",
@@ -8823,15 +8788,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2778"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2790"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3267"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3279"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3438"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3450"
         },
         {
           "role": "tested-by",
@@ -8912,11 +8877,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2778"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2790"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3267"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3279"
         },
         {
           "role": "tested-by",
@@ -8969,7 +8934,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3267"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3279"
         },
         {
           "role": "implements",
@@ -9032,7 +8997,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3438"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3450"
         },
         {
           "role": "implements",
@@ -11571,7 +11536,7 @@
       "id": "REQ-HEALTH-968",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The health record travels with the map",
       "intent": "The map viewer showed a registry tally but not the headline number `next` opens with, and the obvious fix — recomputing the score in JavaScript — is how two surfaces come to disagree about how the repo is doing. The engine emits the record it already computes; the viewer displays it and defines nothing.",
@@ -11635,12 +11600,7 @@
       "test_exempt": null,
       "milestone": "v4.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": []
@@ -12251,11 +12211,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2961"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2973"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3343"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3355"
         },
         {
           "role": "implements",
@@ -12320,11 +12280,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2961"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2973"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3343"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3355"
         },
         {
           "role": "implements",
@@ -12724,7 +12684,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3872"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3884"
         },
         {
           "role": "implements",
@@ -12807,7 +12767,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3872"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3884"
         },
         {
           "role": "implements",
@@ -13574,23 +13534,23 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1266"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1278"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1283"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1295"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2864"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2876"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4323"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4335"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4400"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4412"
         },
         {
           "role": "tested-by",
@@ -13860,7 +13820,7 @@
       "id": "REQ-MAP-871",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Repo, engine version, todos, and freshness checking",
       "intent": "`repo` and `engine_version` describe the environment the map was built in, not the corpus itself — so both are excluded from the freshness diff, or a plain clone into a different fork, or bumping the vendored engine, would make every committed map falsely look stale. `todos` rides alongside for the same reason a picture needs planned work next to what already exists. `map --check` is the freshness gate that reads all of this: a committed file that no longer matches a fresh render is stale, and the gate surfaces that as a warning so a commit prepared with `gate` alone is never surprised by it later in CI.",
@@ -13895,15 +13855,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1283"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1295"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2864"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2876"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4370"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4382"
         },
         {
           "role": "tested-by",
@@ -13953,12 +13913,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -15088,7 +15043,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4506"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4518"
         },
         {
           "role": "tested-by",
@@ -15557,7 +15512,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4657"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4669"
         },
         {
           "role": "implements",
@@ -15617,11 +15572,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3174"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3186"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4613"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4625"
         },
         {
           "role": "tested-by",
@@ -16987,7 +16942,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2588"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2600"
         },
         {
           "role": "implements",
@@ -17125,7 +17080,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4106"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4118"
         },
         {
           "role": "implements",
@@ -17761,7 +17716,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3391"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3403"
         },
         {
           "role": "implements",
@@ -17792,7 +17747,7 @@
       "id": "REQ-ORPHANCODE-888",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Warning on a sizeable file with no requirement link",
       "intent": "A big new source file with no membership tag implements behavior no requirement describes, and nothing said so at commit time — only `health` counted it later. The gate now warns on each program file past a line-count threshold with no membership or `verifies:` tag, so the author links it, drafts a requirement, or marks it out of scope; it never fails the build, at any flag combination, because tag presence alone is gameable.",
@@ -17829,7 +17784,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3391"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3403"
         },
         {
           "role": "implements",
@@ -17839,12 +17794,7 @@
       "test_exempt": null,
       "milestone": "v3.2",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": [
@@ -17926,7 +17876,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1266"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1278"
         },
         {
           "role": "tested-by",
@@ -18007,7 +17957,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4516"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4528"
         },
         {
           "role": "tested-by",
@@ -18357,7 +18307,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2923"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2935"
         }
       ],
       "test_exempt": null,
@@ -18412,7 +18362,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2923"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2935"
         }
       ],
       "test_exempt": null,
@@ -19302,11 +19252,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2354"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2366"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3357"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3369"
         }
       ],
       "test_exempt": null,
@@ -19374,11 +19324,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:2354"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:2366"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3357"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3369"
         }
       ],
       "test_exempt": null,
@@ -20796,7 +20746,7 @@
       "id": "ARCH-REVIEWUI-082",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "The viewer opens on what needs a person",
       "intent": "The classic viewer opens on an outline of everything, and leaves the reader to find what matters. Most visits have one purpose: see what changed, decide if it is right. The review UI starts there. It is a prototype beside the classic viewer, not a replacement yet.",
@@ -20932,12 +20882,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 1,
       "covered": 1,
       "clarify": []
@@ -21250,13 +21195,14 @@
       "contract": [
         "A sidebar names every screen, in three groups: to do, project, details. It stays in place while the page scrolls, and marks the open screen.",
         "Each kind of waiting item has its own entry with the number left, set in under the total and named for what the reader has to do: confirm again, confirm for the first time, or answer. \"Blocked\" shows only when something stops the gate.",
+        "\"All requirements\", \"Roadmap\", \"Problems\" and \"Text checks\" show how many items they hold. For \"Problems\" and \"Text checks\" it is the number on the \"All\" tab of the screen. \"Report\" and \"Commands\" show none.",
         "A requirement opened from a list keeps that list marked.",
         "On a narrow screen a tab bar at the bottom holds the inbox, the requirements, the search and the menu."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 - every screen is named\n  Given  a map where nothing stops the gate\n  When   the page opens\n  Then   the menu names the four lists, the requirements and the five other views, and no \"Blocked\"\n\nCASE-2 - one list\n  Given  a changed draft and a draft never confirmed\n  When   \"To confirm again\" is opened\n  Then   only the changed draft is listed, and that entry is marked in the menu",
+      "accept": "CASE-1 - every screen is named\n  Given  a map where nothing stops the gate\n  When   the page opens\n  Then   the menu names the four lists, the requirements and the five other views, and no \"Blocked\"\n\nCASE-2 - one list\n  Given  a changed draft and a draft never confirmed\n  When   \"To confirm again\" is opened\n  Then   only the changed draft is listed, and that entry is marked in the menu\n\nCASE-3 - the menu and the screen give one number\n  Given  a map with problems and text checks\n  When   the page opens\n  Then   \"Problems\" and \"Text checks\" show the number on the \"All\" tab of their screens, and\n         \"Report\" and \"Commands\" show no number",
       "input": "",
       "output": "",
       "desc": "",
@@ -21280,8 +21226,8 @@
       "milestone": null,
       "priority": "",
       "risks": [],
-      "clauses": 2,
-      "covered": 2,
+      "clauses": 3,
+      "covered": 3,
       "clarify": [
         {
           "rule": "clause-without-case",
@@ -21289,7 +21235,7 @@
           "basis": "wording",
           "where": "Cases",
           "quote": "",
-          "question": "There are 4 clauses and 2 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
+          "question": "There are 5 clauses and 3 cases. Does each clause have a case that proves it? This check compares counts, not coverage: one case may prove two clauses, so it cannot say which clause, if any, is unproven.",
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
@@ -21765,7 +21711,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "app/scripts/smoke/review.jsx:256"
+          "loc": "app/scripts/smoke/review.jsx:266"
         },
         {
           "role": "implements",
@@ -21794,7 +21740,7 @@
       "id": "REQ-REVIEWUI-1221",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Asking an assistant to check one requirement",
       "intent": "A reader who cannot read the code can hand the question to an assistant. The answer is worth having only when the request says where the code is and what to report.",
@@ -21831,12 +21777,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": [
@@ -22468,7 +22409,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4157"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4169"
         },
         {
           "role": "tested-by",
@@ -22725,15 +22666,15 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3082"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3094"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3519"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3531"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:4296"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:4308"
         },
         {
           "role": "implements",
@@ -22781,11 +22722,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:142"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:145"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:211"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:214"
         }
       ],
       "test_exempt": null,
@@ -22827,7 +22768,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3082"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3094"
         },
         {
           "role": "tested-by",
@@ -22855,7 +22796,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:211"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:214"
         }
       ],
       "test_exempt": null,
@@ -22907,7 +22848,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3082"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3094"
         },
         {
           "role": "implements",
@@ -23003,7 +22944,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3519"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3531"
         },
         {
           "role": "implements",
@@ -23503,7 +23444,7 @@
       "id": "REQ-SCAN-1136",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "A copied engine is not scanned",
       "intent": "The skill carries its own copy of the engine, and an assistant reads a skill from inside the repository (`.github/skills`, `.agents/skills`, `.claude/skills`). The copy's tags name this repository's requirements, so a repository that installed the skill there failed its gate with about 290 dangling tags. A `.reqmapignore` written before the skill moved there does not cover it. See [ADR-0086](../../docs/adr/0086-a-copied-engine-is-not-scanned.md).",
@@ -23543,12 +23484,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 4,
       "covered": 4,
       "clarify": []
@@ -26560,7 +26496,7 @@
       "id": "ARCH-TESTLINK-018",
       "layer": "feature",
       "level": "architecture",
-      "status": "draft",
+      "status": "confirmed",
       "area": "ARCH",
       "title": "Test-link integrity check",
       "intent": "A requirement can claim it is tested by pointing at a test file — but if that file is gone or has no real test in it, the link is a lie and the safety net exists only on paper. This makes the gate check those links: it warns when a `tested-by` file is missing or holds no test, so a broken link cannot pose as coverage. Without it, a project can look fully tested while its tests have quietly disappeared.",
@@ -26624,11 +26560,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1227"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1239"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3307"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3319"
         },
         {
           "role": "implements",
@@ -26636,22 +26572,17 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:98"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:100"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:122"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:124"
         }
       ],
       "test_exempt": null,
       "milestone": "v1.15",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": []
@@ -26689,11 +26620,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1227"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1239"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:98"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:100"
         }
       ],
       "test_exempt": null,
@@ -26739,11 +26670,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3307"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3319"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:99"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:101"
         }
       ],
       "test_exempt": null,
@@ -26797,11 +26728,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:99"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:101"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:122"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:124"
         }
       ],
       "test_exempt": null,
@@ -26843,11 +26774,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1227"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1239"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3307"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3319"
         },
         {
           "role": "implements",
@@ -26896,12 +26827,13 @@
         "In a `.scala` file, a `test(`, `it(` or `property(` call or a `@Test` annotation counts.",
         "In a `.scala` file, a quoted sentence followed by `in` counts, with or without a subject and `should`, `must` or `can` before it.",
         "A marker counts only where it opens a line, after nothing but other annotations, attributes or Swift modifiers.",
+        "A marker in a comment, or in a string that spans several lines, does not count.",
         "A marker in a file with any other extension does not count."
       ],
       "verify": [],
       "notes": [],
       "current_impl": [],
-      "accept": "CASE-1 — a JUnit annotation in Kotlin or Java passes the check\n  Given  a `.kt` file with `@Test` above a function and a `.java` file with `@ParameterizedTest`\n  When   `_test_link_problem` runs on each file\n  Then   both return \"\"\n\nCASE-2 — an xUnit, NUnit or MSTest attribute passes the check\n  Given  three `.cs` files, one with `[Fact]`, one with `[TestCase(1)]` and one with `[TestMethod]`\n  When   `_test_link_problem` runs on each file\n  Then   all three return \"\"\n\nCASE-3 — a Swift test function passes, a helper with parameters does not\n  Given  a `.swift` file with `func testEmptyCart()` and another with only `func testCart(items: Int)`\n  When   `_test_link_problem` runs on each file\n  Then   the first returns \"\" and the second a string containing \"no test function\"\n\nCASE-4 — a Scala test call passes the check\n  Given  a `.scala` file containing `test(\"empty\") { assert(true) }`\n  When   `_test_link_problem` runs on that file\n  Then   it returns \"\"\n\nCASE-5 — an import, a line comment or a similar name is not a test\n  Given  a `.kt` file that imports `org.junit.Test`, names `@Test` in a comment and uses `@TestOnly`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-6 — a marker in another kind of file is not a test\n  Given  a `.md` file with a line `@Test`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-7 — the gate is silent on a tagged JUnit file\n  Given  a confirmed requirement whose `tested-by` file is a `.kt` file with a `@Test` function\n  When   the gate runs\n  Then   its output has no \"contains no test function\" warning\n\nCASE-8 — a Kotest or Spek spec passes the check, an empty one does not\n  Given  a `.kt` file whose `StringSpec` class holds `\"an empty cart is free\" { }`, and another\n         whose `StringSpec` class holds nothing\n  When   `_test_link_problem` runs on each file\n  Then   the first returns \"\" and the second a string containing \"no test function\"\n\nCASE-9 — a ScalaTest sentence passes the check\n  Given  a `.scala` file containing `\"A cart\" should \"be empty\" in { }`\n  When   `_test_link_problem` runs on that file\n  Then   it returns \"\"",
+      "accept": "CASE-1 — a JUnit annotation in Kotlin or Java passes the check\n  Given  a `.kt` file with `@Test` above a function and a `.java` file with `@ParameterizedTest`\n  When   `_test_link_problem` runs on each file\n  Then   both return \"\"\n\nCASE-2 — an xUnit, NUnit or MSTest attribute passes the check\n  Given  three `.cs` files, one with `[Fact]`, one with `[TestCase(1)]` and one with `[TestMethod]`\n  When   `_test_link_problem` runs on each file\n  Then   all three return \"\"\n\nCASE-3 — a Swift test function passes, a helper with parameters does not\n  Given  a `.swift` file with `func testEmptyCart()` and another with only `func testCart(items: Int)`\n  When   `_test_link_problem` runs on each file\n  Then   the first returns \"\" and the second a string containing \"no test function\"\n\nCASE-4 — a Scala test call passes the check\n  Given  a `.scala` file containing `test(\"empty\") { assert(true) }`\n  When   `_test_link_problem` runs on that file\n  Then   it returns \"\"\n\nCASE-5 — an import, a comment or a similar name is not a test\n  Given  a `.kt` file that imports `org.junit.Test`, holds a test between `/*` and `*/` and uses\n         `@TestOnly`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-6 — a marker in another kind of file is not a test\n  Given  a `.md` file with a line `@Test`\n  When   `_test_link_problem` runs on that file\n  Then   it returns a string containing \"no test function\"\n\nCASE-7 — the gate is silent on a tagged JUnit file\n  Given  a confirmed requirement whose `tested-by` file is a `.kt` file with a `@Test` function\n  When   the gate runs\n  Then   its output has no \"contains no test function\" warning\n\nCASE-8 — a Kotest or Spek spec passes the check, an empty one does not\n  Given  a `.kt` file whose `StringSpec` class holds `\"an empty cart is free\" { }`, and another\n         whose `StringSpec` class holds nothing\n  When   `_test_link_problem` runs on each file\n  Then   the first returns \"\" and the second a string containing \"no test function\"\n\nCASE-9 — a ScalaTest sentence passes the check\n  Given  a `.scala` file containing `\"A cart\" should \"be empty\" in { }`\n  When   `_test_link_problem` runs on that file\n  Then   it returns \"\"",
       "input": "",
       "output": "",
       "desc": "",
@@ -26918,11 +26850,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:78"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:80"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:100"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:102"
         }
       ],
       "test_exempt": null,
@@ -26942,7 +26874,7 @@
       "id": "REQ-TESTLINK-1223",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Recognizing a C test by the macro that registers it",
       "intent": "A C test is a plain function that a macro hands to the framework. The check knew only GoogleTest, so on a C program with 6 working test programs it gave 38 false warnings.",
@@ -26971,18 +26903,13 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:126"
+          "loc": "plugin-full/scripts/reqmap_engine/workspace.py:128"
         }
       ],
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 3,
       "covered": 3,
       "clarify": []
@@ -27273,7 +27200,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1528"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1540"
         },
         {
           "role": "implements",
@@ -27371,7 +27298,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1528"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1540"
         },
         {
           "role": "implements",
@@ -27447,7 +27374,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:1528"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:1540"
         },
         {
           "role": "implements",
@@ -29123,7 +29050,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/views/RoadmapView.jsx:79"
+          "loc": "app/src/views/RoadmapView.jsx:88"
         }
       ],
       "test_exempt": null,
@@ -29981,7 +29908,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/components/Rail.jsx:22"
+          "loc": "app/src/components/Rail.jsx:23"
         },
         {
           "role": "implements",
@@ -30559,7 +30486,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/views/RoadmapView.jsx:93"
+          "loc": "app/src/views/RoadmapView.jsx:102"
         }
       ],
       "test_exempt": null,
@@ -31065,7 +30992,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3402"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3414"
         },
         {
           "role": "implements",
@@ -31128,7 +31055,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_gate.py:3025"
+          "loc": "plugin-full/scripts/test_reqmap_gate.py:3037"
         },
         {
           "role": "implements",
@@ -36043,7 +35970,7 @@
     },
     {
       "month": "2026-12",
-      "count": 62,
+      "count": 63,
       "first": "2026-12-03",
       "last": "2026-12-30",
       "versions": [
@@ -36108,17 +36035,26 @@
         "v9.12.1",
         "v10.0.0",
         "v10.0.1",
-        "v11.0.0"
+        "v11.0.0",
+        "v11.1.0"
       ],
       "landmark": "v11.0.0",
       "headline": "The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own",
       "entries": [
         {
+          "version": "v11.1.0",
+          "date": "2026-12-30",
+          "headline": "An audit says `ok` only when a test noticed the broken code, and commented-out tests no longer count",
+          "body": "**An audit says `ok` only when a test noticed the broken code, and commented-out tests no longer count.**\n\n- **An audit calls a clause `ok` only after it broke the code on a copy and a test failed.** Two labels are new: `partial`, when the tests notice a missing part but not a smaller mistake such as a limit off by one, and `unverified`, for a clause it could not settle; the procedure used to ask for `ok` with a note there. A `bug` comes with the input, the expected result and the actual one.\n- **A commented-out test no longer counts as a test in Kotlin, Java, C#, Swift and Scala.** The test-link check (RM012) skips comments and multi-line strings in these files. A C# test is also found after an attribute whose text holds a bracket, such as `[Trait(\"a\", \"b[0]\")] [Fact]`.\n- The viewer's menu shows a number beside Roadmap, Problems and Text checks: the one its screen opens on.",
+          "first_commit": "2026-12-30",
+          "last_commit": "2026-12-30"
+        },
+        {
           "version": "v11.0.0",
           "date": "2026-12-30",
           "headline": "The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own",
           "body": "**The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own.**\n\n- **Breaking: the design review is a skill of its own, `design-review`** (ADR-0126). `ask --design` is gone, and so are the design rows of `_map.json`, `_map.md`, `gate --risk`, `gate --audit` and the end of `sync`. The skill's script runs without the engine and reads the same `DESIGN_*` limits from `requirements/_config.json`. `DESIGN_RULES` stays in the engine.\n- **The first `init` with an assistant confirms only the rules a test proves** (ADR-0127). A clause no test proves moves to a draft of its own. Before, an assistant could confirm behaviour it had noted as untested, and with it a bug.\n- **`init` drafts fewer files in a C or C++ project**: 10 requirements instead of 71 on a program of 2,401 lines. A file with no function in it gets no draft, `unit-test/` is a test directory like `unit_test/`, and `SECURITY.md` and similar files are left alone. `init` says how many C files it left.\n- C and C++ tests written with Unity, cmocka, Check, Catch2, doctest or NASA UtAssert no longer get \"contains no test function\" (RM012).\n- `sync` no longer reviews the code's design, so it is faster: 10 to 12 seconds on this repository, from 19.\n- Updating the engine no longer makes a committed map stale because the engine's list of commands changed.\n- **The Action is `check@v11`.** `check@v10` stays on v10.0.1. To move, change the line in your workflow and update your copy of the engine.",
-          "first_commit": "2026-12-30",
+          "first_commit": "2026-12-29",
           "last_commit": "2026-12-30"
         },
         {
@@ -36871,16 +36807,16 @@
     }
   ],
   "health": {
-    "score": 96,
+    "score": 100,
     "total": 455,
     "scored": 409,
-    "healthy": 392,
+    "healthy": 407,
     "exempt": 4,
     "deprecated": 46,
-    "confirmed": 392,
+    "confirmed": 407,
     "implemented": 400,
     "tested": 400,
-    "drafts": 17,
+    "drafts": 2,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -36888,57 +36824,8 @@
     "gate_errors": 0,
     "gate_link_sync_clean": true,
     "reviewed_score": 100,
-    "reviewed_total": 392,
+    "reviewed_total": 407,
     "unhealthy": [
-      {
-        "id": "ARCH-CANDIDATES-009",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-DESIGN-061",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-REVIEWUI-082",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "ARCH-TESTLINK-018",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-ACVERIFY-821",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-CANDIDATES-1222",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-CMDREGISTRY-1031",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
       {
         "id": "REQ-DESIGN-952",
         "status": "draft",
@@ -36947,63 +36834,7 @@
         ]
       },
       {
-        "id": "REQ-DESIGN-991",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-HEALTH-968",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-MAP-871",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-ORPHANCODE-888",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-REVIEWUI-1221",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-SCAN-1136",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
         "id": "REQ-TESTLINK-1166",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-TESTLINK-1223",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-UNTAGGEDSET-1007",
         "status": "draft",
         "why": [
           "not confirmed"

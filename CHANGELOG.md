@@ -2,7 +2,6 @@
 
 ## [Unreleased]
 
-- **An audit calls a clause `ok` only after it broke the code on a copy and a test failed.** Two labels are new: `partial`, when the tests notice a missing part but not a smaller mistake such as a limit off by one, and `unverified`, for a clause it could not settle; the procedure used to ask for `ok` with a note there. A `bug` comes with the input, the expected result and the actual one. Text of `references/audit.md` only: no engine change.
 - The engine is ready for PyPI as `requirement-manager`; the command stays `reqmap` (ADR-0110). The wheel now carries the viewer template, so `sync` writes `_map.html` after a pip install. `publish-pypi.yml` uploads a release tag when started by hand.
 - `ROADMAP.md` is triaged: three items in `Now`, eleven in `Later`, each with the condition that brings it back. The removed ones were shipped, repeated elsewhere, or waiting on something nobody has asked for.
 - Requirement texts answer open questions: thirteen cases are new, each with its test, four clauses say what the code does (the program-file extensions, C and C++ in member drift, a cache or a site page that cannot be written), three name their subject, and two statements about `review` that bind nothing moved to Context. No engine change.
@@ -13,6 +12,14 @@
 - The presentation page no longer crashes phones on load. Each of the sculpture's three planes stacked 11 rim layers, a shadow and a face in `preserve-3d`, so iOS Safari composited 39 layers of 720×440 at the phone's pixel ratio and ran out of GPU memory. Touch and narrow viewports now draw each plane flat (one layer each), with the rims' depth kept by an in-plane offset that follows each plane's tilt and roll (a fixed offset inverted the depth cue on a vertical drag: plates turned face-on grew thicker, plates laid flat went paper-thin); a landing test pins both.
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
+
+## plugin `v11.1.0` — 2026-12-30
+
+**An audit says `ok` only when a test noticed the broken code, and commented-out tests no longer count.**
+
+- **An audit calls a clause `ok` only after it broke the code on a copy and a test failed.** Two labels are new: `partial`, when the tests notice a missing part but not a smaller mistake such as a limit off by one, and `unverified`, for a clause it could not settle; the procedure used to ask for `ok` with a note there. A `bug` comes with the input, the expected result and the actual one.
+- **A commented-out test no longer counts as a test in Kotlin, Java, C#, Swift and Scala.** The test-link check (RM012) skips comments and multi-line strings in these files. A C# test is also found after an attribute whose text holds a bracket, such as `[Trait("a", "b[0]")] [Fact]`.
+- The viewer's menu shows a number beside Roadmap, Problems and Text checks: the one its screen opens on.
 
 ## plugin `v11.0.0` — 2026-12-30
 

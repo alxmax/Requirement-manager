@@ -61,10 +61,12 @@ _SH_TEST_RE = re.compile(
     r"|(?:function\s+)?(?:test|assert|check|expect|should)[\w:.-]*\s*\(\s*\)"
     r"|function\s+(?:test|assert|check|expect|should)[\w:.-]*\b)", re.I)
 
-# JVM, .NET, Swift and Scala declare a test in a way too common elsewhere to
-# trust in any file, so each marker counts only under its own extension and
-# at the start of a line: an import, a comment or `@TestOnly` is no test.
-# Swift needs an empty parameter list: XCTest runs no `testX(arg)`.
+# JVM, .NET, Swift and Scala declare a test in a way too common elsewhere to trust in any
+# file, so each marker counts only under its own extension and at the start of a line. Comments
+# and multi-line strings are blanked first. Swift needs `()`: XCTest runs no `testX(arg)`.
+_QUIET_RE = re.compile(
+    r"""(?s)\"{3}.*?(?:"{3}|\Z)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')"""
+    r"|//[^\n]*|/\*.*?(?:\*/|\Z)")
 _ANNOTATED = r'(?m)^[ \t]*(?:@[\w.]+(?:\((?:"[^"\n]*"|[^")\n])*\))?[ \t]+)*'
 _JVM_TEST_RE = re.compile(
     _ANNOTATED + r"@(?:[\w.]+\.)?"
@@ -78,8 +80,8 @@ _KT_BLOCK_RE = re.compile(
 _LANG_TEST_RE = {  # implements: REQ-TESTLINK-1166
     ".kt": _JVM_TEST_RE, ".kts": _JVM_TEST_RE, ".java": _JVM_TEST_RE,
     ".cs": re.compile(
-        r"(?m)^[ \t]*(?:\[[^\]\n]*\][ \t]*)*"
-        r"\[[ \t]*(?:[\w.]+(?:\([^)\n]*\))?[ \t]*,[ \t]*)*(?:\w+\.)*"
+        r'(?m)^[ \t]*(?:\[(?:"[^"\n]*"|[^\]"\n])*\][ \t]*)*'
+        r'\[[ \t]*(?:[\w.]+(?:\((?:"[^"\n]*"|[^)"\n])*\))?[ \t]*,[ \t]*)*(?:\w+\.)*'
         r"(?:Fact|Theory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)\b"),
     ".swift": re.compile(_ANNOTATED + r"(?:@Test\b|(?:\w+[ \t]+(?:@?\w+[ \t]+)*)?"
                          r"func[ \t]+test\w*[ \t]*\(\s*\))"),
@@ -128,6 +130,7 @@ def _test_link_problem(path):
         if _C_TEST_RE.search(mask_c(src)):
             return ""
     marker = _LANG_TEST_RE.get(os.path.splitext(path)[1].lower())
+    src = _QUIET_RE.sub(lambda m: m[1] or " ", src) if marker else src
     spec = marker is _JVM_TEST_RE and _KT_SPEC_RE.search(src)
     if marker and marker.search(src) or spec and _KT_BLOCK_RE.search(src, spec.end()):
         return ""

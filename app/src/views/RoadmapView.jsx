@@ -53,6 +53,15 @@ export function nextDue(targets, now = new Date()) {
     .sort((a, b) => a.due.localeCompare(b.due))[0];
 }
 
+/** Open work on the Roadmap, whichever plan the repo keeps: `TODO.md` items and
+ * `ROADMAP.md` horizons. Counting only TODOS read 0 the day this repo retired its
+ * own TODO.md, with ten open horizon items one click away. */
+export function openPlanCount() {
+  return TODOS.filter((item) => !item.done).length
+    + ROADMAP.filter((item) => !item.done
+      && ["now", "next", "later"].includes(item.horizon)).length;
+}
+
 function Summary({ due, t, locale }) {
   if (!due) return null;
   return (

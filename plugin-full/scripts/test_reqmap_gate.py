@@ -1147,6 +1147,8 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
                 'BehaviorSpec({\n    given("a cart") {\n        then("it is empty") { }\n    }\n})\n',
                 'FreeSpec({\n    "cart" - {\n        "is empty" { }\n    }\n})\n',
                 'WordSpec({\n    "cart" should {\n        "be empty" { }\n    }\n})\n',
+                'FeatureSpec({\n    feature("cart") {\n        scenario("empty") { }\n    }\n})\n',
+                'ExpectSpec({\n    expect("empty") { }\n})\n',
                 'ShouldSpec() {\n    init {\n        should("be empty") { }\n    }\n}\n')),
             'object CartSpec : Spek({\r\n    describe("cart") {\r\n        it("is empty") { }\r\n    }\r\n})\r\n',
             'class CartSpec(\n    val db: Db,\n) : io.kotest.core.spec.style.FunSpec({\n    test("a") { }\n})\n')
@@ -1157,6 +1159,7 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
     def test_scala_sentences(self):  # verifies: REQ-TESTLINK-1166#CASE-9
         self._accepts("CartSpec.scala", *("class CartSpec {\n  " + line + "\n}\n" for line in (
             '"A cart" should "be empty" in { }', 'it should "be empty" in { }',
+            '"A cart" can "be empty" in { }', 'they should "be empty" in { }',
             '"A cart" must "be empty" taggedAs(Slow) in { }', '"be empty" in { }')))
         self._refuses("Cart.scala", 'class Cart {\n  // it should "be empty" in { }\n}\n',
                       'class Cart {\n  "A cart" should "be empty" ignore { }\n}\n')
@@ -1166,7 +1169,8 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
         # verifies: REQ-TESTLINK-1166#CASE-3  # verifies: REQ-TESTLINK-1166#CASE-4
         self._accepts("CartTest.kt", '@DisplayName("empty (new)") @Test fun empty() {}\n')
         self._accepts("CartTests.cs", '    [Trait("a", "b")] [Fact]\n',
-                      '    [Trait("a", "b")][Theory, InlineData(1)]\n')
+                      '    [Trait("a", "b")][Theory, InlineData(1)]\n',
+                      '    [Trait("a", "b[0]")] [Fact]\n', '    [Trait("a", "b (c)"), Fact]\n')
         self._accepts("CartTests.swift", "    @MainActor @Test func empty() {}\n",
                       "    @available(iOS 16, *) @Test func empty() {}\n",
                       "    @available(iOS 16, *) func testEmpty() {}\n",
@@ -1194,6 +1198,14 @@ class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  #
         self._refuses("Cart.cs", "using Xunit;\n// [Fact]\n[Testable]\npublic class Cart {\n"
                                  "    int First() => rows[Test];\n}\n")
         self._refuses("Cart.scala", "class Cart { val latest = 1 } // test(x)\n")
+        for name, marker in (("a.kt", "@Test"), ("a.java", "@Test"), ("a.cs", "[Fact]"),
+                             ("a.swift", "func testCart()"), ("a.scala", 'test("empty") { }')):
+            self._refuses(name, "/*\n    " + marker + "\n*/\n", "/* open\n" + marker + "\n",
+                          'let a = """\n' + marker + '\n"""\n')
+            # what only looks like the start of a comment or a string hides nothing
+            self._accepts(name, "/* old */ " + marker + "\n", 'let a = "/*"\n' + marker + "\n",
+                          "let a = '\"'; let b = \"/*\"\n" + marker + "\n",
+                          "// see src/**\n" + marker + "\n")
 
     def test_markers_count_only_under_their_extension(self):  # verifies: REQ-TESTLINK-1166#CASE-6
         for name in ("notes.md", "cart.py"):

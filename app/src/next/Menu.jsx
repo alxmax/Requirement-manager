@@ -52,9 +52,10 @@ export function SearchField({ q, setQ, first, focus }) {
   );
 }
 
-export function Sidebar({ at, go, left, search, theme, flip, classic, shown }) {
+export function Sidebar({ at, go, left, counts, search, theme, flip, classic, shown }) {
   const { t, locale, setLocale } = useWords();
-  const count = (v) => (LISTS[v] ? left(LISTS[v].g) : v === "all" ? REQUIREMENTS.length : null);
+  const count = (v) => (LISTS[v] ? left(LISTS[v].g) : v === "all" ? REQUIREMENTS.length
+    : counts[v] ?? null);
   return (
     <aside className={"nx-nav" + (shown ? " is-shown" : "")}>
       <div className="nx-brand"><Logomark size={28} />

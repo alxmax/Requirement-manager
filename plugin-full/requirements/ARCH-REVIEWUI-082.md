@@ -1,6 +1,6 @@
 ---
 id: ARCH-REVIEWUI-082
-status: draft
+status: confirmed
 level: architecture
 layer: feature
 owner: Alex
@@ -215,6 +215,9 @@ Every bullet below is binding.
 - Each kind of waiting item has its own entry with the number left, set in under the total and
   named for what the reader has to do: confirm again, confirm for the first time, or answer. "Blocked" shows only when
   something stops the gate.
+- "All requirements", "Roadmap", "Problems" and "Text checks" show how many items they hold. For
+  "Problems" and "Text checks" it is the number on the "All" tab of the screen. "Report" and
+  "Commands" show none.
 - A requirement opened from a list keeps that list marked.
 - On a narrow screen a tab bar at the bottom holds the inbox, the requirements, the search and
   the menu.
@@ -229,6 +232,12 @@ CASE-2 - one list
   Given  a changed draft and a draft never confirmed
   When   "To confirm again" is opened
   Then   only the changed draft is listed, and that entry is marked in the menu
+
+CASE-3 - the menu and the screen give one number
+  Given  a map with problems and text checks
+  When   the page opens
+  Then   "Problems" and "Text checks" show the number on the "All" tab of their screens, and
+         "Report" and "Commands" show no number
 
 ---
 id: REQ-REVIEWUI-1188
@@ -528,7 +537,7 @@ CASE-2 - a draft with none
 
 ---
 id: REQ-REVIEWUI-1221
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

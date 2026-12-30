@@ -9,9 +9,9 @@ import { Icon } from "../lib/icons.jsx";
 import { searchRequirements } from "../lib/search.js";
 import { readTheme, storeTheme } from "../lib/theme.js";
 import { ProblemsView, computeProblems } from "../views/ProblemsView.jsx";
-import { RoadmapView } from "../views/RoadmapView.jsx";
+import { RoadmapView, openPlanCount } from "../views/RoadmapView.jsx";
 import { CommandsView } from "../views/CommandsView.jsx";
-import { QuestionsView } from "../views/QuestionsView.jsx";
+import { QuestionsView, questionTabs } from "../views/QuestionsView.jsx";
 import { ReportView } from "../views/ReportView.jsx";
 import { Command } from "./Command.jsx";
 import { Back, Title, useWords } from "./text.jsx";
@@ -142,6 +142,11 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const route = useRoute(initialRoute, () => setQ(""));
   const items = useMemo(inboxItems, [REQUIREMENTS]);
   const problems = useMemo(computeProblems, [REQUIREMENTS]);
+  /* Each number is the one its screen opens on. The report and the commands hold
+   * nothing to work through, so they have none. */
+  const counts = useMemo(() => ({ roadmap: openPlanCount(),
+    problems: problems.filter((p) => p.sev !== "DESIGN").length,
+    questions: questionTabs()[0].n }), [REQUIREMENTS]);
   // the menu keeps marking the list a requirement was opened from
   const home = useRef(route.view === "req" ? "all" : route.view);
   if (route.view !== "req") home.current = route.view;
@@ -269,7 +274,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   return (
     <div className={"nx" + (note || done.length > written.length ? " has-tray" : "") + (menu ? " has-menu" : "")}>
       <Sidebar at={searching ? null : view === "req" ? home.current : view} go={move}
-        left={left} search={field(false)} theme={theme} classic={classic} shown={menu}
+        left={left} counts={counts} search={field(false)} theme={theme} classic={classic} shown={menu}
         flip={() => {
           const next = theme === "light" ? "dark" : "light";
           setTheme(next); storeTheme(next);
