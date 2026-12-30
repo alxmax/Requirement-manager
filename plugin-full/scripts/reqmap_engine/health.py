@@ -8,13 +8,12 @@ from .locks import load_lock
 from .mapdata import _roadmap_behind, _roadmap_signals
 from .model import _as_list, _impl_exempt, gate_rule_by_id
 from . import config as cfg
-from .orphans import (_requirement_source, _scan_untagged, git_ignored,
+from .orphans import (_requirement_source, _scan_untagged, drafts_nothing, git_ignored,
                       is_git_ignored, untaggable_by_design)
 from .risk import _member_roles, _plan_gaps
 from .scan import _walk_code
 from .sections import binding_hash
 from .versions import stale_plan_milestones, version_alignment_lines
-from .tags import _is_test_path
 from .text import _open_questions
 
 # The frontmatter keys that waive a check for one requirement.
@@ -77,7 +76,7 @@ def cmd_coverage(ws, as_json=False):
         # carry a tag put the ratio's ceiling below 100% and named no file
         # the author could act on.
         if untaggable_by_design(rel) or (
-                norm_fp not in tagged_files and _is_test_path(rel, fp)):
+                norm_fp not in tagged_files and drafts_nothing(rel, fp)):
             by_design += 1
             continue
         # Group by first path component (top-level directory or "." for

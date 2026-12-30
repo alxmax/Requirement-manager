@@ -89,7 +89,7 @@ CASE-6
 
 ---
 id: REQ-ORPHANCODE-888
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -115,6 +115,7 @@ Every bullet below is binding.
   .java .go .rs .mjs .cjs .mts .cts .vue .svelte .cs .php .rb .kt .kts .swift .scala
   .ex .exs .dart`.
 - A test file is never reported: `init`, the remedy the warning names, drafts none.
+- A C or C++ file with no function in it is never reported, for the same reason.
 - A membership tag is one of `implements`, `tested-by`, `generated-from` and
   `validated-against`.
 - The gate does not consider the prose, styling and config extensions
@@ -138,8 +139,8 @@ CASE-1 — an untagged file at the LOC threshold triggers the warning
   Then   it prints a warn line naming that file as orphan code, and the gate's exit code is unchanged, including under `--strict`
 
 CASE-2 — only files on the program-extension list are considered
-  Given  an untagged 400-line file for each program extension, and an untagged 400-line
-         `.txt` file
+  Given  an untagged 400-line file for each program extension, each with a function, and an
+         untagged 400-line `.txt` file
   When   `gate` runs
   Then   every program file is reported as orphan code and the `.txt` file is not
 

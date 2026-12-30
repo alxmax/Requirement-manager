@@ -133,10 +133,11 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0120](0120-test-results-are-read-not-run.md) | Test results are read, not run | Accepted |
 | [0121](0121-the-first-day-asks-for-nothing-twice.md) | The first day asks for nothing twice | Accepted |
 | [0122](0122-one-plugin.md) | One plugin, `requirement-manager` | Accepted |
-| [0123](0123-the-first-init-confirms-what-is-clear.md) | The first `init` confirms what is clear | Accepted |
+| [0123](0123-the-first-init-confirms-what-is-clear.md) | The first `init` confirms what is clear | Accepted; 0127 replaces which rules are confirmed |
 | [0124](0124-init-has-one-form.md) | `init` has one form | Accepted |
 | [0125](0125-gate-has-one-form.md) | `gate` has one form | Accepted |
 | [0126](0126-the-design-review-is-a-skill-of-its-own.md) | The design review is a skill of its own | Accepted |
+| [0127](0127-the-first-init-confirms-what-a-test-proves.md) | The first `init` confirms only what a test proves | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

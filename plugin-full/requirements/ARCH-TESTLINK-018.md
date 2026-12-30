@@ -1,6 +1,6 @@
 ---
 id: ARCH-TESTLINK-018
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -23,6 +23,7 @@ Every bullet below is binding.
 - The gate recognizes a test function lexically, by language-specific patterns such as Python `def test...(` or a Jest `it(`/`test(` call. [[REQ-TESTLINK-931]]
 - The gate also recognizes a Rust `#[test]`, a GoogleTest `TEST(` macro in C++, a shell `test_x()`/bats `@test`, and a stdlib-style Python `run`/`main` entry point under `if __name__ == "__main__"`. [[REQ-TESTLINK-932]]
 - The gate also recognizes the test annotations, attributes and calls of Kotlin, Java, C#, Swift and Scala, each only in files of its own language. [[REQ-TESTLINK-1166]]
+- The gate also recognizes the macros by which a C or C++ suite registers its tests. [[REQ-TESTLINK-1223]]
 - When a `tested-by` file is missing, unreadable, or holds no test function, the gate adds one warning naming the requirement and the file. [[REQ-TESTLINK-933]]
 
 ## Cases
@@ -381,3 +382,42 @@ CASE-9 — a ScalaTest sentence passes the check
   Given  a `.scala` file containing `"A cart" should "be empty" in { }`
   When   `_test_link_problem` runs on that file
   Then   it returns ""
+
+---
+id: REQ-TESTLINK-1223
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-TESTLINK-018]
+---
+
+# Recognizing a C test by the macro that registers it
+
+## Description
+> A C test is a plain function that a macro hands to the framework. The check knew only GoogleTest,
+> so on a C program with 6 working test programs it gave 38 false warnings.
+
+Every bullet below is binding.
+- In a C or C++ file, a call to `RUN_TEST` (Unity), `START_TEST` (Check), `TEST_CASE` (Catch2,
+  doctest), `cmocka_unit_test` or a longer name that starts so (cmocka), `UtTest_Add` or
+  `UtTest_Setup` (NASA UtAssert) counts as a test.
+- The same text in a comment, in a string or on a preprocessor line does not count.
+- A call in a file with any other extension does not count.
+
+## Cases
+CASE-1 — each framework passes the check
+  Given  a `.c` file for each of the six macros, and one that calls `cmocka_unit_test_setup`
+  When   `_test_link_problem` runs on each file
+  Then   all return ""
+
+CASE-2 — the macro in another kind of file is not a test
+  Given  the same texts in a `.md` file
+  When   `_test_link_problem` runs on each file
+  Then   each result contains "no test function"
+
+CASE-3 — C code with no test still warns
+  Given  a `.c` file calling `MY_RUN_TEST(1)`, two that name a macro only in a comment, and one that
+         only defines `RUN_TEST`
+  When   `_test_link_problem` runs on each file
+  Then   each result contains "no test function"

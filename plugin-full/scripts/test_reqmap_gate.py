@@ -1053,6 +1053,39 @@ class GoogleTestTestedBy(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # 
             self.assertIn("no test function", R._test_link_problem(p))
 
 
+class CTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by: REQ-TESTLINK-1223
+    """Every C suite but a GoogleTest one warned, because it registers its tests by a macro."""
+
+    BODIES = ("void test_a(void) {}\nint main(void) {\n  RUN_TEST(test_a);\n}\n",
+              "const struct CMUnitTest t[] = {cmocka_unit_test(adds)};\n",
+              "const struct CMUnitTest t[] = {\n  cmocka_unit_test_setup(adds, up)};\n",
+              "START_TEST(adds)\n{\n}\nEND_TEST\n",
+              'TEST_CASE("adds", "[x]") {\n}\n',
+              'static void all(void) {\n  UtTest_Add(A, 0, 0, "A");\n}\n',
+              "void UtTest_Setup(void) {\n  ADD_TEST(A);\n}\n")
+
+    def _problem(self, name, body):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, name)
+            _write(p, body)
+            return R._test_link_problem(p)
+
+    def test_each_framework_passes(self):  # verifies: REQ-TESTLINK-1223#CASE-1
+        for body in self.BODIES:
+            self.assertEqual(self._problem("a_checks.c", body), "", body)
+
+    def test_a_marker_in_another_language_does_not(self):  # verifies: REQ-TESTLINK-1223#CASE-2
+        for body in self.BODIES:
+            self.assertIn("no test function", self._problem("notes.md", body), body)
+
+    def test_c_code_with_no_test_still_warns(self):  # verifies: REQ-TESTLINK-1223#CASE-3
+        for body in ("int run(void) { return MY_RUN_TEST(1); }\n",
+                     "/* RUN_TEST(a) is missing */\nint f(void) { return 0; }\n",
+                     "// START_TEST(a)\nint f(void) { return 0; }\n",
+                     "#define RUN_TEST(f) f()\n"):
+            self.assertIn("no test function", self._problem("app.c", body), body)
+
+
 class LanguageTestMarkers(unittest.TestCase):  # tested-by: ARCH-TESTLINK-018  # tested-by: REQ-TESTLINK-1166
     """Tags are read in Kotlin, Java, C#, Swift and Scala files, but no pattern knew
     how those languages declare a test, so every such tested-by link warned."""
@@ -3361,7 +3394,7 @@ class CasesOrphanCode(unittest.TestCase):  # tested-by: ARCH-ORPHANCODE-034  # t
             exts = (".py .js .ts .tsx .jsx .c .cc .cpp .h .hpp .java .go .rs .mjs .cjs .mts "
                     ".cts .vue .svelte .cs .php .rb .kt .kts .swift .scala .ex .exs .dart").split()
             for ext in exts + [".txt"]:
-                _write(os.path.join(d, "big_" + ext[1:] + ext), _BIG_PY)
+                _write(os.path.join(d, "big_" + ext[1:] + ext), _BIG_PY + "int f() {\n}\n")
             result = R.orphan_code_files(d, set())
             self.assertEqual({"big_" + e[1:] + e for e in exts}, set(result))
 

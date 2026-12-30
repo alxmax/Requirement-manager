@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- **The first `init` with an assistant confirms only the rules a test proves** (ADR-0127). A clause no test proves moves to a draft of its own. Before, an assistant could confirm behaviour it had noted as untested, and with it a bug.
+- **`init` drafts fewer files in a C or C++ project**: 10 requirements instead of 71 on a program of 2,401 lines. A file with no function in it gets no draft, `unit-test/` is a test directory like `unit_test/`, and `SECURITY.md` and similar files are left alone. `init` says how many C files it left.
+- C and C++ tests written with Unity, cmocka, Check, Catch2, doctest or NASA UtAssert no longer get "contains no test function" (RM012).
 - **Breaking, for the next major version: the design review is a skill of its own, `design-review`** (ADR-0126). `ask --design` is gone, and so are the design rows of `_map.json`, `_map.md`, `gate --risk`, `gate --audit` and the end of `sync`. The skill's script runs without the engine and reads the same `DESIGN_*` limits from `requirements/_config.json`. `DESIGN_RULES` stays in the engine.
 - `sync` no longer reviews the code's design, so it is faster: 10 to 12 seconds on this repository, from 19.
 - Updating the engine no longer makes a committed map stale because the engine's list of commands changed.

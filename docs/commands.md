@@ -116,8 +116,8 @@ Confirming a requirement is **not** a command — it is a human's answer. Edit
 `status: confirmed` in the frontmatter once someone has actually read it. The gate
 enforces the invariant (a confirmed requirement with no `implements:` member is an
 error), and `sync` demotes an edited contract back to `draft` on its own. The one exception is the
-first `init` an assistant runs with the skill: it confirms the clear drafts itself, with
-`owner: auto` ([ADR-0123](adr/0123-the-first-init-confirms-what-is-clear.md)).
+first `init` an assistant runs with the skill: it confirms the drafts a test proves, with
+`owner: auto` ([ADR-0127](adr/0127-the-first-init-confirms-what-a-test-proves.md)).
 
 **Map size — `MAP_PROFILE` and `MAP_LOCALES`.** Two keys in `requirements/_config.json`
 choose how much the committed map carries. The defaults, `"full"` and every cached locale,

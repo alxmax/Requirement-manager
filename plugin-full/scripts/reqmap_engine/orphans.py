@@ -7,7 +7,7 @@ from . import config as cfg
 from .git import _git
 from .scan import (_walk_code, _walk_files, load_ignore, read_source_lines,
                    read_source_text)
-from .tags import (PROSE_EXTS, TAG_RE, _is_code_file, _is_test_path,
+from .tags import (PROSE_EXTS, TAG_RE, _C_SOURCE_EXTS, _is_code_file, _is_test_path,
                    _scan_file_tags, classify_prose)
 
 
@@ -194,6 +194,20 @@ def is_git_ignored(rel, ignored):  # implements: REQ-UNTAGGEDSET-1007
                for p in ignored)
 
 
+def only_declares(path):  # implements: REQ-CANDIDATES-1222
+    """True for a C or C++ file with no function in it. The brace reader is loaded
+    only for such a file, so a repository without C never pays for it."""
+    if not path.lower().endswith(_C_SOURCE_EXTS):
+        return False
+    from .bracedefs import c_only_declares
+    return c_only_declares(path)
+
+
+def drafts_nothing(rel, path):  # implements: REQ-CANDIDATES-1222
+    """True for a file `init` leaves alone, so no report calls it a gap."""
+    return _is_test_path(rel, path) or only_declares(path)
+
+
 def _scan_untagged(code_root, reqs_dir=None):
     # implements: ARCH-NEXT-013  # implements: ARCH-COVERAGE-029
     # implements: REQ-NEXT-886  # implements: REQ-COVERAGE-836
@@ -211,7 +225,7 @@ def _scan_untagged(code_root, reqs_dir=None):
             continue   # a requirement is not untagged code (REQ-CUSTOMTRACE-1113)
         lines, _problem = read_source_lines(fp)   # decodes UTF-16 like scan_all
         tags = None if lines is None else _scan_file_tags(fp, lines, rel=rel)
-        if tags is not None and not tags and not _is_test_path(rel, fp):
+        if tags is not None and not tags and not drafts_nothing(rel, fp):
             untagged.append(rel)
     return sorted(untagged)
 # program-logic extensions only: prose/config/styling coverage is
@@ -238,7 +252,7 @@ def orphan_code_files(code_root, covered, reqs_dir=None):
     for fp, rel in _walk_files(
             code_root, reqs_dir,
             lambda fn, r: fn.endswith(ORPHAN_CODE_EXTS) and r not in covered):
-        if _is_test_path(rel, fp):  # `init` drafts none, so the advice is void
+        if drafts_nothing(rel, fp):  # `init` drafts none, so the advice is void
             continue
         lines, _problem = read_source_lines(fp)
         if lines is None:

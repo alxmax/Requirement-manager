@@ -140,7 +140,7 @@ CASE-7 — tagging or ignoring a file drops it from the count
 
 ---
 id: REQ-UNTAGGEDSET-1007
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -168,6 +168,7 @@ Every bullet below is binding.
 - The JSON form carries `excluded_by_design` alongside the per-directory rows.
 - Both reports skip a test file nobody tagged, because `init` neither drafts nor tags one. A
   tagged test file counts as covered.
+- Both reports skip an untagged C or C++ file with no function in it, for the same reason.
 - Both reports skip what git ignores: a file kept out of the repo is not code the repo
   forgot to trace. Without git, nothing is skipped.
 

@@ -1,6 +1,6 @@
 ---
 id: ARCH-CANDIDATES-009
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -22,6 +22,7 @@ Every bullet below is binding.
 - A test is known by its path or its name. [[REQ-CANDIDATES-827]]
 - A file that carries a membership tag of any role is already covered and gets no draft. [[REQ-PLANTAGGED-1005]]
 - A C or C++ test is known by GoogleTest's file names or by the unit-test framework it includes, and is paired with the code it tests. [[REQ-CANDIDATES-1141]]
+- A C or C++ file with no function in it gets no draft, and `init` says how many it left. [[REQ-CANDIDATES-1222]]
 
 ## Cases
 CASE-1
@@ -355,3 +356,55 @@ CASE-3 — a test is paired with the code it tests
          and a `RamTest.c` with no framework
   When   the tests are indexed by stem
   Then   `Brake` has `BrakeTest.cpp`, `pedal` has `pedal_test.cc`, and `Ram` has none
+
+---
+id: REQ-CANDIDATES-1222
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-CANDIDATES-009]
+---
+
+# A C file with no function gets no draft
+
+## Description
+> On a C program of 2,401 lines, `init` wrote 71 requirements. 39 of its files held only constants,
+> types or data, and 14 were test helpers under `unit-test/`. A file that does nothing has no rule to
+> state, so its draft is a file somebody has to delete.
+
+Every bullet below is binding.
+- In a directory name, `-` counts as `_`: `unit-test/` is a test directory, as `unit_test/` is.
+- `init` writes no draft and no tag for a C or C++ file that holds no function body, no statement,
+  no `static_assert` and no `#error` line.
+- A C or C++ file that cannot be read as UTF-8 still gets a draft.
+- `init` prints how many C and C++ files it left for this reason.
+- `init` writes no draft for a file the coverage ratio leaves out by name, such as `SECURITY.md`.
+- The untagged list, the coverage ratio and the orphan-code check leave the same C and C++ files out.
+
+## Cases
+CASE-1 — a hyphen in a test directory
+  Given  `unit-test/stubs/app.c`, `Unit-Tests/util.h` and `unit-testing-guide/app.c`
+  When   each path is classified
+  Then   the first two are tests and the third is not
+
+CASE-2 — constants, types and data get no draft
+  Given  a header of `#define` lines, a header of types and prototypes, a `.c` file with one data
+         table, a `.c` file with a function, and a `SECURITY.md`
+  When   `init` runs
+  Then   only the file with the function gets a draft, and the output says 3 files hold no function
+
+CASE-3 — every form of a function or a build check is drafted
+  Given  an old-style C definition, an inline function in a header, a class with a constructor, a
+         function with a trailing return type, a header with `#error` and one with `static_assert`
+  When   `init` runs
+  Then   each of the six files gets a draft
+
+CASE-4 — a file left out is not reported as a gap
+  Given  a header with 400 `#define` lines and a `.c` file with a function, neither tagged
+  When   the untagged files and the orphan code are listed
+  Then   the header is in neither list
+
+## Context
+- A header whose only behaviour is a function-like macro gets no draft. Write its requirement by
+  hand.

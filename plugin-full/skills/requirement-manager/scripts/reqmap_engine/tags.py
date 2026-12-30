@@ -404,7 +404,7 @@ def _is_test_path(rel, path=None):
     dirs = _TEST_DIR_NAMES     # prose under `specs/` is a spec, not a test
     if base.endswith(PROSE_EXTS):
         dirs = dirs - {"spec", "specs"}
-    return (any(p.lower() in dirs for p in parts[:-1])
+    return (any(p.lower().replace("-", "_") in dirs for p in parts[:-1])
             or base.startswith("test_") or base.endswith(_TEST_FILE_SUFFIXES)
             or _includes_test_framework(path))
 

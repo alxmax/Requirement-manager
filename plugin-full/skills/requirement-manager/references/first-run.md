@@ -2,9 +2,9 @@
 
 Part of the `requirement-manager` skill; [SKILL.md](../SKILL.md) links here.
 
-A person asks for `init` once. It records what the code does today as confirmed rules, and leaves
-as `draft` only what holds a possible bug or an open question. Asking for `init` is the person's
-yes to that; no menu comes first.
+A person asks for `init` once. It confirms the rules a test proves, and leaves as `draft` what no
+test proves, what holds a possible bug, and what holds an open question. Asking for `init` is the
+person's yes to that; no menu comes first.
 
 **This is a first run only when `requirements/` holds no requirement before you start.** Otherwise
 follow the `draft` action: nothing already there is touched, and new files stay `draft`.
@@ -23,9 +23,18 @@ follow the `draft` action: nothing already there is touched, and new files stay 
 
    | What you found | What you write | Status |
    |---|---|---|
-   | nothing disagrees | the clauses and their cases | `confirmed` |
+   | nothing disagrees, and a test proves every clause | the clauses and their cases | `confirmed` |
+   | nothing disagrees, and no test proves a clause | that clause, in a requirement of its own | `draft` |
    | the code contradicts a test, a docstring or a doc, or fails on an input it accepts | a row in the bug register ([bugs](bugs.md)) that names the id, and one question naming both sides | `draft` |
    | you cannot tell what was meant, and two answers would change what the product does | one question, in the form of [workflow](workflow.md) rule 7 | `draft` |
+
+   A test proves a clause when it would fail if the clause were false. Name that test on the
+   clause's line under Sources. A test that only runs the code, or that starts from the value it
+   expects, proves nothing. When you doubt it, break the line on a copy and run the test.
+
+   Move the unproven clauses of one requirement together into one other requirement, tagged on the
+   same function. A clause the code meets but no test proves is where an unnoticed bug hides:
+   confirmed, it would defend the bug.
 
    Before you call something a bug, run it, and follow the value to where a person sees it: a test,
    a dated decision or a later step often settles it.
@@ -47,8 +56,10 @@ follow the `draft` action: nothing already there is touched, and new files stay 
 8. **Report** in this shape, bugs first, and leave the changes uncommitted:
 
    ```text
-   180 rules: 165 confirmed (none read by a person yet, 40 with no test), 9 with a question, 6 with a possible bug.
+   180 rules: 125 confirmed (each proven by a test, none read by a person yet), 40 with no test, 9 with a question, 6 with a possible bug.
    ```
+
+   With no tests in the repository nothing is confirmed, so the gate protects no rule yet: say so.
 
    Then offer the hook and the CI step ([ci](ci.md)). The hook runs the bare `gate`.
 
