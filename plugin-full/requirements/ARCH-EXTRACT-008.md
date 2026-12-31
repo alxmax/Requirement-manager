@@ -373,6 +373,10 @@ Every bullet below is binding.
   with no known comment form is skipped and reported rather than guessed at.
 - A line the language requires first — shebang, XML or HTML preamble, `@charset` — stays
   first, and a UTF-8 BOM stays the file's first bytes.
+- A script that opens with `export const meta = {...}` keeps that statement first: its tag
+  goes on the line under it, and a script where `init` finds no end of it gets no tag.
+- A `.yml` or `.yaml` file that holds JSON is never changed: JSON has no comments. It is
+  reported as a source that got no tag.
 - The file's own line endings survive the insertion; a CRLF file does not become LF.
 - A file that already carries any membership tag is never given a second one, and a file
   the scan cannot decode is never rewritten.
@@ -391,9 +395,10 @@ CASE-2 — the comment marker matches the language
   Then   their tags open with `#`, `//`, `/* … */` and `--` respectively
 
 CASE-3 — a required first line stays first
-  Given  a source file opening with a shebang, and one opening with `@charset`
+  Given  a source file opening with a shebang, one opening with `@charset`, and a script
+         opening with `export const meta = {...}` on one line or on several
   When   `init` runs
-  Then   both still open with that line, and the tag sits immediately after it
+  Then   each still opens with that line or statement, and the tag sits immediately after it
 
 CASE-4 — a test file is left alone
   Given  an untagged file at a test path beside an untagged source file
@@ -410,6 +415,13 @@ CASE-6 — an existing tag is left alone
   Given  a source file already carrying `# implements: ARCH-FOO-001`
   When   `init` runs
   Then   the file still carries exactly one membership tag
+
+CASE-7 — a file with no safe place for a tag is left alone
+  Given  a `.yml` file that holds JSON, a script whose opening `export const meta = {` never
+         closes, and a `.yml` file that holds YAML
+  When   `init` runs
+  Then   the first two are byte-identical and named with `source not tagged`, and the third
+         is tagged
 
 ## Context
 **Notes**

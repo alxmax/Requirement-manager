@@ -4355,6 +4355,33 @@ class InitTagsTheSource(unittest.TestCase):  # tested-by: REQ-INITTAG-1008 @unit
             R.cmd_extract(ws)
         self.assertEqual(self._read(d, "app.py").count("implements:"), 1)
 
+    def test_a_script_meta_statement_stays_first(self):  # verifies: REQ-INITTAG-1008#CASE-3
+        long = "export const meta = {\n  name: 'a',\n  phases: [{ title: 'x' }],\n}\n"
+        short = "export const meta = { name: 'b' };\n"
+        d, _reqs = self._repo({"flows/a.js": long + "run()\n", "flows/b.js": short + "run()\n",
+                               "flows/d.js": "export const metadata = 1\n"})
+        self.assertRegex(self._read(d, "flows/a.js"),
+                         "^" + re.escape(long) + r"// implements: \S+\nrun\(\)\n$")
+        self.assertRegex(self._read(d, "flows/b.js"),
+                         "^" + re.escape(short) + r"// implements: \S+\nrun\(\)\n$")
+        self.assertTrue(self._read(d, "flows/d.js").startswith("// implements: "))
+
+    def test_a_file_with_no_safe_place_is_left_alone(self):  # verifies: REQ-INITTAG-1008#CASE-7
+        bodies = {"pack.yml": '{"name": "x"}', "c.js": "export const meta = { name: 'c',"}
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        reqs = os.path.join(d, "requirements")
+        for rel, body in bodies.items():
+            _write(os.path.join(d, rel), body)
+        _write(os.path.join(d, "real.yml"), "name: x\n")
+        ws = R.Workspace(R.load_requirements(reqs), R.scan_members(d, reqs), reqs, d)
+        with redirect_stdout(io.StringIO()) as out:
+            R.cmd_extract(ws)
+        for rel, body in bodies.items():
+            self.assertEqual(body, self._read(d, rel))
+            self.assertIn("<- " + rel + "   (source not tagged)", out.getvalue())
+        self.assertTrue(self._read(d, "real.yml").startswith("# implements: "))
+
 def _release_repo(d, version="1.4.0", milestones=None, bars=None, changelog=None):
     """A minimal consumer repo: a version file, a plan, optionally a CHANGELOG."""
     reqs = os.path.join(d, "requirements")

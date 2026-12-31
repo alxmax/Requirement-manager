@@ -14,6 +14,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v11.2.2` — 2026-12-31
+
+**`init` no longer breaks a file by tagging its first line.**
+
+- A script that must open with `export const meta = {...}` keeps that statement first, and gets its tag under it. A `.yml` file that holds JSON is left as it is, because JSON has no comments, and `init` prints it with `source not tagged`.
+- "Tests that cannot fail" in `gate --risk` no longer lists a test that reports a failure by returning it, such as `return False, "message"`, when the file runs its own tests. Under `unittest` and `pytest` a returned value is ignored, so there such a test is still listed.
+- The advice under "Untagged files" no longer sends you to `init` for pages `init` never drafts (a README, `docs/`, HTML). It suggests a `generated-from: <ID>` tag or `.reqmapignore`. `sync` counts these as files, not as code files.
+- The engine's line ceiling moves from 21,500 to 23,000 (ADR-0129).
+
 ## plugin `v11.2.1` — 2026-12-31
 
 **The code shown on the review page no longer loses lines.**

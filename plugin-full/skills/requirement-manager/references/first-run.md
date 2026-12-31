@@ -48,7 +48,8 @@ follow the `draft` action: nothing already there is touched, and new files stay 
    stays `draft` with one question, what the product is for, and the line `*Default:* none of the
    options: no need is written, and the rules below it still hold.` A file with no behaviour, such as an
    empty `__init__.py`, gets no requirement: delete its draft and its tag, and list the file in
-   `.reqmapignore`.
+   `.reqmapignore`. Do the same for a file that `init` printed with `source not tagged` and
+   that cannot hold a comment.
 7. **Check.** Run the project's tests, then `sync --accept-drift "first init"`, then `gate`.
    Without the flag this one `sync` sends a grouping back to `draft`, because `init` had already
    written text in it. Fix every error; never confirm an empty Description to reach a number.

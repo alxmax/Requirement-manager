@@ -242,7 +242,10 @@ distinct_from: [REQ-UNTAGGEDSET-1007]
 Every bullet below is binding.
 - `next` surfaces every scannable file that carries no membership tag as an "Untagged files"
   bucket, ranked lowest of all.
-- That bucket's advice line suggests running `reqmap.py init`.
+- That bucket's advice suggests running `reqmap.py init` when the list holds a file `init`
+  can draft.
+- For the files `init` never drafts (a README, a page under `docs/`, an HTML page), the
+  advice counts them and suggests a `generated-from: <ID>` tag or `.reqmapignore` instead.
 - That bucket omits prose in the auto-draft "ignore" bucket (`CLAUDE.md`, `TODO.md`,
   `CHANGELOG.md`, `LICENSE`, `_`-prefixed files): those are invisible to reqmap by contract.
 - That bucket also omits repository boilerplate that never carries a tag by design: decision
@@ -270,6 +273,12 @@ CASE-4 — no code_root means no Untagged files section at all
   Given  a draft requirement, called without a `code_root` argument
   When   `cmd_next` runs
   Then   its output never contains "Untagged files"
+
+CASE-5 — a page `init` never drafts gets other advice
+  Given  an untagged `docs/guide.md`, alone and then beside an untagged `orphan.py`
+  When   `cmd_next` runs with that code root
+  Then   alone it gets the `generated-from:` advice and no `init` suggestion, and beside the
+         code file both are printed
 
 ## Context
 **Notes**
@@ -599,6 +608,9 @@ Every bullet below is binding.
 - An assertion is an `assert` statement, a call whose name starts with `assert`, `fail`,
   `raises`, `check`, `expect` or `verify`, or a call to a function of the same file that
   itself asserts.
+- In a file that runs its tests itself, under `if __name__ == "__main__"` and without
+  `unittest.main` or `pytest.main`, a test also fails through what it returns: a `return`
+  whose value, or whose first item, is not a constant that passes counts as an assertion.
 - A function not named `test*` is not judged. C and C++ tests are read by
   `REQ-TESTGAPS-1147`; a test in any other language is not judged.
 - `sync` writes the same list under `trace.vacuous` in `_map.json`, outside the freshness
@@ -635,6 +647,13 @@ CASE-5 — the Report shows it
   Given  a map whose `trace.vacuous` names one test
   When   the viewer's Report renders
   Then   its numbers count 1 test that cannot fail and Problem types lists the test
+
+CASE-6 — a returned result counts where the file reads it
+  Given  a tagged test that returns `False, "wrong"` on a wrong value, and one that returns
+         only `True, "done"`
+  When   the file runs its own tests, and then the same file ends with `unittest.main()`
+  Then   the first is not named in the file that runs its own tests and is named in the
+         other, and the second is named in both
 
 ## Context
 **Notes**

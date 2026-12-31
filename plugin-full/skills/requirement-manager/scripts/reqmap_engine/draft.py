@@ -1,5 +1,5 @@
 """Drafting requirements from untagged code (`init`'s draft step)."""
-import os, re
+import json, os, re
 
 from .candidates import SYS_PLACEHOLDER_ID, _assign_arch_ids, _file_facts, _pending_drafts
 from .parse import parse_frontmatter
@@ -230,6 +230,21 @@ def _write_code_draft(dest, cap, rel, fp, src, arch_id):
     return review
 
 
+def _is_json(text):  # implements: REQ-INITTAG-1008
+    """True for JSON kept in a YAML file: YAML reads a `#` line, JSON does not."""
+    try:
+        return isinstance(json.loads(text), (dict, list))
+    except (ValueError, RecursionError):
+        return False
+
+
+def _after_script_meta(lines):  # implements: REQ-INITTAG-1008
+    """The index under a script's opening `export const meta = {...}`, or None when
+    its end is not found: the program that runs such a script reads it first."""
+    return next((n for n, s in enumerate(lines, 1) if s.startswith("}")
+                 or (n == 1 and re.search(r"\}\s*;?\s*$", s))), None)
+
+
 def _tag_the_source(fp, rel, cap):
     # implements: ARCH-EXTRACT-008  # implements: REQ-INITTAG-1008
     """Write the membership tag for `cap` into its own source file. True
@@ -256,6 +271,8 @@ def _tag_the_source(fp, rel, cap):
         text = text[1:]                  # the BOM stays the file's first bytes
     if TAG_RE.search(text):
         return False                     # already linked: never a second tag
+    if rel.lower().endswith((".yml", ".yaml")) and _is_json(text):
+        return False
     # `read_source_lines` normalises line endings (that is what a tag's
     # line NUMBER means); a rewrite must not, or every CRLF file silently
     # converts to LF. `splitlines(keepends)` round-trips exactly, so the
@@ -265,6 +282,10 @@ def _tag_the_source(fp, rel, cap):
     if rel.endswith(PROSE_EXTS) and lines and lines[0].rstrip() == "---":
         # frontmatter below line 1 is no frontmatter: the tag goes under it
         at = next((n for n, s in enumerate(lines[1:], 2) if s.rstrip() == "---"), 0)
+    if lines and re.match(r"export\s+const\s+meta\s*=", lines[0]):
+        at = _after_script_meta(lines)
+        if at is None:
+            return False
     if rel.lower().endswith(".php") and (
             not at or not lines[at - 1].lower().startswith("<?php")
             or "?>" in lines[at - 1]):
