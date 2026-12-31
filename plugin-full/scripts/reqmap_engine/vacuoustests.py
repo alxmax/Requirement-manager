@@ -1,12 +1,13 @@
 """Tagged tests that cannot fail (ADR-0092).
 
 A `# verifies: ID#CASE-N` tag closes a case however the test is written, so a
-test that asserts nothing, asserts only a constant, or compares an expression
-with itself proves the case and checks nothing. This reads the Python test
+test that asserts nothing, asserts only a constant, compares an expression
+with itself, or is always skipped proves the case and checks nothing. This reads the Python test
 functions the tags sit in and names those; C and C++ tests are read by
 `vacuouscpp` (ADR-0093). A function not named `test*` is not judged, nor is
 any other language: a script's exit code and a foreign runner's assertions
-are not visible here. Advice only, never a verdict.
+are not visible here. `gate --risk` lists them all; the gate names a case that
+lost its last real test (ADR-0131).
 """
 # implements: REQ-TESTGAPS-1146
 import ast
@@ -103,7 +104,10 @@ def vacuous_tests(code_root, ac_cover):  # implements: REQ-TESTGAPS-1146
                 tree = ast.parse(fh.read())
         except (OSError, SyntaxError, ValueError, RecursionError, MemoryError):
             continue
-        fns = [n for n in ast.walk(tree)
+        nodes = list(ast.walk(tree))
+        from .skippedtests import off_ranges, skipped  # only for a tagged Python test
+        off = off_ranges(tree, nodes)
+        fns = [n for n in nodes
                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
         tests = {}
         for line, case in by_file[fp]:
@@ -112,10 +116,10 @@ def vacuous_tests(code_root, ac_cover):  # implements: REQ-TESTGAPS-1146
                 tests.setdefault(fn, set()).add(case)
         helpers = _helpers(fns)
         for fn in sorted(tests, key=lambda f: f.lineno):
-            kind = _kind(fn, helpers)
+            kind = "skipped" if skipped(fn, off) else _kind(fn, helpers)
             if kind:
                 from .returnedresult import own_runner, returns_a_result
-                if not (own_runner(tree) and returns_a_result(fn)):
+                if kind == "skipped" or not (own_runner(tree) and returns_a_result(fn)):
                     out.append({"file": fp, "line": fn.lineno, "test": fn.name,
                                 "kind": kind, "cases": sorted(tests[fn])})
     return out

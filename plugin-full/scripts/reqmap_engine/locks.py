@@ -302,7 +302,7 @@ def save_clarifylock(reqs_dir, snapshot):  # implements: REQ-CLARIFY-975
 
 def untracked_locks(reqs_dir):
     # implements: ARCH-CHECK-006  # implements: REQ-CHECK-830
-    """Lock sidecars (`_reqlock.json`, `_memberlock.json`) are
+    """Lock sidecars (`_reqlock.json`, `_memberlock.json`, `_prooflock.json`) are
     committed-by-design: an uncommitted one silently disables drift
     detection on a fresh CI checkout (no baseline to compare against).
     Return the paths of any that exist on disk but are NOT git-tracked.
@@ -310,7 +310,8 @@ def untracked_locks(reqs_dir):
     work tree, so the gate never breaks on a non-git consumer — the same
     discipline the map's git-derived
     `repo` field uses."""
-    paths = [p for p in (lock_path(reqs_dir), _memberlock_path(reqs_dir))
+    paths = [p for p in (lock_path(reqs_dir), _memberlock_path(reqs_dir),
+                         os.path.join(reqs_dir, "_prooflock.json"))
              if os.path.isfile(p)]
     if not paths:
         return []

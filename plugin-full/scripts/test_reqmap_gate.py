@@ -4054,7 +4054,7 @@ class QuietGate(unittest.TestCase):  # tested-by: REQ-CHECK-1036
             "RM001", "RM002", "RM003", "RM006",
             "RM005", "RM012", "RM023", "RM033", "RM034", "RM036",
             "RM016", "RM018", "RM019", "RM020",
-            "RM022", "RM027", "RM037")))
+            "RM022", "RM027", "RM037", "RM039")))
         errors = {r.id for r in R.GATE_RULES if r.severity == "error"}
         self.assertLessEqual(errors, R.gate.DEFAULT_RULES)
 
@@ -4312,7 +4312,7 @@ class RuleOrderIsStable(unittest.TestCase):  # tested-by: ARCH-RULES-059
     a caller happens to import first: a split once let RM032 register
     before RM001, and no other test noticed."""
 
-    ENTRIES = ("axis", "docclaims", "wikilinks", "planinput", "specvalues",
+    ENTRIES = ("axis", "docclaims", "wikilinks", "planinput", "specvalues", "proofgaps",
                "rulesrepo",
                "rules", "gate", "audit", "audittail", "relevel", "health")
 
@@ -4328,8 +4328,8 @@ class RuleOrderIsStable(unittest.TestCase):  # tested-by: ARCH-RULES-059
         orders = {m: self._order_after(m) for m in self.ENTRIES}
         first = orders["gate"]
         self.assertEqual(first[:3], ["RM001", "RM002", "RM031"])
-        self.assertEqual(first[-5:],
-                         ["RM032", "RM035", "RM036", "RM037", "RM038"])
+        self.assertEqual(first[-6:],
+                         ["RM032", "RM035", "RM036", "RM037", "RM038", "RM039"])
         for m, order in orders.items():
             self.assertEqual(order, first, m)
 

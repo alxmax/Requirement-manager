@@ -11,7 +11,8 @@ Which Copilot surface reads what is in [integrations](integrations.md#github-cop
 |---|---|---|
 | Code tagged with an id no requirement has | the engine | ERROR `RM001` |
 | A confirmed requirement with no code | the engine | ERROR `RM006` |
-| A requirement with no test | the engine | WARN `RM007` |
+| A requirement with no test | the engine | advice `RM007`; WARN `RM039` when the gap is new |
+| A test emptied, asserting a constant or skipped | the engine | WARN `RM039` when the gap is new |
 | Code of a confirmed requirement changed, its text did not | the engine | WARN `RM019`, until `--accept-drift` |
 | Requirement text changed since the last `sync`, nobody accepted it | the engine | WARN `RM018`, until `--accept-drift` |
 | Code that does something other than what a clause says | Copilot, in the audit (step 5) | a finding: `bug`, `not-implemented`, `false-coverage`, `partial`, `unverified` |

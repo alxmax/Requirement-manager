@@ -1,6 +1,6 @@
 ---
-engine: 2026-12-31.4
-nodes: 459
+engine: 2026-12-31.5
+nodes: 460
 edges: 139
 ---
 
@@ -366,6 +366,7 @@ graph LR
     REQ_PLANOVERDUE_1177["A planned version past its due date is reported<br><small>REQ-PLANOVERDUE-1177</small>"]
     REQ_RULES_947["One registry of gate rules<br><small>REQ-RULES-947</small>"]
     REQ_RULES_948["Codes on every finding, and per-requirement exemption<br><small>REQ-RULES-948</small>"]
+    REQ_RULES_1228["A requirement that loses its proof is a finding<br><small>REQ-RULES-1228</small>"]
     REQ_RULES_989["Drift severity is a repo's own call<br><small>REQ-RULES-989</small>"]
     REQ_RULES_1143["A value a requirement gives a constant is checked against its code<br><small>REQ-RULES-1143</small>"]
     REQ_SCAN_908["scan_members walks the tree and collects role: ID tags<br><small>REQ-SCAN-908</small>"]
@@ -621,10 +622,10 @@ graph LR
   ARCH_CHECK_006 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_46_3852
   f_plugin_full_scripts_test_reqmap_report_py_936["plugin-full/scripts/test_reqmap_report.py:936"]
   ARCH_CHECK_006 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_936
-  f_plugin_full_scripts_reqmap_engine_gate_py_28_432["plugin-full/scripts/reqmap_engine/gate.py:28-432"]
-  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_28_432
-  f_plugin_full_scripts_reqmap_engine_locks_py_304_479["plugin-full/scripts/reqmap_engine/locks.py:304-479"]
-  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_304_479
+  f_plugin_full_scripts_reqmap_engine_gate_py_29_435["plugin-full/scripts/reqmap_engine/gate.py:29-435"]
+  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_29_435
+  f_plugin_full_scripts_reqmap_engine_locks_py_304_480["plugin-full/scripts/reqmap_engine/locks.py:304-480"]
+  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_304_480
   f_plugin_full_scripts_reqmap_engine_mapjson_py_10["plugin-full/scripts/reqmap_engine/mapjson.py:10"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_mapjson_py_10
   f_plugin_full_scripts_reqmap_engine_model_py_254["plugin-full/scripts/reqmap_engine/model.py:254"]
@@ -643,8 +644,8 @@ graph LR
   ARCH_CMDREGISTRY_033["CLI command registry + generated integration artifacts<br><small>ARCH-CMDREGISTRY-033</small>"]
   f_plugin_full_scripts_reqmap_py_91["plugin-full/scripts/reqmap.py:91"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_py_91
-  f_plugin_full_scripts_test_reqmap_report_py_2189_6971["plugin-full/scripts/test_reqmap_report.py:2189-6971"]
-  ARCH_CMDREGISTRY_033 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_2189_6971
+  f_plugin_full_scripts_test_reqmap_report_py_2189_6992["plugin-full/scripts/test_reqmap_report.py:2189-6992"]
+  ARCH_CMDREGISTRY_033 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_2189_6992
   f_plugin_full_scripts_reqmap_engine_cliflags_py_18_44["plugin-full/scripts/reqmap_engine/cliflags.py:18-44"]
   ARCH_CMDREGISTRY_033 -->|implements| f_plugin_full_scripts_reqmap_engine_cliflags_py_18_44
   f_plugin_full_scripts_reqmap_engine_commands_py_20["plugin-full/scripts/reqmap_engine/commands.py:20"]
@@ -654,8 +655,8 @@ graph LR
   ARCH_CONFIG_060["Per-repo configuration file<br><small>ARCH-CONFIG-060</small>"]
   f_plugin_full_scripts_reqmap_py_424["plugin-full/scripts/reqmap.py:424"]
   ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_py_424
-  f_plugin_full_scripts_test_reqmap_report_py_3654_6779["plugin-full/scripts/test_reqmap_report.py:3654-6779"]
-  ARCH_CONFIG_060 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3654_6779
+  f_plugin_full_scripts_test_reqmap_report_py_3654_6800["plugin-full/scripts/test_reqmap_report.py:3654-6800"]
+  ARCH_CONFIG_060 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_3654_6800
   f_plugin_full_scripts_reqmap_engine_config_py_274_382["plugin-full/scripts/reqmap_engine/config.py:274-382"]
   ARCH_CONFIG_060 -->|implements| f_plugin_full_scripts_reqmap_engine_config_py_274_382
   ARCH_CONTEXT_048["Consolidated Context section<br><small>ARCH-CONTEXT-048</small>"]
@@ -695,8 +696,8 @@ graph LR
   ARCH_DESIGN_061["Advisory design review<br><small>ARCH-DESIGN-061</small>"]
   f_plugin_full_scripts_test_reqmap_design_py_34["plugin-full/scripts/test_reqmap_design.py:34"]
   ARCH_DESIGN_061 -->|tested-by| f_plugin_full_scripts_test_reqmap_design_py_34
-  f_plugin_full_scripts_test_reqmap_report_py_6811["plugin-full/scripts/test_reqmap_report.py:6811"]
-  ARCH_DESIGN_061 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_6811
+  f_plugin_full_scripts_test_reqmap_report_py_6832["plugin-full/scripts/test_reqmap_report.py:6832"]
+  ARCH_DESIGN_061 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_6832
   f_plugin_full_skills_design_review_scripts_design_review_py_20_60["plugin-full/skills/design-review/scripts/design_review.py:20-60"]
   ARCH_DESIGN_061 -->|implements| f_plugin_full_skills_design_review_scripts_design_review_py_20_60
   f_plugin_full_skills_design_review_scripts_shapes_py_58["plugin-full/skills/design-review/scripts/shapes.py:58"]
@@ -898,8 +899,8 @@ graph LR
   ARCH_MEMBERDRIFT_027 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_333
   f_plugin_full_scripts_reqmap_engine_bracedefs_py_16["plugin-full/scripts/reqmap_engine/bracedefs.py:16"]
   ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_bracedefs_py_16
-  f_plugin_full_scripts_reqmap_engine_locks_py_133_415["plugin-full/scripts/reqmap_engine/locks.py:133-415"]
-  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_133_415
+  f_plugin_full_scripts_reqmap_engine_locks_py_133_416["plugin-full/scripts/reqmap_engine/locks.py:133-416"]
+  ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_locks_py_133_416
   f_plugin_full_scripts_reqmap_engine_memberspans_py_5_70["plugin-full/scripts/reqmap_engine/memberspans.py:5-70"]
   ARCH_MEMBERDRIFT_027 -->|implements| f_plugin_full_scripts_reqmap_engine_memberspans_py_5_70
   f_plugin_full_scripts_reqmap_engine_rulesrepo_py_89["plugin-full/scripts/reqmap_engine/rulesrepo.py:89"]
@@ -1066,8 +1067,8 @@ graph LR
   ARCH_RULES_059["The gate rule registry<br><small>ARCH-RULES-059</small>"]
   f_plugin_full_scripts_test_reqmap_gate_py_3096_4310["plugin-full/scripts/test_reqmap_gate.py:3096-4310"]
   ARCH_RULES_059 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_3096_4310
-  f_plugin_full_scripts_reqmap_engine_gate_py_58_432["plugin-full/scripts/reqmap_engine/gate.py:58-432"]
-  ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_58_432
+  f_plugin_full_scripts_reqmap_engine_gate_py_60_435["plugin-full/scripts/reqmap_engine/gate.py:60-435"]
+  ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_60_435
   f_plugin_full_scripts_reqmap_engine_model_py_138_188["plugin-full/scripts/reqmap_engine/model.py:138-188"]
   ARCH_RULES_059 -->|implements| f_plugin_full_scripts_reqmap_engine_model_py_138_188
   f_plugin_full_scripts_reqmap_engine_specvalues_py_13["plugin-full/scripts/reqmap_engine/specvalues.py:13"]
@@ -1392,7 +1393,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>78 caps</small>"]
-  a_REQ["REQ<br><small>371 caps</small>"]
+  a_REQ["REQ<br><small>372 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1406,23 +1407,37 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
+  subgraph sg_ARCH["ARCH"]
+    ARCH_DRIFT_003["Contract hashing & lock<br><small>ARCH-DRIFT-003</small><br>unreviewed"]
+    ARCH_NEXT_013["What-should-I-do-next report<br><small>ARCH-NEXT-013</small><br>unreviewed"]
+    ARCH_RULES_059["The gate rule registry<br><small>ARCH-RULES-059</small><br>unreviewed"]
+  end
   subgraph sg_REQ["REQ"]
+    REQ_CHECK_830["Milestone shape and lock-file warnings<br><small>REQ-CHECK-830</small><br>unreviewed"]
+    REQ_CHECK_1036["A bare gate says only what is broken<br><small>REQ-CHECK-1036</small><br>unreviewed"]
     REQ_DRIFT_988["The waiver leaves a trace<br><small>REQ-DRIFT-988</small><br>unreviewed"]
     REQ_DRIFT_1227["A waiver names its requirements<br><small>REQ-DRIFT-1227</small><br>unreviewed"]
     REQ_MEMBERDRIFT_880["Warning when code moves ahead of its spec<br><small>REQ-MEMBERDRIFT-880</small><br>unreviewed"]
     REQ_MEMBERDRIFT_1172["The code a branch changed is listed until it merges<br><small>REQ-MEMBERDRIFT-1172</small><br>unreviewed"]
+    REQ_TESTGAPS_1146["The worklist names the tagged tests that cannot fail<br><small>REQ-TESTGAPS-1146</small><br>unreviewed"]
+    REQ_TESTGAPS_1147["C and C++ tests that cannot fail are named too<br><small>REQ-TESTGAPS-1147</small><br>unreviewed"]
     REQ_NEXT_1163["The next commands to run, with why<br><small>REQ-NEXT-1163</small><br>unreviewed"]
+    REQ_RULES_1228["A requirement that loses its proof is a finding<br><small>REQ-RULES-1228</small><br>unreviewed"]
     REQ_MAPSPREVIEW_1226["Explore one requirement in a local Maps preview<br><small>REQ-MAPSPREVIEW-1226</small><br>unreviewed"]
   end
-  subgraph sg_misc["misc"]
-    ARCH_DRIFT_003["Contract hashing & lock<br><small>ARCH-DRIFT-003</small><br>unreviewed"]
-  end
+  style REQ_CHECK_830 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_CHECK_1036 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_DRIFT_003 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_DRIFT_988 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_DRIFT_1227 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MEMBERDRIFT_880 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MEMBERDRIFT_1172 fill:#fff3cd,stroke:#a66,color:#630
+  style ARCH_NEXT_013 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_TESTGAPS_1146 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_TESTGAPS_1147 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_NEXT_1163 fill:#fff3cd,stroke:#a66,color:#630
+  style ARCH_RULES_059 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_RULES_1228 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MAPSPREVIEW_1226 fill:#fff3cd,stroke:#a66,color:#630
 ```
 
@@ -1430,10 +1445,17 @@ graph LR
 
 | ID | status | members | dependents | risks | recommendation |
 | --- | --- | --- | --- | --- | --- |
+| REQ-CHECK-830 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-CHECK-1036 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-DRIFT-003 | draft | 16 | 8 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-DRIFT-988 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-DRIFT-1227 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MEMBERDRIFT-880 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MEMBERDRIFT-1172 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-NEXT-013 | draft | 24 | 3 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-TESTGAPS-1146 | draft | 15 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-TESTGAPS-1147 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-NEXT-1163 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-RULES-059 | draft | 16 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-RULES-1228 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MAPSPREVIEW-1226 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

@@ -103,7 +103,8 @@ PACKAGE = "reqmap_engine"
 # Lowered to 7,400 by ADR-0126: the design review left, and the core is 7,341.
 # Raised to 7,412 by ADR-0130: `sync` keeps the baseline of changed code.
 # codedrift.py stays lazy.
-CORE_LOGICAL_BUDGET = 7412
+# Raised to 7,481 by ADR-0131: RM039, a confirmed requirement that loses its proof.
+CORE_LOGICAL_BUDGET = 7481
 # An alarm, not a target (ADR-0053): the maintainer's line in the sand for
 # the whole vendored engine, in physical lines. It moves only by decision.
 # Moved to 21,000 by the maintainer's decision, recorded in ADR-0086.

@@ -301,7 +301,7 @@ CASE-3 — a confirmed requirement with both sections draws no section warning
 
 ---
 id: REQ-CHECK-830
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -325,7 +325,7 @@ Every bullet below is binding.
 - A `deprecated` requirement is exempt from the `milestone:` shape check.
 - A present-but-unreadable `_reqlock.json` is a `WARN`, promoted to an error by `--strict`. An absent initial baseline is allowed. Drift is skipped for that run
   rather than crashing.
-- A lock sidecar (`_reqlock.json` or `_memberlock.json`) that exists on disk but is
+- A lock sidecar (`_reqlock.json`, `_memberlock.json` or `_prooflock.json`) that exists on disk but is
   **not git-tracked** is a `WARN` naming the file.
 - An uncommitted lock silently disables drift detection on a fresh CI checkout, which
   has no baseline to compare against.
@@ -589,7 +589,7 @@ CASE-4 — a link outside the Description is not checked
 
 ---
 id: REQ-CHECK-1036
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -610,7 +610,8 @@ Every bullet below is binding.
   error-severity rule, the
   warnings that say a link is broken (RM005, RM012, RM023, RM033, RM034, RM036), the
   warnings about the drift baseline (RM016, RM018, RM019, RM020), the committed map
-  (RM022, RM027) and plan input the engine cannot use (RM037).
+  (RM022, RM027), plan input the engine cannot use (RM037), and a confirmed requirement that
+  lost its proof (RM039).
 - `gate` prints a requirement's readability errors, and one warning: that its Description has no
   clause.
 - Every other finding is advice. It never changes the exit code, `--strict` included. The last line

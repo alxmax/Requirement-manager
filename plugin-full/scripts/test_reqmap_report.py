@@ -6697,6 +6697,27 @@ class TestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1146
                           ("test_self", "compares a value with itself")],
                          [(v["test"], v["kind"]) for v in found])
 
+    def test_a_test_that_is_always_skipped_is_named(self):  # verifies: REQ-TESTGAPS-1146#CASE-7
+        def case(n):
+            return "  " + self.TAG + "REQ-A-001#CASE-{}\n".format(n)
+        body = "    assert f(1) == 3\n"
+        found, _ = self._read({
+            "test_a.py": "import pytest, sys, unittest\n\n@pytest.mark.skip(reason='slow')\n"
+            "def test_mark():" + case(1) + body
+            + "@unittest.skip('later')\nclass T:\n    def test_in_class(self):" + case(2)
+            + "        assert f(1) == 3\n"
+            "def test_first():" + case(3) + "    'why'\n    pytest.skip('no')\n" + body
+            + "@pytest.mark.skipif(True, reason='x')\ndef test_const_if():" + case(4) + body
+            + "@pytest.mark.skipif(sys.platform == 'x', reason='x')\n"
+            "def test_some_platforms():" + case(5) + body
+            + "def test_inside_if():" + case(6) + "    if f(0):\n        pytest.skip('x')\n" + body
+            + "def test_raises():" + case(7) + "    raise unittest.SkipTest('x')\n",
+            "test_b.py": "import pytest\npytestmark = [pytest.mark.slow, pytest.mark.skip]\n"
+            "def test_module():" + case(8) + body})
+        self.assertEqual(["test_mark", "test_in_class", "test_first", "test_const_if",
+                          "test_raises", "test_module"], [v["test"] for v in found])
+        self.assertEqual({"skipped"}, {v["kind"] for v in found})
+
     def test_a_constant_that_fails_when_reached_is_not_named(self):
         # verifies: REQ-TESTGAPS-1146#CASE-2
         src = "".join(

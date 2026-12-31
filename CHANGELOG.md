@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- **`gate` warns when a confirmed requirement loses its proof** (`RM039`, ADR-0131): its test is gone, or every test tagged for one of its cases is empty, asserts a constant or is skipped. Gaps you already have are not reported: the first `sync` writes them to `requirements/_prooflock.json`, which you commit. `--strict` makes the warning an error.
+- `gate --risk` and the map also list tagged tests that are always skipped: `@pytest.mark.skip`, `@unittest.skip`, `pytestmark`, a skip as first statement, `DISABLED_`, `GTEST_SKIP`, `TEST_IGNORE` and `IGNORE_TEST`.
+- `examples/tool-comparison` compares this tool with Checkwright and spec-kit-trace on 29 planted mistakes and 8 harmless edits, with the script to run it again and what the figures do not show.
 - Two requirements over the limit of seven cases are split: REQ-TESTLINK-1224 (a test named by a sentence) and REQ-DESIGN-1225 (the files the design review reads) are new. Text and tags only: nothing works differently.
 - The engine is ready for PyPI as `requirement-manager`; the command stays `reqmap` (ADR-0110). The wheel now carries the viewer template, so `sync` writes `_map.html` after a pip install. `publish-pypi.yml` uploads a release tag when started by hand.
 - `ROADMAP.md` is triaged: three items in `Now`, eleven in `Later`, each with the condition that brings it back. The removed ones were shipped, repeated elsewhere, or waiting on something nobody has asked for.

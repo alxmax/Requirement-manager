@@ -1,6 +1,6 @@
 ---
 id: ARCH-NEXT-013
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -27,9 +27,9 @@ Every bullet below is binding.
 - With no requirements at all, `next` prints a distinct message pointing at `init`/`new`; otherwise it prints the all-clear line when nothing is open. Either way it writes no file and always exits 0. [[REQ-NEXT-887]]
 - `next` closes with the plan's own gaps — the horizon work `ROADMAP.md` leaves open and `_planning.json` does not schedule — and the health record counts the same gaps. [[REQ-PLANGAPS-1033]]
 - `next` names the tests the gate cannot see missing: confirmed cases with no `# verifies:` tag, test files standing for several requirements with no case tagged, and exemption keys left empty. [[REQ-TESTGAPS-1088]]
-- `next` names each tagged test that cannot fail, the sync'd map carries the same list, and the viewer's Report counts it. [[REQ-TESTGAPS-1146]]
+- `next` names each tagged test that cannot fail or never runs, the sync'd map carries the same list, and the viewer's Report counts it. [[REQ-TESTGAPS-1146]]
 - `gate --risk` opens with a Next block of at most three commands, each with its reason, and a call with no verb prints the same block. [[REQ-NEXT-1163]]
-- The same three shapes are read from C and C++ tests: GoogleTest, Catch2, CppUTest and Unity. [[REQ-TESTGAPS-1147]]
+- The same shapes are read from C and C++ tests: GoogleTest, Catch2, CppUTest and Unity. [[REQ-TESTGAPS-1147]]
 - `gate --risk` names each requirement that is exempt from tests and has one linked all the same. [[REQ-TESTGAPS-1202]]
 - `gate --risk` ends with the advice `gate` counts and does not print. [[REQ-NEXT-1220]]
 
@@ -584,7 +584,7 @@ CASE-4 — a test gap alone is not "nothing pending"
 
 ---
 id: REQ-TESTGAPS-1146
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -603,8 +603,13 @@ Every bullet below is binding.
 - `next` prints a `Tests that cannot fail` bucket naming each Python function whose name
   starts with `test`, that a `# verifies:` tag sits in or directly above, and whose body
   makes no assertion, makes only assertions on a constant that passes, or makes only
-  `assertEqual`/`assertIs` calls whose two arguments are the same expression; each row gives
-  the file, the line, the test, which of the three it is and the cases it closes.
+  `assertEqual`/`assertIs` calls whose two arguments are the same expression, or that is always
+  skipped; each row gives the file, the line, the test, which of the four it is and the cases it
+  closes.
+- A test is always skipped when it, its class or a `pytestmark` carries `skip`, or `skipif`,
+  `skipIf` or `skipUnless` on a constant that skips, or when its first statement calls
+  `pytest.skip` or `skipTest` or raises `SkipTest`. A skip that depends on anything else is not
+  one: the test runs somewhere.
 - An assertion is an `assert` statement, a call whose name starts with `assert`, `fail`,
   `raises`, `check`, `expect` or `verify`, or a call to a function of the same file that
   itself asserts.
@@ -616,7 +621,8 @@ Every bullet below is binding.
 - `sync` writes the same list under `trace.vacuous` in `_map.json`, outside the freshness
   comparison like the rest of `trace`; the viewer's Report counts it in its numbers, lists
   it under Problem types and recommends a fix when it is not empty.
-- The bucket truncates like every other bucket and is never a gate finding.
+- The bucket truncates like every other bucket and changes no verdict. The gate's own finding is
+  [[REQ-RULES-1228]]'s.
 
 ## Cases
 CASE-1 — a test with no assertion is named
@@ -655,6 +661,12 @@ CASE-6 — a returned result counts where the file reads it
   Then   the first is not named in the file that runs its own tests and is named in the
          other, and the second is named in both
 
+CASE-7 — a test that is always skipped is named
+  Given  tagged tests that assert something real, skipped by `@pytest.mark.skip`, by their class,
+         by `pytestmark` and by a first statement, and one under `skipif(sys.platform == "x")`
+  When   the tagged tests are read
+  Then   each of the first four is named as `skipped`, and the last is not named
+
 ## Context
 **Notes**
 - Measured on 2026-11-22 on this repository: 3 of the tagged tests compare a value with
@@ -664,7 +676,7 @@ CASE-6 — a returned result counts where the file reads it
 
 ---
 id: REQ-TESTGAPS-1147
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -688,9 +700,11 @@ Every bullet below is binding.
   `ADD_FAILURE*`, `REQUIRE*`, `CHECK*` or `*_EQUAL*` macro or to `assert`; a call to a function
   of the same file that asserts, or to any function whose name starts with `assert`, `fail`,
   `check`, `expect` or `verify`, counts as one.
-- The test is named, with the same three kinds as a Python test, when it has no assertion, when
+- The test is named, with the same kinds as a Python test, when it has no assertion, when
   every assertion has one argument that is `true`, `false`, `nullptr`, `NULL` or an integer, or
   when every assertion is an `EQ`/`EQUAL` macro whose first two arguments are the same text.
+- It is named as `skipped` when its name starts with `DISABLED_`, when it is an `IGNORE_TEST`, or
+  when its first statement is `GTEST_SKIP`, `TEST_IGNORE*` or `SKIP`.
 - Comments and string literals are blanked before macros and parentheses are read, so a macro
   named in a string is no assertion and a parenthesis in a string does not split an argument.
 - A file whose braces do not balance is skipped, and a repository whose tagged tests are all
@@ -725,6 +739,12 @@ CASE-5 — what the reader cannot read is skipped
   Given  a tagged `.cpp` test file whose braces do not balance
   When   the tagged tests are read
   Then   nothing is named for it and nothing fails
+
+CASE-6 — a disabled test is named
+  Given  a tagged `TEST(S, DISABLED_Runs)`, a tagged `IGNORE_TEST(G, Runs)`, a tagged test opening
+         with `GTEST_SKIP()` and one that calls it inside an `if`, each asserting something real
+  When   the tagged tests are read
+  Then   the first three are named as `skipped` and the last is not named
 
 
 --------------------
