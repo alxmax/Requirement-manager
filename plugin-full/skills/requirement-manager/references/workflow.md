@@ -299,7 +299,7 @@ unknown key or mistyped value is reported on stderr and skipped, and the gate li
 | invalid `_config.json` entry (reported and skipped) | **WARN** (error under `--strict`) | exit 0 / 1 |
 | corrupt requirement baseline | **WARN** (error under `--strict`) | exit 0 / 1 |
 | `depends_on` cycle (the dependency order is unsatisfiable) | **WARN** | exit 0 |
-| member drift (dedicated member changed, contract not re-touched) | **WARN** | exit 0 |
+| member drift (dedicated member changed, contract not re-touched), until accepted | **WARN** | exit 0 |
 | untagged doc bundle (large `docs/` HTML with no `generated-from:`) | **WARN** | exit 0 |
 | tag in a file type the scan never reads (not a member) | **WARN** | exit 0 |
 | orphan code (150+-line program file with no membership tag) | **WARN** (never strict-promoted) | exit 0 |
@@ -327,6 +327,10 @@ gate runs. `--strict` does the same for one call. An absent initial baseline is 
   drifted requirement's direct `depends_on` dependents — its review blast radius
   (ARCH-DRIFTIMPACT-035). Advance the lock with `sync`
   (use `--accept-drift` when the edited requirement is `confirmed` or `implemented`).
+- **member drift** — the reverse: the code of a `confirmed` requirement changed and its text did
+  not. `sync` keeps the old baseline, so the warning stays until a person has read the code
+  against the requirement and runs `sync --accept-drift "why" --only ID` (ADR-0130). Never
+  accept it for them.
 
 Intent sync is *not* automatable — it surfaces at human review (promote
 `baseline → confirmed`).
@@ -387,7 +391,7 @@ an exemption nobody wrote a sentence for is neither.
 **GitHub Actions** — the published action, pinned to the plugin's major:
 
 ```yaml
-      - uses: alxmax/requirement-manager/check@v11
+      - uses: alxmax/requirement-manager/check@v12
 ```
 
 The full workflow, its inputs and the plain `- run:` alternative: [references/ci.md](ci.md). Wire both the hook and CI.

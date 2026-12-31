@@ -32,13 +32,13 @@ result in `audit/payments`". Nothing here drafts a requirement or runs `init`.
    [assistant steps](assistant-steps.md) say.
 6. **End with the person's own steps**, which you never take:
    - confirming a requirement (`status: confirmed`);
-   - accepting a changed requirement (`sync --accept-drift "reason"`), after they have read the
-     code against the new text;
+   - accepting a changed requirement or changed code (`sync --accept-drift "reason" --only ID`),
+     after they have read the code against the text;
    - answering a question, which they do by choosing an option you then write into the
      requirement;
    - deciding what an [audit](audit.md) found.
 
 ## Re-running
 
-The same request later runs step 4 again; `RM019` is code changed since the last run, `RM018` a
-requirement whose text changed and nobody accepted. Report those first.
+The same request later runs step 4 again; `RM019` is code that changed and `RM018` a
+requirement whose text changed, and nobody accepted it. Report those first.

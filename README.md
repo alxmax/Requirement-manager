@@ -17,7 +17,7 @@ def login(email, password): ...
 ```
 
 and a small Python script checks that the two never fall out of sync — then draws you a
-map of how everything connects. The engine is stdlib only, 21,483 lines across
+map of how everything connects. The engine is stdlib only, 21,575 lines across
 `scripts/reqmap.py` and the `reqmap_engine/` package beside it: Python 3.9+, no install,
 no AI SDK. Copy the two into any repo and it runs, with any assistant or none.
 `pip install requirement-manager` installs the same engine as the `reqmap` command.
@@ -106,7 +106,7 @@ Run the gate on every push and pull request. Drift is advisory by default;
 set `DRIFT_SEVERITY` to `"error"` in `requirements/_config.json` to block it:
 
 ```yaml
-- uses: alxmax/requirement-manager/check@v11
+- uses: alxmax/requirement-manager/check@v12
 ```
 
 The action runs `reqmap.py gate` — also the readability lint and the map-freshness check —

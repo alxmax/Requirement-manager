@@ -14,6 +14,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v12.0.0` — 2026-12-31
+
+**Code that changed under a confirmed requirement stays reported until someone accepts it.**
+
+- **Breaking for `--strict` and `DRIFT_SEVERITY: "error"`: `sync` no longer dismisses changed code.** When the code of a confirmed requirement changes and its text does not, `sync` keeps the old baseline and names it, and `gate` reports it until you accept it with `sync --accept-drift "why"`. The reason is kept in `_driftlog.json`. Code put back to what it was is no longer reported. The default is still a warning (ADR-0130).
+- `sync --accept-drift "why" --only ID` accepts the change of the requirements you name and of no other.
+- The Next block of `gate --risk` and the RM019 message give the command to accept one requirement.
+- **The Action is `check@v12`.** `check@v11` stays on v11.2.2. To move, change the line in your workflow and update your copy of the engine.
+
 ## plugin `v11.2.2` — 2026-12-31
 
 **`init` no longer breaks a file by tagging its first line.**

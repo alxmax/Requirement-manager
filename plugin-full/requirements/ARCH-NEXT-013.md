@@ -732,7 +732,7 @@ CASE-5 — what the reader cannot read is skipped
 
 ---
 id: REQ-NEXT-1163
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -749,9 +749,10 @@ satisfies: [ARCH-NEXT-013]
 Every bullet below is binding.
 - The Next block lists at most three commands, most urgent first, each followed by a
   one-line reason, in this order: `gate` when the bare gate reports an error,
-  `sync --accept-drift` for a confirmed contract that drifted (RM018), `sync` for member
-  drift (RM019) or a stale committed map or generated file, then `gate --show ID` for the
-  first requirement of each risk bucket in `gate --risk` order. A command is listed once.
+  `sync --accept-drift "<why>" --only ID` for a confirmed contract that drifted (RM018) or
+  changed code (RM019), `sync` for a stale committed map or generated file, then
+  `gate --show ID` for the first requirement of each risk bucket in `gate --risk` order. A
+  command is listed once.
 - Every command repeats the workspace flags the call was given (`--root`, `--reqs`,
   `--code`, `--cache`).
 - With no requirements it names `init`; with nothing to do it says so in one line.

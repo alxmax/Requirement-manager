@@ -35,6 +35,7 @@ def _add_query_flags(ap):
     ap.add_argument("--accept-drift",
                     dest="accept_drift", nargs="?", const=True,
                     default=False, metavar="REASON")
+    ap.add_argument("--only", metavar="ID[,ID]")
     ap.add_argument("--since", metavar="REF")
     ap.add_argument("--results", metavar="FILE")
     ap.add_argument("--results-commit", metavar="REF")

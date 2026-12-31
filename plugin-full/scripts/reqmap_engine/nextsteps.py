@@ -87,11 +87,13 @@ def next_steps(ws, flags=""):  # implements: REQ-NEXT-1163
             len(errors), str(errors[0])[:90]))
     for f in found:
         if f["rule"] == "RM018":
-            add("sync" + flags + ' --accept-drift "<why>"',
+            add("sync" + flags + ' --accept-drift "<why>" --only ' + f["rid"],
                 "{}'s confirmed contract changed: re-read it, then accept"
                 .format(f["rid"]))
         elif f["rule"] == "RM019":
-            add("sync" + flags, "code of {} changed since the lock".format(f["rid"]))
+            add("sync" + flags + ' --accept-drift "<why>" --only ' + f["rid"],
+                "code of {} changed: read it against the requirement, then "
+                "accept".format(f["rid"]))
     if stale:
         add("sync" + flags, "the committed map or a generated file is out of date")
     for sig, _label, ids in pending_buckets(ws.reqs, ws.members):

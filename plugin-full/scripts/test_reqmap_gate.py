@@ -2279,9 +2279,9 @@ class CheckSince(unittest.TestCase):
                 "since+update-lock dropped unchanged members' baselines: {}".format(
                     full_keys - after_keys))
 
-    def test_sync_reports_member_drift_as_rebaselined(self):  # verifies: REQ-MEMBERDRIFT-880#CASE-5
-        """The sync that re-baselines a drifted member says so instead of printing an
-        RM019 warning for drift it has just cleared."""
+    def test_sync_names_the_member_it_accepted(self):  # verifies: REQ-MEMBERDRIFT-880#CASE-6
+        """An accepting sync names the member instead of printing an RM019 warning for
+        drift it has just cleared."""
         with tempfile.TemporaryDirectory() as d:
             rdir = os.path.join(d, "requirements")
             _write(os.path.join(rdir, "REQ-A-001.md"),
@@ -2290,18 +2290,19 @@ class CheckSince(unittest.TestCase):
             src = os.path.join(d, "src_a.py")
             _write(src, "# {}: REQ-A-001\n".format("impl" + "ements"))
 
-            def run(update_lock):
+            def run(update_lock, accept=False):
                 buf = io.StringIO()
                 with redirect_stdout(buf):
                     R.cmd_check(R.Workspace(R.load_requirements(rdir),
-                                            R.scan_members(d, rdir), rdir, d), update_lock)
+                                            R.scan_members(d, rdir), rdir, d), update_lock,
+                                accept_drift=accept)
                 return buf.getvalue()
             run(True)
             _write(src, "# {}: REQ-A-001\nX = 1\n".format("impl" + "ements"))
             self.assertIn("RM019 REQ-A-001", run(False))   # the gate still warns
-            out = run(True)
+            out = run(True, "read again")
             self.assertNotIn("RM019", out)
-            self.assertIn("member drift re-baselined: REQ-A-001 (src_a.py)", out)
+            self.assertIn("accepted changed code: REQ-A-001 (src_a.py), reason: read again", out)
             self.assertNotIn("RM019", run(False))           # and it is cleared
 
     def test_since_keeps_tagged_doc_bundle_unwarned(self):  # bug: since-docbundle-false-flag
@@ -2680,15 +2681,16 @@ class NextSteps(unittest.TestCase):  # tested-by: REQ-NEXT-1163 @unit
             self._repo(d)
             _write(os.path.join(d, "app.py"), "def f(x):  " + tag("A-FOO-001")
                    + "\n    return x + 1\n")
-            self._stale(d)                     # member drift and a stale map: one `sync`
+            self._stale(d)                     # changed code to accept, and a stale map
+            accept = 'sync --accept-drift "<why>" --only A-FOO-001'
             steps = self._steps(d)
-            self.assertEqual(["sync", "gate --show A-BAR-002"], [c for c, _ in steps])
+            self.assertEqual([accept, "sync", "gate --show A-BAR-002"], [c for c, _ in steps])
             self.assertIn("code of A-FOO-001 changed", steps[0][1])
             for rid, status in (("A-GON-003", "confirmed"), ("A-BAD-004", "nonsense")):
                 _write(os.path.join(d, "requirements", rid + ".md"),
                        _spec(rid, ["`h` runs."], status=status))
             steps = self._steps(d)
-            self.assertEqual(["gate", "sync", "gate --show A-GON-003"], [c for c, _ in steps])
+            self.assertEqual(["gate", accept, "sync"], [c for c, _ in steps])
             self.assertIn("2 error(s)", steps[0][1])
 
     def test_every_report_repeats_the_flags_it_was_given(self):

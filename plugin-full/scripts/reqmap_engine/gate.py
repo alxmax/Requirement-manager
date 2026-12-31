@@ -8,7 +8,7 @@ from .findings import collect_findings
 from .git import _git
 from .locks import (
     DriftlogUnusable, _contract_problems, compute_member_hashes,
-    load_clarifylock, lock_path,
+    load_clarifylock, load_memberlock, lock_path, member_drift,
     record_accepted_drift, save_clarifylock, save_lock,
     save_memberlock, warn_if_stale
 )
@@ -233,7 +233,7 @@ def _unchanged_since_lock(reqs, reqs_dir, rids):  # implements: REQ-PROMOTE-1205
 EMPTY_DRAFTS = ("3f1162acdf29", "d7e6cd70c438")
 
 
-def _advance_lock_and_report(ctx, accept_drift, drift_reason):
+def _advance_lock_and_report(ctx, accept_drift, drift_reason, only=()):
     # implements: ARCH-CHECK-006  # implements: ARCH-RULES-059
     # implements: REQ-CHECK-832  # implements: REQ-CHECK-833
     # implements: REQ-RULES-948
@@ -241,10 +241,16 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason):
     save the lock, memberlock and clarify baselines. Reads
     `reqs`/`reqs_dir`/`code_root`/`full_members`/`lock`/`new_lock`/
     `full_member_hashes` off `ctx` — everything a gate rule can already
-    read, so the caller passes nothing it did not already put there."""
+    read, so the caller passes nothing it did not already put there. With
+    `only`, an acceptance covers those ids and no other."""
     reqs, reqs_dir, code_root = ctx.reqs, ctx.reqs_dir, ctx.code_root
     full_members, lock, new_lock = ctx.full_members, ctx.lock, ctx.new_lock
-    full_member_hashes = ctx.full_member_hashes
+    if ctx.full_member_hashes is None:
+        ctx.full_member_hashes = compute_member_hashes(
+            code_root, full_members, reqs)
+
+    def accepts(rid):  # implements: REQ-DRIFT-1227
+        return accept_drift and (not only or rid in only)
     changed = [(rid, lock.get(rid), h)
                for rid, h in sorted(new_lock.items()) if lock.get(rid) != h]
     removed = [rid for rid in sorted(lock) if rid not in new_lock]
@@ -263,8 +269,11 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason):
                        if old_h is not None and rid not in first
                        and reqs.get(rid, {}).get("meta", {}).get("status")
                        in ("confirmed", "implemented")]
+    accepted = [rid for rid in confirmed_drift if accepts(rid)]
+    confirmed_drift = [rid for rid in confirmed_drift if rid not in accepted]
+    same = []
     try:
-        if confirmed_drift and not accept_drift:  # implements: REQ-PROMOTE-1205
+        if confirmed_drift:  # implements: REQ-PROMOTE-1205
             same, sha = _unchanged_since_lock(reqs, reqs_dir, confirmed_drift)
             if same:
                 record_accepted_drift(
@@ -279,16 +288,27 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason):
                 confirmed_drift = [rid for rid in confirmed_drift
                                    if rid not in same]
                 ctx.accepted_drift.update(same)
-        if confirmed_drift and accept_drift:
-            record_accepted_drift(reqs_dir, confirmed_drift, new_lock,
+        if accepted:
+            record_accepted_drift(reqs_dir, accepted, new_lock,
                                   drift_reason, set(new_lock))
             print("  accepted drift on %d confirmed contract(s), reason: %s"
-                  % (len(confirmed_drift), drift_reason or "(none given)"))
-            ctx.accepted_drift.update(confirmed_drift)
+                  % (len(accepted), drift_reason or "(none given)"))
+            ctx.accepted_drift.update(accepted)
+        # Code that moved while its contract did not keeps its baseline until
+        # it is accepted, or the next gate has nothing left to compare. A
+        # contract whose hash alone moved did not change, so its code counts.
+        recorded = load_memberlock(reqs_dir)  # implements: REQ-MEMBERDRIFT-880
+        drifted = [(rid, key) for rid, key in member_drift(
+            reqs, full_members, {**lock, **{rid: new_lock[rid] for rid in same}},
+            recorded, code_root, current=ctx.full_member_hashes)
+            if not ctx.req(rid).exempt_from("RM019")]
+        if drifted:
+            from .codedrift import settle_code_drift
+            settle_code_drift(ctx, drifted, recorded, accepts, drift_reason)
     except DriftlogUnusable as e:   # implements: REQ-DRIFT-1104
         print("  ERROR: %s; the baseline was not advanced." % e)
         return str(e)
-    if confirmed_drift and not accept_drift:  # implements: REQ-PROMOTE-974
+    if confirmed_drift:  # implements: REQ-PROMOTE-974
         # implements: REQ-CHECK-1135 — not demoted, so its old baseline stays
         kept = _demote_drifted_confirmed(reqs, confirmed_drift, full_members)
         new_lock.update({rid: lock[rid] for rid in kept if rid in lock})
@@ -297,9 +317,7 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason):
         ctx.accepted_drift.update(
             rid for rid in confirmed_drift if rid not in kept)
     save_lock(reqs_dir, new_lock)
-    save_memberlock(reqs_dir, full_member_hashes
-                     if full_member_hashes is not None
-                     else compute_member_hashes(code_root, full_members, reqs))
+    save_memberlock(reqs_dir, ctx.full_member_hashes)
     print("lock updated.")
     # An edit can leave a requirement with no clause or no case, which the
     # previous text never had. Nobody re-reads the whole corpus after an edit,
@@ -337,19 +355,6 @@ def _stale_integration_artifacts():
                                     "plugin.json")):
         return _check_integration_fresh(plugin_root)
     return []
-
-
-def _report_rebaselined_members(errors, warns):
-    # implements: REQ-MEMBERDRIFT-880
-    """(errors, warns) without RM019: this sync has just re-baselined the member
-    lock, so the drift is gone. Each one is printed as re-baselined instead, so
-    the change stays visible to someone who runs only `sync`."""
-    for f in errors + warns:
-        if f["rule"] == "RM019":
-            rel = str(f).split(" — ", 1)[1].split(" changed since lock", 1)[0]
-            print("  member drift re-baselined: %s (%s)" % (f["rid"], rel))
-    return ([f for f in found if f["rule"] != "RM019"]
-            for found in (errors, warns))
 
 
 def _drift_acceptance(accept_drift):
@@ -423,7 +428,7 @@ def _print_gate_verdict(as_json, errors, warns, _stale, reqs, members):
 
 
 def cmd_check(ws, update_lock, strict=False, accept_drift=False, mode=None,
-              findings=None, demoted=None):
+              findings=None, demoted=None, only=()):
     # implements: ARCH-CHECK-006  # implements: ARCH-RULES-059
     # implements: REQ-CHECK-832  # implements: REQ-CHECK-833
     # implements: REQ-RULES-948
@@ -434,7 +439,8 @@ def cmd_check(ws, update_lock, strict=False, accept_drift=False, mode=None,
     `_drift_acceptance` for why an empty reason still accepts. `mode` is a
     `GateMode`; its `quiet` collects advice in `findings.advice` instead of
     printing it — the `gate` verb; `sync`, `init` and `audit` never set it.
-    `demoted`, when given, collects the ids this run set back to draft."""
+    `demoted`, when given, collects the ids this run set back to draft;
+    `only` limits an acceptance to those ids."""
     mode = mode or GateMode()
     as_json, since, quiet = mode.as_json, mode.since, mode.quiet
     reqs, members, reqs_dir, code_root = (
@@ -480,16 +486,18 @@ def cmd_check(ws, update_lock, strict=False, accept_drift=False, mode=None,
         ctx.accepted_drift = set()
         ctx.demoted = demoted if demoted is not None else []
         refused = _advance_lock_and_report(ctx,
-                                           *_drift_acceptance(accept_drift))
+                                           *_drift_acceptance(accept_drift),
+                                           only=only)
         if refused:
             errors.append(Finding("INPUT:driftlog", "error", None, refused))
         # implements: REQ-PROMOTE-974 — the rules ran against the old lock; a
-        # contract this run re-baselined is no longer drift, so it is not reported
+        # contract this run re-baselined is no longer drift, so it is not reported.
+        # Changed code has its own lines above, and the verdict on it is the
+        # gate's: a sync that failed on it would not rebuild the rest.
         errors, warns = ([f for f in found if not (
-            f["rule"] == "RM018" and f["rid"] in ctx.accepted_drift)]
+            f["rule"] == "RM018" and f["rid"] in ctx.accepted_drift
+            or f["rule"] == "RM019" and not refused)]
             for found in (errors, warns))
-        if not refused:
-            errors, warns = _report_rebaselined_members(errors, warns)
 
     # Integration-artifact freshness must run BEFORE the as_json early-return so
     # --json also exits non-zero on it.

@@ -12,7 +12,7 @@ Which Copilot surface reads what is in [integrations](integrations.md#github-cop
 | Code tagged with an id no requirement has | the engine | ERROR `RM001` |
 | A confirmed requirement with no code | the engine | ERROR `RM006` |
 | A requirement with no test | the engine | WARN `RM007` |
-| Code changed since the last `sync`, requirement not | the engine | WARN `RM019` |
+| Code of a confirmed requirement changed, its text did not | the engine | WARN `RM019`, until `--accept-drift` |
 | Requirement text changed since the last `sync`, nobody accepted it | the engine | WARN `RM018`, until `--accept-drift` |
 | Code that does something other than what a clause says | Copilot, in the audit (step 5) | a finding: `bug`, `not-implemented`, `false-coverage`, `partial`, `unverified` |
 | A clause nobody can test as written | `clarify ID`, and the audit | a question |
@@ -82,16 +82,16 @@ Several folders: give their common parent as `--code` and list the others in `.r
 
 ## 4. From then on, every change
 
-Run `sync` again after a change. A function changed since the last `sync` is `RM019`; a
-requirement whose text changed is `RM018`, and stays reported until someone who has read the
-code against the new text runs:
+Run `sync` again after a change. A function that changed is `RM019`; a requirement whose text
+changed is `RM018`. Each stays reported until someone who has read the code against the text
+runs this, with `--only ID` to accept that requirement alone:
 
 ```bash
 python .github/skills/requirement-manager/scripts/reqmap.py sync --accept-drift "why the code still holds"
 ```
 
 The reason is kept in `requirements/_driftlog.json`. A cloud agent runs no git hook, so the
-check that holds for it is the one in CI: `uses: alxmax/requirement-manager/check@v11`.
+check that holds for it is the one in CI: `uses: alxmax/requirement-manager/check@v12`.
 
 ## 5. Audit what the engine cannot see
 

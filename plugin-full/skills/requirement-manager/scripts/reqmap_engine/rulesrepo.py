@@ -93,8 +93,8 @@ def _member_drift_rule(ctx):
             current=ctx.full_member_hashes):
         yield rid, (
             f"{rid}: MEMBER DRIFT — {rel} changed since lock but the "
-            "contract was not re-touched; re-check the requirement, or "
-            "run sync to re-baseline")
+            "contract was not re-touched; read it against the requirement, "
+            f"then `sync --accept-drift \"why\" --only {rid}`")
 
 
 @gate_rule("RM020", "warn")

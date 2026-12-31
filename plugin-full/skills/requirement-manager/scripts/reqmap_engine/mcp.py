@@ -130,10 +130,14 @@ MCP_TOOLS = (
      "description": "Rebuild everything derived: the drift lock, the "
                     "map, the findings and the site regions. A "
                     "confirmed contract that changed is demoted to "
-                    "draft, unless `accept_drift` gives the reason.",
+                    "draft, and changed code of a confirmed one stays "
+                    "reported, unless `accept_drift` gives the reason.",
      "params": [_param("accept_drift", "str",
-                       "Why the changed contracts are accepted.",
-                       "--accept-drift")]},
+                       "Why the changed contracts and code are accepted.",
+                       "--accept-drift"),
+                _param("only", "str",
+                       "Accept these ids and no other, as ID or ID,ID.",
+                       "--only")]},
     {"name": "reqmap_release", "argv": ["sync", "--apply", *_JSON],
      "writes": True,
      "description": "Cut the next planned release: bump the version "

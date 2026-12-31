@@ -237,6 +237,19 @@ def save_driftlog(reqs_dir, accepted):  # implements: REQ-DRIFT-988
         json.dump(payload, f, indent=2, sort_keys=True)
 
 
+def writable_driftlog(reqs_dir, live_ids):
+    # implements: REQ-DRIFT-988  # implements: REQ-DRIFT-1104
+    """The drift log without the entries of requirements that left the corpus,
+    ready to be added to and saved. Raises DriftlogUnusable over a record that
+    this engine cannot keep."""
+    why = driftlog_problem(reqs_dir)
+    if why:
+        raise DriftlogUnusable("_driftlog.json {}: refusing to overwrite a "
+                               "record this engine cannot keep".format(why))
+    return {rid: e for rid, e in load_driftlog(reqs_dir).items()
+            if rid in live_ids and isinstance(e, dict)}
+
+
 def record_accepted_drift(reqs_dir, accepted_ids, new_lock, reason,
                           live_ids):
     # implements: ARCH-DRIFT-003  # implements: REQ-DRIFT-988
@@ -256,12 +269,7 @@ def record_accepted_drift(reqs_dir, accepted_ids, new_lock, reason,
     its own."""
     if not accepted_ids:
         return {}
-    why = driftlog_problem(reqs_dir)
-    if why:   # implements: REQ-DRIFT-1104
-        raise DriftlogUnusable("_driftlog.json {}: refusing to overwrite a "
-                               "record this engine cannot keep".format(why))
-    log = {rid: e for rid, e in load_driftlog(reqs_dir).items()
-           if rid in live_ids and isinstance(e, dict)}
+    log = writable_driftlog(reqs_dir, live_ids)
     for rid in accepted_ids:
         log[rid] = {"hash": new_lock.get(rid), "reason": reason}
     save_driftlog(reqs_dir, log)
