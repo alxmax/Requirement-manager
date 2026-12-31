@@ -21,6 +21,7 @@
 - `sync --evidence` dropped a line of code that starts with a triple-quoted string or with `*` (`*args,` in Python, `*p = 1;` in C), and did not count it as left out. Such lines are now shown; docstrings and comments are still left out, a block comment with every one of its lines.
 - A tagged file with a single line of code now gives that line.
 - A function with a name of one or two letters, such as `go`, is found when the requirement names it.
+- The engine's line ceiling moves from 21,400 to 21,500 (ADR-0128).
 
 ## plugin `v11.2.0` — 2026-12-31
 
