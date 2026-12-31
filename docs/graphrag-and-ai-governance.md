@@ -1,48 +1,44 @@
 # GraphRAG and AI governance in Requirement Manager
 
-**Start with one change to [Maps](../app/maps/PLAN.md).** When Impact is empty, show **what to inspect and why**. Link to the exact evidence. This works offline using data already in the viewer.
-
-The [PR #577 preview](https://github.com/alxmax/Requirement-manager/pull/577) already walks dependencies. The review hints and AI workflow below are proposals.
+**Open [Impact and evidence](../app/maps/PLAN.md#review-impact-and-evidence-offline) on a requirement.** The offline viewer now shows what to inspect and why. It uses the existing graph and an optional local gate report. The assistant workflow below remains a proposal.
 
 ## Where the graph falls short
 
-At [42fa4571](https://github.com/alxmax/Requirement-manager/tree/42fa45714cceca82866111eda86f362b71dc65d1), the [export](../plugin-full/requirements/_map.json) contains 458 requirements, 139 dependency edges, 457 hierarchy edges and 2,603 code and test links. **329 of 330 confirmed code requirements have no declared dependents.** An empty Impact list is accurate, yet gives a reviewer little help.
+In the v12.2.0 [export](../plugin-full/requirements/_map.json) there are 464 requirements, 139 dependency edges, 463 hierarchy edges and 2,651 code and test links. **319 of 320 confirmed code requirements have no declared dependents.** An empty Impact list is accurate, yet gives a reviewer little help.
 
-| Evidence available for those 329 | Count | What the reviewer can conclude |
+| Evidence available for those 319 | Count | What the reviewer can conclude |
 | --- | ---: | --- |
 | Another confirmed code requirement tags the same implementation location | 85 | Inspect the shared location once. |
-| A confirmed parent has at least one confirmed direct dependent | 175 | Inspect the parent if the change affects its contract. |
-| Both | 40 | Show both reasons on the same review, counting the selection once. |
-| Either | **220** | There is a place to start. Relevance still needs review. |
-| Neither | 109 | Say what is unknown. Link to the selected requirement's own evidence. |
+| A confirmed parent has at least one confirmed direct dependent | 138 | Inspect the parent if the change affects its contract. |
+| Both | 33 | Show both reasons on the same review, counting the selection once. |
+| Either | **190** | There is a place to start. Relevance still needs review. |
+| Neither | 129 | Say what is unknown. Link to the selected requirement's own evidence. |
 
 The counts measure available evidence. Reviewers still have to judge its relevance. The location check requires an exact `file:line` match.
 
 ### What a useful answer looks like
 
-**Shared location.** [REQ-MAP-1144](../plugin-full/requirements/ARCH-MAP-007.md#the-map-carries-how-far-the-trace-reaches) has zero declared dependents. The same [export loop](../plugin-full/scripts/reqmap_engine/mapjson.py#L135-L138) carries tags for `REQ-BUGS-1117` and `REQ-BUGS-1129`. If the loop changes, check whether the bugs and fixed-bugs sections still serialize. List both IDs under **Also tagged here**. For a real diff, reuse [`gate --since`](adr/0119-changed-shared-code-is-one-review-row.md).
+**Shared location** — [REQ-MAP-1144](../plugin-full/requirements/ARCH-MAP-007.md#the-map-carries-how-far-the-trace-reaches) has zero declared dependents. The same [export loop](../plugin-full/scripts/reqmap_engine/mapjson.py#L135-L138) carries tags for `REQ-BUGS-1117` and `REQ-BUGS-1129`. If the loop changes, check whether the bugs and fixed-bugs sections still serialize. List both IDs under **Also tagged here**. For a real diff, reuse [`gate --since`](adr/0119-changed-shared-code-is-one-review-row.md).
 
-**Parent context.** [REQ-MAP-870](../plugin-full/requirements/ARCH-MAP-007.md#generating-_mapjsons-node-graph) satisfies `ARCH-MAP-007`. The [viewer](../plugin-full/requirements/ARCH-VIEWER-007.md) depends on that parent. If the JSON schema changes, check the [loader](../app/src/lib/loadData.js). Keep the child's direct count at zero. Offer **Review parent** on demand. The parent's preview shows 11 direct and 8 second-hop dependents, including one [deprecated requirement](../plugin-full/requirements/ARCH-AUDITRUN-076.md) at distance two. Label the deprecated item and collapse it by default.
+**Parent context** — [REQ-MAP-870](../plugin-full/requirements/ARCH-MAP-007.md#generating-_mapjsons-node-graph) satisfies `ARCH-MAP-007`. The [viewer](../plugin-full/requirements/ARCH-VIEWER-007.md) depends on that parent. If the JSON schema changes, check the [loader](../app/src/lib/loadData.js). Keep the child's direct count at zero. Offer **Review parent** on demand. The parent's preview shows 11 direct and 8 second-hop dependents, including one [deprecated requirement](../plugin-full/requirements/ARCH-AUDITRUN-076.md) at distance two. The viewer groups retired items separately.
 
 ## What to reuse and what is missing
 
-| Area | Available today | Smallest useful addition |
+| Area | Available today | Implementation or next step |
 | --- | --- | --- |
 | Retrieval | [Search](../plugin-full/scripts/reqmap_engine/search.py) ranks IDs, text and TF-IDF matches. [Show](../plugin-full/scripts/reqmap_engine/show.py) returns contract, cases, members and frontmatter. | Resolve an exact ID first. Ask the user to choose if several candidates fit. |
-| Relationships | [Export](../plugin-full/scripts/reqmap_engine/mapdata.py) separates `depends_on`, `satisfies` and members. [Maps](../app/maps/graph.js) deduplicates dependents and records a shortest path. | Explain each suggestion with its edge type or exact shared location. Keep hierarchy out of dependency counts. |
-| Evidence | [Test results](adr/0120-test-results-are-read-not-run.md) can match JUnit to a case via `verifies:`. [Excerpts](../plugin-full/scripts/reqmap_engine/evidence.py) are opt-in for HTML. | Distinguish a link, a case with a test and an observed result. Show a current pass only with a matching report and revision. |
+| Relationships | [Export](../plugin-full/scripts/reqmap_engine/mapdata.py) separates `depends_on`, `satisfies` and members. [Maps](../app/src/lib/impact.js) deduplicates dependents and records a shortest path. | The panel explains each suggestion with its relationship or exact shared location and keeps hierarchy out of dependency counts. |
+| Evidence | [Test results](adr/0120-test-results-are-read-not-run.md) can match JUnit to a case via `verifies:`. [Excerpts](../plugin-full/scripts/reqmap_engine/evidence.py) are opt-in for HTML. | Distinguish a link, a case with a test and an observed result. The [report reader](../app/src/lib/proof.js) checks the imported run against its revision and test locations. |
 | Decisions | [Status and ownership](stability.md), [Git revisions](../plugin-full/scripts/reqmap_engine/revisions.py), [drift reasons](../plugin-full/scripts/reqmap_engine/locks.py) and [advisory AI review](../plugin-full/skills/requirement-quality-review/SKILL.md) already exist. | Cite the decision and revision. A first-run `owner: auto` confirmation still needs human review. An owner name alone cannot establish approval. |
 | Agent access | [MCP](../plugin-full/scripts/reqmap_engine/mcp.py) exposes read-only tools by default. [Gate](../plugin-full/scripts/reqmap_engine/gate.py) computes the verdict independently. | Run explanations with read-only access. Keep confirmation, waivers and release outside the answer path. |
 
 ## Build in this order
 
-### 1. Improve the empty Impact state without AI
+### 1. Implemented in the offline viewer
 
-In [graph.js](../app/maps/graph.js), index confirmed code IDs by implementation location once per loaded export. For the selected ID, remove self-links, deduplicate peers and keep the matching locations. In [Maps.jsx](../app/maps/Maps.jsx), show at most three hints initially. Expand the rest on demand. Offer a separate link to each relevant parent. Leave the existing breadth-first traversal unchanged.
+[impact.js](../app/src/lib/impact.js) indexes confirmed code IDs by exact location once per export. [Impact.jsx](../app/src/next/Impact.jsx) shows up to three hints initially. A reviewer can inspect parents and shared locations without adding dependencies. Unknown IDs, missing links and archived records have explicit states. See the [graph and report tests](../app/maps/graph.test.js).
 
-Extend [graph.test.js](../app/maps/graph.test.js) with the two examples above, a same-file different-line pair, repeated tags, multiple parents and a deprecated peer. In the preview, distinguish opening the default selection from an unknown ID in the URL. Never explain a different requirement as a fallback. A hint must never create a new dependency or change the gate.
-
-**Stop here if reviewers can already answer the question.** This step needs no new service, CLI flag, model call, persistent index or export field.
+**Stop here if reviewers can already answer the question.** The feature adds no external service, CLI flag, model call or persistent index.
 
 ### 2. Try read-only GraphRAG if explanation is still costly
 
@@ -68,7 +64,7 @@ Start with 20 historical changes. Before testing, have a reviewer mark the relev
 
 ### What to defer
 
-Keep the offline engine within [its existing budget](adr/0128-the-line-ceiling-moves-to-21500.md). The measured core uses 7,376 of 7,400 logical lines. Leave the remaining room for fixes.
+Keep the offline engine within [its existing budget](../scripts/check_engine_budget.py). The core is at 7,480 logical lines. Revision stamping runs only on demand.
 
 | Addition | Revisit when |
 | --- | --- |
@@ -100,9 +96,9 @@ parents = {i for i in empty if any(
     for p in active[i]["satisfies"]
 )}
 print(len(nodes), len(data["edges"]), len(data["upstream_edges"]),
-      sum(len(r["members"]) for r in nodes))  # 458 139 457 2603
+      sum(len(r["members"]) for r in nodes))  # 464 139 463 2651
 print(len(code), len(empty), len(shared), len(parents), len(shared & parents),
-      len(shared | parents), len(empty - shared - parents))  # 330 329 85 175 40 220 109
+      len(shared | parents), len(empty - shared - parents))  # 320 319 85 138 33 190 129
 ```
 
 </details>

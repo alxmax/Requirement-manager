@@ -61,6 +61,8 @@ pytest --junitxml=out/tests.xml
 python scripts/reqmap.py gate --results out/tests.xml --results-commit "$(git rev-parse HEAD)"
 ```
 
+To inspect a report beside a requirement, see [Impact and evidence](../app/maps/PLAN.md#review-impact-and-evidence-offline). The local viewer compares the reported revision and test locations with its evidence snapshot.
+
 When a change removes the last implementation tag, `--since` checks the requirement
 against the remaining code. If Git cannot supply the comparison, the full scan runs.
 Restore a damaged `_reqlock.json` from version control before running `sync`. A missing

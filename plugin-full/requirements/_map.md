@@ -1,6 +1,6 @@
 ---
-engine: 2026-12-31.6
-nodes: 462
+engine: 2026-12-31.7
+nodes: 464
 edges: 139
 ---
 
@@ -356,6 +356,8 @@ graph LR
     REQ_REVIEWUI_1221["Asking an assistant to check one requirement<br><small>REQ-REVIEWUI-1221</small>"]
     REQ_REVIEWUI_1231["Clear questions are answered in one table<br><small>REQ-REVIEWUI-1231</small>"]
     REQ_REVIEWUI_1232["Questions come in the order of what waits<br><small>REQ-REVIEWUI-1232</small>"]
+    REQ_IMPACT_1229["Explain the impact of a change on the requirement page<br><small>REQ-IMPACT-1229</small>"]
+    REQ_PROOF_1230["Check case evidence against a local test report<br><small>REQ-PROOF-1230</small>"]
     REQ_ROADMAP_907["A behind roadmap and an unversioned heading, both read-only<br><small>REQ-ROADMAP-907</small>"]
     REQ_ROADMAP_983["The roadmap can also be ahead of the requirements<br><small>REQ-ROADMAP-983</small>"]
     REQ_ROADMAP_998["ROADMAP.md: the horizon plan, and the two claims in it that can be checked<br><small>REQ-ROADMAP-998</small>"]
@@ -863,8 +865,8 @@ graph LR
   ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_mapcmd_py_30_311
   f_plugin_full_scripts_reqmap_engine_mapdata_py_43_118["plugin-full/scripts/reqmap_engine/mapdata.py:43-118"]
   ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_mapdata_py_43_118
-  f_plugin_full_scripts_reqmap_engine_mapjson_py_84_157["plugin-full/scripts/reqmap_engine/mapjson.py:84-157"]
-  ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_mapjson_py_84_157
+  f_plugin_full_scripts_reqmap_engine_mapjson_py_84_159["plugin-full/scripts/reqmap_engine/mapjson.py:84-159"]
+  ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_mapjson_py_84_159
   f_plugin_full_scripts_reqmap_engine_mapmd_py_45["plugin-full/scripts/reqmap_engine/mapmd.py:45"]
   ARCH_MAP_007 -->|implements| f_plugin_full_scripts_reqmap_engine_mapmd_py_45
   f_plugin_full_scripts_reqmap_engine_model_py_301["plugin-full/scripts/reqmap_engine/model.py:301"]
@@ -1399,7 +1401,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>78 caps</small>"]
-  a_REQ["REQ<br><small>374 caps</small>"]
+  a_REQ["REQ<br><small>376 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1433,6 +1435,8 @@ graph LR
     REQ_OPENPAGE_1194["An answer is one line under its question<br><small>REQ-OPENPAGE-1194</small><br>unreviewed"]
     REQ_REVIEWUI_1231["Clear questions are answered in one table<br><small>REQ-REVIEWUI-1231</small><br>unreviewed"]
     REQ_REVIEWUI_1232["Questions come in the order of what waits<br><small>REQ-REVIEWUI-1232</small><br>unreviewed"]
+    REQ_IMPACT_1229["Explain the impact of a change on the requirement page<br><small>REQ-IMPACT-1229</small><br>unreviewed"]
+    REQ_PROOF_1230["Check case evidence against a local test report<br><small>REQ-PROOF-1230</small><br>unreviewed"]
     REQ_RULES_1228["A requirement that loses its proof is a finding<br><small>REQ-RULES-1228</small><br>unreviewed"]
     REQ_MAPSPREVIEW_1226["Explore one requirement in a local Maps preview<br><small>REQ-MAPSPREVIEW-1226</small><br>unreviewed"]
   end
@@ -1452,6 +1456,8 @@ graph LR
   style ARCH_REVIEWUI_082 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1231 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_REVIEWUI_1232 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_IMPACT_1229 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_PROOF_1230 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_RULES_059 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RULES_1228 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MAPSPREVIEW_1226 fill:#fff3cd,stroke:#a66,color:#630
@@ -1477,6 +1483,8 @@ graph LR
 | ARCH-REVIEWUI-082 | draft | 21 | 1 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1231 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-REVIEWUI-1232 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-IMPACT-1229 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-PROOF-1230 | draft | 8 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-RULES-059 | draft | 16 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RULES-1228 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-MAPSPREVIEW-1226 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-MAPSPREVIEW-1226 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

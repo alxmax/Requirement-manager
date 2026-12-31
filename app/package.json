@@ -10,7 +10,7 @@
     "build:viewer": "vite build --config vite.viewer.config.js && node scripts/install-viewer.mjs",
     "preview": "vite preview",
     "sync": "node scripts/sync-data.mjs",
-    "smoke": "node scripts/run-ssr-smoke.mjs"
+    "smoke": "node --test maps/graph.test.js && node scripts/run-ssr-smoke.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

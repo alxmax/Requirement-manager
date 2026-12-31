@@ -333,5 +333,33 @@ class ThePage(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1178
         self.assertIsNone(evidence.engine_place(reqs, reqs))
 
 
+class ProofRevision(unittest.TestCase):  # tested-by: REQ-PROOF-1230 @integration
+    def test_only_clean_evidence_pages_get_a_revision(self):
+        # verifies: REQ-PROOF-1230#CASE-1
+        from test_reqmap_revisions import _git
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "A."))
+        _git(d, "remote", "add", "origin", "https://github.com/example/sample.git")
+        _run(d, "sync")
+        _commit(d, ".gitignore", "requirements/_map.html\n")
+        with mock.patch.dict(os.environ):
+            os.environ.pop("REQMAP_REPO", None)
+            _run(d, "sync", "--evidence")
+            page = _page_data(d)
+            self.assertEqual(page.get("evidence_commit"), _git(d, "rev-parse", "HEAD").strip())
+            self.assertEqual(page.get("evidence_forge"), "https://github.com/example/sample")
+            with open(os.path.join(d, "requirements", "_map.json"), encoding="utf-8") as f:
+                self.assertNotIn("evidence_commit", json.load(f))
+            _run(d, "sync")
+            self.assertNotIn("evidence_commit", _page_data(d))
+            with mock.patch.dict(os.environ, {"REQMAP_REPO": ""}):
+                _run(d, "sync", "--evidence")
+                self.assertNotIn("evidence_commit", _page_data(d))
+            with open(os.path.join(d, "untracked.py"), "w", encoding="utf-8") as f:
+                f.write("VALUE = 1\n")
+            _run(d, "sync", "--evidence")
+            self.assertNotIn("evidence_commit", _page_data(d))
+
+
 if __name__ == "__main__":
     unittest.main()

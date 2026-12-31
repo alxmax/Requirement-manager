@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { adaptNode } from "../src/lib/loadData.js";
-import { buildGraph, focusOf, impactOf } from "./graph.js";
+import { caseResult, readReport, sourceLink } from "../src/lib/proof.js";
+import { focusOf } from "./graph.js";
+import { buildGraph, impactOf, reviewOf, routeTo } from "../src/lib/impact.js";
 
 // tested-by: REQ-MAPSPREVIEW-1226
 // verifies: REQ-MAPSPREVIEW-1226#CASE-1
@@ -59,4 +61,98 @@ test("A long chain stays iterative and the shorter route wins", () => {
   assert.equal(previous.size, 4999);
   assert.equal(levels.length, 4998);
   assert.equal(previous.get("4999"), "0");
+});
+
+// tested-by: REQ-IMPACT-1229
+const code = (id, places = [], fields = {}) => adaptNode({
+  id, status: "confirmed", level: "code",
+  members: places.map((loc) => ({ role: "implements", loc })), ...fields,
+});
+
+// verifies: REQ-IMPACT-1229#CASE-1
+test("Shared means exact file and line between confirmed code requirements", () => {
+  const places = ["a.py:2", "b.py:5"];
+  const graph = buildGraph([
+    code("A", [...places, "a.py:2", "invalid"]), code("B", [...places, "a.py:2"]),
+    code("C", ["a.py:3", "invalid"]), code("D", places, { status: "deprecated" }),
+    code("E", places, { level: "architecture" }), code("F", places, { status: "draft" }),
+    code("G", [], { members: [{ role: "tested-by", loc: "a.py:2" }] }),
+  ]);
+  assert.deepEqual(reviewOf(graph, "A").hints, [{ id: "B", locs: places }]);
+  for (const id of ["C", "D", "E", "F", "G"]) assert.deepEqual(reviewOf(graph, id).hints, []);
+  assert.equal(reviewOf(graph, "A").previous.size, 0);
+});
+
+// verifies: REQ-IMPACT-1229#CASE-2
+test("Context comes from each confirmed parent and excludes self, missing and retired nodes", () => {
+  const graph = buildGraph([
+    code("A", [], { satisfies: ["P", "Q", "Q", "R", "unknown"], depends_on: ["P"] }),
+    code("P"), code("Q"), code("R", [], { status: "deprecated" }),
+    code("B", [], { depends_on: ["P", "Q", "R"] }),
+    code("C", [], { depends_on: ["Q"], status: "deprecated" }),
+    code("D", [], { depends_on: ["Q"], status: "draft" }),
+  ]);
+  const result = reviewOf(graph, "A");
+  assert.deepEqual(result.hints, [{ id: "P", consumers: ["B"] }, { id: "Q", consumers: ["B"] }]);
+  assert.deepEqual(result.levels, []);
+  assert.deepEqual(result.missing, ["unknown"]);
+  assert.equal(reviewOf(graph, "missing"), null);
+});
+
+// verifies: REQ-IMPACT-1229#CASE-3
+test("A route explains the shortest chain in the direction of the declarations", () => {
+  const graph = buildGraph([
+    code("A", [], { depends_on: ["C"] }), code("B", [], { depends_on: ["A"] }),
+    code("C", [], { depends_on: ["B"] }), code("D", [], { depends_on: ["C", "A"] }),
+  ]);
+  const result = reviewOf(graph, "A");
+  assert.deepEqual(routeTo(result.previous, "C"), ["C", "B", "A"]);
+  assert.deepEqual(routeTo(result.previous, "D"), ["D", "A"]);
+});
+
+// tested-by: REQ-PROOF-1230
+const commit = "a".repeat(40);
+const tests = [{ loc: "test.py:22", status: "passed" }];
+const sample = { id: "A", case: "CASE-1", tests, status: "passed" };
+const load = (cases = [sample], fields = {}) =>
+  readReport({ results: { state: "current", commit, cases, ...fields } }, commit);
+
+// verifies: REQ-PROOF-1230#CASE-2
+test("A result needs a current commit, a matching case and all its test locations", () => {
+  const valid = load();
+  assert.equal(caseResult(valid, "A", "CASE-1", tests), "passed");
+  assert.equal(caseResult(valid, "B", "CASE-1", tests), "No result");
+  assert.equal(caseResult(valid, "A", "CASE-2", tests), "No result");
+  assert.equal(caseResult(valid, "A", "CASE-1", []), "Unverified links");
+  assert.equal(caseResult(valid, "A", "CASE-1", [{ loc: "wrong:22" }]), "Unverified links");
+  for (const fields of [{ state: "old" }, { state: "edited" }, { state: "unstated" },
+    { state: "unknown" }, { commit: "b".repeat(40) }]) assert.ok(load([sample], fields).error);
+  assert.ok(readReport({ results: { cases: [], commit: null, state: "current" } }, null).error);
+  assert.equal(caseResult(null, "A", "CASE-1", tests), null);
+});
+
+// verifies: REQ-PROOF-1230#CASE-3
+test("Ambiguous, missing, inconsistent and repeated evidence cannot create a pass", () => {
+  assert.ok(load([sample, sample]).error);
+  assert.ok(load([null]).error);
+  assert.ok(load([{ ...sample, tests: [null] }]).error);
+  assert.ok(load([{ ...sample, tests: [...tests, ...tests] }]).error);
+  for (const status of ["failed", "skipped", "unclear", "not in the report"]) {
+    const pair = tests.concat({ loc: "other.py:1", status });
+    assert.ok(load([{ ...sample, tests: pair }]).error);
+    const report = load([{ ...sample, status, tests: pair }]);
+    assert.equal(caseResult(report, "A", "CASE-1", pair), status);
+    assert.equal(caseResult(report, "A", "CASE-1", tests), "Unverified links");
+  }
+});
+
+// verifies: REQ-PROOF-1230#CASE-4
+test("Source links pin a known GitHub revision and stay inside the repository", () => {
+  const forge = "https://github.com/acme/demo";
+  assert.equal(sourceLink(forge, commit, "src/x y#.py:12"),
+    forge + "/blob/" + commit + "/src/x%20y%23.py#L12");
+  for (const loc of ["../out:2", "src/../b:1", "C:\\b:1", "/b:1", "b:0", "b"])
+    assert.equal(sourceLink(forge, commit, loc), null);
+  assert.equal(sourceLink(forge, "main", "b:2"), null);
+  assert.equal(sourceLink("https://github.com.example.com/a/b", commit, "b:2"), null);
 });

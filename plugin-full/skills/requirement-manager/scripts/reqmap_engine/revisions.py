@@ -172,6 +172,21 @@ def requirement_history(path, rid, current_body=None):
     return _history_in(top, commits, texts, rid, current_body)
 
 
+def attach_revisions(data, reqs, root, evidence):
+    """Attach history and, for evidence pages, a revision for matching test reports."""
+    data["revisions"] = corpus_history(reqs)
+    # implements: REQ-PROOF-1230
+    # A local report can only be compared to a known, clean snapshot.
+    # Respect the publisher's remote override, including a suppressed repo.
+    if evidence and "REQMAP_REPO" not in os.environ and _git(
+            ["status", "--porcelain", "--untracked-files=normal"], cwd=root) == "":
+        from .git import _commit
+        from .bugclose import forge_of
+        data["evidence_commit"] = _commit(root, "HEAD")
+        if _git(["rev-parse", "--show-prefix"], cwd=root) == "\n":
+            data["evidence_forge"] = forge_of(root)
+
+
 def corpus_history(reqs):  # implements: REQ-REVISION-1159
     """{id: history} for every requirement, one `git log` per file and one
     blob reader for the whole corpus. What `sync --history` puts in

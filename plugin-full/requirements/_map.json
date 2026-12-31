@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-31.6",
+  "engine_version": "2026-12-31.7",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -3022,7 +3022,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/next/ReqPage.jsx:179"
+          "loc": "app/src/next/ReqPage.jsx:180"
         },
         {
           "role": "implements",
@@ -8365,7 +8365,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/data.js:86"
+          "loc": "app/src/lib/data.js:89"
         },
         {
           "role": "implements",
@@ -9737,7 +9737,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:227"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:242"
         }
       ],
       "test_exempt": null,
@@ -13835,7 +13835,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:157"
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:159"
         },
         {
           "role": "implements",
@@ -13972,7 +13972,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:157"
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:159"
         }
       ],
       "test_exempt": null,
@@ -21004,7 +21004,7 @@
       "status": "draft",
       "area": "ARCH",
       "title": "The viewer opens on what needs a person",
-      "intent": "The classic viewer opens on an outline of everything, and leaves the reader to find what matters. Most visits have one purpose: see what changed, decide if it is right. The review UI starts there. It is a prototype beside the classic viewer, not a replacement yet.",
+      "intent": "The classic viewer opens on an outline of everything, and leaves the reader to find what matters. Most visits have one purpose: see what changed, decide if it is right. The review UI starts there. It is a prototype beside the classic viewer, not a replacement yet. [[REQ-IMPACT-1229]] and [[REQ-PROOF-1230]] help a reviewer follow a change to its evidence.",
       "contract": [
         "The first screen lists what waits for a person, in the order to handle it. [[REQ-REVIEWUI-1182]]",
         "One requirement shows its text, its code and its tests on one screen. [[REQ-REVIEWUI-1183]]",
@@ -21058,7 +21058,9 @@
         "REQ-REVIEWUI-1207",
         "REQ-REVIEWUI-1221",
         "REQ-REVIEWUI-1231",
-        "REQ-REVIEWUI-1232"
+        "REQ-REVIEWUI-1232",
+        "REQ-IMPACT-1229",
+        "REQ-PROOF-1230"
       ],
       "members": [
         {
@@ -21794,7 +21796,7 @@
       "members": [
         {
           "role": "implements",
-          "loc": "app/src/lib/data.js:82"
+          "loc": "app/src/lib/data.js:85"
         },
         {
           "role": "implements",
@@ -22201,6 +22203,142 @@
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
+    },
+    {
+      "id": "REQ-IMPACT-1229",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "Explain the impact of a change on the requirement page",
+      "intent": "A reviewer needs a place to start even when a requirement has no declared dependents.",
+      "contract": [
+        "Shared implementation hints compare exact file and line between confirmed code requirements and group the locations by peer.",
+        "A confirmed parent with other confirmed dependents offers context, separate from the selected requirement's impact count.",
+        "An expanded dependent shows a shortest chain of declared dependencies back to the selection.",
+        "The panel initially shows at most three hints, groups retired dependents separately and identifies unresolved references."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — same location\n  Given  two requirements that tag line seven and another that tags line eight of one file\n  When   the reviewer inspects the first\n  Then   the other tag at line seven is a hint and the tag at line eight is absent\n\nCASE-2 — different relationships\n  Given  a requirement with no dependents whose parent has a confirmed dependent\n  When   the reviewer opens impact\n  Then   the parent is a hint and the selected requirement still has zero dependents\n\nCASE-3 — converging paths\n  Given  a requirement reachable both directly and by two hops\n  When   its route opens\n  Then   the direct path explains it once\n\nCASE-4 — progressive disclosure\n  Given  five hints and one retired dependent\n  When   impact opens\n  Then   three hints appear with a way to show all five and the retired group is closed",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/maps/graph.test.js:66"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/impact.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/impact.js:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Impact.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/impact.css:1"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 4,
+      "covered": 4,
+      "clarify": []
+    },
+    {
+      "id": "REQ-PROOF-1230",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "Check case evidence against a local test report",
+      "intent": "The reviewer needs to distinguish an implementation link from a result observed for this revision.",
+      "contract": [
+        "An evidence page carries its Git commit only for a clean checkout with no repository override. The committed map omits it.",
+        "A locally loaded gate report can attribute an outcome only to a matching revision, requirement, case and set of test locations.",
+        "The page refuses duplicate cases and inconsistent results. Missing evidence cannot imply a pass.",
+        "A source link opens the exact line on the evidence commit when the map identifies a GitHub repository and a relative path."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — identify the checkout\n  Given  a clean Git repository with no repository override\n  When   sync writes a page with evidence\n  Then   only the page carries the revision and a new untracked file prevents a subsequent stamp\n\nCASE-2 — match a result\n  Given  a case whose sole test passed at the recorded location on this revision\n  When   the reviewer loads a current report for that revision\n  Then   the case shows the reported pass and a different revision is refused\n\nCASE-3 — contradictory evidence\n  Given  a report that calls a case passed although one of its tests failed\n  When   the reviewer loads the report\n  Then   the report is refused\n\nCASE-4 — inspect a location\n  Given  a repository on GitHub and a code location inside it\n  When   the reviewer follows the location\n  Then   the link names the exact commit, path and line",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "tested-by",
+          "loc": "app/maps/graph.test.js:113"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/impact.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/data.js:81"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/proof.js:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/Impact.jsx:2"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:336"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/mapjson.py:147"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:178"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 4,
+      "covered": 4,
+      "clarify": []
     },
     {
       "id": "ARCH-ROADMAP-038",
@@ -25606,7 +25744,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:201"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:216"
         }
       ],
       "test_exempt": null,
@@ -25683,15 +25821,15 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:201"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:216"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:247"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:262"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:284"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:299"
         }
       ],
       "test_exempt": null,
@@ -25786,7 +25924,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:175"
+          "loc": "plugin-full/scripts/reqmap_engine/revisions.py:190"
         }
       ],
       "test_exempt": null,
@@ -29457,7 +29595,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/lib/data.js:100"
+          "loc": "app/src/lib/data.js:103"
         },
         {
           "role": "implements",
@@ -31076,7 +31214,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "app/maps/graph.test.js:6"
+          "loc": "app/maps/graph.test.js:8"
         },
         {
           "role": "implements",
@@ -31085,6 +31223,10 @@
         {
           "role": "implements",
           "loc": "app/maps/preview.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/lib/impact.js:1"
         }
       ],
       "test_exempt": null,
@@ -33996,6 +34138,14 @@
       "ARCH-REVIEWUI-082"
     ],
     [
+      "REQ-IMPACT-1229",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
+      "REQ-PROOF-1230",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
       "ARCH-ROADMAP-038",
       "SYS-REPORT-105"
     ],
@@ -36591,7 +36741,7 @@
     },
     {
       "month": "2026-12",
-      "count": 68,
+      "count": 69,
       "first": "2026-12-03",
       "last": "2026-12-31",
       "versions": [
@@ -36662,11 +36812,20 @@
         "v11.2.1",
         "v11.2.2",
         "v12.0.0",
-        "v12.1.0"
+        "v12.1.0",
+        "v12.2.0"
       ],
       "landmark": "v12.0.0",
       "headline": "Code that changed under a confirmed requirement stays reported until someone accepts it",
       "entries": [
+        {
+          "version": "v12.2.0",
+          "date": "2026-12-31",
+          "headline": "Review a change from the requirement itself",
+          "body": "**Review a change from the requirement itself.**\n\n- Open **Impact and evidence** to follow a dependency, see other requirements tagged at the same line and inspect the parent separately. Retired dependents stay folded.\n- A clean `sync --evidence` page can open a local JSON report from `gate --results`. A reported pass needs the same commit, case and test locations. The report stays in memory. The gate verdict is unchanged.",
+          "first_commit": "2026-12-31",
+          "last_commit": "2026-12-31"
+        },
         {
           "version": "v12.1.0",
           "date": "2026-12-31",
@@ -37478,15 +37637,15 @@
   ],
   "health": {
     "score": 95,
-    "total": 462,
-    "scored": 416,
+    "total": 464,
+    "scored": 418,
     "healthy": 397,
     "exempt": 4,
     "deprecated": 46,
     "confirmed": 397,
-    "implemented": 407,
-    "tested": 407,
-    "drafts": 19,
+    "implemented": 409,
+    "tested": 409,
+    "drafts": 21,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -37560,6 +37719,13 @@
         ]
       },
       {
+        "id": "REQ-IMPACT-1229",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
         "id": "REQ-MAPSPREVIEW-1226",
         "status": "draft",
         "why": [
@@ -37589,6 +37755,13 @@
       },
       {
         "id": "REQ-OPENPAGE-1194",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-PROOF-1230",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -37693,10 +37866,10 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 269,
-      "tagged_files": 259,
-      "production_files": 215,
-      "drift_files": 159
+      "code_files": 274,
+      "tagged_files": 264,
+      "production_files": 219,
+      "drift_files": 161
     },
     "suggestions": {},
     "hygiene": {

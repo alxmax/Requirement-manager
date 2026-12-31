@@ -1,7 +1,9 @@
 // implements: REQ-MAPSPREVIEW-1226
 import { useMemo, useState } from "react";
 import { Focus } from "./Focus.jsx";
-import { buildGraph, focusOf, impactOf } from "./graph.js";
+import { focusOf } from "./graph.js";
+import { buildGraph } from "../src/lib/impact.js";
+import { Impact } from "../src/next/Impact.jsx";
 
 // Both lists are usable before the graphical layouts are connected.
 function Trace({ graph, r, select }) {
@@ -23,35 +25,23 @@ function Trace({ graph, r, select }) {
   </section>;
 }
 
-function Impact({ graph, r, select }) {
-  const { levels, previous } = useMemo(() => impactOf(graph, r.id), [graph, r.id]);
-  return <section className="map-list">
-    <h2>Potential impact · {previous.size}</h2>
-    <p>{previous.size ? "Review these dependents before changing " + r.id + "."
-      : "No other requirement in this export depends on " + r.id + "."}</p>
-    {levels.map((ids, i) => <div key={i}>
-      <h3>{i === 0 ? "Direct" : "Distance " + (i + 1)} · {ids.length}</h3>
-      {ids.map((id) => <button type="button" key={id} onClick={() => select(id)}>
-        {id} · {graph.byId.get(id).title}
-        {i > 0 && <small> via {previous.get(id)}</small>}
-      </button>)}
-    </div>)}
-  </section>;
-}
-
 export function Maps({ rows, initialId, repo }) {
   const graph = useMemo(() => buildGraph(rows), [rows]);
   const [id, setId] = useState(initialId);
   const [mode, setMode] = useState("Focus");
   const [part, setPart] = useState(null);
   const [paused, setPaused] = useState(false);
-  const r = graph.byId.get(id) || rows[0];
+  const r = id === null || id === undefined ? rows[0] : graph.byId.get(id);
   const select = (next) => {
     setId(next);
     setMode("Focus");
     setPart(null);
   };
-  if (!r) return <p>No requirements available.</p>;
+  if (!rows.length) return <p>No requirements available.</p>;
+  if (!r) return <main className="maps-preview">
+    <h1>Unknown requirement · {id}</h1>
+    <a href="./maps.html">Choose a requirement</a>
+  </main>;
   return <main className="maps-preview" data-theme="dark">
     <header>
       <strong>Requirement Manager <span>/ Maps</span></strong>
@@ -74,7 +64,7 @@ export function Maps({ rows, initialId, repo }) {
     </div>
     {mode === "Focus" && <Focus r={r} part={part} setPart={setPart} paused={paused} />}
     {mode === "Trace" && <Trace r={r} select={select} graph={graph} />}
-    {mode === "Impact" && <Impact r={r} select={select} graph={graph} />}
+    {mode === "Impact" && <Impact key={id} id={r.id} graph={graph} preview />}
     <footer>
       <span>{mode === "Focus" ? "Select a node for details" : "Local preview"}</span>
       <a href={"./#/req/" + encodeURIComponent(r.id)}>Open requirement</a>
