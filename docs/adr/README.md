@@ -138,6 +138,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0125](0125-gate-has-one-form.md) | `gate` has one form | Accepted |
 | [0126](0126-the-design-review-is-a-skill-of-its-own.md) | The design review is a skill of its own | Accepted |
 | [0127](0127-the-first-init-confirms-what-a-test-proves.md) | The first `init` confirms only what a test proves | Accepted |
+| [0128](0128-the-line-ceiling-moves-to-21500.md) | The line ceiling moves to 21,500 | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

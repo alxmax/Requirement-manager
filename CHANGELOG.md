@@ -14,6 +14,15 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v11.2.1` — 2026-12-31
+
+**The code shown on the review page no longer loses lines.**
+
+- `sync --evidence` dropped a line of code that starts with a triple-quoted string or with `*` (`*args,` in Python, `*p = 1;` in C), and did not count it as left out. Such lines are now shown; docstrings and comments are still left out, a block comment with every one of its lines.
+- A tagged file with a single line of code now gives that line.
+- A function with a name of one or two letters, such as `go`, is found when the requirement names it.
+- The engine's line ceiling moves from 21,400 to 21,500 (ADR-0128).
+
 ## plugin `v11.2.0` — 2026-12-31
 
 **After an audit, the assistant can write the missing tests and show that they notice.**
