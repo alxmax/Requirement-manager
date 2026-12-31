@@ -114,6 +114,8 @@ def vacuous_tests(code_root, ac_cover):  # implements: REQ-TESTGAPS-1146
         for fn in sorted(tests, key=lambda f: f.lineno):
             kind = _kind(fn, helpers)
             if kind:
-                out.append({"file": fp, "line": fn.lineno, "test": fn.name,
-                            "kind": kind, "cases": sorted(tests[fn])})
+                from .returnedresult import own_runner, returns_a_result
+                if not (own_runner(tree) and returns_a_result(fn)):
+                    out.append({"file": fp, "line": fn.lineno, "test": fn.name,
+                                "kind": kind, "cases": sorted(tests[fn])})
     return out

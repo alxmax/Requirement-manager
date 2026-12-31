@@ -122,9 +122,9 @@ def _auto_level_line(shape):
 
 def _untagged_files_line(code_root, reqs_dir):
     # implements: ARCH-AUDIT-065  # implements: REQ-AUDIT-973
-    """One line naming code files traced to no requirement, or None."""
+    """One line counting files traced to no requirement, or None."""
     untagged = _scan_untagged(code_root, reqs_dir) if code_root else None
-    return ("{} code file(s) traced to no requirement".format(len(untagged))
+    return ("{} file(s) traced to no requirement".format(len(untagged))
             if untagged else None)
 
 

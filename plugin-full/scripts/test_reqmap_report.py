@@ -4432,6 +4432,20 @@ class CasesNext(unittest.TestCase):  # tested-by: ARCH-NEXT-013  # tested-by: RE
             self.assertIn("orphan.py", out)
             self.assertIn("reqmap.py init", out)
 
+    def test_a_page_init_never_drafts_gets_other_advice(self):
+        # verifies: REQ-NEXTUNTAGGED-1050#CASE-5
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(d, "docs", "guide.md"), "# Guide\n")
+            reqs = {"CORE-FOO-001": {"meta": {"status": "confirmed"}, "body": "# T\n"}}
+            members = {"CORE-FOO-001": [("implements", "x.py", 1), ("tested-by", "t.py", 2)]}
+            _, alone = self._run(reqs, members, code_root=d)
+            _write(os.path.join(d, "orphan.py"), "x = 1\n")
+            _, both = self._run(reqs, members, code_root=d)
+        self.assertIn("generated-from: <ID>", alone)
+        self.assertNotIn("to draft requirements", alone)
+        self.assertIn("drafts nothing from 1 of them", both)
+        self.assertIn("to draft requirements", both)
+
     def test_equal_priority_and_risk_falls_back_to_id_order(self):  # verifies: REQ-NEXT-885#CASE-1
         reqs = {
             "ZZZ-B-002": {"meta": {"status": "draft", "priority": "must-have"}, "body": "# T\n"},
@@ -6729,6 +6743,21 @@ class TestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1146
         found, _ = self._read({"test_a.py": src})
         self.assertEqual([("test_const", "constant assertion")],
                          [(v["test"], v["kind"]) for v in found])
+
+    def test_a_returned_result_counts_where_the_file_reads_it(self):
+        # verifies: REQ-TESTGAPS-1146#CASE-6
+        src = ("def test_result():\n    " + self.TAG + "REQ-A-001#CASE-1\n"
+               "    if f(1) != 3:\n        return False, 'wrong'\n    return True, 'ok'\n"
+               "def test_computed():\n    " + self.TAG + "REQ-A-001#CASE-2\n"
+               "    return f(1) == 3, 'wrong'\n"
+               "def test_done():\n    " + self.TAG + "REQ-A-001#CASE-3\n"
+               "    def fake():\n        return False\n"
+               "    run(fake)\n    return True, 'done'\n"
+               "if __name__ == '__main__':\n    ")
+        named = lambda end: [v["test"] for v in self._read({"test_a.py": src + end})[0]]
+        self.assertEqual(["test_done"], named("sys.exit(main())\n"))
+        self.assertEqual(["test_result", "test_computed", "test_done"],
+                         named("unittest.main()\n"))
 
     def test_the_worklist_and_the_map_carry_the_list(self):  # verifies: REQ-TESTGAPS-1146#CASE-4
         from reqmap_engine.tracecover import trace_block
