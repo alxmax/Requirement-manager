@@ -1,0 +1,162 @@
+/* implements: REQ-MAPSPREVIEW-1226 */
+body { margin: 0; background: var(--on-accent); }
+.maps-preview, .maps-empty {
+  --night: color-mix(in srgb, var(--on-accent) 70%, black);
+  --sky: color-mix(in srgb, var(--indigo-tint) 62%, var(--on-accent));
+  --mint: color-mix(in srgb, var(--cov-tested) 50%, var(--indigo-300));
+  --map-link: var(--cov-tested);
+  --line: color-mix(in srgb, var(--indigo-300) 18%, transparent);
+  font: 16px/1.5 system-ui, sans-serif;
+  color: var(--ink-0);
+  background: radial-gradient(ellipse at center, var(--sky), var(--night));
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.maps-preview * { box-sizing: border-box; }
+.maps-preview :is(header, footer, .map-heading) {
+  padding: 1rem 3vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.maps-preview header { background: var(--night); border-bottom: 1px solid var(--line); }
+.maps-preview :is(header span, footer) { color: var(--indigo-300); font-size: .9rem; }
+.maps-preview nav { display: flex; padding: 4px; background: var(--sky); border-radius: 12px; }
+.maps-preview :is(button, select, summary) { cursor: pointer; font: inherit; }
+.maps-preview :is(button, select) {
+  color: inherit;
+  background: transparent;
+  border-radius: 9px;
+  padding: .5rem 1rem;
+  border: 1px solid transparent;
+}
+.maps-preview :is(button, select, summary, a):focus-visible {
+  outline: 3px solid var(--ink-0);
+  outline-offset: 3px;
+}
+.maps-preview button:is(:hover, [aria-pressed=true]), .maps-preview .map-motion {
+  background: color-mix(in srgb, var(--mint) 12%, var(--night));
+  color: var(--mint);
+  border-color: var(--line);
+}
+.maps-preview select, .maps-preview a, .maps-preview code { color: var(--mint); }
+.maps-preview select {
+  max-width: min(60vw, 22rem);
+  font: .95rem monospace;
+  padding-left: 0;
+  background: var(--night);
+}
+.maps-preview h1 { font-size: clamp(1.1rem, 2vw, 1.65rem); margin: .25rem 0 0; }
+.maps-preview pre { white-space: pre-wrap; font: .9rem/1.6 monospace; }
+.maps-preview :is(dialog, details) { color: inherit; background: var(--sky); border: 1px solid var(--line); border-radius: 15px; }
+.maps-preview dialog { padding: 0; max-width: min(90vw, 42rem); max-height: 80dvh; }
+.maps-preview dialog::backdrop { background: color-mix(in srgb, var(--night) 73%, transparent); }
+.maps-preview article { padding: 1.5rem; }
+.maps-preview .close { float: right; border-color: var(--line); }
+.maps-preview li { margin: 1rem 0; }
+.map-list { width: min(94%, 64rem); margin: auto; flex: 1; }
+.map-list details, .map-list button { width: 100%; padding: 1rem; text-align: left; margin-bottom: .5rem; }
+.map-list button { background: var(--sky); color: var(--mint); }
+.map-list small { color: var(--ink-1); }
+.map-board {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 20rem;
+}
+.map-board::before {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  z-index: -1;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 7vw 6vw;
+  background-position: center;
+  mask-image: radial-gradient(ellipse, black, transparent 70%);
+  transform: perspective(1300px) rotateX(28deg);
+}
+.map-plane {
+  position: relative;
+  width: min(91vw, 1130px, max(550px, 112dvh));
+  aspect-ratio: 5 / 2.8;
+  container-type: inline-size;
+}
+.map-plane .rule { --lamp: var(--indigo-300); left: 16%; top: 18%; }
+.map-plane .docs { --lamp: var(--magenta-700); left: 84%; top: 18%; }
+.map-plane .code { --lamp: var(--amber-400); left: 15%; top: 81%; }
+.map-plane .tests { --lamp: var(--cov-tested); left: 85%; top: 81%; }
+@supports (color: hsl(from red h s l)) {
+  .maps-preview { --mint: hsl(from var(--cov-tested) 165 83% 79%); --map-link: hsl(from var(--cov-tested) 171 78% 32%); }
+  .map-plane .rule { --lamp: hsl(from var(--indigo-300) 188 92% 74%); }
+  .map-plane .docs { --lamp: hsl(from var(--magenta-700) 260 93% 81%); }
+  .map-plane .code { --lamp: hsl(from var(--amber-400) 27 100% 72%); }
+  .map-plane .tests { --lamp: hsl(from var(--cov-tested) 154 86% 71%); }
+}
+.map-cables { position: absolute; width: 100%; height: 100%; overflow: visible; }
+.map-cables g { color: var(--lamp); filter: drop-shadow(0 0 5px currentColor); }
+.map-pulse {
+  stroke: white;
+  stroke-linecap: round;
+  stroke-dasharray: 1 99;
+  filter: drop-shadow(0 0 8px currentColor);
+  animation: maps-flow 2.8s linear infinite;
+}
+@keyframes maps-flow { to { stroke-dashoffset: -100; } }
+.map-plane .map-tile, .map-plane .map-tile:hover {
+  --rim: color-mix(in srgb, var(--lamp) 54%, var(--on-accent));
+  position: absolute;
+  width: 22%;
+  aspect-ratio: 1.42;
+  transform: translate(-50%, -50%) perspective(900px) rotateX(9deg);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0;
+  gap: .9cqw;
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--lamp) 12%, var(--sky)), var(--night));
+  color: var(--lamp);
+  border: 2px solid color-mix(in srgb, var(--ink-0) 38%, transparent);
+  border-radius: 3cqw;
+  box-shadow: inset 0 0 0 .75cqw var(--sky), inset 0 0 0 .92cqw var(--rim),
+    0 1.55cqw 0 var(--sky), 0 1.65cqw 0 var(--line), 0 2.7cqw 2.9cqw var(--night);
+  transition: translate .18s ease-out;
+}
+.map-plane .map-tile:hover { translate: 0 -.6cqw; border-color: var(--lamp); }
+.map-plane .map-tile svg { width: 5.3cqw; filter: drop-shadow(0 0 9px var(--rim)); }
+.map-plane .map-tile span { color: var(--ink-0); font: 2cqw monospace; text-transform: uppercase; letter-spacing: .12em; }
+.map-plane .map-tile small { position: absolute; top: 13%; right: 10%; font: bold max(.75rem, 1.2cqw) monospace; }
+.map-plane .core, .map-plane .core:hover {
+  --lamp: var(--mint);
+  left: 50%;
+  top: 49%;
+  width: 21%;
+  aspect-ratio: 1.2;
+  color: var(--on-accent);
+  background: linear-gradient(135deg, color-mix(in srgb, white 52%, var(--mint)), var(--mint));
+  box-shadow: inset 0 0 0 .8cqw var(--mint), inset 0 0 0 1cqw var(--rim),
+    0 2cqw 0 var(--rim), 0 1.5cqw 5cqw color-mix(in srgb, var(--mint) 27%, transparent);
+}
+.map-plane .core svg { width: 11cqw; }
+.paused .map-pulse { animation-play-state: paused; }
+@media (max-width: 760px) {
+  .maps-preview header { flex-wrap: wrap; justify-content: center; }
+  .maps-preview header > span { display: none; }
+  .map-plane { aspect-ratio: .83; width: min(94vw, 450px); }
+  .map-plane .map-tile { width: 29%; aspect-ratio: 1.15; border-radius: 4cqw; }
+  .map-plane .map-tile span { font-size: 3.4cqw; }
+  .map-plane .map-tile svg { width: 9cqw; }
+  .map-plane .core svg { width: 16cqw; }
+  .map-board::before { background-size: 15vw 15vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-pulse { animation: none; stroke-dashoffset: -50; }
+  .maps-preview .map-motion { display: none; }
+  .map-plane .map-tile { transition: none; }
+}
