@@ -29,7 +29,7 @@ _COMMENT_RE = re.compile(r"^\s*(?:#(?!include|define|property|if|endif)|//|/\*|\
 _TAG_TAIL_RE = re.compile(
     r"\s*(?:#|//)\s*(?:implements|tested-by|verifies|generated-from)\s*:.*$")
 _IMPORT_RE = re.compile(r"^\s*(?:import\b|from\s+\S+\s+import\b|sys\.path\.|#include\b|\)$)")
-_NAME_RE = re.compile(r"`[^`]*?([A-Za-z_]\w{2,})(?:\([^`]*\))?`")
+_NAME_RE = re.compile(r"`[^`]*?(?<!\w)([A-Za-z_]\w*)(?:\([^`]*\))?`")
 
 
 def _indent(line):
@@ -94,25 +94,44 @@ def _end(lines, start):
     return len(lines)
 
 
+def _docstring_next(out):  # implements: REQ-EVIDENCE-1179
+    """Whether a string on the next line is a docstring: the last line opens a body, and
+    every bracket since the last definition is closed (a dict's value is code)."""
+    last = next((s for s in reversed(out) if s), "")
+    at = next((i for i in reversed(range(len(out))) if _def_name(out[i])), 0)
+    code = "\n".join(out[at:])
+    return bool(re.search(r":\s*(?:#.*)?$", last)) and (
+        sum(map(code.count, "([{")) <= sum(map(code.count, ")]}")))
+
+
 def _excerpt(lines, start):  # implements: REQ-EVIDENCE-1179
     """The definition at `start` without its comments and docstring, cut at
     EXCERPT_LINES, and how many of its lines are left out by the cut."""
-    out, quote = [], None
+    out, until, keep = [], None, False      # inside a string or a comment `until` its end
     stop = _end(lines, start) if _def_name(lines[start]) else len(lines)
     for s in lines[start:stop]:
         s = s.rstrip("\n")
-        if quote:
-            quote = None if quote in s else quote
+        if until:
+            out += [s[:_WIDTH]] if keep else []
+            until = None if until in s else until
             continue
+        keep = False
         head = re.match(r"^\s*[rRfF]?(\"\"\"|''')(.*)$", s)
-        if head and (out or stop == len(lines)):
-            quote = None if head.group(1) in head.group(2) else head.group(1)
+        if head and (_docstring_next(out) if any(out) else stop == len(lines)):
+            until = None if head.group(1) in head.group(2) else head.group(1)
             continue
-        if _COMMENT_RE.match(s) or (stop == len(lines) and _IMPORT_RE.match(s)):
+        if s.lstrip().startswith("/*") and "*/" not in s:
+            until = "*/"
+            continue
+        # a line that starts with `*` is a comment only in a block opened above the excerpt
+        star = s.lstrip().startswith("*") and any(out)
+        if _COMMENT_RE.match(s) and not star or (stop == len(lines) and _IMPORT_RE.match(s)):
             continue
         s = _TAG_TAIL_RE.sub("", s).rstrip().replace("\t", "    ")
         if s or (out and out[-1]):
             out.append(s[:_WIDTH])
+        marks = re.findall(r"\"{3}|'{3}", s)
+        until, keep = marks[0] if len(marks) == 1 else None, True
     while out and not out[-1]:
         out.pop()
     pad = min([_indent(s) for s in out if s] or [0])
@@ -143,7 +162,7 @@ def _code(hits, contract, read):  # implements: REQ-EVIDENCE-1179
             continue
         seen.add((path, at))
         text, more = _excerpt(read(path)[0], at)
-        if text.count("\n") or (text and rank != 999):
+        if text:
             out.append({"loc": "{}:{}".format(path, at + 1), "text": text, "more": more,
                         "name": _def_name(read(path)[0][at]) or "",
                         "whole": rank == 999})

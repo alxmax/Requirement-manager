@@ -108,6 +108,50 @@ class Excerpts(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1179 @unit
             self.assertEqual([("\n".join(code[:60]), more)],
                              [(c["text"], c["more"]) for c in got])
 
+    def test_a_string_or_a_star_in_the_code_is_not_left_out(self):
+        # tested-by: REQ-EVIDENCE-1179 @unit
+        for body in ('    q = [\n        """SELECT 1""",\n        2]\n    return q',
+                     '    q = {"a":\n         """SELECT 1"""}\n    return q',
+                     '    q = """\n    SELECT 1\n    """\n    return q',
+                     "    return [\n        *x,\n        2]"):
+            code = "def pay(x):\n" + body
+            got = _build({"a.py": "# implements: X\n" + code + "\n"}, [("a.py", 1)])["code"]
+            self.assertEqual([(code, 0)], [(c["text"], c["more"]) for c in got])
+        code = "void pay(int *p) {\n  *p = 1;\n}"
+        got = _build({"a.c": "// implements: X\n" + code + "\n"}, [("a.c", 1)])["code"]
+        self.assertEqual([code], [c["text"] for c in got])
+
+    def test_docstrings_and_block_comments_are_still_left_out(self):
+        # tested-by: REQ-EVIDENCE-1179 @unit
+        py = ('# implements: X\ndef pay(\n        x):  # note\n    # why\n\n    """Charge.\n\n'
+              '    Once.\n    """\n    return x\n')
+        got = _build({"a.py": py}, [("a.py", 1)])["code"]
+        self.assertEqual(["def pay(\n        x):  # note\n\n    return x"],
+                         [c["text"] for c in got])
+        py = '# implements: X\nOPEN = "("\n\ndef pay(x):\n    """Charge."""\n    return x\n'
+        got = self._named("- Nothing here.", {"a.py": py})
+        self.assertEqual(['OPEN = "("\n\ndef pay(x):\n    return x'], [c["text"] for c in got])
+        js = ("// implements: X\nfunction pay(x) {\n  /* why\n   * how\n     when\n   */\n"
+              "  return x;\n}\n")
+        got = _build({"a.js": js}, [("a.js", 1)])["code"]
+        self.assertEqual(["function pay(x) {\n  return x;\n}"], [c["text"] for c in got])
+        js = "/**\n * implements: X\n * About.\n */\nlet a = 1;\nlet b = 2;\n"
+        got = _build({"a.js": js}, [("a.js", 2)])["code"]
+        self.assertEqual(["let a = 1;\nlet b = 2;"], [c["text"] for c in got])
+
+    def test_a_file_with_one_line_of_code_gives_that_line(self):
+        # tested-by: REQ-EVIDENCE-1179 @unit
+        got = _build({"a.py": "# implements: X\nRATE = 2\n"}, [("a.py", 1)])["code"]
+        self.assertEqual(["RATE = 2"], [c["text"] for c in got])
+        self.assertEqual([], _build({"a.py": "# implements: X\n"}, [("a.py", 1)])["code"])
+
+    def test_a_short_name_is_found_too(self):
+        # tested-by: REQ-EVIDENCE-1179 @unit
+        text = ("# implements: X\n\nimport os\n\ndef go():\n    return 1\n\n\n"
+                "def f():\n    return 2\n\n\ndef pay():\n    return 3\n")
+        got = self._named("- `go` comes before `f(x)`.", {"a.py": text})
+        self.assertEqual(["go", "f"], [c["name"] for c in got])
+
     def test_a_missing_file_gives_nothing(self):
         # verifies: REQ-EVIDENCE-1179#CASE-4
         self.assertEqual(_build({}, [("gone.py", 3)])["code"], [])

@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-30.3",
+  "engine_version": "2026-12-31",
   "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
@@ -9373,7 +9373,7 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:187"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:206"
         },
         {
           "role": "implements",
@@ -9427,7 +9427,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:253"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:297"
         },
         {
           "role": "implements",
@@ -9509,6 +9509,22 @@
           "loc": "plugin-full/scripts/test_reqmap_evidence.py:103"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:112"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:125"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:143"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:149"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/evidence.py:50"
         },
@@ -9518,7 +9534,11 @@
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:123"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:107"
+        },
+        {
+          "role": "implements",
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:142"
         }
       ],
       "test_exempt": null,
@@ -9557,11 +9577,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:116"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:160"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:153"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:172"
         }
       ],
       "test_exempt": null,
@@ -9610,11 +9630,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:150"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:194"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:175"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:219"
         },
         {
           "role": "implements",
@@ -9667,11 +9687,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:142"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:186"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:166"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:185"
         }
       ],
       "test_exempt": null,
@@ -21581,11 +21601,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:282"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:326"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:228"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:247"
         },
         {
           "role": "implements",
@@ -21651,15 +21671,15 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:203"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:247"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:242"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:286"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:173"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:192"
         }
       ],
       "test_exempt": null,
@@ -21708,11 +21728,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:227"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:271"
         },
         {
           "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:183"
+          "loc": "plugin-full/scripts/reqmap_engine/evidence.py:202"
         }
       ],
       "test_exempt": null,
@@ -36067,7 +36087,7 @@
     },
     {
       "month": "2026-12",
-      "count": 64,
+      "count": 65,
       "first": "2026-12-03",
       "last": "2026-12-31",
       "versions": [
@@ -36134,17 +36154,26 @@
         "v10.0.1",
         "v11.0.0",
         "v11.1.0",
-        "v11.2.0"
+        "v11.2.0",
+        "v11.2.1"
       ],
       "landmark": "v11.0.0",
       "headline": "The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own",
       "entries": [
         {
+          "version": "v11.2.1",
+          "date": "2026-12-31",
+          "headline": "The code shown on the review page no longer loses lines",
+          "body": "**The code shown on the review page no longer loses lines.**\n\n- `sync --evidence` dropped a line of code that starts with a triple-quoted string or with `*` (`*args,` in Python, `*p = 1;` in C), and did not count it as left out. Such lines are now shown; docstrings and comments are still left out, a block comment with every one of its lines.\n- A tagged file with a single line of code now gives that line.\n- A function with a name of one or two letters, such as `go`, is found when the requirement names it.",
+          "first_commit": "2026-12-31",
+          "last_commit": "2026-12-31"
+        },
+        {
           "version": "v11.2.0",
           "date": "2026-12-31",
           "headline": "After an audit, the assistant can write the missing tests and show that they notice",
           "body": "**After an audit, the assistant can write the missing tests and show that they notice.**\n\n- **The skill has a new step after an audit.** For each clause whose tests would not notice a mistake, the assistant writes a test from the text of the requirement, in the repository's own framework, then breaks the code on a copy to see that test fail. You ask for it or accept the offer; everything stays uncommitted for you to read.\n- A new test that is right by the requirement but fails on the unchanged code is reported as a possible defect, apart from the others. The assistant changes neither the test's expected result nor the code.\n- Instructions only: `gate`, `sync` and the engine are the same.",
-          "first_commit": "2026-12-31",
+          "first_commit": "2026-12-30",
           "last_commit": "2026-12-31"
         },
         {
