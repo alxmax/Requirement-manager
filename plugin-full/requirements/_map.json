@@ -10275,7 +10275,7 @@
       "id": "REQ-INITTAG-1008",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The draft and its source are linked in the same run",
       "intent": "`init` wrote the requirement stub and left the source file untagged, so the two never met: the stub had zero members, the file stayed in the untagged bucket forever, and `gate --risk` kept proposing the `init` that had already run. A consumer deleted eleven such orphan stubs by hand, then four more the same day, before anyone noticed the loop.",
@@ -10340,12 +10340,7 @@
       "test_exempt": null,
       "milestone": "v7.10",
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 7,
       "covered": 7,
       "clarify": [
@@ -16447,7 +16442,7 @@
       "id": "REQ-NEXTUNTAGGED-1050",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "Untagged files, ranked lowest",
       "intent": "A file that carries no membership tag is invisible to every other bucket, so `next` names it. It ranks below every requirement bucket, because tagging a file is housekeeping next to a requirement with no code, and it leaves out the prose and boilerplate that never carry a tag by design, or the list would bury the real gaps.",
@@ -16491,12 +16486,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 5,
       "covered": 5,
       "clarify": [
@@ -16876,7 +16866,7 @@
       "id": "REQ-TESTGAPS-1146",
       "layer": "feature",
       "level": "code",
-      "status": "draft",
+      "status": "confirmed",
       "area": "REQ",
       "title": "The worklist names the tagged tests that cannot fail",
       "intent": "A `# verifies:` tag closes a case however the test under it is written. A test that asserts nothing, asserts only a constant, or compares an expression with itself proves the case on paper and checks nothing, and every count downstream calls the case tested. The tag cannot tell; the test's own code can.",
@@ -16952,12 +16942,7 @@
       "test_exempt": null,
       "milestone": null,
       "priority": "",
-      "risks": [
-        {
-          "signal": "unreviewed",
-          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
-        }
-      ],
+      "risks": [],
       "clauses": 6,
       "covered": 6,
       "clarify": []
@@ -36990,47 +36975,23 @@
     }
   ],
   "health": {
-    "score": 99,
+    "score": 100,
     "total": 457,
     "scored": 411,
-    "healthy": 408,
+    "healthy": 411,
     "exempt": 4,
     "deprecated": 46,
-    "confirmed": 408,
+    "confirmed": 411,
     "implemented": 402,
     "tested": 402,
-    "drafts": 3,
+    "drafts": 0,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "reviewed_score": 100,
-    "reviewed_total": 408,
-    "unhealthy": [
-      {
-        "id": "REQ-INITTAG-1008",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-NEXTUNTAGGED-1050",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      },
-      {
-        "id": "REQ-TESTGAPS-1146",
-        "status": "draft",
-        "why": [
-          "not confirmed"
-        ]
-      }
-    ],
+    "unhealthy": [],
     "exempt_ids": [
       {
         "id": "ARCH-BUGS-078",
