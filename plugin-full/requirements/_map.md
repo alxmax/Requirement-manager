@@ -1,6 +1,6 @@
 ---
 engine: 2026-12-31.3
-nodes: 458
+nodes: 459
 edges: 139
 ---
 
@@ -457,6 +457,7 @@ graph LR
     REQ_VIEWER_1167["Problems and questions are grouped by module<br><small>REQ-VIEWER-1167</small>"]
     REQ_VIEWER_1168["Every page fits a phone's width<br><small>REQ-VIEWER-1168</small>"]
     REQ_VIEWER_1170["Every page is reachable without a mouse and on a phone<br><small>REQ-VIEWER-1170</small>"]
+    REQ_MAPSPREVIEW_1226["Explore one requirement in a local Maps preview<br><small>REQ-MAPSPREVIEW-1226</small>"]
     REQ_VIEWER_940["Writing _map.html from the vendored template<br><small>REQ-VIEWER-940</small>"]
     REQ_VIEWER_941["Escaping the inlined graph for embedded ‹script›<br><small>REQ-VIEWER-941</small>"]
     REQ_VLEVEL_944["A tested-by tag may carry a level suffix<br><small>REQ-VLEVEL-944</small>"]
@@ -1393,7 +1394,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>78 caps</small>"]
-  a_REQ["REQ<br><small>370 caps</small>"]
+  a_REQ["REQ<br><small>371 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1413,6 +1414,7 @@ graph LR
     REQ_MEMBERDRIFT_880["Warning when code moves ahead of its spec<br><small>REQ-MEMBERDRIFT-880</small><br>unreviewed"]
     REQ_MEMBERDRIFT_1172["The code a branch changed is listed until it merges<br><small>REQ-MEMBERDRIFT-1172</small><br>unreviewed"]
     REQ_NEXT_1163["The next commands to run, with why<br><small>REQ-NEXT-1163</small><br>unreviewed"]
+    REQ_MAPSPREVIEW_1226["Explore one requirement in a local Maps preview<br><small>REQ-MAPSPREVIEW-1226</small><br>unreviewed"]
   end
   subgraph sg_misc["misc"]
     ARCH_DRIFT_003["Contract hashing & lock<br><small>ARCH-DRIFT-003</small><br>unreviewed"]
@@ -1423,6 +1425,7 @@ graph LR
   style REQ_MEMBERDRIFT_880 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MEMBERDRIFT_1172 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_NEXT_1163 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_MAPSPREVIEW_1226 fill:#fff3cd,stroke:#a66,color:#630
 ```
 
 ### Risk Table
@@ -1435,3 +1438,4 @@ graph LR
 | REQ-MEMBERDRIFT-880 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MEMBERDRIFT-1172 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-NEXT-1163 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-MAPSPREVIEW-1226 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

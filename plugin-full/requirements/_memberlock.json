@@ -702,6 +702,13 @@
     "REQ-MAPDIAGRAMS-878": {
       "plugin-full/scripts/reqmap_engine/mapmd.py#_mermaid_risk": "90e3aa382a6fbe018dd5010576e2f8578b5256ecba016b21cbdf86021c899f57"
     },
+    "REQ-MAPSPREVIEW-1226": {
+      "app/maps/Focus.jsx": "21026cb1f622f0de78b71d8174aa174f443933e2c41eb86c2806c253bd77ec51",
+      "app/maps/Maps.jsx": "2d8d93b7b26ef31f2c83ec2a8b0eba8463c2f33f5b01a5a985201b58e96d8d83",
+      "app/maps/graph.js": "c584fdf800e030889c776bbaa2f80ac81f1b253ea8b2dcedbac507d7896a8923",
+      "app/maps/preview.css": "c3a4eae0de3e5d7802d7daeba839eee17ee970f3b063c02b035bd3b94e76f15f",
+      "app/maps/preview.jsx": "dd133689768b5fffc0682a9d615ddb95448b90bd67f30e96cc3adffa8f14f91f"
+    },
     "REQ-MAPUNTRACKED-1175": {
       "plugin-full/scripts/reqmap_engine/mapcmd.py#_note_large_tracked_map": "104835f82d48e719c7aa49b711ac578ad38ca00cfcea0603c633a750e2ac804c"
     },
