@@ -21,6 +21,7 @@ from . import docclaims  # noqa: F401 — registers RM035, same reason as `axis`
 from . import wikilinks  # noqa: F401 — registers RM036, same reason as `axis`
 from . import planinput  # noqa: F401 — registers RM037, same reason as `axis`
 from . import specvalues  # noqa: F401 — registers RM038, same reason as `axis`
+from .proofgaps import record_proof_gaps  # registers RM039, same reason as `axis`
 from .sections import _legacy_schema_ids
 from .workspace import GateContext, Workspace
 
@@ -51,6 +52,7 @@ DEFAULT_RULES = frozenset((
     "RM016", "RM018", "RM019", "RM020",                    # the drift baseline
     "RM022", "RM027",                                      # the committed map
     "RM037",                                               # the plan's input
+    "RM039",                                               # a test that went missing
 ))
 
 
@@ -318,6 +320,7 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason, only=()):
             rid for rid in confirmed_drift if rid not in kept)
     save_lock(reqs_dir, new_lock)
     save_memberlock(reqs_dir, ctx.full_member_hashes)
+    record_proof_gaps(ctx)
     print("lock updated.")
     # An edit can leave a requirement with no clause or no case, which the
     # previous text never had. Nobody re-reads the whole corpus after an edit,

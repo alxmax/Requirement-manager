@@ -1,6 +1,6 @@
 ---
 id: ARCH-RULES-059
-status: confirmed
+status: draft
 level: architecture
 layer: bus
 owner: Alex
@@ -25,6 +25,7 @@ Every bullet below is binding.
 - Every printed gate line carries its rule code, `--json` carries the same findings as records, and `gate_exempt: [RMnnn]` in a requirement's frontmatter silences that one rule for that one requirement. [[REQ-RULES-948]]
 - A repo may make its own gate strict through its config, without `--strict` and without moving anyone else's default; a requirement's own exemption still wins. [[REQ-RULES-989]]
 - A value a clause gives a named constant is compared with that constant's definitions in the requirement's own code, and a difference is advice naming both. [[REQ-RULES-1143]]
+- A confirmed requirement that loses its last test, or its last test that can fail, is a finding; gaps that were there at the first `sync` stay advice. [[REQ-RULES-1228]]
 
 ## Cases
 CASE-1
@@ -161,6 +162,76 @@ CASE-4 — an exemption does not reach another rule
   Given  a requirement carrying `gate_exempt: [RM004]` that is also confirmed without a `tested-by` member
   When   `gate` runs
   Then   its RM007 warning is still printed
+
+
+---
+id: REQ-RULES-1228
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-RULES-059]
+---
+
+# A requirement that loses its proof is a finding
+
+## Description
+> A confirmed requirement could lose its only test, or have it emptied or skipped, and the gate
+> still passed: such gaps were advice, because a list of old ones on every commit was read by
+> nobody. What matters at a commit is the gap that was not there before. See
+> [ADR-0131](../../docs/adr/0131-the-gate-names-a-new-proof-gap.md).
+
+Every bullet below is binding.
+- A confirmed requirement has a gap when no `tested-by:` tag names it, or when every test a
+  `verifies:` tag puts on one of its cases cannot fail or never runs (REQ-TESTGAPS-1146,
+  REQ-TESTGAPS-1147).
+- The first `sync` writes the gaps there are to `_prooflock.json`. A later `sync` takes a closed
+  gap out and never puts a new one in.
+- Warning `RM039` reports each gap that is not in that file: one line for all the requirements with
+  no test, with at most 5 ids, and one line per case, with the test's file, line and kind.
+- `gate --strict` and `DRIFT_SEVERITY: "error"` make it an error.
+- `test_exempt:`, an exempt layer and `gate_exempt: [RM039]` silence it, and `gate_exempt: [RM007]`
+  silences the missing test alone.
+- Before the first `sync` nothing is reported. A `_prooflock.json` that cannot be read is named, and
+  `sync` leaves it as it is.
+
+## Cases
+CASE-1 — a test that goes missing is reported until it is back
+  Given  a confirmed requirement with a test, after a `sync`
+  When   the test file is deleted, `sync` runs twice, then `gate --strict`
+  Then   the gate exits non-zero with `RM039` and the id, and exits 0 once the test is back
+
+CASE-2 — an old gap is not reported
+  Given  a confirmed requirement with no test before the first `sync`
+  When   `sync` runs, then `gate --strict`
+  Then   there is no `RM039`
+
+CASE-3 — a closed gap that opens again is reported
+  Given  that requirement, given a test, then a `sync`
+  When   the test is removed again and the gate runs
+  Then   `RM039` names it
+
+CASE-4 — a test emptied, made constant or skipped is reported
+  Given  a case whose only tagged test loses its assertion, asserts `True` or gets a skip
+  When   the gate runs
+  Then   `RM039` names the requirement, the case, the test's file and line, and which it is
+
+CASE-5 — a second test that can fail is enough
+  Given  a case with two tagged tests, one of them emptied
+  When   the gate runs
+  Then   there is no `RM039`
+
+CASE-6 — many untested requirements are one line
+  Given  seven newly confirmed requirements with no test
+  When   the gate runs
+  Then   there is one `RM039` line, with the count 7 and five ids
+
+CASE-7 — an exemption or an unreadable record
+  Given  a new requirement with `test_exempt:`, and separately a `_prooflock.json` that is not JSON
+  When   `sync` and `gate` run
+  Then   the first gets no `RM039`; the second is named by `RM039` and keeps its bytes
+
+--------------------
 
 
 ---

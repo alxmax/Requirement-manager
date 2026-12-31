@@ -300,6 +300,7 @@ unknown key or mistyped value is reported on stderr and skipped, and the gate li
 | corrupt requirement baseline | **WARN** (error under `--strict`) | exit 0 / 1 |
 | `depends_on` cycle (the dependency order is unsatisfiable) | **WARN** | exit 0 |
 | member drift (dedicated member changed, contract not re-touched), until accepted | **WARN** | exit 0 |
+| new proof gap (a confirmed requirement lost its test, or a case its last test that can fail; `_prooflock.json` holds the old gaps) | **WARN** (error under `--strict`) | exit 0 / 1 |
 | untagged doc bundle (large `docs/` HTML with no `generated-from:`) | **WARN** | exit 0 |
 | tag in a file type the scan never reads (not a member) | **WARN** | exit 0 |
 | orphan code (150+-line program file with no membership tag) | **WARN** (never strict-promoted) | exit 0 |

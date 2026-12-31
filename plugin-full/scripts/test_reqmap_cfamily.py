@@ -467,6 +467,19 @@ class CppTestsThatCannotFail(unittest.TestCase):  # tested-by: REQ-TESTGAPS-1147
                           ("TEST_F(F, Same)", "compares a value with itself", 4)],
                          self._read(src))
 
+    def test_a_disabled_test_is_named(self):  # verifies: REQ-TESTGAPS-1147#CASE-6
+        def case(n):
+            return "  " + self.TAG + "REQ-A-001#CASE-{}\n".format(n)
+        src = ("TEST(S, DISABLED_Runs) {" + case(1) + "  EXPECT_EQ(f(1), 3);\n}\n"
+               "IGNORE_TEST(G, Runs) {" + case(2) + "  EXPECT_EQ(f(1), 3);\n}\n"
+               "TEST(S, First) {" + case(3) + "  GTEST_SKIP() << \"later\";\n"
+               "  EXPECT_EQ(f(1), 3);\n}\n"
+               "TEST(S, Sometimes) {" + case(4) + "  if (f(0)) {\n    GTEST_SKIP();\n  }\n"
+               "  EXPECT_EQ(f(1), 3);\n}\n")
+        self.assertEqual([("TEST(S, DISABLED_Runs)", "skipped", 1),
+                          ("IGNORE_TEST(G, Runs)", "skipped", 4),
+                          ("TEST(S, First)", "skipped", 7)], self._read(src))
+
     def test_a_helper_or_a_string_does_not_mislead_it(self):  # verifies: REQ-TESTGAPS-1147#CASE-3
         src = ("static void expect_three(int x) { EXPECT_EQ(x, 3); }\n"
                "TEST(S, Helper) { expect_three(f()); }  " + self.TAG + "REQ-A-001#CASE-1\n"

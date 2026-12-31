@@ -223,6 +223,103 @@ class KeptCode(_Repo):
         self.assertEqual(before, self.files())
 
 
+class ProofGaps(_Repo):  # tested-by: REQ-RULES-1228 @unit
+    """RM039: a confirmed requirement loses its proof after the first `sync` (ADR-0131)."""
+    TESTED, CASE = "# " + "tested-" + "by: ", "# " + "verif" + "ies: "
+    GOOD = "    assert refund(5, 6) is None\n"
+
+    def setUp(self):
+        super().setUp()
+        self.spec("PAY-A-001", "confirmed")
+        self.put("pay.py", IMPL + "PAY-A-001\ndef refund(c, a):\n    return None\n")
+
+    def proof(self, body=GOOD, above="", more=""):
+        self.put("test_pay.py", "import pytest\nfrom pay import refund\n\n\n" + self.TESTED
+                 + "PAY-A-001\n" + self.CASE + "PAY-A-001#CASE-1\n" + above
+                 + "def test_refund():\n" + body + more)
+
+    def sync(self):
+        r = _run(self.d, "sync")
+        self.assertEqual(0, r.returncode, r.stdout + r.stderr)
+        return r.stdout
+
+    def found(self, *flags):
+        r = _run(self.d, "gate", *(flags or ("--strict",)))
+        return r.returncode, [line for line in r.stdout.splitlines() if " RM039 " in line]
+
+    def test_a_test_that_goes_missing(self):  # verifies: REQ-RULES-1228#CASE-1
+        self.proof()
+        self.sync()
+        self.assertEqual((0, []), self.found())
+        os.remove(os.path.join(self.d, "test_pay.py"))
+        self.sync()
+        self.sync()
+        rc, lines = self.found()
+        self.assertEqual(1, rc)
+        self.assertIn("1 confirmed requirement(s) have no test: PAY-A-001", lines[0])
+        self.assertEqual(0, self.found("--no-map-check")[0])   # a warning without --strict
+        self.proof()
+        self.sync()
+        self.assertEqual((0, []), self.found())
+
+    def test_an_old_gap_is_silent_until_it_closes(self):  # verifies: REQ-RULES-1228#CASE-2
+        self.sync()
+        self.sync()
+        self.assertEqual((0, []), self.found())
+        self.proof()                                       # verifies: REQ-RULES-1228#CASE-3
+        self.sync()
+        os.remove(os.path.join(self.d, "test_pay.py"))
+        self.assertIn("PAY-A-001", self.found()[1][0])
+
+    def test_a_test_that_stops_checking(self):  # verifies: REQ-RULES-1228#CASE-4
+        self.proof()
+        self.sync()
+        for kind, body, above in (("no assertion", "    refund(5, 6)\n", ""),
+                                  ("constant assertion", "    assert True\n", ""),
+                                  ("skipped", self.GOOD, "@pytest.mark.skip\n")):
+            self.proof(body, above)
+            self.sync()
+            rc, lines = self.found()
+            line = 8 if above else 7
+            self.assertEqual((1, ["ERROR RM039 PAY-A-001: no test of CASE-1 can fail: "
+                                  "test_pay.py:{} test_refund ({})".format(line, kind)]),
+                             (rc, lines))
+
+    def test_another_test_that_can_fail_is_enough(self):  # verifies: REQ-RULES-1228#CASE-5
+        self.proof()
+        self.sync()
+        other = "\n\n" + self.CASE + "PAY-A-001#CASE-1\ndef test_other():\n"
+        self.proof("    pass\n", more=other + self.GOOD)
+        self.assertEqual((0, []), self.found())
+        self.proof("    pass\n", more=other + "    pass\n")
+        self.assertEqual(1, len(self.found()[1]))
+
+    def test_many_are_one_line(self):  # verifies: REQ-RULES-1228#CASE-6
+        self.proof()
+        self.sync()
+        for n in range(1, 8):
+            self.spec("PAY-N-00{}".format(n), "confirmed")
+            self.put("n{}.py".format(n), IMPL + "PAY-N-00{}\nX = 1\n".format(n))
+        _rc, lines = self.found()
+        self.assertEqual(1, len(lines))
+        self.assertIn("7 confirmed", lines[0])
+        self.assertEqual(5, lines[0].count("PAY-N-"))
+
+    def test_an_exemption_and_a_record_it_cannot_read(self):  # verifies: REQ-RULES-1228#CASE-7
+        self.proof()
+        self.sync()
+        self.put("requirements/PAY-B-001.md", SPEC.format("PAY-B-001", "confirmed", "x").replace(
+            "owner: me\n", "owner: me\ntest_exempt: read by a person\n"))
+        self.put("b.py", IMPL + "PAY-B-001\nX = 1\n")
+        self.sync()
+        self.assertEqual([], self.found()[1])
+        self.put("requirements/_prooflock.json", "<<<<<<< ours\n")
+        self.sync()
+        self.assertIn("_prooflock.json is not readable JSON", self.found()[1][0])
+        with open(os.path.join(self.d, "requirements", "_prooflock.json"), encoding="utf-8") as f:
+            self.assertEqual("<<<<<<< ours\n", f.read())
+
+
 class SharedCode(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
     """`opened` and `closed` have two owners each, `ready` has one."""
     TAGS = IMPL + "PAY-A-001\n" + IMPL + "PAY-B-001\n"

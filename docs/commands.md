@@ -77,6 +77,10 @@ baseline on first use remains valid.
 - When drafting from Python, a repeated constant key in a dictionary prompts a question
   on the line where its value is overwritten. Computed keys and unpacked mappings are
   outside this check. Existing requirements are left alone.
+- `gate` warns (`RM039`) when a confirmed requirement loses its last test, or the last test of a
+  case that can fail: emptied, asserting a constant, or skipped. The first `sync` records the gaps
+  you already have in `requirements/_prooflock.json`, and only later ones are reported. Commit that
+  file. A `test_exempt:` with its reason silences it.
 - `gate --risk` lists a mismatch between a stated constant such as `LIMIT` = 100 and
   its literal definition. RM038 compares large integers exactly and skips compound C
   macros. It does not evaluate expressions or decide which value is correct.

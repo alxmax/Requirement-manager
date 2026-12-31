@@ -141,6 +141,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0128](0128-the-line-ceiling-moves-to-21500.md) | The line ceiling moves to 21,500 | Superseded by 0129 |
 | [0129](0129-the-line-ceiling-moves-to-23000.md) | The line ceiling moves to 23,000 | Accepted |
 | [0130](0130-sync-keeps-the-baseline-of-changed-code.md) | `sync` keeps the baseline of changed code | Accepted |
+| [0131](0131-the-gate-names-a-new-proof-gap.md) | The gate names a new gap in the proof | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

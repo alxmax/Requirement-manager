@@ -1,4 +1,4 @@
-"""Tagged C and C++ tests that cannot fail (ADR-0093): `vacuoustests`' three
+"""Tagged C and C++ tests that cannot fail (ADR-0093): `vacuoustests`' four
 shapes, in GoogleTest, Catch2, CppUTest and Unity. Bodies come from the ADR-0089
 brace reader with comments and literals blanked; compared arguments are read
 from the source at the same offsets. Loaded only for a tag outside Python.
@@ -11,7 +11,10 @@ from .bracedefs import C_EXTS, c_def_spans_text, mask_c
 
 # GoogleTest, Catch2 and CppUTest test macros; a Unity test is a `test*` function.
 _TEST_MACROS = ("TEST", "TEST_F", "TEST_P", "TYPED_TEST", "TYPED_TEST_P",
-                "TEST_CASE", "TEST_CASE_METHOD", "SCENARIO")
+                "TEST_CASE", "TEST_CASE_METHOD", "SCENARIO", "IGNORE_TEST")
+# GoogleTest's DISABLED_ prefix and CppUTest's IGNORE_TEST; a skip as first statement.
+_OFF_RE = re.compile(r"^\s*IGNORE_TEST\b|\bDISABLED_")
+_SKIP_RE = re.compile(r"^\{\s*(?:GTEST_SKIP|TEST_IGNORE\w*|SKIP)\s*\(")
 _ASSERT_RE = re.compile(
     r"\b(EXPECT_\w+|ASSERT_\w+|TEST_ASSERT\w*|TEST_FAIL\w*|FAIL|ADD_FAILURE\w*"
     r"|REQUIRE\w*|CHECK\w*|\w+_EQUAL\w*|assert)\s*\(")
@@ -88,8 +91,10 @@ def cpp_vacuous(code_root, fp, tags):  # implements: REQ-TESTGAPS-1147
                 tests.setdefault(span, set()).add(case)
     out = []
     for span in sorted(tests, key=lambda s: s[1]):
-        kind = _kind(*body[span], helpers)
+        name = text.split("\n")[span[1] - 1].split("{")[0].strip()
+        off = _OFF_RE.search(name) or _SKIP_RE.match(body[span][0])
+        kind = "skipped" if off else _kind(*body[span], helpers)
         if kind:
             out.append({"file": fp, "line": span[1], "kind": kind, "cases": sorted(tests[span]),
-                        "test": text.split("\n")[span[1] - 1].split("{")[0].strip()})
+                        "test": name})
     return out
