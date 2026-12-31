@@ -223,7 +223,7 @@ CASE-7 — identical obligations are listed as one Redundancy group
 
 ---
 id: REQ-NEXTUNTAGGED-1050
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
@@ -584,7 +584,7 @@ CASE-4 — a test gap alone is not "nothing pending"
 
 ---
 id: REQ-TESTGAPS-1146
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex

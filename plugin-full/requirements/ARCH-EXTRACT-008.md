@@ -348,7 +348,7 @@ CASE-7 — a directory with two parents
 
 ---
 id: REQ-INITTAG-1008
-status: draft
+status: confirmed
 level: code
 layer: feature
 owner: Alex
