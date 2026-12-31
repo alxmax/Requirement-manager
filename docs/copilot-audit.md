@@ -102,6 +102,10 @@ The method and the prompt are in the skill's
    the test. It calls a clause `ok` only after it broke the code on a copy and a test failed.
 2. **You** decide each finding: a real bug, not a bug, a gap, an ambiguous requirement.
 
+After it, Copilot can write the tests the audit found missing and show that they notice; you read
+them before they are committed
+([how](../plugin-full/skills/requirement-manager/references/missing-tests.md)).
+
 A bug that holds is added with `sync --bug TITLE --module M --source ID`; its row names the
 requirement, which then lists it in `gate --show ID` and on its page in the map.
 

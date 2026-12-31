@@ -31,6 +31,9 @@ can.
    - When every change was noticed, it is `ok`.
 4. **Decide.** A person says which findings are real. Add each real bug with
    `sync --bug TITLE --module M --source ID`.
+5. **Offer the missing tests.** When a clause is `false-coverage`, `partial`, or `unverified`
+   because no test exists, offer to write its test. Do it only after the person agrees:
+   [writing the missing tests](missing-tests.md).
 
 ## Before a merge
 

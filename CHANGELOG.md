@@ -14,6 +14,14 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v11.2.0` — 2026-12-31
+
+**After an audit, the assistant can write the missing tests and show that they notice.**
+
+- **The skill has a new step after an audit.** For each clause whose tests would not notice a mistake, the assistant writes a test from the text of the requirement, in the repository's own framework, then breaks the code on a copy to see that test fail. You ask for it or accept the offer; everything stays uncommitted for you to read.
+- A new test that is right by the requirement but fails on the unchanged code is reported as a possible defect, apart from the others. The assistant changes neither the test's expected result nor the code.
+- Instructions only: `gate`, `sync` and the engine are the same.
+
 ## plugin `v11.1.0` — 2026-12-30
 
 **An audit says `ok` only when a test noticed the broken code, and commented-out tests no longer count.**
