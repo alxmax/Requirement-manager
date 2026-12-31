@@ -175,8 +175,8 @@ attempt and rejected it).
    - **Two of its answers differ in what the product does,** or in what the requirement
      promises. If every answer leads to the same work, do the work.
    - **You looked, and nothing says what was meant:** the tests, dated decisions, commit
-     messages, docs, and the person's earlier answers in the same file. The code alone settles
-     nothing against a confirmed rule (rule 5).
+     messages, docs, and the person's earlier answers. Search every requirement for the
+     answer, not only this one. The code alone settles nothing against a confirmed rule (rule 5).
    - **It says what stays in force until somebody answers,** on its `*Default:*` line.
 
    Everything else has another place. A fact, a measurement or a decision already made is a
@@ -185,8 +185,9 @@ attempt and rejected it).
    parts change for different reasons, or leave it. A count or a word `clarify` flagged is
    advice for whoever edits the text, never a question by itself.
    "None" is read as an empty section. Once the human answers, fold the answer
-   into the Contract (or Notes) and delete the bullet — the section should shrink toward
-   empty as the requirement matures.
+   into the Contract, delete the bullet, and keep one dated line under Notes, so that the next
+   search finds it: `Decided (2026-09-01): a hold nobody collects ends after 7 days.` The section
+   should shrink toward empty as the requirement matures.
    Editing this section is not drift: a confirmed requirement stays confirmed, because only
    the Description, without its intent quote, and the Cases are compared. A design question
    raised in a planning file belongs here, in the requirement it is about.
@@ -206,13 +207,26 @@ attempt and rejected it).
      *For the developer:* `export.py:120`, [[ID]], the check command.
    ```
 
+   **One decision is one question.** When the same answer settles other requirements too, ask
+   it once, in the requirement it is most about, and name the others on one more line, with a
+   few words each. They get no copy of the question:
+
+   ```
+     *Also decides:* [[LIB-HOLDMAIL-004]] when the reminder goes out; [[LIB-SHELF-007]] when the copy is free.
+   ```
+
+   So search the open questions of every requirement before you write one: if it is already
+   asked, add this id to that line instead. Check each id you write there, because `gate` does
+   not read this section for links. A requirement named there is not ready to confirm while the
+   question is open.
+
    Targets, never gates: the question is one sentence of at most 15 words, with no
    "because" and no file name; an option is at most 12 words and says what happens for a
    person; the default names the option ("stays a)") or "none of the options: <today's
    state>", adds one consequence, runs at most 20 words and holds no `file:line`; the
    context is one sentence of at most 30 words, has no bold text and never restates the
    question; `*For the developer:*` carries every `file:line`, `[[ID]]` and check command;
-   the whole question stays at 80 words without the developer line. `*(recommended)*`
+   the whole question stays at 80 words without the developer and `*Also decides:*` lines. `*(recommended)*`
    needs a `*Recommendation source:*` line. A deferral ("someone else decides") names an
    audience, it is not an option. The audience is a
    `<!-- audience: client|legal|data|measurement|developer -->` marker in the section;

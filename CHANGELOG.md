@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **Fewer questions reach the person who answers them.** The assistant now reads all open questions side by side before it hands them over: it merges the ones a single answer closes, removes what is already decided, and puts first what holds up the most. One question can name the other requirements it settles on an `*Also decides:*` line, and an answer leaves a dated `Decided` line under Notes, so nobody asks again. Guides only: the engine and the review page are unchanged.
 - **`gate` warns when a confirmed requirement loses its proof** (`RM039`, ADR-0131): its test is gone, or every test tagged for one of its cases is empty, asserts a constant or is skipped. Gaps you already have are not reported: the first `sync` writes them to `requirements/_prooflock.json`, which you commit. `--strict` makes the warning an error.
 - `gate --risk` and the map also list tagged tests that are always skipped: `@pytest.mark.skip`, `@unittest.skip`, `pytestmark`, a skip as first statement, `DISABLED_`, `GTEST_SKIP`, `TEST_IGNORE` and `IGNORE_TEST`.
 - `examples/tool-comparison` compares this tool with Checkwright and spec-kit-trace on 29 planted mistakes and 8 harmless edits, with the script to run it again and what the figures do not show.

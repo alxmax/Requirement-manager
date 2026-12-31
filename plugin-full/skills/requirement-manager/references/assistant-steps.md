@@ -16,10 +16,12 @@ yet. Whenever you run `sync` and the list is there, apply each one, without bein
 1. Read the requirement, the question with its options, and the answer. The answer decides; do
    not argue it again. When it is unclear, or it contradicts another rule, ask the person.
 2. Write what it decides into the rules and cases, and into the code and tests when the answer
-   calls for it. An answer that keeps things as they are changes no rule.
-3. Delete the question together with its answer line. To keep a record of a "stays as it is",
-   leave both and remove only `<!-- reqmap:apply -->`.
-4. Set a confirmed requirement whose text you changed to `status: draft`, and never confirm it
+   calls for it. An answer that keeps things as they are changes no rule. Do the same in every
+   requirement on the question's `*Also decides:*` line: `sync` names only the one that holds it.
+3. Delete the question together with its answer line, and keep one dated line under Notes in each
+   requirement it settled, also when things stay as they are: `Decided (2026-09-01): a hold nobody
+   collects ends after 7 days.`
+4. Set a confirmed requirement whose rules or cases you changed to `status: draft`, and never confirm it
    yourself: it comes back under "To confirm again", where the person sees what you wrote.
 5. Run `sync` again. The list is empty when every answer is applied.
 
@@ -39,6 +41,31 @@ yes; this is the reading before it. For each draft:
    contract, and sends it back to `draft`.
 
 Group the edits: each commit costs one `sync` and one `gate`, whatever its size.
+
+**Preparing questions for a person (assistant step, not the engine).** Sorting judges one question
+at a time, so it cannot see that five of them ask the same thing. Do this before you hand a person
+more than a few questions, and when they say there are too many. Read all the open questions side by
+side, then:
+
+1. Remove what is already decided: look for the answer in every requirement, its Notes included, and
+   in the sources of [workflow rule 7](workflow.md). Correct the text as rule 5 says.
+2. Merge the questions that one answer closes. Keep one, in the requirement it is most about, and
+   name the others on its `*Also decides:*` line. When several files ask the same thing about their
+   own case, ask for the general rule. When you are not sure that one answer closes both, keep them
+   apart.
+3. Hold back a question that matters only after another answer: ask the first, and write the second
+   one down when the answer calls for it. Until then it is a line under Notes.
+4. Fill in the recommendation and its `*Recommendation source:*` where a source exists. Never invent
+   one: without a source, nothing is recommended.
+5. Put first what holds up the most: a question on a requirement that an open bug names, by the bug's
+   priority, then the one that decides the most requirements, then the ones on drafts.
+
+Tell the person what you merged, removed and held back, with the ids. In chat, explain at most 12
+questions at a time and say how many are left. Those with one recommended option and a source can go
+in one table: the question, the recommended answer, its source, and "agree" or "something else". Never
+head those columns "yes" and "no": a yes to the question may be a no to the recommendation. The
+person answers each row; silence is not agreement. Keep out of the table money, law, safety, personal
+data, anything that cannot be undone, and a requirement that an open P0 to P2 bug names.
 
 **Sorting old questions (assistant step, not the engine).** `sync` lists the open questions that
 do not say what stays in force until somebody answers: they were written before
