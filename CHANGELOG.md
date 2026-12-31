@@ -2,8 +2,6 @@
 
 ## [Unreleased]
 
-- **Breaking for `--strict` and `DRIFT_SEVERITY: "error"`: `sync` no longer dismisses changed code.** When the code of a confirmed requirement changes and its text does not, `sync` keeps the old baseline and names it, and `gate` reports it until you accept it with `sync --accept-drift "why"`. The reason is kept in `_driftlog.json`. Code put back to what it was is no longer reported. The default is still a warning (ADR-0130).
-- `sync --accept-drift "why" --only ID` accepts the change of the requirements you name and of no other.
 - Two requirements over the limit of seven cases are split: REQ-TESTLINK-1224 (a test named by a sentence) and REQ-DESIGN-1225 (the files the design review reads) are new. Text and tags only: nothing works differently.
 - The engine is ready for PyPI as `requirement-manager`; the command stays `reqmap` (ADR-0110). The wheel now carries the viewer template, so `sync` writes `_map.html` after a pip install. `publish-pypi.yml` uploads a release tag when started by hand.
 - `ROADMAP.md` is triaged: three items in `Now`, eleven in `Later`, each with the condition that brings it back. The removed ones were shipped, repeated elsewhere, or waiting on something nobody has asked for.
@@ -15,6 +13,15 @@
 - The presentation page no longer crashes phones on load. Each of the sculpture's three planes stacked 11 rim layers, a shadow and a face in `preserve-3d`, so iOS Safari composited 39 layers of 720×440 at the phone's pixel ratio and ran out of GPU memory. Touch and narrow viewports now draw each plane flat (one layer each), with the rims' depth kept by an in-plane offset that follows each plane's tilt and roll (a fixed offset inverted the depth cue on a vertical drag: plates turned face-on grew thicker, plates laid flat went paper-thin); a landing test pins both.
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
+
+## plugin `v12.0.0` — 2026-12-31
+
+**Code that changed under a confirmed requirement stays reported until someone accepts it.**
+
+- **Breaking for `--strict` and `DRIFT_SEVERITY: "error"`: `sync` no longer dismisses changed code.** When the code of a confirmed requirement changes and its text does not, `sync` keeps the old baseline and names it, and `gate` reports it until you accept it with `sync --accept-drift "why"`. The reason is kept in `_driftlog.json`. Code put back to what it was is no longer reported. The default is still a warning (ADR-0130).
+- `sync --accept-drift "why" --only ID` accepts the change of the requirements you name and of no other.
+- The Next block of `gate --risk` and the RM019 message give the command to accept one requirement.
+- **The Action is `check@v12`.** `check@v11` stays on v11.2.2. To move, change the line in your workflow and update your copy of the engine.
 
 ## plugin `v11.2.2` — 2026-12-31
 

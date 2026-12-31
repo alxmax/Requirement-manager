@@ -1,5 +1,5 @@
 ---
-engine: 2026-12-31.3
+engine: 2026-12-31.4
 nodes: 459
 edges: 139
 ---
@@ -202,7 +202,7 @@ graph LR
     REQ_DRIFT_841["Hashing only the normative sections<br><small>REQ-DRIFT-841</small>"]
     REQ_DRIFT_842["Reading and writing the drift baseline<br><small>REQ-DRIFT-842</small>"]
     REQ_DRIFT_988["The waiver leaves a trace<br><small>REQ-DRIFT-988</small>"]
-    REQ_DRIFT_1226["A waiver names its requirements<br><small>REQ-DRIFT-1226</small>"]
+    REQ_DRIFT_1227["A waiver names its requirements<br><small>REQ-DRIFT-1227</small>"]
     REQ_DRIFT_1103["A baseline that exists and cannot be used is named<br><small>REQ-DRIFT-1103</small>"]
     REQ_DRIFT_1104["A waiver is not recorded over a log this engine cannot keep<br><small>REQ-DRIFT-1104</small>"]
     REQ_DRIFTIMPACT_843["Name a drifted requirement's direct dependents<br><small>REQ-DRIFTIMPACT-843</small>"]
@@ -621,8 +621,6 @@ graph LR
   ARCH_CHECK_006 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_46_3852
   f_plugin_full_scripts_test_reqmap_report_py_936["plugin-full/scripts/test_reqmap_report.py:936"]
   ARCH_CHECK_006 -->|tested-by| f_plugin_full_scripts_test_reqmap_report_py_936
-  f_plugin_full_scripts_reqmap_engine___init___py_12["plugin-full/scripts/reqmap_engine/__init__.py:12"]
-  ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine___init___py_12
   f_plugin_full_scripts_reqmap_engine_gate_py_28_432["plugin-full/scripts/reqmap_engine/gate.py:28-432"]
   ARCH_CHECK_006 -->|implements| f_plugin_full_scripts_reqmap_engine_gate_py_28_432
   f_plugin_full_scripts_reqmap_engine_locks_py_304_479["plugin-full/scripts/reqmap_engine/locks.py:304-479"]
@@ -1410,7 +1408,7 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 graph LR
   subgraph sg_REQ["REQ"]
     REQ_DRIFT_988["The waiver leaves a trace<br><small>REQ-DRIFT-988</small><br>unreviewed"]
-    REQ_DRIFT_1226["A waiver names its requirements<br><small>REQ-DRIFT-1226</small><br>unreviewed"]
+    REQ_DRIFT_1227["A waiver names its requirements<br><small>REQ-DRIFT-1227</small><br>unreviewed"]
     REQ_MEMBERDRIFT_880["Warning when code moves ahead of its spec<br><small>REQ-MEMBERDRIFT-880</small><br>unreviewed"]
     REQ_MEMBERDRIFT_1172["The code a branch changed is listed until it merges<br><small>REQ-MEMBERDRIFT-1172</small><br>unreviewed"]
     REQ_NEXT_1163["The next commands to run, with why<br><small>REQ-NEXT-1163</small><br>unreviewed"]
@@ -1421,7 +1419,7 @@ graph LR
   end
   style ARCH_DRIFT_003 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_DRIFT_988 fill:#fff3cd,stroke:#a66,color:#630
-  style REQ_DRIFT_1226 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_DRIFT_1227 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MEMBERDRIFT_880 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MEMBERDRIFT_1172 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_NEXT_1163 fill:#fff3cd,stroke:#a66,color:#630
@@ -1434,7 +1432,7 @@ graph LR
 | --- | --- | --- | --- | --- | --- |
 | ARCH-DRIFT-003 | draft | 16 | 8 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-DRIFT-988 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
-| REQ-DRIFT-1226 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-DRIFT-1227 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MEMBERDRIFT-880 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MEMBERDRIFT-1172 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-NEXT-1163 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

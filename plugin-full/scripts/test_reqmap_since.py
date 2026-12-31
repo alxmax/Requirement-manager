@@ -105,7 +105,7 @@ class CodeChanged(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
 
 
 class KeptCode(_Repo):
-    # tested-by: REQ-MEMBERDRIFT-880 @unit  # tested-by: REQ-DRIFT-1226 @unit
+    # tested-by: REQ-MEMBERDRIFT-880 @unit  # tested-by: REQ-DRIFT-1227 @unit
     # tested-by: REQ-DRIFT-988 @unit
     """`sync` keeps the baseline of changed code until it is accepted (ADR-0130)."""
 
@@ -192,7 +192,7 @@ class KeptCode(_Repo):
         lock = R.load_memberlock(os.path.join(self.d, "requirements"))
         self.assertEqual(lock["PAY-A-001"]["pay.py#refund"], got["hash"])
 
-    def test_only_the_named_code_is_accepted(self):  # verifies: REQ-DRIFT-1226#CASE-1
+    def test_only_the_named_code_is_accepted(self):  # verifies: REQ-DRIFT-1227#CASE-1
         self.code(2)
         r = self.sync("--accept-drift", "read", "--only", "PAY-A-001")
         self.assertEqual(0, r.returncode, r.stdout + r.stderr)
@@ -201,7 +201,7 @@ class KeptCode(_Repo):
         self.sync("--accept-drift", "read", "--only", "PAY-A-001, PAY-B-001")
         self.assertEqual((0, []), self.drifted())
 
-    def test_only_the_named_contract_is_accepted(self):  # verifies: REQ-DRIFT-1226#CASE-2
+    def test_only_the_named_contract_is_accepted(self):  # verifies: REQ-DRIFT-1227#CASE-2
         self.spec("PAY-A-001", "confirmed", "refund_all")
         self.spec("PAY-B-001", "confirmed", "charge_all")
         self.sync("--accept-drift", "read", "--only", "PAY-A-001")
@@ -209,7 +209,7 @@ class KeptCode(_Repo):
         self.assertEqual(["confirmed", "draft"],
                          [reqs[r]["meta"]["status"] for r in ("PAY-A-001", "PAY-B-001")])
 
-    def test_a_wrong_call_writes_nothing(self):  # verifies: REQ-DRIFT-1226#CASE-3
+    def test_a_wrong_call_writes_nothing(self):  # verifies: REQ-DRIFT-1227#CASE-3
         self.code(2)
         before = self.files()
         for flags, why in ((("--only", "PAY-A-001"), "--only needs --accept-drift"),

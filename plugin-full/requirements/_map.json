@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026-12-31.3",
+  "engine_version": "2026-12-31.4",
   "repo": "alxmax/requirement-manager",
   "nodes": [
     {
@@ -3931,10 +3931,6 @@
         {
           "role": "tested-by",
           "loc": "plugin-full/scripts/test_reqmap_report.py:936"
-        },
-        {
-          "role": "implements",
-          "loc": "plugin-full/scripts/reqmap_engine/__init__.py:12"
         },
         {
           "role": "implements",
@@ -8769,7 +8765,7 @@
         "`binding_hash` computes a stable 12-character hex content hash over only the normative sections of a requirement body. [[REQ-DRIFT-841]]",
         "`load_lock`/`save_lock` read and write the per-id hash baseline at `requirements/_reqlock.json`, failing open to `{}` on a missing or corrupt file. [[REQ-DRIFT-842]]",
         "Waiving the drift check records who was waived and why, in a versioned sidecar the diff shows, so the one escape hatch in the gate is not also the one thing nobody reviews. [[REQ-DRIFT-988]]",
-        "A waiver can be limited to the requirements it names, so accepting one change does not accept the others. [[REQ-DRIFT-1226]]",
+        "A waiver can be limited to the requirements it names, so accepting one change does not accept the others. [[REQ-DRIFT-1227]]",
         "A baseline that exists and cannot be used is named, and a waiver is not recorded over a log this engine cannot keep. [[REQ-DRIFT-1103]] [[REQ-DRIFT-1104]]"
       ],
       "verify": [],
@@ -8802,7 +8798,7 @@
         "REQ-DRIFT-841",
         "REQ-DRIFT-842",
         "REQ-DRIFT-988",
-        "REQ-DRIFT-1226",
+        "REQ-DRIFT-1227",
         "REQ-DRIFT-1103",
         "REQ-DRIFT-1104"
       ],
@@ -9099,7 +9095,7 @@
       ]
     },
     {
-      "id": "REQ-DRIFT-1226",
+      "id": "REQ-DRIFT-1227",
       "layer": "feature",
       "level": "code",
       "status": "draft",
@@ -32959,7 +32955,7 @@
       "ARCH-DRIFT-003"
     ],
     [
-      "REQ-DRIFT-1226",
+      "REQ-DRIFT-1227",
       "ARCH-DRIFT-003"
     ],
     [
@@ -36302,7 +36298,7 @@
     },
     {
       "month": "2026-12",
-      "count": 66,
+      "count": 67,
       "first": "2026-12-03",
       "last": "2026-12-31",
       "versions": [
@@ -36371,11 +36367,20 @@
         "v11.1.0",
         "v11.2.0",
         "v11.2.1",
-        "v11.2.2"
+        "v11.2.2",
+        "v12.0.0"
       ],
-      "landmark": "v11.0.0",
-      "headline": "The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own",
+      "landmark": "v12.0.0",
+      "headline": "Code that changed under a confirmed requirement stays reported until someone accepts it",
       "entries": [
+        {
+          "version": "v12.0.0",
+          "date": "2026-12-31",
+          "headline": "Code that changed under a confirmed requirement stays reported until someone accepts it",
+          "body": "**Code that changed under a confirmed requirement stays reported until someone accepts it.**\n\n- **Breaking for `--strict` and `DRIFT_SEVERITY: \"error\"`: `sync` no longer dismisses changed code.** When the code of a confirmed requirement changes and its text does not, `sync` keeps the old baseline and names it, and `gate` reports it until you accept it with `sync --accept-drift \"why\"`. The reason is kept in `_driftlog.json`. Code put back to what it was is no longer reported. The default is still a warning (ADR-0130).\n- `sync --accept-drift \"why\" --only ID` accepts the change of the requirements you name and of no other.\n- The Next block of `gate --risk` and the RM019 message give the command to accept one requirement.\n- **The Action is `check@v12`.** `check@v11` stays on v11.2.2. To move, change the line in your workflow and update your copy of the engine.",
+          "first_commit": "2026-12-31",
+          "last_commit": "2026-12-31"
+        },
         {
           "version": "v11.2.2",
           "date": "2026-12-31",
@@ -37197,7 +37202,7 @@
         ]
       },
       {
-        "id": "REQ-DRIFT-1226",
+        "id": "REQ-DRIFT-1227",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -37303,9 +37308,9 @@
   "trace": {
     "coverage": {
       "code_files": 263,
-      "tagged_files": 254,
+      "tagged_files": 253,
       "production_files": 210,
-      "drift_files": 158
+      "drift_files": 157
     },
     "suggestions": {},
     "hygiene": {

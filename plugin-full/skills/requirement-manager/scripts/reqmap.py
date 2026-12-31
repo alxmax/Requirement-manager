@@ -300,7 +300,7 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
         return cmd_release(ws, code_root, reqs_dir, version=a.mode_release,
                            apply_it=a.do_apply, as_json=a.as_json)
     only = ()
-    if a.only is not None:  # implements: REQ-DRIFT-1226
+    if a.only is not None:  # implements: REQ-DRIFT-1227
         from reqmap_engine.codedrift import only_ids
         only = only_ids(a, ws.reqs)
         if only is None:

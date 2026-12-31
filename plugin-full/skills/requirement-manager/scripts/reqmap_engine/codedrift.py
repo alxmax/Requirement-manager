@@ -35,7 +35,7 @@ def settle_code_drift(ctx, drifted, recorded, accepts, reason):
               "`sync --accept-drift \"why\" --only {}`.".format(kept[0][0]))
 
 
-def only_ids(a, reqs):  # implements: REQ-DRIFT-1226
+def only_ids(a, reqs):  # implements: REQ-DRIFT-1227
     """The ids `--only` names, or None after saying why it is refused."""
     ids = [part.strip() for part in a.only.split(",") if part.strip()]
     unknown = [rid for rid in ids if rid not in reqs]

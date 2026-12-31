@@ -249,7 +249,7 @@ def _advance_lock_and_report(ctx, accept_drift, drift_reason, only=()):
         ctx.full_member_hashes = compute_member_hashes(
             code_root, full_members, reqs)
 
-    def accepts(rid):  # implements: REQ-DRIFT-1226
+    def accepts(rid):  # implements: REQ-DRIFT-1227
         return accept_drift and (not only or rid in only)
     changed = [(rid, lock.get(rid), h)
                for rid, h in sorted(new_lock.items()) if lock.get(rid) != h]

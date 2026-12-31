@@ -1,11 +1,11 @@
 # What stays still
 
-v11.0.0 removed one flag, `ask --design`, and no verb
-([ADR-0126](adr/0126-the-design-review-is-a-skill-of-its-own.md)). The command line is six verbs: `init`, `gate`, `sync`, `clarify`, `ask`,
+v12.0.0 removed no flag and no verb; `sync` keeps the baseline of changed code
+([ADR-0130](adr/0130-sync-keeps-the-baseline-of-changed-code.md)). The command line is six verbs: `init`, `gate`, `sync`, `clarify`, `ask`,
 `mcp`. A test reads the registry and fails if that set changes
 (`REQ-SURFACE-1095`). Removing or renaming a verb, or a flag a verb already owns, is a
 major version. Adding a flag to a verb that exists is a minor version. An existing
-invocation keeps working across 11.x.
+invocation keeps working across 12.x.
 
 The MCP tools `reqmap_gate` through `reqmap_release` are the same set they were on
 2026-09-21, minus `reqmap_design`. Removing or renaming one of the thirteen is a change
