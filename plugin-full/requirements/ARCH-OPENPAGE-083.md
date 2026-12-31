@@ -151,7 +151,7 @@ CASE-4 - one of the two is an example
 
 ---
 id: REQ-OPENPAGE-1194
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -171,6 +171,7 @@ Every bullet below is binding.
 - Nothing is written when the question's lines are not in that requirement exactly once, when the
   question already has an answer, or when the answer is empty. The page is told which.
 - Taking an answer back removes that line and no other, and only while it is still as written.
+- One request may carry many answers. One that is not written stops none of the others.
 
 ## Cases
 CASE-1 - written and taken back
@@ -182,6 +183,11 @@ CASE-2 - the question changed
   Given  a question that was edited after the page was built
   When   an answer to it is sent
   Then   the file is unchanged and the reason names the question
+
+CASE-3 - many at once
+  Given  four answers, one to a question the first already answered and one that no file can hold
+  When   they are sent in one request
+  Then   the first and the last are written, and the other two have a reason
 
 ---
 id: REQ-ANSWERS-1196

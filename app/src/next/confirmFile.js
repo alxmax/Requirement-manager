@@ -268,18 +268,52 @@ export async function confirmAll(ids, from = "draft", to = "confirmed") {
   return { written, refused };
 }
 
-/** Put `text` under the question that `lines` of the file hold, or take the
- * answer `line` away again. The answered line, or an Error saying why not.
- * implements: REQ-REVIEWUI-1198 */
-export async function sendAnswer(id, lines, { text, line }) {
-  const own = EVIDENCE[id];
+const MAX_ASKED = 1 << 16;       // the engine's MAX_BODY
+const sizeOf = (asked) => new TextEncoder().encode(JSON.stringify(asked)).length;
+
+/* `items` in runs that each fit in one request. */
+function runsOf(items) {
+  const runs = [[]];
+  items.forEach((i) => {
+    const run = runs[runs.length - 1];
+    if (run.length && sizeOf({ items: [...run, i] }) > MAX_ASKED - 1024) runs.push([i]);
+    else run.push(i);
+  });
+  return runs;
+}
+
+/** Put the `text` of each of `items` under the question its `lines` hold, or take
+ * its answer `line` away again. `{line}` or `{why}` for each; one refused stops
+ * none of the others.
+ * implements: REQ-REVIEWUI-1198
+ * implements: REQ-REVIEWUI-1231 */
+export async function sendAnswers(items) {
+  const out = [];
   if (served()) {
-    const out = await ask("/answer", { id, lines, text, line, hash: own.hash });
-    if (out.why) throw new Error(out.why);
-    own.hash = out.hash;       // the reader's own answer is no text they missed
-    return out.line;
+    for (const run of runsOf(items)) {
+      const asked = run.map((i) => ({ ...i, hash: EVIDENCE[i.id].hash }));
+      const got = await ask("/answer", { items: asked }).then((x) => x.items,
+        (e) => run.map(() => ({ why: String(e.message || e) })));
+      // the reader's own answer is no text they missed
+      got.forEach((x, n) => { if (!x.why) EVIDENCE[run[n].id].hash = x.hash; });
+      out.push(...got);
+    }
+    return out;
   }
   const dir = await requirementsFolder();
+  for (const i of items) out.push(await answerFile(dir, i));
+  return out;
+}
+
+/** One answer, written or taken back: its line, or an Error saying why not. */
+export async function sendAnswer(id, lines, { text, line }) {
+  const [got] = await sendAnswers([{ id, lines, text, line }]);
+  if (got.why) throw new Error(got.why);
+  return got.line;
+}
+
+async function answerFile(dir, { id, lines, text, line }) {
+  const own = EVIDENCE[id];
   let put = line, now = own.hash;
   const why = await edit(dir, id, async (file) => {
     const known = await textHash((blockOf(file, id) || { body: "" }).body) === own.hash;
@@ -289,22 +323,20 @@ export async function sendAnswer(id, lines, { text, line }) {
     if (known) now = await textHash(blockOf(out.text, id).body);
     return out;
   });
-  if (why) throw new Error(why);
+  if (why) return { why };
   own.hash = now;
-  return put;
+  return { line: put };
 }
 
 /** Only the engine writes a drawing, and none for a code requirement.
  * implements: REQ-DIAGRAM-1213 */
 export const canDraw = (r) => served() && r.level !== "code" && !!(EVIDENCE[r.id] || {}).hash;
 
-const MAX_ASKED = 1 << 16;       // the engine's MAX_BODY
-
 /** Save `svg` as the drawing of `id`, "" to take it away, or throw why not.
  * implements: REQ-DIAGRAM-1210 */
 export async function saveDiagram(id, svg) {
   const asked = { id, svg, was: (DIAGRAMS[id] || {}).hash || "", text: EVIDENCE[id].hash };
-  if (new TextEncoder().encode(JSON.stringify(asked)).length > MAX_ASKED) {
+  if (sizeOf(asked) > MAX_ASKED) {
     throw new Error("The drawing is too large to save. Erase some of the pen strokes.");
   }
   const out = await ask("/diagram", asked);

@@ -101,6 +101,16 @@ class Answers(_Repo):  # tested-by: REQ-OPENPAGE-1194 @unit
         self.assertEqual([r["q"] for r in rows], _verify_bullets(self.second()["body"]))
         self.assertEqual(answers.ask_rows(TEXT), [])
 
+    def test_a_question_says_where_its_recommendation_comes_from(self):
+        # verifies: REQ-EVIDENCE-1195#CASE-2
+        ask = ("\n## Verify intent\n\n- **Who pays?**\n  a) the buyer *(recommended)*\n"
+               "  b) the shop\n  *{}:* the desk rules\n")
+        source = lambda label: answers.ask_rows(ask.format(label))[0]["source"]
+        self.assertEqual(source("Recommendation source"), "the desk rules")
+        self.assertEqual(source("Sursa"), "")
+        with mock.patch.object(answers.cfg, "LINT_QUESTION_SOURCE_LABELS", ["Sursa"]):
+            self.assertEqual(source("Sursa"), "the desk rules")
+
     def test_written_and_taken_back(self):
         # verifies: REQ-OPENPAGE-1194#CASE-1
         before = self.read()
@@ -348,6 +358,11 @@ class Serves(_Repo):  # tested-by: REQ-OPENPAGE-1191 @integration
             "from": "draft", "to": "confirmed",
             "items": [{"id": RID, "hash": self.shown}]}, **headers)
 
+    def answers(self, *items):
+        code, out = self.ask("POST", "/answer", {"items": items},
+                             **{"X-Reqmap-Token": self.server.token})
+        return code, json.loads(out)["items"]
+
     def test_the_page_carries_the_token_and_the_file_does_not(self):
         # verifies: REQ-OPENPAGE-1191#CASE-1
         code, html = self.ask("GET", "/")
@@ -371,19 +386,31 @@ class Serves(_Repo):  # tested-by: REQ-OPENPAGE-1191 @integration
         r = load_requirements(self.dir)[RID]
         asked = {"id": RID, "lines": ["- Is 30 right,", "  or 50?"], "text": "50",
                  "hash": text_hash(r["body"])}
-        token = {"X-Reqmap-Token": self.server.token}
-        code, out = self.ask("POST", "/answer", asked, **token)
-        out = json.loads(out)
+        code, out = self.answers(asked)
         self.assertEqual(code, 200)
+        out = out[0]
         self.assertIn(out["line"] + "\n", self.read())
         self.assertEqual(openpage.move_status(
             self.dir, RID, out["hash"], "draft", "confirmed"), "")
-        stale = json.loads(self.ask("POST", "/answer", dict(
-            asked, line=out["line"], text=None, hash="old"), **token)[1])
+        stale = self.answers(dict(asked, line=out["line"], text=None, hash="old"))[1][0]
         self.assertEqual(stale["hash"], "old")
         self.assertEqual(self.read(), (TEXT + ASKED).replace("status: draft", "status: confirmed"))
-        self.assertIn("why", json.loads(self.ask("POST", "/answer", dict(
-            asked, id="REQ-NO-1"), **token)[1]))
+        self.assertIn("why", self.answers(dict(asked, id="REQ-NO-1"))[1][0])
+
+    def test_one_refused_answer_stops_none_of_the_others(self):
+        # verifies: REQ-OPENPAGE-1194#CASE-3
+        self.write(TEXT + ASKED)
+        known = text_hash(load_requirements(self.dir)[RID]["body"])
+        pays = {"id": RID, "lines": ["- **Who pays?**", "  a) the buyer", "  b) the shop"],
+                "text": "a) the buyer", "hash": known}
+        right = {"id": RID, "lines": ["- Is 30 right,", "  or 50?"], "text": "50", "hash": known}
+        with mock.patch.object(openpage, "load_requirements", wraps=load_requirements) as read:
+            out = self.answers(pays, dict(pays, text="b"), dict(right, text="\ud83d"), right)[1]
+        self.assertEqual(read.call_count, 2)        # whatever the number of answers
+        self.assertEqual(["why" in one for one in out], [False, True, True, False])
+        body = load_requirements(self.dir)[RID]["body"]
+        self.assertEqual(_verify_bullets(body), [])
+        self.assertEqual({out[0]["hash"], out[3]["hash"]}, {text_hash(body)})
 
     def test_another_page_is_refused(self):
         # verifies: REQ-OPENPAGE-1191#CASE-2

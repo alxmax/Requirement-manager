@@ -3,8 +3,8 @@ person's yes on it is written by the engine.
 
 A page opened as a file cannot start a program. Served from here it can ask for
 four things and no more: move one requirement between `draft` and `confirmed`,
-for the text the reader was shown, put an answer under an open question or take
-it back, save a requirement's diagram, and rebuild the map.
+for the text the reader was shown, put answers under open questions or take one
+back, save a requirement's diagram, and rebuild the map.
 """
 import fnmatch
 import contextlib
@@ -196,21 +196,30 @@ class PageServer(ThreadingHTTPServer):  # implements: REQ-OPENPAGE-1191
         return out
 
     def answer(self, asked):  # implements: REQ-OPENPAGE-1194
-        """`{"line", "hash"}`: the line written or taken away, and the hash of
-        the text now, when the page knew the text before; or `{"why"}`."""
-        rid = asked["id"]
-        r = load_requirements(self.reqs_dir).get(rid)
-        if not r:
-            return {"why": "The file does not hold this requirement."}
-        known = text_hash(r["body"]) == asked.get("hash")
-        line, why = write_answer(r, asked["lines"], asked.get("text"), asked.get("line"))
-        if why:
-            return {"why": why}
-        self.pending.add(rid)
-        print("  {}  answer {}".format(rid, "taken back" if asked.get("line") else "written"),
-              flush=True)
-        now = load_requirements(self.reqs_dir)[rid]
-        return {"line": line, "hash": text_hash(now["body"]) if known else asked.get("hash")}
+        """For each of `items`, `{"line", "hash"}`: the line written or taken away,
+        and the hash of the text now, when the page knew the text before; or
+        `{"why"}`, which stops none of the others."""
+        reqs, out = load_requirements(self.reqs_dir), []
+        for item in asked["items"]:
+            rid = item["id"]
+            line, why = "", "The file does not hold this requirement."
+            if rid in reqs:
+                try:
+                    line, why = write_answer(
+                        reqs[rid], item["lines"], item.get("text"), item.get("line"))
+                except (ValueError, OSError) as e:
+                    why = str(e)
+            out.append({"why": why} if why else {"line": line, "hash": item.get("hash")})
+            if not why:
+                self.pending.add(rid)
+                print("  {}  answer {}".format(
+                    rid, "taken back" if item.get("line") else "written"), flush=True)
+        now = load_requirements(self.reqs_dir)
+        for item, done in zip(asked["items"], out):
+            rid = item["id"]
+            if "line" in done and text_hash(reqs[rid]["body"]) == item.get("hash"):
+                done["hash"] = text_hash(now[rid]["body"])
+        return {"items": out}
 
     def diagrams(self):  # implements: REQ-DIAGRAM-1211
         return read_all(self.reqs_dir, load_requirements(self.reqs_dir))[0]

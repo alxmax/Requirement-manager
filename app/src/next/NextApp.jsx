@@ -21,7 +21,7 @@ import { ReqPage, Status } from "./ReqPage.jsx";
 import {
   LISTS, nameOf, REUSED, SearchField, Sidebar, TabBar,
 } from "./Menu.jsx";
-import { canAnswer, canConfirm, confirmAll, rebuild, sendAnswer, served, whyNot } from "./confirmFile.js";
+import { canAnswer, canConfirm, confirmAll, rebuild, sendAnswer, sendAnswers, served, whyNot } from "./confirmFile.js";
 import { evidenceOf, inboxItems, readAnswers, readKeys, storeKeys } from "./model.js";
 import "./next.css";
 
@@ -115,13 +115,15 @@ function Tray({ items, done, written, undo, note, setNote, takeBack, unsend }) {
       {note.why
         ? <div className="nx-refused">{note.id && <b>{note.id} </b>}{t(note.why)}
             {note.cmd && <> <Command /></>}</div>
+        : note.many ? <div><p>{t("Answers written to the files: {n}.", { n: note.many })}</p>
+            {note.bad.map((x, n) => <p className="nx-refused" key={n}><b>{x.id}</b> {t(x.why)}</p>)}</div>
         : <p><Icon name="check" size={16} stroke={2.5} /> <b>{note.id}</b>{" "}
           {t(note.sent ? "has your answer, in its file." : note.unsent ? "has an open question again."
             : note.back ? "is a draft again, in its file." : "is confirmed, in its file.")}{" "}
           {busy ? t("Updating the map …") : !served() && t("Run sync when you finish.")}</p>}
       {note.sent && <button type="button" className="nx-btn" disabled={busy}
         onClick={() => unsend(note.sent)}>{t("Undo the answer")}</button>}
-      {!note.why && !note.back && !note.sent && !note.unsent && <button type="button" className="nx-btn" disabled={busy}
+      {!note.why && !note.back && !note.sent && !note.unsent && !note.many && <button type="button" className="nx-btn" disabled={busy}
         onClick={() => takeBack(note.id)}>{t("Undo the confirmation")}</button>}
       {!note.why && served() && <button type="button" className="nx-btn" disabled={busy}
         title={t("Reads the files again. Do it once, when you finish.")}
@@ -155,7 +157,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const [done, setDone] = useState(() => readKeys("done", items).filter((k) => (
     written.includes(k) || !inAFile(items.find((i) => i.key === k)))));
   const [answers, setAnswers] = useState(() => readAnswers(items));
-  const [sel, setSel] = useState((items.find((i) => !done.includes(i.key)) || {}).key);
+  const [sel, setSel] = useState((items.find((i) => !done.includes(i.key) && !i.table) || {}).key);
   const [detail, setDetail] = useState(false);
   const [theme, setTheme] = useState(readTheme);
   useEffect(() => {
@@ -168,7 +170,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const after = (key, gone) => {
     const at = items.findIndex((i) => i.key === key);
     const g = LISTS[home.current] && LISTS[home.current].g;
-    const left = items.filter((i) => i.key !== key && !gone.includes(i.key) && (!g || i.g === g));
+    const left = items.filter((i) => i.key !== key && !gone.includes(i.key) && !i.table && (!g || i.g === g));
     return (left.find((i) => items.indexOf(i) > at) || left[0]
       || (gone.includes(key) ? {} : { key })).key;
   };
@@ -229,13 +231,33 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
       return false;
     }
   };
+  /* The ticked rows of the table, together. Returns the keys that were written. */
+  const sendAll = async (rows) => {
+    if (!canAnswer(rows[0].item)) { setNote(whyNot(rows[0].item.id)); return []; }
+    try {
+      const got = await sendAnswers(rows.map(({ item, text }) => (
+        { id: item.id, lines: item.lines, text })));
+      const put = rows.flatMap(({ item }, n) => (got[n].why ? [] : [[item.key, got[n].line]]));
+      const bad = rows.flatMap(({ item }, n) => (got[n].why ? [{ id: item.id, why: got[n].why }] : []));
+      const keys = put.map(([key]) => key);
+      keepAnswers({ ...answers, ...Object.fromEntries(put) });
+      keepWritten([...written, ...keys]); keepDone([...done, ...keys]);
+      setNote(keys.length ? { many: keys.length, bad } : bad[0]);
+      return keys;
+    } catch (e) {
+      setNote({ why: e.name === "AbortError" ? "No folder was chosen, so nothing was sent."
+        : String(e.message || e) });
+      return [];
+    }
+  };
   const unsend = async (key) => {
     const item = items.find((i) => i.key === key);
     try {
       await sendAnswer(item.id, item.lines, { line: answers[key] });
       keepWritten(written.filter((k) => k !== key));
       keepDone(done.filter((k) => k !== key));
-      setSel(key); setNote({ id: item.id, unsent: true });
+      if (!item.table) setSel(key);
+      setNote({ id: item.id, unsent: true });
     } catch (e) { setNote({ id: item.id, why: String(e.message || e) }); }
   };
   const pick = (key) => {
@@ -261,8 +283,8 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
   const only = (LISTS[view] || LISTS[home.current] || LISTS.inbox).g;
   const list = only ? items.filter((i) => i.g === only) : items;
   const waits = (i) => !done.includes(i.key);
-  const cur = (list.find((i) => i.key === sel && waits(i)) || list.find(waits) || {}).key;
-  const asksOf = (id) => items.filter((i) => i.q && i.id === id && waits(i));
+  const cur = (list.find((i) => i.key === sel && waits(i)) || list.find((i) => waits(i) && !i.table) || {}).key;
+  const asksOf = (id) => items.filter((i) => i.q && (i.id === id || i.also.includes(id)) && waits(i));
   const toAsk = (key) => {
     setSel(key); setDetail(true); window.scrollTo(0, 0);
     if (!LISTS[view] || (only && only !== "ask")) go("ask");
@@ -284,7 +306,7 @@ export default function NextApp({ classic = () => {}, initialRoute }) {
         {!searching && LISTS[view] && <Inbox key={view} items={list} done={done} written={written} sel={cur}
           title={only ? LISTS[view].name : null} g={only}
           detail={detail} setDetail={setDetail} pick={pick} agree={agree} answer={answer} open={open}
-          asksOf={asksOf} toAsk={toAsk}
+          asksOf={asksOf} toAsk={toAsk} sendAll={sendAll} unsend={unsend} toTable={() => move("ask")}
           later={() => { setSel(after(cur, done)); window.scrollTo(0, 0); }} />}
         {!searching && view === "all" && <AllView open={open} mine={mine} />}
         {!searching && r && <ReqPage key={r.id} r={r} item={draftOf(r.id)} mine={mine(r)}

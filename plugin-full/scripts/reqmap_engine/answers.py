@@ -5,6 +5,7 @@ import datetime
 import re
 
 from . import config as cfg
+from .lintquestions import _decision_parts, _label
 from .parse import split_requirement_blocks
 from .text import _NONE_RE, _ellipsis, _req_file, _section_raw, _verify_bullets
 
@@ -21,7 +22,8 @@ def _open_in(lines):
 def ask_rows(body):  # implements: REQ-EVIDENCE-1195
     """`[{"q", "lines"}]` for each open question: its text as every reader has
     it, and the lines of the file that hold it. A question that an answer under
-    those lines would not close is left out, so no answer can be lost."""
+    those lines would not close is left out, so no answer can be lost. `source`
+    is where its recommendation comes from, "" when the question does not say."""
     lines = [s.rstrip() for s in (_section_raw(body, "verify intent") or "").split("\n")]
     starts = [i for i, s in enumerate(lines) if _BULLET_RE.match(s)] + [len(lines)]
     asked, out, at = _open_in(lines), [], 0
@@ -29,13 +31,12 @@ def ask_rows(body):  # implements: REQ-EVIDENCE-1195
         if start < at:
             continue
         for stop in starts[n + 1:]:
-            held = lines[start:stop]
-            while held and not held[-1]:
-                held.pop()
+            held = "\n".join(lines[start:stop]).rstrip("\n").split("\n")
             found = _open_in(held)
             if len(found) == 1 and found[0] in asked:
                 if not _open_in(held + [_answer_line(held, "x", "2026-01-01")]):
-                    out.append({"q": found[0], "lines": held})
+                    out.append({"q": found[0], "lines": held, "source": _label(
+                        (_decision_parts(found[0]) or ({},))[-1], cfg.LINT_QUESTION_SOURCE_LABELS)})
                     at = stop
                 break
     return out

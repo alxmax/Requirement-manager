@@ -1,6 +1,6 @@
 {
   "_schema": 2,
-  "engine_version": "2026-12-31.5",
+  "engine_version": "2026-12-31.6",
   "members": {
     "ARCH-ACVERIFY-019": {
       "plugin-full/scripts/reqmap_engine/rules.py#_case_coverage_rule": "f988d93b3a15cb74600528272a0668ad332c49b71daad1096fb714bb4ed0f8ff"
@@ -86,7 +86,7 @@
       "plugin-full/skills/requirement-quality-review/SKILL.universal.md": "cccb42ac13eaf897cf1761febf8384e71cb4b72cdacc8654b0609bd439db70d1"
     },
     "ARCH-REVIEWUI-082": {
-      "app/src/next/next.css": "ce10b7922b73e7ca3325657928399cd4e384d90d8c2996e9d053e570afee7446"
+      "app/src/next/next.css": "24a1e3889cd7735b23c6c75e2a3582a3d50c8c0b93aa11fa3025fec1d2c48529"
     },
     "ARCH-RULES-059": {
       "plugin-full/scripts/reqmap_engine/model.py#Rule": "3c911b1e97ad572738a99a386a135deb1174d1a5a2b945170745d83f0d2fd07f"
@@ -532,7 +532,7 @@
       "plugin-full/scripts/reqmap_engine/evidence.py#text_hash": "c2147877ebfeb5f695dda09ad352fffdf4aec971ed2ee894f343c6e4d257c4a6"
     },
     "REQ-EVIDENCE-1195": {
-      "plugin-full/scripts/reqmap_engine/answers.py#ask_rows": "330759e118a7adab0eb125bd5b73c206cd2d112c9870059da2c85f7331d26ff7"
+      "plugin-full/scripts/reqmap_engine/answers.py#ask_rows": "7ff52f745393d0fd8448a22f3ff8751b6f378059d2f111de5cf92b1c0b399e52"
     },
     "REQ-EXTRACT-1099": {
       "plugin-full/scripts/reqmap_engine/draftquestions.py#_dead_after_exit": "782d2bd0bb4500c07a5e9f9b67d6fb361099d610c2cc296b6aefa221b2d05b38",
@@ -957,8 +957,7 @@
       "app/src/next/Menu.jsx": "d112bc8be96f57449c9abfc64d4d608497bb0d7151fad337cb8bfb9ac1380b45"
     },
     "REQ-REVIEWUI-1197": {
-      "app/src/next/AskCard.jsx": "b8c7200d2f19b521d129d7da038afa9dccde6a6bbe2624410068b875ac05e9bd",
-      "app/src/next/questions.js": "cd7edd19c10842de3b84d4b9d9db28721e9c178d0e48d3d89bdd77c39c9fdf2b"
+      "app/src/next/AskCard.jsx": "b8c7200d2f19b521d129d7da038afa9dccde6a6bbe2624410068b875ac05e9bd"
     },
     "REQ-REVIEWUI-1203": {
       "app/src/next/Command.jsx": "ce619994e4399261072198a7d84958cfd2271452b75d043bb10312cce074edac",
@@ -966,6 +965,9 @@
     },
     "REQ-REVIEWUI-1221": {
       "app/src/next/assistant.js": "999ce0ea1105c783020aa48533c87dc9ea79d0e39ac2ada63c7694fb00673308"
+    },
+    "REQ-REVIEWUI-1231": {
+      "app/src/next/AskTable.jsx": "dbdea2f458b439b516dfca80ec5eb7ea97d2a033f50c926d9072032420fe4da8"
     },
     "REQ-REVISION-1157": {
       "plugin-full/scripts/reqmap_engine/revisions.py#_commits": "dd7e1eb682b4137b5dd46cc38730f2b6699808f613b1615e16ec34832461f2b8",

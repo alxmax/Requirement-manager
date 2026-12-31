@@ -258,8 +258,8 @@ adopt([edited], { revisions: { "PAY-1": history({ rev: 1, date: "2026-12-01", co
   const items = inboxItems().filter((i) => i.g === "ask");
   const page = show({ view: "ask" });
   test("questions: a list of their own, one item each, with options, a field and Send",
-    items.map((i) => i.id + i.q).join("|") === "PAY-1Who pays? (a) the buyer (b) the shop|PAY-2Why 30?"
-    && (page.match(/type="radio"/g) || []).length === 2 && page.includes("<textarea")
+    items.map((i) => i.id + i.q).join("|") === "PAY-2Why 30?|PAY-1Who pays? (a) the buyer (b) the shop"
+    && (page.match(/type="radio"/g) || []).length === 3 && page.includes("<textarea")
     && page.includes(">Send<") && !show({ view: "open" }).includes("Who pays"));
 }
 {

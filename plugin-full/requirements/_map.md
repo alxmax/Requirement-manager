@@ -1,6 +1,6 @@
 ---
-engine: 2026-12-31.5
-nodes: 460
+engine: 2026-12-31.6
+nodes: 462
 edges: 139
 ---
 
@@ -354,6 +354,8 @@ graph LR
     REQ_REVIEWUI_1206["An empty draft cannot be confirmed<br><small>REQ-REVIEWUI-1206</small>"]
     REQ_REVIEWUI_1207["An open question is shown before the yes<br><small>REQ-REVIEWUI-1207</small>"]
     REQ_REVIEWUI_1221["Asking an assistant to check one requirement<br><small>REQ-REVIEWUI-1221</small>"]
+    REQ_REVIEWUI_1231["Clear questions are answered in one table<br><small>REQ-REVIEWUI-1231</small>"]
+    REQ_REVIEWUI_1232["Questions come in the order of what waits<br><small>REQ-REVIEWUI-1232</small>"]
     REQ_ROADMAP_907["A behind roadmap and an unversioned heading, both read-only<br><small>REQ-ROADMAP-907</small>"]
     REQ_ROADMAP_983["The roadmap can also be ahead of the requirements<br><small>REQ-ROADMAP-983</small>"]
     REQ_ROADMAP_998["ROADMAP.md: the horizon plan, and the two claims in it that can be checked<br><small>REQ-ROADMAP-998</small>"]
@@ -927,8 +929,8 @@ graph LR
   ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_py_351
   f_plugin_full_scripts_test_reqmap_openpage_py_1["plugin-full/scripts/test_reqmap_openpage.py:1"]
   ARCH_OPENPAGE_083 -->|tested-by| f_plugin_full_scripts_test_reqmap_openpage_py_1
-  f_plugin_full_scripts_reqmap_engine_openpage_py_239["plugin-full/scripts/reqmap_engine/openpage.py:239"]
-  ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_engine_openpage_py_239
+  f_plugin_full_scripts_reqmap_engine_openpage_py_248["plugin-full/scripts/reqmap_engine/openpage.py:248"]
+  ARCH_OPENPAGE_083 -->|implements| f_plugin_full_scripts_reqmap_engine_openpage_py_248
   ARCH_ORPHANCODE_034["Orphan-code warning<br><small>ARCH-ORPHANCODE-034</small>"]
   f_plugin_full_scripts_test_reqmap_gate_py_443_3405["plugin-full/scripts/test_reqmap_gate.py:443-3405"]
   ARCH_ORPHANCODE_034 -->|tested-by| f_plugin_full_scripts_test_reqmap_gate_py_443_3405
@@ -1021,6 +1023,8 @@ graph LR
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_AllView_jsx_1
   f_app_src_next_AskCard_jsx_1["app/src/next/AskCard.jsx:1"]
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_AskCard_jsx_1
+  f_app_src_next_AskTable_jsx_1["app/src/next/AskTable.jsx:1"]
+  ARCH_REVIEWUI_082 -->|implements| f_app_src_next_AskTable_jsx_1
   f_app_src_next_Changes_jsx_1["app/src/next/Changes.jsx:1"]
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_Changes_jsx_1
   f_app_src_next_Command_jsx_1["app/src/next/Command.jsx:1"]
@@ -1035,6 +1039,8 @@ graph LR
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_ReqPage_jsx_1
   f_app_src_next_Shell_jsx_1["app/src/next/Shell.jsx:1"]
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_Shell_jsx_1
+  f_app_src_next_askStrings_js_1["app/src/next/askStrings.js:1"]
+  ARCH_REVIEWUI_082 -->|implements| f_app_src_next_askStrings_js_1
   f_app_src_next_assistant_js_1["app/src/next/assistant.js:1"]
   ARCH_REVIEWUI_082 -->|implements| f_app_src_next_assistant_js_1
   f_app_src_next_confirmFile_js_1["app/src/next/confirmFile.js:1"]
@@ -1393,7 +1399,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>78 caps</small>"]
-  a_REQ["REQ<br><small>372 caps</small>"]
+  a_REQ["REQ<br><small>374 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1410,6 +1416,7 @@ graph LR
   subgraph sg_ARCH["ARCH"]
     ARCH_DRIFT_003["Contract hashing & lock<br><small>ARCH-DRIFT-003</small><br>unreviewed"]
     ARCH_NEXT_013["What-should-I-do-next report<br><small>ARCH-NEXT-013</small><br>unreviewed"]
+    ARCH_REVIEWUI_082["The viewer opens on what needs a person<br><small>ARCH-REVIEWUI-082</small><br>unreviewed"]
     ARCH_RULES_059["The gate rule registry<br><small>ARCH-RULES-059</small><br>unreviewed"]
   end
   subgraph sg_REQ["REQ"]
@@ -1417,11 +1424,15 @@ graph LR
     REQ_CHECK_1036["A bare gate says only what is broken<br><small>REQ-CHECK-1036</small><br>unreviewed"]
     REQ_DRIFT_988["The waiver leaves a trace<br><small>REQ-DRIFT-988</small><br>unreviewed"]
     REQ_DRIFT_1227["A waiver names its requirements<br><small>REQ-DRIFT-1227</small><br>unreviewed"]
+    REQ_EVIDENCE_1195["A question knows where it stands in its file<br><small>REQ-EVIDENCE-1195</small><br>unreviewed"]
     REQ_MEMBERDRIFT_880["Warning when code moves ahead of its spec<br><small>REQ-MEMBERDRIFT-880</small><br>unreviewed"]
     REQ_MEMBERDRIFT_1172["The code a branch changed is listed until it merges<br><small>REQ-MEMBERDRIFT-1172</small><br>unreviewed"]
     REQ_TESTGAPS_1146["The worklist names the tagged tests that cannot fail<br><small>REQ-TESTGAPS-1146</small><br>unreviewed"]
     REQ_TESTGAPS_1147["C and C++ tests that cannot fail are named too<br><small>REQ-TESTGAPS-1147</small><br>unreviewed"]
     REQ_NEXT_1163["The next commands to run, with why<br><small>REQ-NEXT-1163</small><br>unreviewed"]
+    REQ_OPENPAGE_1194["An answer is one line under its question<br><small>REQ-OPENPAGE-1194</small><br>unreviewed"]
+    REQ_REVIEWUI_1231["Clear questions are answered in one table<br><small>REQ-REVIEWUI-1231</small><br>unreviewed"]
+    REQ_REVIEWUI_1232["Questions come in the order of what waits<br><small>REQ-REVIEWUI-1232</small><br>unreviewed"]
     REQ_RULES_1228["A requirement that loses its proof is a finding<br><small>REQ-RULES-1228</small><br>unreviewed"]
     REQ_MAPSPREVIEW_1226["Explore one requirement in a local Maps preview<br><small>REQ-MAPSPREVIEW-1226</small><br>unreviewed"]
   end
@@ -1430,12 +1441,17 @@ graph LR
   style ARCH_DRIFT_003 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_DRIFT_988 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_DRIFT_1227 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_EVIDENCE_1195 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MEMBERDRIFT_880 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MEMBERDRIFT_1172 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_NEXT_013 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_TESTGAPS_1146 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_TESTGAPS_1147 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_NEXT_1163 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_OPENPAGE_1194 fill:#fff3cd,stroke:#a66,color:#630
+  style ARCH_REVIEWUI_082 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_REVIEWUI_1231 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_REVIEWUI_1232 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_RULES_059 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RULES_1228 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MAPSPREVIEW_1226 fill:#fff3cd,stroke:#a66,color:#630
@@ -1450,12 +1466,17 @@ graph LR
 | ARCH-DRIFT-003 | draft | 16 | 8 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-DRIFT-988 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-DRIFT-1227 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-EVIDENCE-1195 | draft | 2 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MEMBERDRIFT-880 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MEMBERDRIFT-1172 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-NEXT-013 | draft | 24 | 3 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-TESTGAPS-1146 | draft | 15 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-TESTGAPS-1147 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-NEXT-1163 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-OPENPAGE-1194 | draft | 4 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| ARCH-REVIEWUI-082 | draft | 21 | 1 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-REVIEWUI-1231 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-REVIEWUI-1232 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-RULES-059 | draft | 16 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RULES-1228 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MAPSPREVIEW-1226 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

@@ -34,6 +34,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { DE, COMMAND_DE } from "./i18n.de.js";
 import { RO, COMMAND_RO } from "./i18n.ro.js";
+import { ASK_DE, ASK_RO } from "../next/askStrings.js";
 import { NEXT_DE, NEXT_RO } from "../next/strings.js";
 
 export const LOCALES = [
@@ -50,7 +51,7 @@ export function dateLocale(code) {
 const STORAGE_KEY = "reqmap.viewer.locale";
 
 /* English -> Romanian, UI chrome only. Order mirrors the components. */
-const DICT = { ro: { ...NEXT_RO, ...RO }, de: { ...NEXT_DE, ...DE } };
+const DICT = { ro: { ...NEXT_RO, ...ASK_RO, ...RO }, de: { ...NEXT_DE, ...ASK_DE, ...DE } };
 const COMMAND_DICT = { ro: COMMAND_RO, de: COMMAND_DE };
 
 /* The English text of every chrome string a bundled language translates;

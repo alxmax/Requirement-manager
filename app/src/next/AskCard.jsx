@@ -3,6 +3,7 @@
 /* One open question: the options to choose from, room for another answer, and
  * the button that sends it into the requirement's file. */
 import { useId, useState } from "react";
+import { REQ_BY_ID } from "../lib/data.js";
 import { canAnswer } from "./confirmFile.js";
 import { answerText, readQuestion } from "./questions.js";
 import { Back, FolderNote, Prose, Title, useWords } from "./text.jsx";
@@ -39,6 +40,10 @@ export function AskCard({ item, open, send, later, back }) {
       <div className="nx-card-top"><span className="nx-id">{item.id}</span></div>
       <p className="nx-why"><Title r={item.r} /></p>
       <h2 className="nx-ask-q"><Prose text={ask.text} /></h2>
+      {item.bugs.length > 0 && <p className="nx-note"><b>{t("Open bugs name this requirement:")}</b>{" "}
+        {item.bugs.map((b) => `${b.id} (${b.prio})`).join(", ")}</p>}
+      {item.also.filter((id) => !REQ_BY_ID[id]).map((id) => <p className="nx-refused" key={id}>
+        {t("No requirement has the id {id} in this map.", { id })}</p>)}
       {ask.around && <p className="nx-around-q"><Prose text={ask.around} /></p>}
       <form onSubmit={submit}>
         <fieldset className="nx-options">

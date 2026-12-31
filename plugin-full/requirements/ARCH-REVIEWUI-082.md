@@ -1,6 +1,6 @@
 ---
 id: ARCH-REVIEWUI-082
-status: confirmed
+status: draft
 level: architecture
 layer: feature
 owner: Alex
@@ -31,6 +31,8 @@ Every bullet below is binding.
 - A draft with no rule, no case or an unwritten line cannot be confirmed on the page. [[REQ-REVIEWUI-1206]]
 - A draft shows its open questions next to the confirm button. [[REQ-REVIEWUI-1207]]
 - The page copies a request that an assistant can answer about one requirement. [[REQ-REVIEWUI-1221]]
+- Questions with a sourced recommendation are answered together, in one table. [[REQ-REVIEWUI-1231]]
+- Questions come in the order of what waits for them. [[REQ-REVIEWUI-1232]]
 
 ## Cases
 CASE-1 - it opens on the inbox
@@ -581,3 +583,91 @@ CASE-4 - a need
   Given  a requirement that owes no code
   When   its request is built
   Then   it asks which requirements under it cover each rule, and asks for no line of code
+
+---
+id: REQ-REVIEWUI-1231
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Clear questions are answered in one table
+
+## Description
+> Opening hundreds of questions one by one is why they stay unanswered. Many already carry a
+> recommendation and where it comes from, so a reader can settle them in a row each. "Yes" and
+> "no" would be ambiguous: a yes to the question may be a no to the recommendation.
+
+Every bullet below is binding.
+- A question is a row of the table under "Questions" when all of these hold: its options are
+  lettered, exactly one is recommended, the engine read a source for the recommendation, no open
+  P0, P1 or P2 bug names its requirement, and the map has every requirement it also decides. Any
+  other question is a card.
+- A row shows the question, the recommended answer with its source, and the other answer, each
+  answer in its own words. With more than one other answer, the row opens the card instead.
+- Nothing is ticked in advance. One button sends the ticked rows, and a row left alone stays open.
+- The page sends the rows in requests of at most 64 KB. It says how many answers were written, and
+  why each of the others was not.
+- An answered row stays in the table and offers to undo the answer.
+
+## Cases
+CASE-1 - what makes a row
+  Given  questions with no source, with no recommendation, with an open P2 bug, with an open P3
+         bug, with an unknown id under "Also decides", and with none of these
+  When   the page sorts them
+  Then   the one with the P3 bug and the last one are rows, and the others are cards
+
+CASE-2 - a row before it is touched
+  Given  one row with two options, and one with three
+  When   the table is shown
+  Then   both answers of the first stand in words, the second offers its other answers, no box is
+         ticked, and the button cannot be pressed
+
+CASE-3 - more answers than one request holds
+  Given  90 answers, one of which the engine refuses
+  When   they are sent
+  Then   each request is within the limit, 89 are written, and the refused one has its reason
+
+---
+id: REQ-REVIEWUI-1232
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Questions come in the order of what waits
+
+## Description
+> In the order of the files, a reader sees whatever starts with A. The question to answer first is
+> the one that holds up the most.
+
+Every bullet below is binding.
+- Cards come before the rows of the table. Within each, the order is: the worst priority among the
+  open bugs that name the requirement, then how many other requirements the question also decides,
+  then drafts, then the id.
+- The card names the open bugs of its requirement, with their priorities.
+- The requirements a question also decides are the `[[ID]]` links on its `*Also decides:*` line, in
+  English, Romanian or German. The card names each id that the map does not have.
+- A draft shows the open questions of other requirements that also decide it, beside its own.
+- The list shows 12 questions, with a button that shows all of them and says how many they are.
+
+## Cases
+CASE-1 - bugs, reach and drafts
+  Given  a question with a P1 bug, one with a P3 bug, one that also decides two requirements, one
+         on a draft, and one with none of these
+  When   the questions are listed
+  Then   they come in that order, and the first card names its bug
+
+CASE-2 - a question asked elsewhere
+  Given  a draft named under "Also decides" by an open question of another requirement
+  When   the draft is shown
+  Then   that question stands beside its confirm button
+
+CASE-3 - a long list
+  Given  20 questions
+  When   the list is shown
+  Then   it holds 12 of them and offers to show all 20

@@ -258,6 +258,8 @@ jobs:
       # mouse gestures, which the SSR smoke cannot make.
       - name: Drawing board in headless Chrome
         run: node --test scripts/smoke_board.mjs
+      - name: Table of questions in headless Chrome
+        run: node --test scripts/smoke_asks.mjs
 
   # The repository's own gate run through the Action consumers pin, so a change
   # that breaks the Action fails here before `check@v12` is moved onto it. It uses
