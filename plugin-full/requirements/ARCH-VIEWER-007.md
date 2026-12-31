@@ -16,7 +16,8 @@ lint_exempt: [file-spread]
 > What the viewer shows once it is open: the outline, a requirement's spec, the
 > roadmap and its plan, the inbox of open signals, the commands. The file it
 > ships in, and the escaping that makes that file safe, is
-> [[ARCH-VIEWERFILE-074]].
+> [[ARCH-VIEWERFILE-074]]. The local experiment [[REQ-MAPSPREVIEW-1226]] runs
+> in a separate development entry while the shipped navigation stays unchanged.
 
 Every bullet below is binding.
 - The viewer ranks a `depends_on` layout by longest path so those edges flow one way, and renders a node's acceptance criteria as the author wrote them, not folded to one line. A requirement's spec opens on its title, with no Map page. [[REQ-VIEWER-942]]
@@ -2012,3 +2013,41 @@ CASE-7 — an empty All names the other tabs
   Given  no problem row, 7 design suggestions and 36 bugs
   When   the All tab is rendered
   Then   it names both numbers, and with none of either it names neither
+
+--------------------
+
+---
+id: REQ-MAPSPREVIEW-1226
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-VIEWER-007]
+---
+
+# Explore one requirement in a local Maps preview
+
+## Description
+> A reviewer can try a visual navigation idea on the current export before deciding
+> whether it belongs in the shipped viewer.
+
+Every bullet below is binding.
+- A separate development entry shows the selected requirement's contract, acceptance criteria, implementation links and test links.
+- Trace follows the declared requirement hierarchy and shows each child's own links.
+- Impact groups dependent requirements by their shortest distance from the selection, omitting the selection itself.
+
+## Cases
+CASE-1 — focus on one requirement
+  Given  two implementation links in the same file and one test link
+  When   the reviewer opens Focus
+  Then   it counts two implementation locations and one test location
+
+CASE-2 — keep the two kinds of relationships apart
+  Given  one child that satisfies the selected requirement and a different requirement that depends on it
+  When   the reviewer opens Trace
+  Then   the child appears with its own links and the dependent is absent
+
+CASE-3 — converging paths and a cycle
+  Given  two direct dependents with a shared dependent and an edge back to the selection
+  When   the reviewer opens Impact
+  Then   the shared dependent appears once at distance two and the selection is absent

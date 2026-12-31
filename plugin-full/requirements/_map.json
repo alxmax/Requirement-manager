@@ -1,6 +1,6 @@
 {
   "engine_version": "2026-12-31.1",
-  "repo": "alxmax/Requirement-manager",
+  "repo": "alxmax/requirement-manager",
   "nodes": [
     {
       "id": "ARCH-ACVERIFY-019",
@@ -28303,7 +28303,7 @@
       "status": "confirmed",
       "area": "ARCH",
       "title": "Self-contained HTML map viewer",
-      "intent": "What the viewer shows once it is open: the outline, a requirement's spec, the roadmap and its plan, the inbox of open signals, the commands. The file it ships in, and the escaping that makes that file safe, is [[ARCH-VIEWERFILE-074]].",
+      "intent": "What the viewer shows once it is open: the outline, a requirement's spec, the roadmap and its plan, the inbox of open signals, the commands. The file it ships in, and the escaping that makes that file safe, is [[ARCH-VIEWERFILE-074]]. The local experiment [[REQ-MAPSPREVIEW-1226]] runs in a separate development entry while the shipped navigation stays unchanged.",
       "contract": [
         "The viewer ranks a `depends_on` layout by longest path so those edges flow one way, and renders a node's acceptance criteria as the author wrote them, not folded to one line. A requirement's spec opens on its title, with no Map page. [[REQ-VIEWER-942]]",
         "The viewer renders its own UI chrome in a chosen language while requirement content and engine vocabulary stay exactly as authored. [[REQ-VIEWER-943]]",
@@ -28401,7 +28401,8 @@
         "REQ-VIEWER-1155",
         "REQ-VIEWER-1167",
         "REQ-VIEWER-1168",
-        "REQ-VIEWER-1170"
+        "REQ-VIEWER-1170",
+        "REQ-MAPSPREVIEW-1226"
       ],
       "members": [
         {
@@ -30639,6 +30640,71 @@
           "suggest": "Read the clauses against the cases. If an obligation is unproven, add or extend a case, or move the clause to the requirement that already carries its cases."
         }
       ]
+    },
+    {
+      "id": "REQ-MAPSPREVIEW-1226",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "Explore one requirement in a local Maps preview",
+      "intent": "A reviewer can try a visual navigation idea on the current export before deciding whether it belongs in the shipped viewer.",
+      "contract": [
+        "A separate development entry shows the selected requirement's contract, acceptance criteria, implementation links and test links.",
+        "Trace follows the declared requirement hierarchy and shows each child's own links.",
+        "Impact groups dependent requirements by their shortest distance from the selection, omitting the selection itself."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — focus on one requirement\n  Given  two implementation links in the same file and one test link\n  When   the reviewer opens Focus\n  Then   it counts two implementation locations and one test location\n\nCASE-2 — keep the two kinds of relationships apart\n  Given  one child that satisfies the selected requirement and a different requirement that depends on it\n  When   the reviewer opens Trace\n  Then   the child appears with its own links and the dependent is absent\n\nCASE-3 — converging paths and a cycle\n  Given  two direct dependents with a shared dependent and an edge back to the selection\n  When   the reviewer opens Impact\n  Then   the shared dependent appears once at distance two and the selection is absent",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-VIEWER-007"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "implements",
+          "loc": "app/maps/Focus.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/maps/Maps.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/maps/graph.js:1"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/maps/graph.test.js:6"
+        },
+        {
+          "role": "implements",
+          "loc": "app/maps/preview.css:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/maps/preview.jsx:1"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 3,
+      "covered": 3,
+      "clarify": []
     },
     {
       "id": "ARCH-VIEWERFILE-074",
@@ -34016,6 +34082,10 @@
       "ARCH-VIEWER-007"
     ],
     [
+      "REQ-MAPSPREVIEW-1226",
+      "ARCH-VIEWER-007"
+    ],
+    [
       "ARCH-VIEWERFILE-074",
       "SYS-VISUAL-106"
     ],
@@ -36976,22 +37046,32 @@
   ],
   "health": {
     "score": 100,
-    "total": 457,
-    "scored": 411,
+    "total": 458,
+    "scored": 412,
     "healthy": 411,
     "exempt": 4,
     "deprecated": 46,
     "confirmed": 411,
-    "implemented": 402,
-    "tested": 402,
-    "drafts": 0,
+    "implemented": 403,
+    "tested": 403,
+    "drafts": 1,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
     "drift": 0,
     "gate_errors": 0,
     "gate_link_sync_clean": true,
-    "unhealthy": [],
+    "reviewed_score": 100,
+    "reviewed_total": 411,
+    "unhealthy": [
+      {
+        "id": "REQ-MAPSPREVIEW-1226",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      }
+    ],
     "exempt_ids": [
       {
         "id": "ARCH-BUGS-078",
@@ -37055,10 +37135,10 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 256,
-      "tagged_files": 247,
-      "production_files": 204,
-      "drift_files": 152
+      "code_files": 262,
+      "tagged_files": 253,
+      "production_files": 209,
+      "drift_files": 157
     },
     "suggestions": {},
     "hygiene": {

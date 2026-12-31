@@ -1,6 +1,6 @@
 ---
 engine: 2026-12-31.1
-nodes: 457
+nodes: 458
 edges: 139
 ---
 
@@ -456,6 +456,7 @@ graph LR
     REQ_VIEWER_1167["Problems and questions are grouped by module<br><small>REQ-VIEWER-1167</small>"]
     REQ_VIEWER_1168["Every page fits a phone's width<br><small>REQ-VIEWER-1168</small>"]
     REQ_VIEWER_1170["Every page is reachable without a mouse and on a phone<br><small>REQ-VIEWER-1170</small>"]
+    REQ_MAPSPREVIEW_1226["Explore one requirement in a local Maps preview<br><small>REQ-MAPSPREVIEW-1226</small>"]
     REQ_VIEWER_940["Writing _map.html from the vendored template<br><small>REQ-VIEWER-940</small>"]
     REQ_VIEWER_941["Escaping the inlined graph for embedded ‹script›<br><small>REQ-VIEWER-941</small>"]
     REQ_VLEVEL_944["A tested-by tag may carry a level suffix<br><small>REQ-VLEVEL-944</small>"]
@@ -1392,7 +1393,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>78 caps</small>"]
-  a_REQ["REQ<br><small>369 caps</small>"]
+  a_REQ["REQ<br><small>370 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1406,5 +1407,14 @@ _Requirements needing attention: red = unimplemented (confirmed, no code); orang
 
 ```mermaid
 graph LR
-  ok["No risk signals detected"]
+  subgraph sg_misc["misc"]
+    REQ_MAPSPREVIEW_1226["Explore one requirement in a local Maps preview<br><small>REQ-MAPSPREVIEW-1226</small><br>unreviewed"]
+  end
+  style REQ_MAPSPREVIEW_1226 fill:#fff3cd,stroke:#a66,color:#630
 ```
+
+### Risk Table
+
+| ID | status | members | dependents | risks | recommendation |
+| --- | --- | --- | --- | --- | --- |
+| REQ-MAPSPREVIEW-1226 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
