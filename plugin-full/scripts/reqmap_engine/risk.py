@@ -6,6 +6,7 @@ from .lintrules import _count_ac, _oversize
 from .model import ENFORCED, RISK_ADVICE, _as_list, _impl_exempt
 from .orphans import _scan_untagged
 from .similar import _redundant_groups
+from .tags import PROSE_EXTS, classify_prose
 from .targets import load_targets
 from .text import _NONE_RE, _req_file, _verify_bullets
 
@@ -219,8 +220,15 @@ def _print_untagged_bucket(untagged, show_all, top_n):
     if not show_all and len(untagged) > top_n:
         print("  ... {} more — run `reqmap.py gate --risk --all`"
               .format(len(untagged) - top_n))
-    print("  -> Run `reqmap.py init` to draft requirements, "
-          "or add to .reqmapignore to silence.\n")
+    docs = sum(fp.endswith(PROSE_EXTS) and classify_prose(fp) == "sync_only"
+               for fp in untagged)
+    if docs < len(untagged):
+        print("  -> Run `reqmap.py init` to draft requirements, "
+              "or add to .reqmapignore to silence.")
+    if docs:
+        print("  -> `init` drafts nothing from {} of them (a README, `docs/`, HTML): tag "
+              "one\n     `generated-from: <ID>`, or add it to .reqmapignore.".format(docs))
+    print()
 
 
 def _print_oversize_bucket(oversize, disp):
