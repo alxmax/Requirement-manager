@@ -1,7 +1,7 @@
 # Case studies
 
 There is no published case study from a repository this project does not maintain.
-The engine is dogfooded here, and `examples/hello-drift` shows one drift on purpose.
+The engine is dogfooded here, and `examples/hello-drift` shows one drift on purpose. [`examples/tool-comparison`](../examples/tool-comparison/README.md) runs this tool beside two others on planted mistakes.
 Neither is evidence that someone else kept it.
 
 A write-up from a tree we have never seen is the document this page is for. Short is

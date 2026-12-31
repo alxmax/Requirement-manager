@@ -1,0 +1,1526 @@
+{
+ "A1": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": true
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "A2": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": true
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "A3": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "A4": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "A5": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "A6": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "B1": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  }
+ },
+ "B2": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  }
+ },
+ "B3": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  }
+ },
+ "B4": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  }
+ },
+ "B5": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM018"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  }
+ },
+ "BASE": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "C1": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-rule-id-coverage"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": [
+    "REQ-IBAN-008"
+   ]
+  },
+  "this checkout": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM001",
+    "RM034"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM001",
+    "RM034"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v12.0.0": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM001",
+    "RM034"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "C2": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-rule-id-coverage"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM001",
+    "RM006"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM001",
+    "RM006"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v12.0.0": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM001",
+    "RM006"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "C3": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-rule-id-coverage"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [
+    "REQ-IBAN-008"
+   ],
+   "orphans": [
+    "REQ-IBAN-080"
+   ]
+  },
+  "this checkout": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM001",
+    "RM034",
+    "RM039"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM001",
+    "RM034"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v12.0.0": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM001",
+    "RM034"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "C4": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-rule-id-coverage"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [
+    "REQ-REFUND-007"
+   ],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM006",
+    "RM039"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM006"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v12.0.0": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM006"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "C5": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-rule-id-coverage"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [
+    "REQ-AUDIT-004"
+   ],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM039"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "C6": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-rule-id-coverage"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [
+    "REQ-CURRENCY-009"
+   ],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM006",
+    "RM039"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM006"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v12.0.0": {
+   "gate_blocks": true,
+   "gate_prints": [
+    "RM006"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "C7": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-rule-id-coverage"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [
+    "REQ-CURRENCY-009"
+   ],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM039"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "D1": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM039"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "D2": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM039"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "D3": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM039"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "D4": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM012"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM012"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM012"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "D5": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "E1": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-md-refs"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": true,
+   "gates": [
+    "check-md-refs"
+   ]
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "E2": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-spec-pointer"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": true,
+   "gates": [
+    "check-spec-pointer"
+   ]
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "E3": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-spec-fence-balance"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": true,
+   "gates": [
+    "check-spec-fence-balance"
+   ]
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "E4": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-task-path-claim"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": true,
+   "gates": [
+    "check-task-path-claim"
+   ]
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "E5": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-task-label-resolution"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": true,
+   "gates": [
+    "check-task-label-resolution"
+   ]
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "E6": {
+  "checkwright full, id rule": {
+   "blocks": true,
+   "gates": [
+    "check-docs-cmd"
+   ]
+  },
+  "checkwright recipe": {
+   "blocks": true,
+   "gates": [
+    "check-docs-cmd"
+   ]
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "H1": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "H2": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "H3": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [
+    "RM019"
+   ],
+   "strict": true,
+   "strict_after_sync": true
+  }
+ },
+ "H4": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "H5": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "H6": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "H7": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ },
+ "H8": {
+  "checkwright full, id rule": {
+   "blocks": false,
+   "gates": []
+  },
+  "checkwright recipe": {
+   "blocks": false,
+   "gates": []
+  },
+  "pytest": {
+   "fails": false
+  },
+  "spec-kit-trace": {
+   "gaps": [],
+   "orphans": []
+  },
+  "this checkout": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v11.2.2": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  },
+  "v12.0.0": {
+   "gate_blocks": false,
+   "gate_prints": [],
+   "strict": false,
+   "strict_after_sync": false
+  }
+ }
+}
