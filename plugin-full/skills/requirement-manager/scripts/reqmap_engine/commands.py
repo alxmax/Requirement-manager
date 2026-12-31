@@ -157,8 +157,9 @@ COMMANDS = {
             "and regenerate the map, the findings file and the generated "
             "integration artifacts in one step. Run after editing requirement "
             "files or tagging new code members. A confirmed or implemented "
-            "contract that changed goes back to draft unless --accept-drift "
-            "is given. "
+            "contract that changed goes back to draft, and the changed code "
+            "of a confirmed one keeps its old baseline, unless "
+            "--accept-drift is given. "
         ),
         "arg": None,
         "params": [
@@ -202,12 +203,17 @@ COMMANDS = {
             {"name": "accept_drift", "flag": "--accept-drift", "consumer": [_SKILL, _MCP],
              "type": "str",
              "help": "Explicitly advance the baseline when a confirmed or "
-                     "implemented contract changed, keeping its status. "
+                     "implemented contract changed, keeping its status, or "
+                     "when the code of a confirmed one changed. "
                      "Pass it on the first sync after the edit: a sync "
                      "without it sets the requirement back to draft. Takes "
                      "an optional reason, recorded in "
                      "requirements/_driftlog.json so the waiver and its "
                      "justification land in the diff."},
+            {"name": "only", "flag": "--only", "consumer": [_SKILL, _MCP],
+             "type": "str",
+             "help": "With --accept-drift: accept these requirements and no "
+                     "other, as ID or ID,ID."},
             {"name": "json", "flag": "--json",
              "consumer": ["plugin-full/scripts/reqmap_engine/release.py", _MCP],
              "type": "bool",
@@ -343,7 +349,7 @@ CORE_PATH = {"init": (), "gate": (), "sync": ()}
 
 # The flags a person reaches for, which `<verb> --help` lists; `--help --all`
 # lists every flag (ADR-0102). Help only: no generated artifact reads it.
-EVERYDAY = {"sync": ("--accept-drift",),
+EVERYDAY = {"sync": ("--accept-drift", "--only"),
             "gate": ("--risk", "--show")}
 
 # The bug register's flags, set apart under one heading wherever every flag

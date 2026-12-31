@@ -140,6 +140,7 @@ revisiting it — a decision with no revisit condition is a belief, not a decisi
 | [0127](0127-the-first-init-confirms-what-a-test-proves.md) | The first `init` confirms only what a test proves | Accepted |
 | [0128](0128-the-line-ceiling-moves-to-21500.md) | The line ceiling moves to 21,500 | Superseded by 0129 |
 | [0129](0129-the-line-ceiling-moves-to-23000.md) | The line ceiling moves to 23,000 | Accepted |
+| [0130](0130-sync-keeps-the-baseline-of-changed-code.md) | `sync` keeps the baseline of changed code | Accepted |
 
 **Format.** Context → Decision → Consequences → Revisit when. Statuses are `Proposed` (awaiting the maintainer), `Accepted`,
 `Rejected` (considered and deliberately not done), or `Superseded by NNNN`. A record is

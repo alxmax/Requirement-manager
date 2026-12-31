@@ -85,14 +85,14 @@ class CodeChanged(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
         self.git("checkout", "-qb", "work")
         self.code("    return c - a\n")
         _run(self.d, "sync")
-        _run(self.d, "sync")
+        _run(self.d, "sync", "--accept-drift", "read")
         self.commit()
 
     def code(self, body):
         self.put("pay.py", IMPL + "PAY-A-001\ndef refund(c, a):\n" + body
                  + "\n\n" + IMPL + "PAY-B-001\ndef charge(c):\n    return c\n")
 
-    def test_two_syncs_hide_nothing(self):  # verifies: REQ-MEMBERDRIFT-1172#CASE-1
+    def test_an_accepted_change_is_still_listed(self):  # verifies: REQ-MEMBERDRIFT-1172#CASE-1
         r = _run(self.d, "gate", "--strict", "--since", "main")
         self.assertEqual(0, r.returncode, r.stdout)
         self.assertIn("  PAY-A-001  pay.py#refund\n", r.stdout)
@@ -102,6 +102,125 @@ class CodeChanged(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit
         r = _run(self.d, "gate", "--since", "empty")
         self.assertEqual(0, r.returncode, r.stdout)
         self.assertIn("No member baseline at empty", r.stdout)
+
+
+class KeptCode(_Repo):
+    # tested-by: REQ-MEMBERDRIFT-880 @unit  # tested-by: REQ-DRIFT-1226 @unit
+    # tested-by: REQ-DRIFT-988 @unit
+    """`sync` keeps the baseline of changed code until it is accepted (ADR-0130)."""
+
+    def setUp(self):
+        super().setUp()
+        for rid, func in (("PAY-A-001", "refund"), ("PAY-B-001", "charge")):
+            self.spec(rid, "confirmed", func)
+        self.code(1)
+        self.assertEqual(0, self.sync().returncode)
+
+    def code(self, n, m=None):
+        self.put("pay.py", IMPL + "PAY-A-001\ndef refund():\n    return {}\n\n\n".format(n)
+                 + IMPL + "PAY-B-001\ndef charge():\n    return {}\n".format(m or n))
+
+    def sync(self, *flags):
+        return _run(self.d, "sync", *flags)
+
+    def drifted(self):
+        """(exit code, ids RM019 names) of `gate --strict`."""
+        r = _run(self.d, "gate", "--strict")
+        return r.returncode, [line.split()[2].rstrip(":") for line in r.stdout.splitlines()
+                              if " RM019 " in line]
+
+    def files(self):
+        out = {}
+        for base, _dirs, names in os.walk(os.path.join(self.d, "requirements")):
+            for name in names:
+                with open(os.path.join(base, name), "rb") as f:
+                    out[name] = f.read()
+        return out
+
+    def log(self):
+        return R.load_driftlog(os.path.join(self.d, "requirements"))
+
+    def test_sync_keeps_it(self):  # verifies: REQ-MEMBERDRIFT-880#CASE-5
+        self.code(2, 1)
+        for _ in range(2):
+            r = self.sync()
+            self.assertEqual(0, r.returncode, r.stdout)
+            self.assertIn("baseline kept: PAY-A-001 (pay.py#refund)", r.stdout)
+            self.assertNotIn("PAY-B-001 (", r.stdout)
+        self.assertEqual((1, ["PAY-A-001"]), self.drifted())
+
+    def test_sync_passes_where_drift_is_an_error(self):
+        self.put("requirements/_config.json", '{"DRIFT_SEVERITY": "error"}')
+        self.code(2, 1)
+        self.assertEqual(0, self.sync().returncode)
+        self.assertEqual(1, _run(self.d, "gate").returncode)
+
+    def test_accepting_clears_it(self):  # verifies: REQ-MEMBERDRIFT-880#CASE-6
+        self.code(2)
+        self.sync()
+        r = self.sync("--accept-drift", "read again")
+        self.assertIn("accepted changed code: PAY-A-001 (pay.py#refund)", r.stdout)
+        self.assertEqual((0, []), self.drifted())
+
+    def test_code_put_back_is_not_drift(self):  # verifies: REQ-MEMBERDRIFT-880#CASE-7
+        self.code(2)
+        self.sync()
+        self.code(1)
+        self.assertEqual((0, []), self.drifted())
+
+    def test_an_exempt_requirement_keeps_nothing(self):
+        path = os.path.join(self.d, "requirements", "PAY-A-001.md")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        self.put("requirements/PAY-A-001.md",
+                 text.replace("owner: me\n", "owner: me\ngate_exempt: [RM019]\n"))
+        self.code(2, 1)
+        self.assertNotIn("baseline kept", self.sync().stdout)
+
+    def test_the_reason_joins_the_contracts_own(self):  # verifies: REQ-DRIFT-988#CASE-6
+        self.spec("PAY-A-001", "confirmed", "refund_all")
+        self.sync("--accept-drift", "renamed")
+        contract = self.log()["PAY-A-001"]
+        self.code(2, 1)
+        self.sync("--accept-drift", "same limit, clearer name")
+        entry = self.log()["PAY-A-001"]
+        self.assertEqual("renamed", entry["reason"])
+        self.assertEqual(contract["hash"], entry["hash"])
+        self.assertEqual(["pay.py#refund"], list(entry["code"]))
+        got = entry["code"]["pay.py#refund"]
+        self.assertEqual("same limit, clearer name", got["reason"])
+        lock = R.load_memberlock(os.path.join(self.d, "requirements"))
+        self.assertEqual(lock["PAY-A-001"]["pay.py#refund"], got["hash"])
+
+    def test_only_the_named_code_is_accepted(self):  # verifies: REQ-DRIFT-1226#CASE-1
+        self.code(2)
+        r = self.sync("--accept-drift", "read", "--only", "PAY-A-001")
+        self.assertEqual(0, r.returncode, r.stdout + r.stderr)
+        self.assertEqual((1, ["PAY-B-001"]), self.drifted())
+        self.assertNotIn("PAY-B-001", self.log())
+        self.sync("--accept-drift", "read", "--only", "PAY-A-001, PAY-B-001")
+        self.assertEqual((0, []), self.drifted())
+
+    def test_only_the_named_contract_is_accepted(self):  # verifies: REQ-DRIFT-1226#CASE-2
+        self.spec("PAY-A-001", "confirmed", "refund_all")
+        self.spec("PAY-B-001", "confirmed", "charge_all")
+        self.sync("--accept-drift", "read", "--only", "PAY-A-001")
+        reqs = R.load_requirements(os.path.join(self.d, "requirements"))
+        self.assertEqual(["confirmed", "draft"],
+                         [reqs[r]["meta"]["status"] for r in ("PAY-A-001", "PAY-B-001")])
+
+    def test_a_wrong_call_writes_nothing(self):  # verifies: REQ-DRIFT-1226#CASE-3
+        self.code(2)
+        before = self.files()
+        for flags, why in ((("--only", "PAY-A-001"), "--only needs --accept-drift"),
+                           (("--accept-drift", "read", "--only", "NOPE-X-001"),
+                            "no requirement with id NOPE-X-001"),
+                           (("--accept-drift", "read", "--only", ","),
+                            "--only needs a requirement id")):
+            r = self.sync(*flags)
+            self.assertEqual(2, r.returncode)
+            self.assertIn(why, r.stderr)
+        self.assertEqual(before, self.files())
 
 
 class SharedCode(_Repo):  # tested-by: REQ-MEMBERDRIFT-1172 @unit

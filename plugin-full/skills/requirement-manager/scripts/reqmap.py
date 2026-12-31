@@ -299,6 +299,12 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
         from reqmap_engine.release import cmd_release
         return cmd_release(ws, code_root, reqs_dir, version=a.mode_release,
                            apply_it=a.do_apply, as_json=a.as_json)
+    only = ()
+    if a.only is not None:  # implements: REQ-DRIFT-1226
+        from reqmap_engine.codedrift import only_ids
+        only = only_ids(a, ws.reqs)
+        if only is None:
+            return 2
     # A map written here would start a second, empty corpus beside the real one.
     # implements: REQ-CHECK-1133
     if not ws.reqs and ws.members and not any(
@@ -325,7 +331,7 @@ def _dispatch_sync(a, ws, code_root, reqs_dir):
     demoted = []
     rc = cmd_check(ws, True,
                    accept_drift=getattr(a, "accept_drift", False),
-                   demoted=demoted)
+                   demoted=demoted, only=only)
     # The map is written whatever the verdict: a first check of an existing
     # repository fails, and that is when its map is read. It carries the
     # gate's errors, and the exit code stays the gate's.  # implements: REQ-CHECK-1133
@@ -521,7 +527,7 @@ _LAZY_MODULES = ("review", "mcp", "audit", "usage",
                  "draftquestions", "customtrace", "bugs", "bugclose",
                  "bugreqs", "sourcerows", "revisions", "nextsteps", "since",
                  "evidence", "openpage", "answers", "diagrams", "results",
-                 "advice")
+                 "advice", "codedrift")
 
 
 def __getattr__(name):

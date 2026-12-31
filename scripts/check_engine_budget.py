@@ -101,7 +101,9 @@ PACKAGE = "reqmap_engine"
 # Moved to 8,000 by the maintainer's decision (ADR-0103): the core was 7,402.
 # Lowered to 7,800 by ADR-0124: `init` has one form, and the core is 7,754.
 # Lowered to 7,400 by ADR-0126: the design review left, and the core is 7,341.
-CORE_LOGICAL_BUDGET = 7400
+# Raised to 7,412 by ADR-0130: `sync` keeps the baseline of changed code.
+# codedrift.py stays lazy.
+CORE_LOGICAL_BUDGET = 7412
 # An alarm, not a target (ADR-0053): the maintainer's line in the sand for
 # the whole vendored engine, in physical lines. It moves only by decision.
 # Moved to 21,000 by the maintainer's decision, recorded in ADR-0086.

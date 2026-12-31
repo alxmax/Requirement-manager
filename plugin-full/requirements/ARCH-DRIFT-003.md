@@ -1,6 +1,6 @@
 ---
 id: ARCH-DRIFT-003
-status: confirmed
+status: draft
 level: architecture
 layer: bus
 owner: Alex
@@ -21,6 +21,7 @@ Every bullet below is binding.
 - `binding_hash` computes a stable 12-character hex content hash over only the normative sections of a requirement body. [[REQ-DRIFT-841]]
 - `load_lock`/`save_lock` read and write the per-id hash baseline at `requirements/_reqlock.json`, failing open to `{}` on a missing or corrupt file. [[REQ-DRIFT-842]]
 - Waiving the drift check records who was waived and why, in a versioned sidecar the diff shows, so the one escape hatch in the gate is not also the one thing nobody reviews. [[REQ-DRIFT-988]]
+- A waiver can be limited to the requirements it names, so accepting one change does not accept the others. [[REQ-DRIFT-1226]]
 - A baseline that exists and cannot be used is named, and a waiver is not recorded over a log this engine cannot keep. [[REQ-DRIFT-1103]] [[REQ-DRIFT-1104]]
 
 ## Cases
@@ -194,7 +195,7 @@ CASE-4 — save_lock writes sorted, indented JSON
 
 ---
 id: REQ-DRIFT-988
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -205,7 +206,7 @@ satisfies: [ARCH-DRIFT-003]
 # The waiver leaves a trace
 
 ## Description
-> `--accept-drift` advances the baseline on a contract nobody re-validated. It is the one
+> `--accept-drift` advances the baseline on a contract, or on code, nobody re-validated. It is the one
 > escape hatch in the gate, and it used to leave nothing behind: the lock hash moved, and
 > why it was allowed to move lived in someone's head. A waiver a reviewer cannot see is a
 > waiver nobody reviews.
@@ -215,6 +216,8 @@ Every bullet below is binding.
   `requirements/_driftlog.json` beside the hash it excuses, so both land in the diff.
 - A bare `--accept-drift` is recorded too, with a null reason. Recording only the explained
   waivers would make the unexplained one the invisible one.
+- A waiver for changed code is recorded in the same entry, under `code`: each member key with
+  its new hash and the reason. It leaves the reason of the contract's own waiver in place.
 - A demotion writes no entry: nothing was waived, so there is nothing to justify.
 - Entries for requirements that have left the corpus are dropped, the way the lock prunes
   its own.
@@ -248,6 +251,56 @@ CASE-5 — a forward schema fails open
   Given  a `_driftlog.json` whose `_schema` is newer than this engine's
   When   it is loaded
   Then   it reads as an empty record and nothing raises
+
+CASE-6 — accepted code is recorded beside the contract's waiver
+  Given  a requirement whose contract was accepted with one reason, and whose code changed since
+  When   `sync --accept-drift "same limit, clearer name"` runs
+  Then   its entry keeps the contract's hash and reason, and its `code` holds the member key with
+         the new hash and the new reason
+
+--------------------
+
+
+---
+id: REQ-DRIFT-1226
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-DRIFT-003]
+---
+
+# A waiver names its requirements
+
+## Description
+> One `sync --accept-drift` accepted every changed contract in the repository. Now that it
+> accepts changed code too, a reason written for one requirement would also cover changes its
+> author never looked at.
+
+Every bullet below is binding.
+- `sync --accept-drift REASON --only ID[,ID]` accepts the changed contract and the changed code
+  of the requirements it names.
+- Any other changed requirement is treated as by a plain `sync`: a changed contract goes back
+  to draft, and changed code keeps its baseline.
+- `--only` without `--accept-drift`, without an id, or with an id no requirement has exits 2 with
+  the reason and writes nothing.
+- The Next block and the RM019 message name `--only` with the id.
+
+## Cases
+CASE-1 — only the named requirement is accepted
+  Given  two confirmed requirements whose code changed
+  When   `sync --accept-drift "read" --only A` runs, then `gate --strict`
+  Then   the gate reports RM019 for the other requirement and not for A
+
+CASE-2 — an unnamed contract is not accepted
+  Given  two confirmed requirements whose contracts changed
+  When   `sync --accept-drift "read" --only A` runs
+  Then   A stays confirmed and the other goes back to draft
+
+CASE-3 — a wrong call writes nothing
+  Given  a requirement whose code changed
+  When   `sync --only A` runs, then `sync --accept-drift "read" --only NOPE-X-001`
+  Then   both exit 2 with the reason on stderr, and no file under `requirements/` changes
 
 --------------------
 

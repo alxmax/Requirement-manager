@@ -37,11 +37,11 @@ can.
 
 ## Before a merge
 
-The gate passes when the links hold; it does not read the code. `sync` names changed code once and
-records it, so a later `gate`, even with `--strict`, says nothing about it. Before a merge:
+The gate passes when the links hold; it does not read the code. `gate`
+reports changed code until someone accepts it, and nothing after that. Before a merge:
 
 1. Run `gate --since <the branch it merges into>`. It lists the confirmed requirements whose code
-   changed on this branch, however many times `sync` ran.
+   changed on this branch, whoever accepted the change.
 2. Review the first 5 with the prompt below, and run the code on the edge of each changed clause:
    an input it names, and one it covers without naming. Say how many were left unread.
 3. Read each place under `REVIEW` against every requirement it names: that code changed and

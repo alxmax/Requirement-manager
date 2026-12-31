@@ -57,7 +57,7 @@ CASE-4
   a file shared by many requirements (e.g. a single engine file) is not attributed, by
   design. Repos with one file per capability get the most value.
 - It asserts a member's bytes changed, not that the change is behaviourally meaningful —
-  a reformat re-baselines like any edit. Re-running sync acknowledges and clears it.
+  a reformat is reported like any edit. `sync --accept-drift "why"` acknowledges and clears it.
 
 **Example**
 <!-- Plain-language story; the Contract + Acceptance above are the precise version. -->
@@ -71,7 +71,8 @@ CASE-4
   `_memberlock_path`, `MEMBERLOCK_SCHEMA` in `reqmap.py`, consumed by `cmd_check`
   — `compute_member_hashes` hashes mono-requirement member files, `member_drift` compares
   them to the sidecar while skipping forward-drifted requirements, and `cmd_check` emits a
-  strict-promotable warn per result and re-baselines the sidecar on `--update-lock`.
+  strict-promotable warn per result. `settle_code_drift` in `codedrift.py` keeps the
+  baseline of changed code on `sync` until it is accepted.
 
 
 --------------------
@@ -151,7 +152,7 @@ CASE-5 — the sidecar names its engine
 
 ---
 id: REQ-MEMBERDRIFT-880
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -166,7 +167,9 @@ satisfies: [ARCH-MEMBERDRIFT-027]
 > quietly changes underneath — "confirmed" then silently means "confirmed several versions
 > ago". The gate warns for exactly that case, skipping a requirement whose contract also
 > drifted (forward drift already owns that one) and a member with no recorded baseline yet
-> (it gets baselined on the next sync instead of nagged on first sight).
+> (it gets baselined on the next sync instead of nagged on first sight). `sync` used to take
+> the changed code as the new baseline, so the warning was gone before anyone read it. See
+> [ADR-0130](../../docs/adr/0130-sync-keeps-the-baseline-of-changed-code.md).
 
 Every bullet below is binding.
 - The gate warns for each confirmed requirement whose dedicated member changed since
@@ -178,8 +181,9 @@ Every bullet below is binding.
   on the next sync rather than nagged on first sight.
 - The check is warn-only by default and is promoted to an error under
   `--strict` (it joins the same strict set as contract drift).
-- `--update-lock` re-baselines the sidecar in lockstep with `_reqlock.json`, and that run
-  prints each member drift it cleared as re-baselined instead of an RM019 warning.
+- `sync` keeps the recorded hash of such a member, prints its id and key, and does not fail
+  because of it; every other member is re-baselined in lockstep with `_reqlock.json`.
+- `sync --accept-drift` takes the changed member as the new baseline.
 
 ## Cases
 CASE-1 — the gate warns only when the member drifted and the contract did not
@@ -203,11 +207,21 @@ CASE-4 — member drift is a warning by default and an error under --strict
   When   `gate` runs, then `gate --strict` runs
   Then   the first exits 0 with a warning and the second exits non-zero
 
-CASE-5 — --update-lock re-baselines both lock files together
+CASE-5 — sync keeps the baseline of changed code
   Given  a dedicated member edited since the last sidecar baseline
-  When   `sync --update-lock` runs
-  Then   `_memberlock.json`'s hash for that file matches its current content, alongside
-         `_reqlock.json`'s refresh, and the run names the member as re-baselined, not as RM019
+  When   `sync` runs twice, then `gate --strict`
+  Then   each `sync` exits 0 and prints `baseline kept` with the id and key, and the gate exits
+         non-zero with RM019
+
+CASE-6 — accepting the change clears it
+  Given  the same edited member
+  When   `sync --accept-drift "read again"` runs, then `gate --strict`
+  Then   the sidecar holds the member's current hash and the gate exits 0
+
+CASE-7 — code put back is not drift
+  Given  an edited member, and a `sync` that kept its baseline
+  When   the edit is undone and `gate --strict` runs
+  Then   it exits 0 with no RM019
 
 ---
 id: REQ-MEMBERDRIFT-982
@@ -379,7 +393,7 @@ CASE-5 — a repository with no C/C++ member never loads the reader
 
 ---
 id: REQ-MEMBERDRIFT-1172
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -389,13 +403,13 @@ satisfies: [ARCH-MEMBERDRIFT-027]
 # The code a branch changed is listed until it merges
 
 ## Description
-> `sync` names changed code once and records it. After a second `sync` even `gate --strict`
-> passed on code that broke a confirmed clause, and nothing said which requirement to read.
+> Once changed code is accepted, `gate --strict` passes and says nothing about it. A reviewer
+> of the branch still needs to know which requirements to read, whoever accepted the change.
 
 Every bullet below is binding.
 - `gate --since REF` lists each `confirmed` requirement with a member whose hash differs from,
   or is missing against, the `_memberlock.json` committed where the branch left REF.
-- A `sync` run after the change does not shorten the list.
+- A `sync` run after the change does not shorten the list, with `--accept-drift` or without.
 - The list holds at most 10 requirements, most changed members first, then the count of the rest.
 - The list changes neither the verdict nor the exit code, and is not part of `--json`.
 - When that commit holds no readable `_memberlock.json`, `gate --since REF` says that it cannot
@@ -407,9 +421,9 @@ Every bullet below is binding.
   is a row that says so.
 
 ## Cases
-CASE-1 — two syncs hide nothing
+CASE-1 — an accepted change is still listed
   Given  a committed baseline, then a commit on a branch that changes a confirmed requirement's
-         function, with `sync` run twice before it
+         function, with `sync` and then `sync --accept-drift` run before it
   When   `gate --strict --since main` runs
   Then   it exits 0 and lists that requirement with `file#function`
 

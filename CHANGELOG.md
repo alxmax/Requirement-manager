@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Breaking for `--strict` and `DRIFT_SEVERITY: "error"`: `sync` no longer dismisses changed code.** When the code of a confirmed requirement changes and its text does not, `sync` keeps the old baseline and names it, and `gate` reports it until you accept it with `sync --accept-drift "why"`. The reason is kept in `_driftlog.json`. Code put back to what it was is no longer reported. The default is still a warning (ADR-0130).
+- `sync --accept-drift "why" --only ID` accepts the change of the requirements you name and of no other.
 - Two requirements over the limit of seven cases are split: REQ-TESTLINK-1224 (a test named by a sentence) and REQ-DESIGN-1225 (the files the design review reads) are new. Text and tags only: nothing works differently.
 - The engine is ready for PyPI as `requirement-manager`; the command stays `reqmap` (ADR-0110). The wheel now carries the viewer template, so `sync` writes `_map.html` after a pip install. `publish-pypi.yml` uploads a release tag when started by hand.
 - `ROADMAP.md` is triaged: three items in `Now`, eleven in `Later`, each with the condition that brings it back. The removed ones were shipped, repeated elsewhere, or waiting on something nobody has asked for.
