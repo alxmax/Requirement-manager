@@ -1,6 +1,6 @@
 {
   "_schema": 2,
-  "engine_version": "2026-12-31.2",
+  "engine_version": "2026-12-31.3",
   "members": {
     "ARCH-ACVERIFY-019": {
       "plugin-full/scripts/reqmap_engine/rules.py#_case_coverage_rule": "f988d93b3a15cb74600528272a0668ad332c49b71daad1096fb714bb4ed0f8ff"

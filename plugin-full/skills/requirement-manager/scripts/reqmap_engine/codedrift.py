@@ -3,7 +3,7 @@ keep the baseline until a person accepts the change, and record why (ADR-0130).
 Loaded only when there is such code, or when `--only` is given."""
 import sys
 
-from .locks import load_driftlog, save_driftlog, writable_driftlog
+from .locks import save_driftlog, writable_driftlog
 
 
 def settle_code_drift(ctx, drifted, recorded, accepts, reason):
