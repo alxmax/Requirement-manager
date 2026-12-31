@@ -9427,7 +9427,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:213"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:253"
         },
         {
           "role": "implements",
@@ -9493,6 +9493,22 @@
           "loc": "plugin-full/scripts/test_reqmap_evidence.py:64"
         },
         {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:77"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:84"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:93"
+        },
+        {
+          "role": "tested-by",
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:103"
+        },
+        {
           "role": "implements",
           "loc": "plugin-full/scripts/reqmap_engine/evidence.py:50"
         },
@@ -9541,7 +9557,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:76"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:116"
         },
         {
           "role": "implements",
@@ -9594,11 +9610,11 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:110"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:150"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:135"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:175"
         },
         {
           "role": "implements",
@@ -9651,7 +9667,7 @@
       "members": [
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:102"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:142"
         },
         {
           "role": "implements",
@@ -21565,7 +21581,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:242"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:282"
         },
         {
           "role": "implements",
@@ -21635,11 +21651,11 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:163"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:203"
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:202"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:242"
         },
         {
           "role": "implements",
@@ -21692,7 +21708,7 @@
         },
         {
           "role": "tested-by",
-          "loc": "plugin-full/scripts/test_reqmap_evidence.py:187"
+          "loc": "plugin-full/scripts/test_reqmap_evidence.py:227"
         },
         {
           "role": "implements",
@@ -36051,9 +36067,9 @@
     },
     {
       "month": "2026-12",
-      "count": 63,
+      "count": 64,
       "first": "2026-12-03",
-      "last": "2026-12-30",
+      "last": "2026-12-31",
       "versions": [
         "v8.32.0",
         "v8.33.0",
@@ -36117,11 +36133,20 @@
         "v10.0.0",
         "v10.0.1",
         "v11.0.0",
-        "v11.1.0"
+        "v11.1.0",
+        "v11.2.0"
       ],
       "landmark": "v11.0.0",
       "headline": "The first `init` confirms only what a test proves, C and C++ projects get fewer drafts, and the design review is a skill of its own",
       "entries": [
+        {
+          "version": "v11.2.0",
+          "date": "2026-12-31",
+          "headline": "After an audit, the assistant can write the missing tests and show that they notice",
+          "body": "**After an audit, the assistant can write the missing tests and show that they notice.**\n\n- **The skill has a new step after an audit.** For each clause whose tests would not notice a mistake, the assistant writes a test from the text of the requirement, in the repository's own framework, then breaks the code on a copy to see that test fail. You ask for it or accept the offer; everything stays uncommitted for you to read.\n- A new test that is right by the requirement but fails on the unchanged code is reported as a possible defect, apart from the others. The assistant changes neither the test's expected result nor the code.\n- Instructions only: `gate`, `sync` and the engine are the same.",
+          "first_commit": "2026-12-31",
+          "last_commit": "2026-12-31"
+        },
         {
           "version": "v11.1.0",
           "date": "2026-12-30",

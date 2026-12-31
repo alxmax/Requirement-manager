@@ -68,6 +68,46 @@ class Excerpts(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1179 @unit
         self.assertEqual(["f0", "f1", "f2", "f3"], [c["name"] for c in got])
         self.assertEqual("def f0():\n    return 0", got[0]["text"])
 
+    def _named(self, text, files):
+        """Excerpts for a requirement that says `text`, each file tagged on line 1."""
+        with mock.patch.dict(BODY, {RID: dict(BODY[RID], body=text)}):
+            return _build(files, [(name, 1) for name in files])["code"]
+
+    def test_every_definition_the_text_names_is_given_and_no_other(self):
+        # tested-by: REQ-EVIDENCE-1179 @unit
+        text = "# implements: X\nRATE = 2\n\n" + self.TWO.format("def audit():\n    pass\n\n\n")
+        got = self._named("- `pay` undoes `refund`, for the audit.", {"a.py": text})
+        self.assertEqual([("pay", "a.py:13"), ("refund", "a.py:4")],
+                         sorted((c["name"], c["loc"]) for c in got))
+
+    def test_a_text_that_names_none_gives_the_beginning_of_the_file(self):
+        # tested-by: REQ-EVIDENCE-1179 @unit
+        code = ["RATE{0} = {0}".format(i) for i in range(68)] + ["def pay():", "    return 1"]
+        text = '# implements: X\n"""About.\n\nMore.\n"""\n# why\n' + "\n".join(code) + "\n"
+        for said in ("- To pay is final.", "- `charge` is final."):
+            got = self._named(said, {"a.py": text})
+            self.assertEqual([("a.py:1", "\n".join(code[:60]), 10)],
+                             [(c["loc"], c["text"], c["more"]) for c in got])
+
+    def test_only_the_code_of_the_definition_is_left(self):
+        # tested-by: REQ-EVIDENCE-1179 @unit
+        two = self.TWO.replace("Charge.", "Charge.\n\n    Once.\n    ").replace("  # once", "")
+        two = two.replace("    return y", "    # why\n    return y")
+        got = _build({"a.py": two.format("# implements: X\n")}, [("a.py", 6)])["code"]
+        self.assertEqual(["def pay(x):\n    y = x\n    return y"], [c["text"] for c in got])
+        js = "// implements: X\nfunction pay(x) {\n  // why\n  /* how */\n  return x;\n}\n"
+        got = _build({"a.js": js}, [("a.js", 1)])["code"]
+        self.assertEqual(["function pay(x) {\n  return x;\n}"], [c["text"] for c in got])
+
+    def test_sixty_lines_are_whole_and_one_more_is_cut(self):
+        # tested-by: REQ-EVIDENCE-1179 @unit
+        for size, more in ((59, 0), (60, 0), (61, 1)):
+            code = ["def pay():"] + ["    a{0} = {0}".format(i) for i in range(size - 1)]
+            text = "# implements: X\n" + "\n".join(code) + "\n"
+            got = _build({"a.py": text}, [("a.py", 1)])["code"]
+            self.assertEqual([("\n".join(code[:60]), more)],
+                             [(c["text"], c["more"]) for c in got])
+
     def test_a_missing_file_gives_nothing(self):
         # verifies: REQ-EVIDENCE-1179#CASE-4
         self.assertEqual(_build({}, [("gone.py", 3)])["code"], [])
