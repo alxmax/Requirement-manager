@@ -207,7 +207,7 @@ CASE-1 - line endings, status and text
 
 ---
 id: REQ-EVIDENCE-1195
-status: confirmed
+status: draft
 level: code
 layer: feature
 owner: Alex
@@ -223,6 +223,8 @@ satisfies: [ARCH-EVIDENCE-081]
 Every bullet below is binding.
 - `asks` lists each open `## Verify intent` question of a requirement: `q`, its text as the map
   has it, and `lines`, the lines of the file that hold it.
+- `source` is where the question says its recommendation comes from, read under a label of
+  `LINT_QUESTION_SOURCE_LABELS`. It is empty when the question does not say.
 - A question that an answer under those lines would not close is left out.
 - A requirement without open questions has no `asks`.
 
@@ -231,3 +233,8 @@ CASE-1 - a decision, a wrapped line and an answered one
   Given  a question with two option lines, one that wraps, and one that has its answer
   When   the lines are read
   Then   the first two are listed with all their lines, and the third is not
+
+CASE-2 - a source under a translated label
+  Given  a question whose source stands under `*Sursa:*`
+  When   the repository lists that label, and when it does not
+  Then   `source` holds that text in the first case, and is empty in the second

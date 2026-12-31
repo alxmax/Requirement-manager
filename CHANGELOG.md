@@ -2,10 +2,6 @@
 
 ## [Unreleased]
 
-- **Fewer questions reach the person who answers them.** The assistant now reads all open questions side by side before it hands them over: it merges the ones a single answer closes, removes what is already decided, and puts first what holds up the most. One question can name the other requirements it settles on an `*Also decides:*` line, and an answer leaves a dated `Decided` line under Notes, so nobody asks again. Guides only: the engine and the review page are unchanged.
-- **`gate` warns when a confirmed requirement loses its proof** (`RM039`, ADR-0131): its test is gone, or every test tagged for one of its cases is empty, asserts a constant or is skipped. Gaps you already have are not reported: the first `sync` writes them to `requirements/_prooflock.json`, which you commit. `--strict` makes the warning an error.
-- `gate --risk` and the map also list tagged tests that are always skipped: `@pytest.mark.skip`, `@unittest.skip`, `pytestmark`, a skip as first statement, `DISABLED_`, `GTEST_SKIP`, `TEST_IGNORE` and `IGNORE_TEST`.
-- `examples/tool-comparison` compares this tool with Checkwright and spec-kit-trace on 29 planted mistakes and 8 harmless edits, with the script to run it again and what the figures do not show.
 - Two requirements over the limit of seven cases are split: REQ-TESTLINK-1224 (a test named by a sentence) and REQ-DESIGN-1225 (the files the design review reads) are new. Text and tags only: nothing works differently.
 - The engine is ready for PyPI as `requirement-manager`; the command stays `reqmap` (ADR-0110). The wheel now carries the viewer template, so `sync` writes `_map.html` after a pip install. `publish-pypi.yml` uploads a release tag when started by hand.
 - `ROADMAP.md` is triaged: three items in `Now`, eleven in `Later`, each with the condition that brings it back. The removed ones were shipped, repeated elsewhere, or waiting on something nobody has asked for.
@@ -17,6 +13,19 @@
 - The presentation page no longer crashes phones on load. Each of the sculpture's three planes stacked 11 rim layers, a shadow and a face in `preserve-3d`, so iOS Safari composited 39 layers of 720×440 at the phone's pixel ratio and ran out of GPU memory. Touch and narrow viewports now draw each plane flat (one layer each), with the rims' depth kept by an in-plane offset that follows each plane's tilt and roll (a fixed offset inverted the depth cue on a vertical drag: plates turned face-on grew thicker, plates laid flat went paper-thin); a landing test pins both.
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
+
+## plugin `v12.1.0` — 2026-12-31
+
+**Many questions can be answered on one screen, and the gate names a requirement that loses its proof.**
+
+- **The clear questions are in one table on the review page.** Under "Questions", a question with one recommended option and a source for it is a row: tick the recommended answer or the other one, and send all the ticked rows together. Nothing is ticked for you, a row left alone stays open, and each answer can be undone. A question whose requirement has an open P0, P1 or P2 bug is never in the table.
+- Questions come in the order of what waits: the worst open bug first, then the question that decides the most requirements, then drafts. The list shows 12 and says how many there are in all.
+- A draft also shows the open questions of other requirements that decide it, and a question names an id under `*Also decides:*` that does not exist.
+- The page and the engine have to be from the same version: `/answer` now takes a list. `sync` and an engine update already copy both.
+- **Fewer questions reach the person who answers them.** The assistant now reads all open questions side by side before it hands them over: it merges the ones a single answer closes, removes what is already decided, and puts first what holds up the most. One question can name the other requirements it settles on an `*Also decides:*` line, and an answer leaves a dated `Decided` line under Notes, so nobody asks again.
+- **`gate` warns when a confirmed requirement loses its proof** (`RM039`, ADR-0131): its test is gone, or every test tagged for one of its cases is empty, asserts a constant or is skipped. Gaps you already have are not reported: the first `sync` writes them to `requirements/_prooflock.json`, which you commit. `--strict` makes the warning an error.
+- `gate --risk` and the map also list tagged tests that are always skipped: `@pytest.mark.skip`, `@unittest.skip`, `pytestmark`, a skip as first statement, `DISABLED_`, `GTEST_SKIP`, `TEST_IGNORE` and `IGNORE_TEST`.
+- `examples/tool-comparison` compares this tool with Checkwright and spec-kit-trace on 29 planted mistakes and 8 harmless edits, with the script to run it again and what the figures do not show.
 
 ## plugin `v12.0.0` — 2026-12-31
 

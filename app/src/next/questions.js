@@ -92,6 +92,18 @@ export function readQuestion(q) {
     asks: run.length > 0 || ASKS_RE.test(q) };
 }
 
+const ALSO_RE = /\n\*(?:Also decides|Decide și|Entscheidet auch):\*([^\n]*)/i;
+
+/** The other requirements the answer settles, by id.
+ * implements: REQ-REVIEWUI-1232 */
+export const alsoDecides = (q) => [...new Set(
+  [...((ALSO_RE.exec(q) || [])[1] || "").matchAll(/\[\[\s*([^\]\s]+)\s*\]\]/g)].map((m) => m[1]))];
+
+/** Whether the reader can agree without opening it: lettered options, and one of
+ * them recommended. implements: REQ-REVIEWUI-1231 */
+export const isClear = (ask) => ask.options.length > 1 && ask.options.every((o) => o.letter)
+  && ask.options.filter((o) => o.best).length === 1;
+
 /** The answer as one line of the file: what was chosen, then what was typed. */
 export const answerText = (chosen, typed) => [
   chosen.map((o) => (o.letter ? `${o.letter}) ${o.text}` : o.text)).join("; "), typed.trim(),

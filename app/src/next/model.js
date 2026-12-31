@@ -7,8 +7,10 @@ import {
   REQUIREMENTS, REQ_BY_ID, REVISIONS, EVIDENCE, HEALTH, REPO, coverageOf,
 } from "../lib/data.js";
 import { computeProblems } from "../views/ProblemsView.jsx";
+import { bugsNaming } from "../views/spec/SpecParts.jsx";
 import { openQuestions, isObserved, isAuditFinding } from "../lib/tree.js";
 import { clauseChanges, foldCases, plain } from "./diff.js";
+import { alsoDecides, isClear, readQuestion } from "./questions.js";
 
 const CASE_RE = /^(?:CASE|AC)-\d+\b|^Scenario:/;
 const BOILERPLATE = /^Every bullet below is binding/;
@@ -79,16 +81,32 @@ const stamp = (r) => r.id + "@" + ((revisionsOf(r.id)[0] || {}).hash || evidence
 
 /** One item per open question of a live requirement, an audit's findings left
  * out. `lines` is where the file holds it, empty when the page cannot tell.
+ * `table` marks one that can be answered without opening it; those come last.
  * implements: REQ-REVIEWUI-1197 */
 function questionItems() {
-  return REQUIREMENTS.filter((r) => r.status !== "deprecated").flatMap((r) => {
+  const items = REQUIREMENTS.filter((r) => r.status !== "deprecated").flatMap((r) => {
     const held = evidenceOf(r.id).asks || [];
     return openQuestions(r)
       .filter((q) => !isAuditFinding(q) && (r.status === "confirmed" || !isObserved(q)))
-      .map((q) => ({ key: r.id + "?" + q.slice(0, 160), id: r.id, r, g: "ask", q,
-        lines: (held.find((a) => a.q === q) || { lines: [] }).lines }));
-  });
+      .map((q) => {
+        const { lines, source } = held.find((a) => a.q === q) || { lines: [] };
+        const bugs = bugsNaming(r.id), also = alsoDecides(q).filter((id) => id !== r.id);
+        const urgent = bugs.some((b) => /^P[0-2]$/.test(b.prio));
+        return { key: r.id + "?" + q.slice(0, 160), id: r.id, r, g: "ask", q, lines, source,
+          bugs, also, meta: bugs.length ? bugs[0].prio : "",
+          table: !!source && !urgent && also.every((id) => REQ_BY_ID[id])
+            && isClear(readQuestion(q)) };
+      });
+  }).sort(byWait);
+  return [...items.filter((i) => !i.table), ...items.filter((i) => i.table)];
 }
+
+/* What holds up the most comes first: the worst open bug that names it, how many
+ * requirements it settles, a draft that waits for it.
+ * implements: REQ-REVIEWUI-1232 */
+const byWait = (a, b) => (a.meta || "P9").localeCompare(b.meta || "P9")
+  || b.also.length - a.also.length
+  || (b.r.status === "draft") - (a.r.status === "draft") || a.id.localeCompare(b.id);
 
 /** Everything that waits for a person, in reading order.
  * `g` is the group: broken, edited, fresh, ask, loose. */
