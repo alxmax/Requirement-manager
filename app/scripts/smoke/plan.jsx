@@ -14,7 +14,7 @@ import { RoadmapView, nextDue } from "../../src/views/RoadmapView.jsx";
 import {
   PlanGantt, noteText, matchItem,
 } from "../../src/views/roadmap/PlanGantt.jsx";
-import { stackBars, buildDayBands } from "../../src/lib/timeline.js";
+import { stackBars, buildDayBands, buildWeekBands } from "../../src/lib/timeline.js";
 import {
   PX, PLAN_CHAR, besideLabelWidth, extent, footprint, layoutPlan, barTop,
   pillTop,
@@ -496,7 +496,13 @@ const weekChecks = [
   ["gantt: the header carries ISO week-of-year labels, not a count from "
     + "the left edge",
     withCadence.includes(">W37<") && withCadence.includes(">W38<")],
-  ["gantt: a range starting mid-week keeps the real week number, not W1",
-    !withCadence.includes(">W1<")],
+  // The rendered range includes today and may legitimately span January.
+  // This fixed Tuesday starts a six-day band before the next Monday.
+  ["gantt: a mid-week start retains the ISO label and Monday boundary",
+    (() => {
+      const [first, next] = buildWeekBands(new Date(2026, 8, 1, 12), 13);
+      return withCadence.includes(">W36<") && first.label === "W36"
+        && first.span === 6 && next.start === 6 && next.label === "W37";
+    })()],
 ];
 for (const [label, ok] of weekChecks) test(label, ok);
