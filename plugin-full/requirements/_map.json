@@ -1,6 +1,6 @@
 {
   "engine_version": "2026-12-31.7",
-  "repo": "alxmax/requirement-manager",
+  "repo": "alxmax/Requirement-manager",
   "nodes": [
     {
       "id": "ARCH-ACVERIFY-019",
@@ -3022,7 +3022,7 @@
         },
         {
           "role": "implements",
-          "loc": "app/src/next/ReqPage.jsx:180"
+          "loc": "app/src/next/ReqPage.jsx:181"
         },
         {
           "role": "implements",
@@ -21004,7 +21004,7 @@
       "status": "draft",
       "area": "ARCH",
       "title": "The viewer opens on what needs a person",
-      "intent": "The classic viewer opens on an outline of everything, and leaves the reader to find what matters. Most visits have one purpose: see what changed, decide if it is right. The review UI starts there. It is a prototype beside the classic viewer, not a replacement yet. [[REQ-IMPACT-1229]] and [[REQ-PROOF-1230]] help a reviewer follow a change to its evidence.",
+      "intent": "The classic viewer opens on an outline of everything, and leaves the reader to find what matters. Most visits have one purpose: see what changed, decide if it is right. The review UI starts there. It is a prototype beside the classic viewer, not a replacement yet. [[REQ-IMPACT-1229]] and [[REQ-PROOF-1230]] help a reviewer follow a change to its evidence. [[REQ-EXPLORE-1233]] lets the reviewer explore the same links visually without leaving the review.",
       "contract": [
         "The first screen lists what waits for a person, in the order to handle it. [[REQ-REVIEWUI-1182]]",
         "One requirement shows its text, its code and its tests on one screen. [[REQ-REVIEWUI-1183]]",
@@ -21060,7 +21060,8 @@
         "REQ-REVIEWUI-1231",
         "REQ-REVIEWUI-1232",
         "REQ-IMPACT-1229",
-        "REQ-PROOF-1230"
+        "REQ-PROOF-1230",
+        "REQ-EXPLORE-1233"
       ],
       "members": [
         {
@@ -22339,6 +22340,94 @@
       "clauses": 4,
       "covered": 4,
       "clarify": []
+    },
+    {
+      "id": "REQ-EXPLORE-1233",
+      "layer": "feature",
+      "level": "code",
+      "status": "draft",
+      "area": "REQ",
+      "title": "Explore a requirement in the offline review viewer",
+      "intent": "A reviewer can inspect connections and return to the same place in the review.",
+      "contract": [
+        "The experimental Explore Map button opens Focus for the current requirement. Closing the overlay restores the review without changing the route.",
+        "Trace groups the selected child's locations by role and file. A leaf shows its own locations.",
+        "Impact shows up to three rings of declared dependents with a shortest path for each visible node. The full list remains available.",
+        "Motion can be paused and respects the system preference for reduced motion."
+      ],
+      "verify": [],
+      "notes": [],
+      "current_impl": [],
+      "accept": "CASE-1 — opt in\n  Given  a requirement in the review viewer\n  When   the reviewer first navigates to it\n  Then   the experimental action is present and the map is closed\n\nCASE-2 — group source lines\n  Given  two implementation lines and one test line in the same file\n  When   Trace groups the locations\n  Then   both implementation lines remain together and the test gets its own group\n\nCASE-3 — limit the diagram\n  Given  more direct dependents than fit on a ring and a chain of four dependencies\n  When   the reviewer inspects Impact\n  Then   each diagram node has a visible route to the centre and the complete list still contains every dependent\n\nCASE-4 — use the selected requirement\n  Given  two requirements with different numbers of implementation links\n  When   the reviewer opens the map for the second\n  Then   Focus shows the second requirement's implementation count and a pause control",
+      "input": "",
+      "output": "",
+      "desc": "",
+      "depends_on": [],
+      "used_by": [],
+      "satisfies": [
+        "ARCH-REVIEWUI-082"
+      ],
+      "satisfied_by": [],
+      "members": [
+        {
+          "role": "implements",
+          "loc": "app/maps/Maps.jsx:2"
+        },
+        {
+          "role": "implements",
+          "loc": "app/maps/Ripple.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/maps/Trace.jsx:1"
+        },
+        {
+          "role": "implements",
+          "loc": "app/maps/graph.js:15"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/maps/graph.test.js:160"
+        },
+        {
+          "role": "implements",
+          "loc": "app/maps/preview.css:164"
+        },
+        {
+          "role": "tested-by",
+          "loc": "app/scripts/smoke/impact.jsx:7"
+        },
+        {
+          "role": "implements",
+          "loc": "app/src/next/ExploreMap.jsx:1"
+        },
+        {
+          "role": "tested-by",
+          "loc": "scripts/smoke_board.mjs:198"
+        }
+      ],
+      "test_exempt": null,
+      "milestone": null,
+      "priority": "",
+      "risks": [
+        {
+          "signal": "unreviewed",
+          "advice": "Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced."
+        }
+      ],
+      "clauses": 4,
+      "covered": 4,
+      "clarify": [
+        {
+          "rule": "no-failure-case",
+          "severity": "advisory",
+          "basis": "wording",
+          "where": "Cases",
+          "quote": "",
+          "question": "What happens on the failure path -- missing input, invalid value, nothing to do?",
+          "suggest": "Add one case for the way this can go wrong; it is the case implementations skip."
+        }
+      ]
     },
     {
       "id": "ARCH-ROADMAP-038",
@@ -34146,6 +34235,10 @@
       "ARCH-REVIEWUI-082"
     ],
     [
+      "REQ-EXPLORE-1233",
+      "ARCH-REVIEWUI-082"
+    ],
+    [
       "ARCH-ROADMAP-038",
       "SYS-REPORT-105"
     ],
@@ -37371,6 +37464,27 @@
           "last_commit": "2026-12-04"
         }
       ]
+    },
+    {
+      "month": "2027-01",
+      "count": 1,
+      "first": "2027-01-01",
+      "last": "2027-01-01",
+      "versions": [
+        "v12.3.0"
+      ],
+      "landmark": "v12.3.0",
+      "headline": "",
+      "entries": [
+        {
+          "version": "v12.3.0",
+          "date": "2027-01-01",
+          "headline": "",
+          "body": "- The offline review viewer adds **Explore Map** (experimental) beside a requirement's title. Inspect clauses and tests in Focus, follow children to source lines in Trace, or select a dependent to see its shortest path in Impact. Escape returns to the same review. The [local guide](app/maps/PLAN.md) explains the diagram limits and complete lists.",
+          "first_commit": "2027-01-01",
+          "last_commit": "2027-01-01"
+        }
+      ]
     }
   ],
   "commands": [
@@ -37637,15 +37751,15 @@
   ],
   "health": {
     "score": 95,
-    "total": 464,
-    "scored": 418,
+    "total": 465,
+    "scored": 419,
     "healthy": 397,
     "exempt": 4,
     "deprecated": 46,
     "confirmed": 397,
-    "implemented": 409,
-    "tested": 409,
-    "drafts": 21,
+    "implemented": 410,
+    "tested": 410,
+    "drafts": 22,
     "orphans": 0,
     "untested": 0,
     "open_intent": 0,
@@ -37713,6 +37827,13 @@
       },
       {
         "id": "REQ-EVIDENCE-1195",
+        "status": "draft",
+        "why": [
+          "not confirmed"
+        ]
+      },
+      {
+        "id": "REQ-EXPLORE-1233",
         "status": "draft",
         "why": [
           "not confirmed"
@@ -37866,9 +37987,9 @@
   },
   "trace": {
     "coverage": {
-      "code_files": 274,
-      "tagged_files": 264,
-      "production_files": 219,
+      "code_files": 277,
+      "tagged_files": 267,
+      "production_files": 222,
       "drift_files": 161
     },
     "suggestions": {},

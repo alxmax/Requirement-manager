@@ -8,6 +8,7 @@ import { clarifyQuestions } from "../lib/tree.js";
 import { bugsNaming } from "../views/spec/SpecParts.jsx";
 import { Icon } from "../lib/icons.jsx";
 import { Command } from "./Command.jsx";
+import { ExploreMap } from "./ExploreMap.jsx";
 import { ImpactPanel } from "./Impact.jsx";
 import { Diagram } from "./Diagram.jsx";
 import { Asked, Back, Prose, Stops, Title, useWords } from "./text.jsx";
@@ -243,6 +244,7 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy, as
         <h1 className="nx-h1"><Title r={r} /></h1>
         <Status r={r} mine={mine} />
         <span className="nx-id">{r.id}</span>
+        <ExploreMap key={r.id} id={r.id} />
       </div>
       {item && !mine && <section className="nx-review">
         <p>{change

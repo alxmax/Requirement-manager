@@ -1,73 +1,72 @@
 // implements: REQ-MAPSPREVIEW-1226
-import { useMemo, useState } from "react";
+// implements: REQ-EXPLORE-1233
+import { useState } from "react";
 import { Focus } from "./Focus.jsx";
-import { focusOf } from "./graph.js";
-import { buildGraph } from "../src/lib/impact.js";
-import { Impact } from "../src/next/Impact.jsx";
+import { Trace } from "./Trace.jsx";
+import { Ripple } from "./Ripple.jsx";
+import { graphFor, Impact } from "../src/next/Impact.jsx";
+import { useI18n } from "../src/lib/i18n.jsx";
+import "./preview.css";
 
-// Both lists are usable before the graphical layouts are connected.
-function Trace({ graph, r, select }) {
-  const below = graph.children.get(r.id);
-  return <section className="map-list">
-    <h2>{below ? "Requirements below " + r.id : "Direct links for " + r.id}</h2>
-    {[...(below || [r.id])].map((id) => {
-      const child = graph.byId.get(id);
-      const { code, tests } = focusOf(child);
-      return <details key={id}>
-        <summary>{id} · {child.title} ({code.length} code, {tests.length} test links)</summary>
-        <button type="button" onClick={() => select(id)}>Focus on {id}</button>
-        <h3>Implementation</h3>
-        <pre>{code.join("\n") || "No links"}</pre>
-        <h3>Tests</h3>
-        <pre>{tests.join("\n") || "No links"}</pre>
-      </details>;
-    })}
-  </section>;
-}
-
-export function Maps({ rows, initialId, repo }) {
-  const graph = useMemo(() => buildGraph(rows), [rows]);
-  const [id, setId] = useState(initialId);
+export function Maps({ rows, initialId, repo, dismiss }) {
+  const { t } = useI18n();
+  const graph = graphFor(rows);
+  const [id, setId] = useState(initialId ?? rows[0]?.id);
   const [mode, setMode] = useState("Focus");
   const [part, setPart] = useState(null);
   const [paused, setPaused] = useState(false);
-  const r = id === null || id === undefined ? rows[0] : graph.byId.get(id);
-  const select = (next) => {
-    setId(next);
-    setMode("Focus");
+  const [list, setList] = useState(false);
+  const r = graph.byId.get(id);
+  const switchMode = (name) => {
     setPart(null);
+    setList(false);
+    setMode(name);
   };
-  if (!rows.length) return <p>No requirements available.</p>;
+  const select = (next) => { setId(next); switchMode("Focus"); };
+  if (!rows.length) return <p>{t("No requirements available.")}</p>;
   if (!r) return <main className="maps-preview">
-    <h1>Unknown requirement · {id}</h1>
-    <a href="./maps.html">Choose a requirement</a>
+    <h1>{t("Unknown requirement")} · {id}</h1>
+    <a href="./maps.html">{t("Choose a requirement")}</a>
   </main>;
-  return <main className="maps-preview" data-theme="dark">
+  const impact = mode === "Impact";
+  const emptyImpact = impact && !graph.dependents.has(id);
+  const fromHere = dismiss && id === initialId;
+  return <main className={"maps-preview" + (paused ? " paused" : "")} data-theme="dark">
     <header>
-      <strong>Requirement Manager <span>/ Maps</span></strong>
-      <nav aria-label="Map views">
+      <strong>{t("Explore Map")} <span>{t("Experimental")}</span></strong>
+      <nav aria-label={t("Map views")}>
         {["Focus", "Trace", "Impact"].map((name) =>
           <button key={name} type="button" aria-pressed={name === mode}
-            onClick={() => { setPart(null); setMode(name); }}>{name}</button>)}
+            onClick={() => switchMode(name)}>{name}</button>)}
       </nav>
-      <span>{repo}</span>
+      {dismiss ? <button className="map-exit" type="button" onClick={dismiss}
+        aria-label={t("Close map")}>×</button> : <span>{repo}</span>}
     </header>
     <div className="map-heading">
       <div>
-        <select aria-label="Requirement" value={r.id} onChange={(e) => select(e.target.value)}>
+        <select aria-label={t("Requirement")} value={id} onChange={(e) => select(e.target.value)}>
           {rows.map((n) => <option key={n.id} value={n.id}>{n.id}</option>)}
         </select>
         <h1>{r.title}</h1>
       </div>
-      {mode === "Focus" && <button className="map-motion" type="button"
-        onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>}
+      <div className="map-tools">
+        {mode !== "Focus" && !emptyImpact && <button type="button" onClick={() => setList(!list)}>
+          {list ? t("Diagram") : t("List")}</button>}
+        {!list && !emptyImpact && <button className="map-motion" type="button"
+          onClick={() => setPaused(!paused)}>{paused ? t("Play") : t("Pause")}</button>}
+      </div>
     </div>
-    {mode === "Focus" && <Focus r={r} part={part} setPart={setPart} paused={paused} />}
-    {mode === "Trace" && <Trace r={r} select={select} graph={graph} />}
-    {mode === "Impact" && <Impact key={id} id={r.id} graph={graph} preview />}
+    {mode === "Focus" && <Focus r={r} part={part} setPart={setPart} />}
+    {mode === "Trace" && <Trace key={id} r={r} select={select} graph={graph} list={list} />}
+    {impact && (list || emptyImpact
+      ? <Impact key={id} id={id} graph={graph} preview={!dismiss} />
+      : <Ripple key={id} r={r} graph={graph} select={select} showList={() => setList(true)} />)}
     <footer>
-      <span>{mode === "Focus" ? "Select a node for details" : "Local preview"}</span>
-      <a href={"./#/req/" + encodeURIComponent(r.id)}>Open requirement</a>
+      {dismiss && id !== initialId
+        ? <button type="button" onClick={() => select(initialId)}>← {initialId}</button>
+        : <span>{impact ? t("Declared dependents") : t("Select a node for details")}</span>}
+      {fromHere ? <button type="button" onClick={dismiss}>{t("Back to requirement")}</button>
+        : <a href={(dismiss ? "" : "./") + "#/req/" + encodeURIComponent(id)}>{t("Open requirement")} ↗</a>}
     </footer>
   </main>;
 }
