@@ -1,6 +1,16 @@
 # Maps in Requirement Manager
 
-The offline review viewer and Maps preview share [impact analysis](../src/lib/impact.js) and an [evidence panel](../src/next/Impact.jsx). Focus and the Trace list remain a Vite preview. The main menu and the CLI stay unchanged.
+Open a requirement in the offline review viewer and choose **Explore Map** (experimental) beside its title. The map uses the data in the current export. No new route, server or package is required. The classic rail and review inbox are unchanged.
+
+## Try the map offline
+
+From the repository root run `cd plugin-full` and `python -X utf8 scripts/reqmap.py sync --code ..`. Open the generated `requirements/_map.html` in a browser. Search for **ARCH-MAP-007** and open its map.
+
+1. **Focus** shows the requirement in the centre. Select Rule, Docs, Code or Tests to read the underlying clauses, cases or locations. Escape closes the detail first.
+2. **Trace** follows the hierarchy. Select a child, then a file to see its locations. Code and test locations stay separate even in the same file. Each column pages five entries at a time. On a leaf, Trace shows the leaf's own files. **List** shows all children and locations.
+3. **Impact** shows declared dependents at their shortest distance. Select a number or a name to highlight a path. Larger graphs show up to 11, 16 and 22 nodes on the first three rings. The diagram omits paths that would cross an omitted predecessor. **List** includes every distance, evidence and separate review hints. With no dependents the evidence list opens directly.
+
+Pause stops the animation. The system setting for reduced motion suppresses it. Exploring other IDs changes only the overlay. **Open requirement** navigates to the selected spec. Close or Escape returns to the original review. Following a source link opens GitHub when a verified destination is available.
 
 ## Review impact and evidence offline
 
@@ -28,7 +38,7 @@ Choose **Load gate JSON** inside the panel. The page holds the report in memory 
 
 The picker needs an evidence snapshot stamped from a clean Git checkout. Dirty files, untracked files, missing Git metadata or a `REQMAP_REPO` override leave the page unstamped. Location links open GitHub only for recognized repository-root snapshots. Other locations remain readable as text. The development preview reads the ordinary JSON export, which has no excerpts, snapshot commit or run results.
 
-## Try the animated preview locally
+## Work on the same components in Vite
 
 From the repository root, with Node 20 or 22 installed, run
 
@@ -43,7 +53,7 @@ npm run dev
 Open [the preview for ARCH-MAP-007](http://localhost:5173/maps.html?id=ARCH-MAP-007). With another repository use [the first requirement](http://localhost:5173/maps.html) or pass its ID. Vite serves this page during development. Opening the source HTML from disk skips Vite's JSX transform.
 
 1. In Focus, select **Rule** for the clauses or **Docs** for the authored acceptance cases. **Code** and **Tests** list member locations. The centre opens the requirement summary and clarification questions. Check that Pause stops the pulses and Escape closes the dialog.
-2. In Trace, expand a child. Choose **Focus on** to follow it. **Open requirement** takes you to the existing viewer at `#/req/<id>`.
+2. In Trace, select a child or expand one in List. Choose **Focus on** to follow it. **Open requirement** takes you to the existing viewer at `#/req/<id>`.
 3. Return to the example and open Impact. Check the first two distances against the export. At distance two, include the retired group in the total. These counts can change after a sync.
 
 ## Data contract
@@ -58,31 +68,11 @@ The preview calls `loadData()` in `src/lib/loadData.js` before mounting. Pass th
 
 The engine exports `depends_on` and older exports use `deps`. The adapter already handles this. Deriving both inverse indexes from declarations gives a single source of truth when inverse lists are absent. An unknown endpoint creates no artificial requirement. Keep unresolved links visible in Problems. Building the indexes and traversing impact each take linear time in nodes and edges.
 
-## Remaining implementation, in order
+## Integration and verification
 
-### 1. Agree on the entry point
+[ExploreMap](../src/next/ExploreMap.jsx) mounts the shared [Maps](Maps.jsx) component only on request. The overlay uses a modal dialog and returns focus to its trigger. The Vite bootstrap stays outside the distributed bundle. This preserves the existing viewer navigation contract in REQ-VIEWER-942. REQ-EXPLORE-1233 records the experiment as a draft.
 
-The current contract in `plugin-full/requirements/ARCH-VIEWER-007.md`, especially `REQ-VIEWER-942` case 6, excludes a standalone Map page. The matching classic shell test is in `app/scripts/smoke/explorer.jsx`. The existing title-first spec and its neighbourhood should stay intact.
-
-For animated Focus and Trace, the smallest integration is a **Maps** action inside `app/src/next/ReqPage.jsx` that opens a scoped overlay on the current requirement. Keep the main inbox, classic rail and existing hash unchanged. Return focus to the trigger on close. Let the reviewer approve the draft wording before changing its status.
-
-For a dedicated Project tab instead, first revise the parent description, the confirmed clause and case 6 with the reviewer. Update the shell test to keep its title and neighbourhood assertions. Wire `next/Menu.jsx` (sections, name, mobile state) and `next/NextApp.jsx` (route parsing, selected ID, view and Back). Decide whether classic needs its own entry before touching `App.jsx` or `components/Rail.jsx`.
-
-### 2. Embed the component
-
-Reuse the existing impact component and move the remaining preview components into `app/src/next/maps/`. Pass the current requirement ID, an `open(id)` callback and a dismissal callback from the host. Replace the preview's stand-alone link and native select with the existing viewer search and navigation. Keep selection stable across modes, handle stale IDs explicitly and leave the Vite bootstrap out of the shipped bundle.
-
-Scope styles under the component, remove development-only body styling and move the approved palette to `design/tokens.json` with `python scripts/gen_tokens.py`. Use `useWords()` and matching Romanian and German chrome entries in `next/strings.js`. Keep source text and paths verbatim. Show the existing evidence excerpts when provided. Only offer file links when the export identifies a trustworthy destination.
-
-### 3. Finish the animated views
-
-- **Trace** — render parent, child and member columns. Group member locations by role and file, retaining every line. Selecting another child changes only the outgoing paths. Page dense columns and keep the accessible list.
-- **Impact** — draw one ring for each distance. Use `previous` for the highlighted route. Label any additional edges separately. Animate a single wave when the user requests it. Make clear this is a dependency review, with no writes, test execution or inferred failures.
-- **Navigation** — add zoom, fit, pan, touch and keyboard equivalents. Keep the lists available at narrow widths. Honour reduced motion, suspend offscreen animation and clean up observers and event listeners on unmount.
-
-### 4. Verify and package
-
-Add SSR coverage to `app/scripts/smoke/` and register it in `app/scripts/ssr-smoke.jsx`. Check an empty export, an atomic case, missing members, a multi-parent diamond, a cycle, long labels, locales and browser Back. Test keyboard operation, touch and reduced motion at 390 and 1440 pixels. Keep the standalone link placement covered until the production entry replaces it.
+The map and the spec share the same graph index and in-memory report. An implementation link never changes the dependency traversal. Verify REQ-MAP-1144 and ARCH-MAP-007 against the examples above, then check keyboard dismissal, narrow layouts and reduced motion offline.
 
 For any future changes to the distributed viewer, update the plugin version and matching changelog entry, regenerate the skill payload and refresh the tracked graph. Work from the repository root.
 

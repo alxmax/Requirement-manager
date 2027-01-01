@@ -15,6 +15,7 @@ satisfies: [SYS-VISUAL-106]
 > matters. Most visits have one purpose: see what changed, decide if it is right. The review
 > UI starts there. It is a prototype beside the classic viewer, not a replacement yet.
 > [[REQ-IMPACT-1229]] and [[REQ-PROOF-1230]] help a reviewer follow a change to its evidence.
+> [[REQ-EXPLORE-1233]] lets the reviewer explore the same links visually without leaving the review.
 
 Every bullet below is binding.
 - The first screen lists what waits for a person, in the order to handle it. [[REQ-REVIEWUI-1182]]
@@ -754,3 +755,44 @@ CASE-4 — inspect a location
   Given  a repository on GitHub and a code location inside it
   When   the reviewer follows the location
   Then   the link names the exact commit, path and line
+
+---
+id: REQ-EXPLORE-1233
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Explore a requirement in the offline review viewer
+
+## Description
+> A reviewer can inspect connections and return to the same place in the review.
+
+Every bullet below is binding.
+- The experimental Explore Map button opens Focus for the current requirement. Closing the overlay restores the review without changing the route.
+- Trace groups the selected child's locations by role and file. A leaf shows its own locations.
+- Impact shows up to three rings of declared dependents with a shortest path for each visible node. The full list remains available.
+- Motion can be paused and respects the system preference for reduced motion.
+
+## Cases
+CASE-1 — opt in
+  Given  a requirement in the review viewer
+  When   the reviewer first navigates to it
+  Then   the experimental action is present and the map is closed
+
+CASE-2 — group source lines
+  Given  two implementation lines and one test line in the same file
+  When   Trace groups the locations
+  Then   both implementation lines remain together and the test gets its own group
+
+CASE-3 — limit the diagram
+  Given  more direct dependents than fit on a ring and a chain of four dependencies
+  When   the reviewer inspects Impact
+  Then   each diagram node has a visible route to the centre and the complete list still contains every dependent
+
+CASE-4 — use the selected requirement
+  Given  two requirements with different numbers of implementation links
+  When   the reviewer opens the map for the second
+  Then   Focus shows the second requirement's implementation count and a pause control

@@ -1,6 +1,6 @@
 // implements: REQ-IMPACT-1229
 // implements: REQ-PROOF-1230
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { EVIDENCE, EVIDENCE_COMMIT, EVIDENCE_FORGE, REQUIREMENTS } from "../lib/data.js";
 import { buildGraph, reviewOf, routeTo } from "../lib/impact.js";
 import { caseResult, readReport, sourceLink } from "../lib/proof.js";
@@ -10,12 +10,12 @@ import "./impact.css";
 
 // The adopted export is replaced as a unit. Reuse its indexes across specs.
 const graphs = new WeakMap(), reports = new WeakMap();
-function graphFor(rows) {
+export function graphFor(rows) {
   if (!graphs.has(rows)) graphs.set(rows, buildGraph(rows));
   return graphs.get(rows);
 }
 
-function Locations({ items, names }) {
+export function Locations({ items, names }) {
   return <ul className="im-paths">{items.map((loc, i) => {
     const href = sourceLink(EVIDENCE_FORGE, EVIDENCE_COMMIT, loc);
     return <li key={loc}>{names?.[i] && <span>{names[i]} · </span>}<code>{href
@@ -98,11 +98,22 @@ function Route({ previous, id }) {
   return <p>{t("Depends on")} · <code>{routeTo(previous, id).join(" → ")}</code></p>;
 }
 
+// The spec and the map can both be open on the same export.
+const listeners = new Set();
+function subscribe(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+const currentReport = () => reports.get(EVIDENCE);
+function setReport(next) {
+  reports.set(EVIDENCE, next);
+  listeners.forEach((notify) => notify());
+}
+
 export function Impact({ id, graph = graphFor(REQUIREMENTS), preview = false }) {
   const { t } = useI18n();
   const [all, setAll] = useState(false);
-  const [report, set] = useState(() => reports.get(EVIDENCE));
-  const setReport = (next) => { reports.set(EVIDENCE, next); set(next); };
+  const report = useSyncExternalStore(subscribe, currentReport, currentReport);
   const review = useMemo(() => reviewOf(graph, id), [graph, id]);
   if (!review) return <p>{t("Unknown requirement")} · {id}</p>;
   const { levels, previous, hints, missing } = review;

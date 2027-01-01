@@ -195,4 +195,29 @@ test("the twelfth box is refused, and an emptied board takes the file away", asy
   assert.equal(await count(".nx-draw"), 1);
 });
 
+// tested-by: REQ-EXPLORE-1233 @integration
+test("Explore Map closes the active dialog and restores the original review", async () => {
+  await open("ARCH-X-1");
+  await click(await middle(".nx-explore"));
+  await until("!!document.querySelector('.map-overlay[open]')", "map opens");
+  await click(await middle(".map-tile.rule"));
+  await until("!!document.querySelector('.map-board dialog[open]')", "rule details open");
+  const escape = async () => {
+    for (const type of ["keyDown", "keyUp"]) {
+      await call("Input.dispatchKeyEvent", { type, key: "Escape", windowsVirtualKeyCode: 27 });
+    }
+  };
+  await escape();
+  await until("!document.querySelector('.map-board dialog')", "only the inner dialog closes");
+  assert.equal(await count(".map-overlay[open]"), 1);
+  await click(await middle(".maps-preview nav button:nth-child(2)"));
+  await until("!!document.querySelector('.map-inspect')", "Trace opens");
+  await click(await middle(".map-inspect button"));
+  await until("document.querySelector('.map-heading select')?.value === 'REQ-X-2'", "child in Focus");
+  await escape();
+  await until("!document.querySelector('.map-overlay')", "map closes");
+  assert.equal(await run("location.hash"), "#/req/ARCH-X-1");
+  assert.equal(await run("document.activeElement.matches('.nx-explore')"), true);
+});
+
 test("nothing went wrong in the page meanwhile", () => assert.deepEqual(problems, []));

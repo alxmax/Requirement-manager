@@ -6,7 +6,6 @@ import { REPO, REQUIREMENTS } from "../src/lib/data.js";
 import { loadData } from "../src/lib/loadData.js";
 import { Maps } from "./Maps.jsx";
 import "../src/styles/colors_and_type.css";
-import "./preview.css";
 
 function start() {
   const root = createRoot(document.getElementById("root"));

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { adaptNode } from "../src/lib/loadData.js";
 import { caseResult, readReport, sourceLink } from "../src/lib/proof.js";
-import { focusOf } from "./graph.js";
+import { filesOf, focusOf, ringsOf } from "./graph.js";
 import { buildGraph, impactOf, reviewOf, routeTo } from "../src/lib/impact.js";
 
 // tested-by: REQ-MAPSPREVIEW-1226
@@ -155,4 +155,33 @@ test("Source links pin a known GitHub revision and stay inside the repository", 
     assert.equal(sourceLink(forge, commit, loc), null);
   assert.equal(sourceLink(forge, "main", "b:2"), null);
   assert.equal(sourceLink("https://github.com.example.com/a/b", commit, "b:2"), null);
+});
+
+// tested-by: REQ-EXPLORE-1233
+// verifies: REQ-EXPLORE-1233#CASE-2
+test("Trace preserves lines, directories and roles", () => {
+  const r = code("A", ["a/x.py:1", "a/x.py:8", "b/x.py:3"]);
+  r.members.push({ role: "tested-by", loc: "a/x.py:9" });
+  assert.deepEqual(filesOf(r), [
+    { role: "code", file: "a/x.py", items: ["a/x.py:1", "a/x.py:8"] },
+    { role: "code", file: "b/x.py", items: ["b/x.py:3"] },
+    { role: "tests", file: "a/x.py", items: ["a/x.py:9"] },
+  ]);
+  assert.deepEqual(filesOf(code("B")), []);
+});
+
+// verifies: REQ-EXPLORE-1233#CASE-3
+test("Impact bounds rings without losing full routes or drawing disconnected nodes", () => {
+  const depends = (id, parent) => code(id, [], { depends_on: [parent] });
+  const review = reviewOf(buildGraph([
+    code("A"), ...Array.from({ length: 30 }, (_, i) => depends("B" + i, "A")),
+    depends("C", "B0"), depends("D", "C"), depends("E", "D"), depends("Z", "B29"),
+  ]), "A");
+  const rings = ringsOf(review, "A");
+  assert.deepEqual(rings.map((ring) => ring.nodes.length), [11, 1, 1]);
+  assert.equal(rings[2].nodes[0].parent, rings[1].nodes[0]);
+  assert.equal(rings[1].nodes[0].parent, rings[0].nodes[0]);
+  assert.equal(review.previous.size, 34);
+  assert.deepEqual(routeTo(review.previous, "E"), ["E", "D", "C", "B0", "A"]);
+  assert.deepEqual(routeTo(review.previous, "Z"), ["Z", "B29", "A"]);
 });

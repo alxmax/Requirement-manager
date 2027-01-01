@@ -1,6 +1,6 @@
 ---
 engine: 2026-12-31.7
-nodes: 464
+nodes: 465
 edges: 139
 ---
 
@@ -358,6 +358,7 @@ graph LR
     REQ_REVIEWUI_1232["Questions come in the order of what waits<br><small>REQ-REVIEWUI-1232</small>"]
     REQ_IMPACT_1229["Explain the impact of a change on the requirement page<br><small>REQ-IMPACT-1229</small>"]
     REQ_PROOF_1230["Check case evidence against a local test report<br><small>REQ-PROOF-1230</small>"]
+    REQ_EXPLORE_1233["Explore a requirement in the offline review viewer<br><small>REQ-EXPLORE-1233</small>"]
     REQ_ROADMAP_907["A behind roadmap and an unversioned heading, both read-only<br><small>REQ-ROADMAP-907</small>"]
     REQ_ROADMAP_983["The roadmap can also be ahead of the requirements<br><small>REQ-ROADMAP-983</small>"]
     REQ_ROADMAP_998["ROADMAP.md: the horizon plan, and the two claims in it that can be checked<br><small>REQ-ROADMAP-998</small>"]
@@ -1401,7 +1402,7 @@ _Area-level coupling: one box per area (N caps), arrow A->B = some capability in
 ```mermaid
 graph LR
   a_ARCH["ARCH<br><small>78 caps</small>"]
-  a_REQ["REQ<br><small>376 caps</small>"]
+  a_REQ["REQ<br><small>377 caps</small>"]
   a_SYS["SYS<br><small>10 caps</small>"]
   a_ARCH --> a_REQ
   a_REQ --> a_ARCH
@@ -1437,6 +1438,7 @@ graph LR
     REQ_REVIEWUI_1232["Questions come in the order of what waits<br><small>REQ-REVIEWUI-1232</small><br>unreviewed"]
     REQ_IMPACT_1229["Explain the impact of a change on the requirement page<br><small>REQ-IMPACT-1229</small><br>unreviewed"]
     REQ_PROOF_1230["Check case evidence against a local test report<br><small>REQ-PROOF-1230</small><br>unreviewed"]
+    REQ_EXPLORE_1233["Explore a requirement in the offline review viewer<br><small>REQ-EXPLORE-1233</small><br>unreviewed"]
     REQ_RULES_1228["A requirement that loses its proof is a finding<br><small>REQ-RULES-1228</small><br>unreviewed"]
     REQ_MAPSPREVIEW_1226["Explore one requirement in a local Maps preview<br><small>REQ-MAPSPREVIEW-1226</small><br>unreviewed"]
   end
@@ -1458,6 +1460,7 @@ graph LR
   style REQ_REVIEWUI_1232 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_IMPACT_1229 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_PROOF_1230 fill:#fff3cd,stroke:#a66,color:#630
+  style REQ_EXPLORE_1233 fill:#fff3cd,stroke:#a66,color:#630
   style ARCH_RULES_059 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_RULES_1228 fill:#fff3cd,stroke:#a66,color:#630
   style REQ_MAPSPREVIEW_1226 fill:#fff3cd,stroke:#a66,color:#630
@@ -1485,6 +1488,7 @@ graph LR
 | REQ-REVIEWUI-1232 | draft | 3 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-IMPACT-1229 | draft | 5 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-PROOF-1230 | draft | 8 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
+| REQ-EXPLORE-1233 | draft | 9 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | ARCH-RULES-059 | draft | 16 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-RULES-1228 | draft | 6 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |
 | REQ-MAPSPREVIEW-1226 | draft | 7 | 0 | unreviewed | Draft/baseline, not yet validated: review the contract against the code and the tests already linked, then promote to `confirmed`. Until then it is tracked, not enforced. |

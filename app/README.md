@@ -23,7 +23,7 @@ npm run build        # → dist/  (standard multi-file bundle)
 npm run build:viewer # → one self-contained file, installed into the plugin (see below)
 ```
 
-For the development-only [Maps preview and integration plan](maps/PLAN.md), run `npm run sync -- --require` in `app/` and open [maps.html](http://localhost:5173/maps.html?id=ARCH-MAP-007) on the dev server.
+Choose **Explore Map** (experimental) on a requirement in the offline review viewer. See the [map guide](maps/PLAN.md). For the standalone Vite preview, run `npm run sync -- --require` in `app/` and open [maps.html](http://localhost:5173/maps.html?id=ARCH-MAP-007) on the dev server.
 
 ## The self-contained viewer (`_map.html`)
 
