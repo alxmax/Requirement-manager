@@ -333,5 +333,55 @@ class ThePage(unittest.TestCase):  # tested-by: REQ-EVIDENCE-1178
         self.assertIsNone(evidence.engine_place(reqs, reqs))
 
 
+class ProofRevision(unittest.TestCase):  # tested-by: REQ-PROOF-1230 @integration
+    def test_only_clean_evidence_pages_get_a_revision(self):
+        # verifies: REQ-PROOF-1230#CASE-1
+        from test_reqmap_revisions import _git
+        d = _repo(self)
+        _commit(d, REL, _block(RID, "A."))
+        _git(d, "remote", "add", "origin", "https://github.com/example/sample.git")
+
+        def sync(*flags):
+            run = _run(d, "sync", *flags)
+            self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
+            return _page_data(d)
+
+        with mock.patch.dict(os.environ):
+            os.environ.pop("REQMAP_REPO", None)
+            sync()
+            _commit(d, ".gitignore", "requirements/_map.html\n")
+            page = sync("--evidence")
+            self.assertEqual(page.get("evidence_commit"), _git(d, "rev-parse", "HEAD").strip())
+            self.assertEqual(page.get("evidence_forge"), "https://github.com/example/sample")
+            with open(os.path.join(d, "requirements", "_map.json"), encoding="utf-8") as f:
+                self.assertNotIn("evidence_commit", json.load(f))
+            self.assertNotIn("evidence_commit", sync())
+            path = os.path.join(d, "untracked.py")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("VALUE = 1\n")
+            self.assertNotIn("evidence_commit", sync("--evidence"))
+            os.remove(path)
+            sync()  # refresh the map which counted the untracked code
+            self.assertFalse(_git(d, "status", "--porcelain").strip())
+            # An empty setting can disappear at the Windows process boundary.
+            with mock.patch.dict(os.environ, {"REQMAP_REPO": "public/mirror"}):
+                page = sync("--evidence")
+                self.assertEqual(page["repo"], "public/mirror")
+                self.assertNotIn("evidence_commit", page)
+                self.assertNotIn("evidence_forge", page)
+
+    def test_suppressed_repo_never_exports_the_revision(self):
+        # Exercise the empty value in process on every platform.
+        data = {}
+        with mock.patch.dict(os.environ, {"REQMAP_REPO": ""}), \
+                mock.patch.object(revisions, "corpus_history", return_value={}), \
+                mock.patch.object(revisions, "_git") as git:
+            revisions.attach_revisions(data, {}, ".", True)
+        git.assert_not_called()
+        self.assertNotIn("evidence_commit", data)
+        self.assertNotIn("evidence_forge", data)
+
+
+
 if __name__ == "__main__":
     unittest.main()

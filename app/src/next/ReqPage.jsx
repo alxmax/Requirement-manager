@@ -8,6 +8,7 @@ import { clarifyQuestions } from "../lib/tree.js";
 import { bugsNaming } from "../views/spec/SpecParts.jsx";
 import { Icon } from "../lib/icons.jsx";
 import { Command } from "./Command.jsx";
+import { ImpactPanel } from "./Impact.jsx";
 import { Diagram } from "./Diagram.jsx";
 import { Asked, Back, Prose, Stops, Title, useWords } from "./text.jsx";
 import { owesCode, stopsOf } from "./confirmFile.js";
@@ -269,6 +270,7 @@ export function ReqPage({ r, item, mine, inFile, takeBack, back, agree, copy, as
           {t("Undo the confirmation")}</button>
       </section>}
       <Bugs id={r.id} />
+      <ImpactPanel key={r.id} id={r.id} />
       <Diagram key={r.id} r={r} />
       <div className="nx-pair">
         <div>

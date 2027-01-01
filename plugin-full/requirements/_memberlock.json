@@ -1,6 +1,6 @@
 {
   "_schema": 2,
-  "engine_version": "2026-12-31.6",
+  "engine_version": "2026-12-31.7",
   "members": {
     "ARCH-ACVERIFY-019": {
       "plugin-full/scripts/reqmap_engine/rules.py#_case_coverage_rule": "f988d93b3a15cb74600528272a0668ad332c49b71daad1096fb714bb4ed0f8ff"
@@ -605,6 +605,9 @@
       "plugin-full/scripts/reqmap_engine/history.py#release_spans": "8915fa5696051a66a865fbdaf43b1be170bc309f5032c81b93b5032f3a71bd5b",
       "plugin-full/scripts/reqmap_engine/history.py#unfenced": "7e3658496b4c8bbabbe40e285c9cba0b4f4500ef9a8ad7d5db0cb3be1ccc0586"
     },
+    "REQ-IMPACT-1229": {
+      "app/src/next/impact.css": "61059389a547990ac0e341f9b77edbbb5e66f064b546c5a7edac5f92ce69b757"
+    },
     "REQ-INIT-1132": {
       "plugin-full/scripts/reqmap_engine/init.py#_print_assistant_block": "442b6507d9c732f9f3fce476ff594537a68213b393732d4e9a5c52f1cb71f783"
     },
@@ -703,8 +706,8 @@
     },
     "REQ-MAPSPREVIEW-1226": {
       "app/maps/Focus.jsx": "21026cb1f622f0de78b71d8174aa174f443933e2c41eb86c2806c253bd77ec51",
-      "app/maps/Maps.jsx": "2d8d93b7b26ef31f2c83ec2a8b0eba8463c2f33f5b01a5a985201b58e96d8d83",
-      "app/maps/graph.js": "c584fdf800e030889c776bbaa2f80ac81f1b253ea8b2dcedbac507d7896a8923",
+      "app/maps/Maps.jsx": "473c796d1970caf45fd7f12eebd16d2519a9fbf3079e9ea614b3d868024d9cd3",
+      "app/maps/graph.js": "119697b8832a5f7002de396c64d11411a6f3e437ae499a14336f4d1977182f69",
       "app/maps/preview.css": "c3a4eae0de3e5d7802d7daeba839eee17ee970f3b063c02b035bd3b94e76f15f",
       "app/maps/preview.jsx": "dd133689768b5fffc0682a9d615ddb95448b90bd67f30e96cc3adffa8f14f91f"
     },
@@ -887,6 +890,10 @@
     },
     "REQ-PROMOTE-974": {
       "plugin-full/scripts/reqmap_engine/gate.py#demotion_summary": "5c6194ec33273d6ba4f425ca95b04f4cef0340b20f4467ad698d75982c6b4c24"
+    },
+    "REQ-PROOF-1230": {
+      "app/src/lib/proof.js": "ea048383d42d1ddb70ae49dfabed250968d13e3b3a042491d6d207958005740b",
+      "plugin-full/scripts/reqmap_engine/revisions.py#attach_revisions": "56d0d3ecef0f559be93a080f4db2f905d06251e8b38ccdbf263c27a072af50f2"
     },
     "REQ-PROSE-900": {
       "plugin-full/scripts/reqmap_engine/tags.py#classify_prose": "e60597eae247eba591b589c7c0e32e046c82f6780ee3ae08088f0a86da2135f0"

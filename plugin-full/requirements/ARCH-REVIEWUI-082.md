@@ -14,6 +14,7 @@ satisfies: [SYS-VISUAL-106]
 > The classic viewer opens on an outline of everything, and leaves the reader to find what
 > matters. Most visits have one purpose: see what changed, decide if it is right. The review
 > UI starts there. It is a prototype beside the classic viewer, not a replacement yet.
+> [[REQ-IMPACT-1229]] and [[REQ-PROOF-1230]] help a reviewer follow a change to its evidence.
 
 Every bullet below is binding.
 - The first screen lists what waits for a person, in the order to handle it. [[REQ-REVIEWUI-1182]]
@@ -671,3 +672,85 @@ CASE-3 - a long list
   Given  20 questions
   When   the list is shown
   Then   it holds 12 of them and offers to show all 20
+
+---
+id: REQ-IMPACT-1229
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Explain the impact of a change on the requirement page
+
+## Description
+> A reviewer needs a place to start even when a requirement has no declared dependents.
+
+Every bullet below is binding.
+- Shared implementation hints compare exact file and line between confirmed code requirements and group the locations by peer.
+- A confirmed parent with other confirmed dependents offers context, separate from the selected requirement's impact count.
+- An expanded dependent shows a shortest chain of declared dependencies back to the selection.
+- The panel initially shows at most three hints, groups retired dependents separately and identifies unresolved references.
+
+## Cases
+CASE-1 — same location
+  Given  two requirements that tag line seven and another that tags line eight of one file
+  When   the reviewer inspects the first
+  Then   the other tag at line seven is a hint and the tag at line eight is absent
+
+CASE-2 — different relationships
+  Given  a requirement with no dependents whose parent has a confirmed dependent
+  When   the reviewer opens impact
+  Then   the parent is a hint and the selected requirement still has zero dependents
+
+CASE-3 — converging paths
+  Given  a requirement reachable both directly and by two hops
+  When   its route opens
+  Then   the direct path explains it once
+
+CASE-4 — progressive disclosure
+  Given  five hints and one retired dependent
+  When   impact opens
+  Then   three hints appear with a way to show all five and the retired group is closed
+
+---
+id: REQ-PROOF-1230
+status: draft
+level: code
+layer: feature
+owner: Alex
+satisfies: [ARCH-REVIEWUI-082]
+---
+
+# Check case evidence against a local test report
+
+## Description
+> The reviewer needs to distinguish an implementation link from a result observed for this revision.
+
+Every bullet below is binding.
+- An evidence page carries its Git commit only for a clean checkout with no repository override. The committed map omits it.
+- A locally loaded gate report can attribute an outcome only to a matching revision, requirement, case and set of test locations.
+- The page refuses duplicate cases and inconsistent results. Missing evidence cannot imply a pass.
+- A source link opens the exact line on the evidence commit when the map identifies a GitHub repository and a relative path.
+
+## Cases
+CASE-1 — identify the checkout
+  Given  a clean Git repository with no repository override
+  When   sync writes a page with evidence
+  Then   only the page carries the revision and a new untracked file prevents a subsequent stamp
+
+CASE-2 — match a result
+  Given  a case whose sole test passed at the recorded location on this revision
+  When   the reviewer loads a current report for that revision
+  Then   the case shows the reported pass and a different revision is refused
+
+CASE-3 — contradictory evidence
+  Given  a report that calls a case passed although one of its tests failed
+  When   the reviewer loads the report
+  Then   the report is refused
+
+CASE-4 — inspect a location
+  Given  a repository on GitHub and a code location inside it
+  When   the reviewer follows the location
+  Then   the link names the exact commit, path and line

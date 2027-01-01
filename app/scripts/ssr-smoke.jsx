@@ -21,6 +21,7 @@ import "./smoke/edges.jsx";
 import "./smoke/modules.jsx";
 import "./smoke/keys.jsx";
 import "./smoke/review.jsx";
+import "./smoke/impact.jsx";
 import { askTableChecks } from "./smoke/asktable.jsx";
 import { bugFileChecks } from "./smoke/bugs.jsx";
 import { confirmChecks } from "./smoke/confirm.jsx";

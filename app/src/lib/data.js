@@ -78,6 +78,9 @@ export let GENERATED_AT = null;
  * written into `_map.html` only by `sync --evidence`. Empty without it.
  * implements: ARCH-REVIEWUI-082 */
 export let EVIDENCE = {};
+// implements: REQ-PROOF-1230
+export let EVIDENCE_COMMIT = null;
+export let EVIDENCE_FORGE = null;
 /* `{reqs, root}`: the engine's path from the requirements and from the code
  * root, in `_map.html` only. implements: REQ-REVIEWUI-1203 */
 export let ENGINE_PLACE = null;
@@ -121,6 +124,9 @@ export function adoptMapExport(data) {
       ? data.branch : null;
   }
   ENGINE_VERSION = data.engine_version || null;
+  EVIDENCE_COMMIT = typeof data.evidence_commit === "string" &&
+    /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(data.evidence_commit) ? data.evidence_commit : null;
+  EVIDENCE_FORGE = typeof data.evidence_forge === "string" ? data.evidence_forge : null;
   REVISIONS = (data.revisions && typeof data.revisions === "object")
     ? data.revisions : {};
   GENERATED_AT = data.generated_at || null;

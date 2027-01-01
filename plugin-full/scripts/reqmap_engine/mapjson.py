@@ -144,7 +144,9 @@ def _build_json_text(data, compact=None, stamped=False):
         # implements: REQ-BUGS-1129  # implements: REQ-REVISION-1159
         # implements: REQ-EVIDENCE-1178  # implements: REQ-DIAGRAM-1211
         # implements: REQ-REVIEWUI-1203
-        for key in ("branch", "forge", "revisions", "evidence", "diagrams", "engine_place"):
+        # implements: REQ-PROOF-1230
+        for key in ("branch", "forge", "revisions", "evidence", "diagrams", "engine_place",
+                    "evidence_commit", "evidence_forge"):
             if data.get(key):
                 payload[key] = data[key]
     compact =cfg.MAP_PROFILE == "compact" if compact is None else compact

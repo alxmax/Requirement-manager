@@ -14,6 +14,13 @@
 - The presentation page's night mode follows the phone's system theme on load and remembers a manual toggle across visits (guarded storage for private browsing); the browser chrome picks up both palettes via `theme-color`. Fixes the mount crash the first cut introduced: theme initialization ran before its variable was declared, killing the sculpture's layout on every device.
 - The presentation page's drag rotates the sculpture with the hand, keyboard arrows agree with the drag, a fullscreen touch gesture no longer flips between rotating and scrolling mid-swipe, and a second finger can no longer hijack the rotation. The "Replay example" modal lost its GPU backdrop blur — the pattern that crashed iOS Safari — and a landing test now bans `backdrop-filter` page-wide.
 
+## plugin `v12.2.0` — 2026-12-31
+
+**Review a change from the requirement itself.**
+
+- Open **Impact and evidence** to follow a dependency, see other requirements tagged at the same line and inspect the parent separately. Retired dependents stay folded.
+- A clean `sync --evidence` page can open a local JSON report from `gate --results`. A reported pass needs the same commit, case and test locations. The report stays in memory. The gate verdict is unchanged.
+
 ## plugin `v12.1.0` — 2026-12-31
 
 **Many questions can be answered on one screen, and the gate names a requirement that loses its proof.**
